@@ -263,7 +263,17 @@
     return { ok: res.ok, status: res.status, data };
   }
 
-  function profLabel(slug) { return t("prof_" + slug) || slug; }
+  const LEGACY_PROF_MAP = {
+    admin_clerk: "admin_hr",
+    business_hr: "admin_hr",
+    engineer: "it_eng",
+    marketing: "sales_mkt",
+    design: "design_media",
+  };
+  function profLabel(slug) {
+    const mapped = LEGACY_PROF_MAP[slug] || slug;
+    return I18N[state.lang]["prof_" + mapped] || mapped;
+  }
 
   function updateMobileBottomNav() {
     $("mobHomeBtn").classList.toggle("active", !state.filters.bookmarked && state.filters.tab !== "hot");

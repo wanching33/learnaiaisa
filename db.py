@@ -426,6 +426,15 @@ def update_settings(conn: sqlite3.Connection, updates: dict):
 def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool = False, hot_locked: bool = False) -> dict:
     """Serialize a lesson for public API. Never exposes any external forum/source URLs."""
     professions = json.loads(row["professions"]) if row["professions"] else []
+    raw_cover = row["cover_image"] or f"/static/covers/zh/{row['topic_key']}.svg"
+    if raw_cover.startswith("/static/covers/") and not raw_cover.startswith(("/static/covers/zh/", "/static/covers/en/")):
+        fname = raw_cover[len("/static/covers/"):]
+        cover_zh = f"/static/covers/zh/{fname}"
+        cover_en = f"/static/covers/en/{fname}"
+    else:
+        cover_zh = raw_cover.replace("/static/covers/en/", "/static/covers/zh/")
+        cover_en = raw_cover.replace("/static/covers/zh/", "/static/covers/en/")
+
     base = {
         "id": row["id"],
         "topic_key": row["topic_key"],
@@ -437,9 +446,9 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
         "title_en": row["title_en"],
         "summary_zh": row["summary_zh"],
         "summary_en": row["summary_en"],
-        "cover_image": row["cover_image"] or f"/static/covers/zh/{row['topic_key']}.svg",
-        "cover_image_zh": (row["cover_image"] or f"/static/covers/zh/{row['topic_key']}.svg").replace("/static/covers/en/", "/static/covers/zh/"),
-        "cover_image_en": (row["cover_image"] or f"/static/covers/en/{row['topic_key']}.svg").replace("/static/covers/zh/", "/static/covers/en/"),
+        "cover_image": cover_zh,
+        "cover_image_zh": cover_zh,
+        "cover_image_en": cover_en,
         "source_likes": row["source_likes"],
         "source_comments": row["source_comments"],
         "source_shares": row["source_shares"],

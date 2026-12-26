@@ -31,7 +31,7 @@ DAILY_INCOMING_QUEUE = [
     {
         "topic_key": "chatgpt-voice-commute-brainstorming-outline",
         "ai_tool": "chatgpt",
-        "professions": ["marketing", "business_hr", "admin_clerk"],
+        "professions": ["sales_mkt", "admin_hr"],
         "difficulty": "beginner",
         "source_likes": 1480,
         "source_comments": 260,
@@ -74,7 +74,7 @@ DAILY_INCOMING_QUEUE = [
     {
         "topic_key": "gemini-notebooklm-study-policy-audio-briefing",
         "ai_tool": "gemini",
-        "professions": ["admin_clerk", "accounting", "business_hr"],
+        "professions": ["admin_hr", "accounting", "healthcare_pro"],
         "difficulty": "beginner",
         "source_likes": 1320,
         "source_comments": 215,
@@ -117,7 +117,7 @@ DAILY_INCOMING_QUEUE = [
     {
         "topic_key": "claude-sql-analytics-plain-english-queries",
         "ai_tool": "claude",
-        "professions": ["engineer", "accounting", "marketing"],
+        "professions": ["it_eng", "accounting", "sales_mkt"],
         "difficulty": "intermediate",
         "source_likes": 1190,
         "source_comments": 195,
@@ -166,7 +166,7 @@ Requirements:
     {
         "topic_key": "antigravity-skills-rules-team-standardization",
         "ai_tool": "antigravity",
-        "professions": ["engineer", "design"],
+        "professions": ["it_eng", "design_media"],
         "difficulty": "intermediate",
         "source_likes": 1240,
         "source_comments": 210,
@@ -215,7 +215,7 @@ Include:
     {
         "topic_key": "chatgpt-powerpoint-slide-deck-10min-structure",
         "ai_tool": "chatgpt",
-        "professions": ["student", "marketing", "admin_clerk", "business_hr"],
+        "professions": ["student", "sales_mkt", "admin_hr"],
         "difficulty": "beginner",
         "source_likes": 1920,
         "source_comments": 335,
@@ -257,7 +257,7 @@ Columns: Slide # | Headline Takeaway | 3 Ultra-Short Bullets | Suggested Visual/
     {
         "topic_key": "claude-english-ielts-workplace-writing-coach",
         "ai_tool": "claude",
-        "professions": ["student", "admin_clerk", "marketing"],
+        "professions": ["student", "admin_hr", "sales_mkt"],
         "difficulty": "beginner",
         "source_likes": 1740,
         "source_comments": 288,
