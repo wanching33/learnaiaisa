@@ -158,13 +158,8 @@ def build_cover_svg(
 ) -> str:
     pal = PALETTES.get(ai_tool, PALETTES["chatgpt"])
     icon_svg = ICONS.get(icon_type, ICONS["document"]).format(**pal)
-    hot_label = "🔥 HOT 熱門" if lang == "zh" else "🔥 TRENDING"
-    hot_pill = (
-        f'<g transform="translate(154, 34)"><rect width="108" height="28" rx="14" fill="#EF4444"/>'
-        f'<text x="54" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">{hot_label}</text></g>'
-        if is_hot
-        else ""
-    )
+    # Keep top-left clean (tool pill only); Hot badge is shown cleanly in the card top-right!
+    hot_pill = ""
     h1_size = "31" if lang == "zh" else "27"
     h2_size = "24" if lang == "zh" else "20"
     badge_size = "13.5" if lang == "zh" else "12.5"

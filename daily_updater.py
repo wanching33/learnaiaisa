@@ -31,7 +31,7 @@ DAILY_INCOMING_QUEUE = [
     {
         "topic_key": "chatgpt-voice-commute-brainstorming-outline",
         "ai_tool": "chatgpt",
-        "professions": ["sales_mkt", "admin_hr"],
+        "professions": ["mkt_sales", "admin_hr", "mgmt_consult"],
         "difficulty": "beginner",
         "source_likes": 1480,
         "source_comments": 260,
@@ -74,7 +74,7 @@ DAILY_INCOMING_QUEUE = [
     {
         "topic_key": "gemini-notebooklm-study-policy-audio-briefing",
         "ai_tool": "gemini",
-        "professions": ["admin_hr", "accounting", "healthcare_pro"],
+        "professions": ["admin_hr", "accounting_fin", "legal_gov"],
         "difficulty": "beginner",
         "source_likes": 1320,
         "source_comments": 215,
@@ -117,7 +117,7 @@ DAILY_INCOMING_QUEUE = [
     {
         "topic_key": "claude-sql-analytics-plain-english-queries",
         "ai_tool": "claude",
-        "professions": ["it_eng", "accounting", "sales_mkt"],
+        "professions": ["it_eng", "accounting_fin", "mkt_sales"],
         "difficulty": "intermediate",
         "source_likes": 1190,
         "source_comments": 195,
@@ -215,7 +215,7 @@ Include:
     {
         "topic_key": "chatgpt-powerpoint-slide-deck-10min-structure",
         "ai_tool": "chatgpt",
-        "professions": ["student", "sales_mkt", "admin_hr"],
+        "professions": ["student", "mkt_sales", "admin_hr", "mgmt_consult"],
         "difficulty": "beginner",
         "source_likes": 1920,
         "source_comments": 335,
@@ -257,7 +257,7 @@ Columns: Slide # | Headline Takeaway | 3 Ultra-Short Bullets | Suggested Visual/
     {
         "topic_key": "claude-english-ielts-workplace-writing-coach",
         "ai_tool": "claude",
-        "professions": ["student", "admin_hr", "sales_mkt"],
+        "professions": ["student", "admin_hr", "mkt_sales"],
         "difficulty": "beginner",
         "source_likes": 1740,
         "source_comments": 288,

@@ -3,41 +3,52 @@
 
   const PROF_LABELS = {
     zh: {
-      admin_hr: "行政及人力資源",
-      accounting: "會計及財務",
-      it_eng: "資訊科技及工程",
-      sales_mkt: "市場營銷及銷售",
-      banking_fin: "銀行及金融",
-      design_media: "設計及媒體",
-      ops_logistics: "營運及物流",
+      accounting_fin: "會計·銀行及金融",
+      admin_hr: "行政·HR及客服",
+      mgmt_consult: "管理·顧問及創業",
+      it_eng: "IT·工程及科研",
+      mkt_sales: "營銷·銷售及零售",
+      design_media: "設計·廣告及媒體",
+      legal_gov: "法律及公共服務",
       edu_train: "教育及培訓",
-      healthcare_pro: "醫療·法律及專業",
+      healthcare: "醫療及保健",
+      ops_property: "地產·建造及物流",
       student: "學生",
       other: "其他行業",
-      // legacy fallback labels
-      admin_clerk: "行政及人力資源",
-      business_hr: "行政及人力資源",
-      engineer: "資訊科技及工程",
-      marketing: "市場營銷及銷售",
-      design: "設計及媒體",
+      admin_clerk: "行政·HR及客服",
+      business_hr: "管理·顧問及創業",
+      engineer: "IT·工程及科研",
+      marketing: "營銷·銷售及零售",
+      sales_mkt: "營銷·銷售及零售",
+      design: "設計·廣告及媒體",
+      accounting: "會計·銀行及金融",
+      banking_fin: "會計·銀行及金融",
+      ops_logistics: "地產·建造及物流",
+      healthcare_pro: "醫療及保健",
     },
     en: {
-      admin_hr: "Admin & HR",
-      accounting: "Accounting & Finance",
-      it_eng: "IT & Engineering",
-      sales_mkt: "Sales & Marketing",
-      banking_fin: "Banking & Finance",
-      design_media: "Design & Media",
-      ops_logistics: "Ops & Supply Chain",
+      accounting_fin: "Accounting & Finance",
+      admin_hr: "Admin, HR & Support",
+      mgmt_consult: "Management & Consulting",
+      it_eng: "IT, Engineering & Science",
+      mkt_sales: "Marketing, Sales & Retail",
+      design_media: "Design, Ads & Media",
+      legal_gov: "Legal & Public Sector",
       edu_train: "Education & Training",
-      healthcare_pro: "Healthcare & Legal",
+      healthcare: "Healthcare & Medical",
+      ops_property: "Property, Build & Ops",
       student: "Student",
       other: "Other Industries",
-      admin_clerk: "Admin & HR",
-      business_hr: "Admin & HR",
-      engineer: "IT & Engineering",
-      marketing: "Sales & Marketing",
-      design: "Design & Media",
+      admin_clerk: "Admin, HR & Support",
+      business_hr: "Management & Consulting",
+      engineer: "IT, Engineering & Science",
+      marketing: "Marketing, Sales & Retail",
+      sales_mkt: "Marketing, Sales & Retail",
+      design: "Design, Ads & Media",
+      accounting: "Accounting & Finance",
+      banking_fin: "Accounting & Finance",
+      ops_logistics: "Property, Build & Ops",
+      healthcare_pro: "Healthcare & Medical",
     },
   };
 
@@ -145,8 +156,8 @@
     const cards = [
       { label: isZh ? "註冊會員總數" : "Total Members", val: k.total_members, sub: `Free ${k.free_members} · Pro ${k.subscribed_members}` },
       { label: isZh ? "月費收入 (US$1/月)" : "Monthly MRR (US$1/mo)", val: `US$${k.mrr_usd}`, sub: isZh ? `付費轉化率 ${k.conversion_rate}%` : `Conversion ${k.conversion_rate}%` },
-      { label: isZh ? "待審批 FPS/PayMe" : "Pending FPS/PayMe", val: k.pending_payments, sub: isZh ? "點擊收款審批頁處理" : "Review in Payments tab" },
-      { label: isZh ? "🔥 熱門精選 / 總篇數" : "🔥 Hot / Total Notes", val: `${k.hot_lessons} / ${k.total_lessons}`, sub: isZh ? `累計閱讀 ${k.total_views} 次` : `Views: ${k.total_views}` },
+      { label: isZh ? "今日 / 累計閱讀" : "Today / Total Reads", val: `${k.reads_today} / ${k.total_views}`, sub: isZh ? "全站教學互動量" : "Lesson engagement" },
+      { label: isZh ? "🔥 熱門精選 / 總篇數" : "🔥 Hot / Total Notes", val: `${k.hot_lessons} / ${k.total_lessons}`, sub: isZh ? "每日 08:00 持續累積" : "Daily archive" },
       { label: isZh ? "會員平均年齡" : "Avg Member Age", val: `${k.avg_age}${isZh ? " 歲" : "y"}`, sub: isZh ? "依出生年月日計算" : "From DOB" },
       { label: isZh ? "08:00 提醒開啟率" : "8 AM Reminder Rate", val: `${k.reminder_rate}%`, sub: `${k.reminder_opt_in} ${isZh ? "位會員啟用" : "opted in"}` },
     ];
@@ -529,9 +540,6 @@
       "stripe_secret_key",
       "stripe_price_id",
       "stripe_webhook_secret",
-      "fps_id",
-      "payme_link",
-      "fps_instructions",
       "resend_api_key",
       "email_from",
       "hot_threshold",
@@ -549,15 +557,16 @@
 
   function openLessonEditor(lesson = null) {
     const profs = [
+      "accounting_fin",
       "admin_hr",
-      "accounting",
+      "mgmt_consult",
       "it_eng",
-      "sales_mkt",
-      "banking_fin",
+      "mkt_sales",
       "design_media",
-      "ops_logistics",
+      "legal_gov",
       "edu_train",
-      "healthcare_pro",
+      "healthcare",
+      "ops_property",
       "student",
     ];
     const selected = new Set(lesson ? lesson.professions : ["admin_hr"]);
@@ -604,10 +613,9 @@
   }
 
   async function refreshAll() {
-    const [aRes, lRes, pRes, tRes, sRes, dRes, srcRes] = await Promise.all([
+    const [aRes, lRes, tRes, sRes, dRes, srcRes] = await Promise.all([
       api("/api/admin/analytics"),
       api("/api/admin/lessons"),
-      api("/api/admin/payments"),
       api("/api/admin/threads"),
       api("/api/admin/settings"),
       api("/api/admin/drafts"),
@@ -615,7 +623,6 @@
     ]);
     if (aRes.ok) { state.analytics = aRes.data; renderAnalytics(); }
     if (lRes.ok) { state.lessons = lRes.data.lessons || []; renderLessonsTable(); }
-    if (pRes.ok) { state.payments = pRes.data.payments || []; renderPaymentsTable(); }
     if (tRes.ok) { state.threads = tRes.data.posts || []; renderThreadsStudio(); }
     if (sRes.ok) { state.settings = sRes.data.settings || {}; renderSettingsForm(); }
     if (dRes.ok) { state.drafts = dRes.data.drafts || []; renderDraftsQueue(); }
@@ -682,7 +689,7 @@
         $("adminTabs").querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.dataset.tab;
-        ["analytics", "queue", "members", "lessons", "payments", "threads", "settings", "scheduler"].forEach((tName) => {
+        ["analytics", "queue", "members", "lessons", "threads", "settings", "scheduler"].forEach((tName) => {
           $("tab-" + tName).style.display = tName === target ? "block" : "none";
         });
       });
@@ -819,9 +826,6 @@
         stripe_secret_key: $("set_stripe_secret_key").value.trim(),
         stripe_price_id: $("set_stripe_price_id").value.trim(),
         stripe_webhook_secret: $("set_stripe_webhook_secret").value.trim(),
-        fps_id: $("set_fps_id").value.trim(),
-        payme_link: $("set_payme_link").value.trim(),
-        fps_instructions: $("set_fps_instructions").value.trim(),
         resend_api_key: $("set_resend_api_key").value.trim(),
         email_from: $("set_email_from").value.trim(),
         hot_threshold: $("set_hot_threshold").value.trim(),

@@ -22,7 +22,7 @@
     <rect width="108" height="28" rx="14" fill="#10B981"/>
     <text x="54" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#022C22">ChatGPT</text>
   </g>
-  <g transform="translate(154, 34)"><rect width="108" height="28" rx="14" fill="#EF4444"/><text x="54" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">🔥 HOT 熱門</text></g>
+  
 
   <!-- Editorial Headline -->
   <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">Excel 零失誤公式</text>

@@ -33,7 +33,7 @@
       <div class="panel-card">
         <h2 style="margin:0 0 6px; font-size:22px;" data-i18n="login_title">learnaiasiaadmin 管理員登入</h2>
         <p style="margin:0 0 18px; color:var(--text-secondary); font-size:13.5px;" data-i18n="login_sub">
-          請使用 Super Admin 帳號登入以進行全站內容修改、會員分析、FPS/Stripe 訂閱審批及 Threads 每日推廣。
+          請使用 Super Admin 帳號登入以進行全站內容修改、會員分析、Stripe 訂閱設定及 Threads 每日推廣。
         </p>
         <div id="adminLoginErr" class="form-error"></div>
         <form id="adminLoginForm">
@@ -69,7 +69,6 @@
         <button type="button" class="tab-btn" data-tab="queue" id="queueTabBtn">📥 待審批與來源管理</button>
         <button type="button" class="tab-btn" data-tab="members" data-i18n="tab_members">👥 會員全權管理</button>
         <button type="button" class="tab-btn" data-tab="lessons" data-i18n="tab_lessons">📚 教學·封面圖·熱門度</button>
-        <button type="button" class="tab-btn" data-tab="payments" data-i18n="tab_payments">💳 訂閱收款審批</button>
         <button type="button" class="tab-btn" data-tab="threads" data-i18n="tab_threads">🧵 Threads 每日推廣</button>
         <button type="button" class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ 金流·AI·API設定</button>
         <button type="button" class="tab-btn" data-tab="scheduler" data-i18n="tab_scheduler">⏰ 08:00 排程紀錄</button>
@@ -148,17 +147,18 @@
               <div class="form-group">
                 <label class="form-label">主要職業分類</label>
                 <select id="pasteProf" class="select">
-                  <option value="admin_hr">行政及人力資源 (Admin & HR)</option>
-                  <option value="accounting">會計及財務 (Accounting & Finance)</option>
-                  <option value="it_eng">資訊科技及工程 (IT & Engineering)</option>
-                  <option value="sales_mkt">市場營銷及銷售 (Sales & Marketing)</option>
-                  <option value="banking_fin">銀行及金融 (Banking & Finance)</option>
-                  <option value="design_media">設計及媒體 (Design & Media)</option>
-                  <option value="ops_logistics">營運及物流 (Ops & Supply Chain)</option>
-                  <option value="edu_train">教育及培訓 (Education & Training)</option>
-                  <option value="healthcare_pro">醫療·法律及專業 (Healthcare & Legal)</option>
-                  <option value="student">學生 (Student)</option>
-                  <option value="other">其他行業 (Other)</option>
+                  <option value="accounting_fin">會計、銀行及金融</option>
+                  <option value="admin_hr">行政、人力資源及客服</option>
+                  <option value="mgmt_consult">管理層、顧問及創業</option>
+                  <option value="it_eng">資訊科技、工程及科研</option>
+                  <option value="mkt_sales">市場營銷、銷售及零售</option>
+                  <option value="design_media">設計、廣告及媒體</option>
+                  <option value="legal_gov">法律、政府及社區服務</option>
+                  <option value="edu_train">教育及培訓</option>
+                  <option value="healthcare">醫療及保健</option>
+                  <option value="ops_property">地產、建造、酒店及物流</option>
+                  <option value="student">學生</option>
+                  <option value="other">其他行業</option>
                 </select>
               </div>
               <div class="form-group">
@@ -293,33 +293,6 @@
         </div>
       </section>
 
-      <!-- TAB 4: PAYMENTS APPROVAL (FPS / PayMe + Stripe) -->
-      <section id="tab-payments" style="display:none;">
-        <div class="panel-card" style="margin-bottom:16px;">
-          <h3 class="panel-title">💳 香港 FPS 轉數快 / PayMe 手動入數審批（US$1 / 30日）</h3>
-          <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">
-            Stripe 會員會由系統經 Webhook 全自動即時開通與續費；香港 FPS / PayMe 會員提交參考編號後會出現於下方列表，按「批核開通」即自動升為 30 日 Pro 並計入營收。
-          </p>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>會員</th>
-                <th>方式</th>
-                <th>金額</th>
-                <th>轉帳參考編號 / 備註</th>
-                <th>狀態</th>
-                <th>提交時間</th>
-                <th>審批操作</th>
-              </tr>
-            </thead>
-            <tbody id="paymentsTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-
       <!-- TAB 5: THREADS DAILY PROMOTION STUDIO -->
       <section id="tab-threads" style="display:none;">
         <div class="panel-card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -359,23 +332,7 @@
           </div>
 
           <div class="panel-card">
-            <h3 class="panel-title">🇭🇰 香港 FPS 轉數快 / PayMe 設定（0% 手續費）</h3>
-            <div class="form-group">
-              <label class="form-label">FPS 轉數快電話 / 電郵 / ID</label>
-              <input type="text" id="set_fps_id" class="input" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">PayMe 收款連結</label>
-              <input type="text" id="set_payme_link" class="input" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">付款說明文字</label>
-              <textarea id="set_fps_instructions" class="textarea" rows="3"></textarea>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <h3 class="panel-title">📧 每日 08:00 HKT 早報電郵設定（Resend API）</h3>
+            <h3 class="panel-title">📧 每日 08:00 HKT 早報電郵與 AI 設定</h3>
             <div class="form-group">
               <label class="form-label">Resend API Key (re_...)</label>
               <input type="text" id="set_resend_api_key" class="input" placeholder="re_..." />
@@ -602,15 +559,16 @@
             <div class="form-group">
               <label class="form-label">職業</label>
               <select id="emProf" class="select">
-                <option value="admin_hr">行政及人力資源</option>
-                <option value="accounting">會計及財務</option>
-                <option value="it_eng">資訊科技及工程</option>
-                <option value="sales_mkt">市場營銷及銷售</option>
-                <option value="banking_fin">銀行及金融</option>
-                <option value="design_media">設計及媒體</option>
-                <option value="ops_logistics">營運及物流</option>
+                <option value="accounting_fin">會計、銀行及金融</option>
+                <option value="admin_hr">行政、人力資源及客服</option>
+                <option value="mgmt_consult">管理層、顧問及創業</option>
+                <option value="it_eng">資訊科技、工程及科研</option>
+                <option value="mkt_sales">市場營銷、銷售及零售</option>
+                <option value="design_media">設計、廣告及媒體</option>
+                <option value="legal_gov">法律、政府及社區服務</option>
                 <option value="edu_train">教育及培訓</option>
-                <option value="healthcare_pro">醫療·法律及專業</option>
+                <option value="healthcare">醫療及保健</option>
+                <option value="ops_property">地產、建造、酒店及物流</option>
                 <option value="student">學生</option>
                 <option value="other">其他行業</option>
               </select>

@@ -23,15 +23,16 @@
       spotlight_label: "★ 今日編輯首選",
       spotlight_go: "立即睇 →",
       prof_all: "全部範疇",
-      prof_admin_hr: "行政及人力資源",
-      prof_accounting: "會計及財務",
-      prof_it_eng: "資訊科技及工程",
-      prof_sales_mkt: "市場營銷及銷售",
-      prof_banking_fin: "銀行及金融",
-      prof_design_media: "設計及媒體",
-      prof_ops_logistics: "營運及物流",
+      prof_accounting_fin: "會計·銀行及金融",
+      prof_admin_hr: "行政·HR及客服",
+      prof_mgmt_consult: "管理·顧問及創業",
+      prof_it_eng: "IT·工程及科研",
+      prof_mkt_sales: "營銷·銷售及零售",
+      prof_design_media: "設計·廣告及媒體",
+      prof_legal_gov: "法律及公共服務",
       prof_edu_train: "教育及培訓",
-      prof_healthcare_pro: "醫療·法律及專業",
+      prof_healthcare: "醫療及保健",
+      prof_ops_property: "地產·建造及物流",
       prof_student: "學生",
       prof_other: "其他行業",
       filter_bookmarks: "★ 我的收藏",
@@ -46,7 +47,7 @@
       lessons_heading: "精選 AI 實戰筆記",
       hot_heading: "🔥 熱門高互動 AI 精選（依留言·讚好·轉載熱度排序）",
       pricing_title: "簡單親民的 3 級會員方案",
-      pricing_sub: "支援 Stripe（信用卡 / Apple Pay 自動續費）及香港 FPS 轉數快 / PayMe（0% 手續費）。",
+      pricing_sub: "由 Stripe 安全加密收款，支援信用卡、Apple Pay 及 Google Pay，隨時可自助取消。",
       tier_guest_name: "訪客 Guest",
       per_forever: "/ 免註冊",
       per_month: "/ 月",
@@ -66,7 +67,7 @@
       tier_pro_f1: "無限暢讀全部教學、「🔥 熱門」專區與所有歷史檔案",
       tier_pro_f2: "每日 08:00 HKT 早報電郵與瀏覽器推送提醒",
       tier_pro_f3: "解鎖全行業 JobsDB 職場與學生 Prompt 範本",
-      tier_pro_f4: "支援 Stripe 自動月扣或香港 FPS / PayMe 單月付款",
+      tier_pro_f4: "Stripe 自動每月續費（支援信用卡 / Apple Pay），隨時可取消",
       tier_pro_cta: "立即訂閱（US$1/月）",
       footer_desc: "每日 08:00 HKT 整理全球實戰 AI 教學",
       mob_home: "精選",
@@ -120,15 +121,16 @@
       spotlight_label: "★ EDITOR'S TOP PICK",
       spotlight_go: "Read Now →",
       prof_all: "All Sectors",
-      prof_admin_hr: "Admin & HR",
-      prof_accounting: "Accounting & Finance",
-      prof_it_eng: "IT & Engineering",
-      prof_sales_mkt: "Sales & Marketing",
-      prof_banking_fin: "Banking & Finance",
-      prof_design_media: "Design & Media",
-      prof_ops_logistics: "Ops & Supply Chain",
+      prof_accounting_fin: "Accounting & Finance",
+      prof_admin_hr: "Admin, HR & Support",
+      prof_mgmt_consult: "Management & Consulting",
+      prof_it_eng: "IT, Engineering & Science",
+      prof_mkt_sales: "Marketing, Sales & Retail",
+      prof_design_media: "Design, Ads & Media",
+      prof_legal_gov: "Legal & Public Sector",
       prof_edu_train: "Education & Training",
-      prof_healthcare_pro: "Healthcare & Legal",
+      prof_healthcare: "Healthcare & Medical",
+      prof_ops_property: "Property, Build & Ops",
       prof_student: "Student",
       prof_other: "Other Industries",
       filter_bookmarks: "★ Saved",
@@ -143,7 +145,7 @@
       lessons_heading: "Featured AI Notes",
       hot_heading: "🔥 Trending Hot AI Notes (Ranked by Likes, Comments & Shares)",
       pricing_title: "Ultra-Affordable 3-Tier Membership",
-      pricing_sub: "Pay with Stripe (Card / Apple Pay auto-renew) or HK FPS / PayMe (0% fee).",
+      pricing_sub: "Secure Stripe billing via Credit Card, Apple Pay & Google Pay — cancel anytime.",
       tier_guest_name: "Guest",
       per_forever: "/ No Signup",
       per_month: "/ month",
@@ -163,7 +165,7 @@
       tier_pro_f1: "Unlimited access to all notes, 🔥 Hot picks & full archive",
       tier_pro_f2: "Daily 08:00 HKT morning email digest & browser push",
       tier_pro_f3: "Every JobsDB workplace & student prompt template included",
-      tier_pro_f4: "Stripe auto-billing or HK FPS / PayMe monthly",
+      tier_pro_f4: "Auto-renews via Stripe (Card / Apple Pay), cancel anytime",
       tier_pro_cta: "Subscribe (US$1/mo)",
       footer_desc: "Daily 08:00 HKT bilingual AI tips & practical workflows",
       mob_home: "Home",
@@ -265,10 +267,15 @@
 
   const LEGACY_PROF_MAP = {
     admin_clerk: "admin_hr",
-    business_hr: "admin_hr",
+    business_hr: "mgmt_consult",
     engineer: "it_eng",
-    marketing: "sales_mkt",
+    marketing: "mkt_sales",
+    sales_mkt: "mkt_sales",
     design: "design_media",
+    accounting: "accounting_fin",
+    banking_fin: "accounting_fin",
+    ops_logistics: "ops_property",
+    healthcare_pro: "healthcare",
   };
   function profLabel(slug) {
     const mapped = LEGACY_PROF_MAP[slug] || slug;
@@ -665,7 +672,7 @@
           <div class="panel-card" style="padding:16px; border-color:var(--note-green);">
             <strong>${isZh ? "選項 2：訂閱會員 Pro（US$1 / 月）" : "Option 2: Pro Member (US$1 / mo)"}</strong>
             <p style="margin:6px 0 12px; font-size:13.5px; color:var(--text-secondary);">
-              ${isZh ? "註冊後可選擇 Stripe 自動月扣或香港 FPS / PayMe 單月付款，無限暢讀全部檔案庫！" : "Pay via Stripe auto-billing or HK FPS / PayMe for unlimited access!"}
+              ${isZh ? "註冊後由 Stripe 安全結帳（支援信用卡 / Apple Pay），無限暢讀全部檔案庫！" : "Pay securely via Stripe (Card / Apple Pay) for unlimited archive access!"}
             </p>
             <button type="button" class="btn btn-pro" style="width:100%;" id="modalGoRegisterProBtn">
               ${isZh ? "先註冊並升級 US$1/月" : "Register & Go Pro (US$1/mo)"}
@@ -683,16 +690,8 @@
         openAuthModal("register");
       };
     } else {
-      const pendingHtml = state.pendingPayment
-        ? `<div class="tips-box" style="margin-bottom:14px;">
-             <strong>⏳ ${isZh ? "你有一筆 FPS/PayMe 付款等待管理員審批" : "Pending FPS/PayMe approval"}:</strong>
-             <div style="font-size:12.5px; margin-top:4px;">${escapeHtml(state.pendingPayment.method.toUpperCase())} · Ref: ${escapeHtml(state.pendingPayment.reference_note)}</div>
-           </div>`
-        : "";
-
       $("upgradeModalBody").innerHTML = `
         ${reason ? `<div class="tips-box" style="margin-bottom:14px;"><strong>${escapeHtml(reason)}</strong></div>` : ""}
-        ${pendingHtml}
         <div style="background:var(--primary-soft); border:1px solid #99f6e4; border-radius:14px; padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
           <div>
             <strong>AI learner Pro</strong>
@@ -704,25 +703,20 @@
           </div>
         </div>
 
-        <div class="tabs-bar">
-          <button type="button" class="tab-btn active" id="payTabStripe">💳 Stripe (${isZh ? "信用卡 / Apple Pay" : "Card / Apple Pay"})</button>
-          <button type="button" class="tab-btn" id="payTabFps">🇭🇰 FPS / PayMe (${isZh ? "0% 手續費" : "0% Fee"})</button>
-        </div>
-
         <form id="stripePayForm">
           <p style="font-size:13px; color:var(--text-secondary); margin:0 0 12px;">
             ${
               cfg.stripe_configured
                 ? isZh
-                  ? "點擊後將安全跳轉至 Stripe 官方結帳頁，每月自動扣款 US$1，隨時可自助取消。"
-                  : "Redirects securely to Stripe Checkout (auto-renews US$1 monthly, cancel anytime)."
+                  ? "點擊後將安全跳轉至 Stripe 官方結帳頁，每月自動扣款 US$1（支援信用卡 / Apple Pay / Google Pay），隨時可於個人頁面自助取消。"
+                  : "Redirects securely to Stripe Checkout (auto-renews US$1/mo via Card, Apple Pay or Google Pay; cancel anytime)."
                 : isZh
                   ? "目前為 Stripe 測試體驗模式（管理員於後台填入 Stripe Secret Key 即自動切換真實扣款）。點擊下方即時開通測試！"
                   : "Stripe instant test mode active (add live Stripe Secret Key in admin to charge real cards)."
             }
           </p>
           <div class="form-group">
-            <label class="form-label">${isZh ? "付款方式" : "Payment Method"}</label>
+            <label class="form-label">${isZh ? "付款方式（Stripe 安全加密）" : "Payment Method (Stripe)"}</label>
             <select id="payMethod" class="select">
               <option value="stripe_card">Stripe — Visa / Mastercard</option>
               <option value="stripe_apple_pay">Stripe — Apple Pay / Google Pay</option>
@@ -732,42 +726,7 @@
             ${isZh ? "以 Stripe 訂閱 US$1/月（即時解鎖）" : "Subscribe via Stripe (US$1/mo)"}
           </button>
         </form>
-
-        <form id="fpsPayForm" style="display:none;">
-          <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:13px; margin-bottom:14px;">
-            <div><strong>FPS 轉數快帳號：</strong><code>${escapeHtml(cfg.fps_id)}</code></div>
-            <div style="margin-top:4px;"><strong>PayMe 連結：</strong><a href="${escapeHtml(cfg.payme_link)}" target="_blank" rel="noopener">${escapeHtml(cfg.payme_link)}</a></div>
-            <div style="margin-top:6px; color:var(--text-secondary); font-size:12.5px;">${escapeHtml(cfg.fps_instructions)}</div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">${isZh ? "選擇本地轉帳方式" : "Local Method"}</label>
-            <select id="fpsMethod" class="select">
-              <option value="fps">FPS 轉數快（US$1 / 30日）</option>
-              <option value="payme">PayMe（US$1 / 30日）</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">${isZh ? "轉帳參考編號 / 付款人名稱與時間 *" : "Transfer Reference / Time *"}</label>
-            <input type="text" id="fpsRef" class="input" required placeholder="例如：FPS-883920 / 陳小明 01:20" />
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">
-            ${isZh ? "提交 US$1 轉帳紀錄（後台審批開通）" : "Submit US$1 Transfer Proof"}
-          </button>
-        </form>
       `;
-
-      $("payTabStripe").onclick = () => {
-        $("payTabStripe").classList.add("active");
-        $("payTabFps").classList.remove("active");
-        $("stripePayForm").style.display = "block";
-        $("fpsPayForm").style.display = "none";
-      };
-      $("payTabFps").onclick = () => {
-        $("payTabFps").classList.add("active");
-        $("payTabStripe").classList.remove("active");
-        $("fpsPayForm").style.display = "block";
-        $("stripePayForm").style.display = "none";
-      };
 
       $("stripePayForm").onsubmit = async (e) => {
         e.preventDefault();
@@ -789,24 +748,6 @@
         showToast(isZh ? "🎉 訂閱成功！已解鎖全站無限 AI 筆記！" : "🎉 Welcome to Pro! All notes unlocked!");
         await loadLessons();
         renderHeaderAuth();
-      };
-
-      $("fpsPayForm").onsubmit = async (e) => {
-        e.preventDefault();
-        const r = await api("/api/payments/manual", {
-          method: "POST",
-          body: JSON.stringify({
-            method: $("fpsMethod").value,
-            reference_note: $("fpsRef").value.trim(),
-          }),
-        });
-        if (!r.ok) {
-          showToast(r.data.error || "Submission failed");
-          return;
-        }
-        closeModal("upgradeModal");
-        showToast(isZh ? r.data.message_zh : r.data.message_en);
-        await loadMe();
       };
     }
 

@@ -1021,25 +1021,27 @@ def seed_initial_data():
     now = now_hkt()
     now_iso = now_hkt_iso()
 
-    # Map legacy profession slugs cleanly into JobsDB HK major categories
+    # Map legacy profession slugs cleanly into JobsDB HK umbrella categories
     JOBSDB_PROF_MAP = {
         "admin_clerk": "admin_hr",
-        "business_hr": "admin_hr",
+        "business_hr": "mgmt_consult",
         "engineer": "it_eng",
-        "marketing": "sales_mkt",
+        "marketing": "mkt_sales",
         "design": "design_media",
-        "accounting": "accounting",
+        "accounting": "accounting_fin",
         "student": "student",
     }
     EXTRA_JOBSDB_TAGS = {
-        "chatgpt-excel-master-formula-accounting": ["accounting", "banking_fin", "ops_logistics"],
-        "claude-long-contract-financial-pdf-review": ["accounting", "banking_fin", "healthcare_pro"],
-        "chatgpt-vba-power-query-automation-non-coders": ["accounting", "ops_logistics", "it_eng"],
-        "gemini-deep-research-competitor-market-analysis": ["sales_mkt", "banking_fin", "student"],
-        "chatgpt-data-analysis-charts-business-reporting": ["accounting", "banking_fin", "sales_mkt"],
-        "gemini-notebooklm-study-policy-audio-briefing": ["admin_hr", "healthcare_pro", "edu_train"],
-        "claude-student-paper-research-study-notes": ["student", "edu_train"],
+        "chatgpt-excel-master-formula-accounting": ["accounting_fin", "ops_property"],
+        "claude-long-contract-financial-pdf-review": ["accounting_fin", "legal_gov", "mgmt_consult"],
+        "chatgpt-vba-power-query-automation-non-coders": ["accounting_fin", "ops_property", "it_eng"],
+        "gemini-deep-research-competitor-market-analysis": ["mkt_sales", "mgmt_consult", "accounting_fin"],
+        "chatgpt-data-analysis-charts-business-reporting": ["accounting_fin", "mkt_sales", "mgmt_consult"],
+        "gemini-notebooklm-study-policy-audio-briefing": ["admin_hr", "legal_gov", "healthcare", "edu_train"],
+        "claude-student-paper-research-study-notes": ["student", "edu_train", "healthcare"],
         "gemini-student-exam-prep-flashcards-quiz": ["student", "edu_train"],
+        "claude-hr-interview-jd-performance-review-toolkit": ["admin_hr", "mgmt_consult"],
+        "chatgpt-polite-ar-collection-client-emails": ["accounting_fin", "admin_hr", "ops_property"],
     }
 
     for item in INITIAL_LESSONS:

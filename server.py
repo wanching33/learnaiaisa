@@ -647,15 +647,16 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             return
 
         allowed_profs = {
+            "accounting_fin",
             "admin_hr",
-            "accounting",
+            "mgmt_consult",
             "it_eng",
-            "sales_mkt",
-            "banking_fin",
+            "mkt_sales",
             "design_media",
-            "ops_logistics",
+            "legal_gov",
             "edu_train",
-            "healthcare_pro",
+            "healthcare",
+            "ops_property",
             "student",
             "other",
         }
@@ -1853,7 +1854,7 @@ def main():
     print("========================================================", flush=True)
     print(f" AI learner (learnaiasia.com) running on http://{HOST}:{PORT}", flush=True)
     print(f" Admin Portal (learnaiasiaadmin): http://{HOST}:{PORT}/learnaiasiaadmin", flush=True)
-    print(" Pricing: US$1/mo | Stripe + HK FPS/PayMe", flush=True)
+    print(" Pricing: US$1/mo | Stripe Subscriptions", flush=True)
     print(" Daily Auto-Update & Threads Promo: 08:00 HKT (UTC+8)", flush=True)
     print("========================================================", flush=True)
     try:

@@ -129,15 +129,16 @@
     <div class="container subfilter-inner">
       <div class="pill-rail" id="profFilterGroup">
         <button type="button" class="pill-btn active" data-prof="all" data-i18n="prof_all">全部範疇</button>
-        <button type="button" class="pill-btn" data-prof="admin_hr" data-i18n="prof_admin_hr">行政及人力資源</button>
-        <button type="button" class="pill-btn" data-prof="accounting" data-i18n="prof_accounting">會計及財務</button>
-        <button type="button" class="pill-btn" data-prof="it_eng" data-i18n="prof_it_eng">資訊科技及工程</button>
-        <button type="button" class="pill-btn" data-prof="sales_mkt" data-i18n="prof_sales_mkt">市場營銷及銷售</button>
-        <button type="button" class="pill-btn" data-prof="banking_fin" data-i18n="prof_banking_fin">銀行及金融</button>
-        <button type="button" class="pill-btn" data-prof="design_media" data-i18n="prof_design_media">設計及媒體</button>
-        <button type="button" class="pill-btn" data-prof="ops_logistics" data-i18n="prof_ops_logistics">營運及物流</button>
+        <button type="button" class="pill-btn" data-prof="accounting_fin" data-i18n="prof_accounting_fin">會計·銀行及金融</button>
+        <button type="button" class="pill-btn" data-prof="admin_hr" data-i18n="prof_admin_hr">行政·HR及客服</button>
+        <button type="button" class="pill-btn" data-prof="mgmt_consult" data-i18n="prof_mgmt_consult">管理·顧問及創業</button>
+        <button type="button" class="pill-btn" data-prof="it_eng" data-i18n="prof_it_eng">IT·工程及科研</button>
+        <button type="button" class="pill-btn" data-prof="mkt_sales" data-i18n="prof_mkt_sales">營銷·銷售及零售</button>
+        <button type="button" class="pill-btn" data-prof="design_media" data-i18n="prof_design_media">設計·廣告及媒體</button>
+        <button type="button" class="pill-btn" data-prof="legal_gov" data-i18n="prof_legal_gov">法律及公共服務</button>
         <button type="button" class="pill-btn" data-prof="edu_train" data-i18n="prof_edu_train">教育及培訓</button>
-        <button type="button" class="pill-btn" data-prof="healthcare_pro" data-i18n="prof_healthcare_pro">醫療·法律及專業</button>
+        <button type="button" class="pill-btn" data-prof="healthcare" data-i18n="prof_healthcare">醫療及保健</button>
+        <button type="button" class="pill-btn" data-prof="ops_property" data-i18n="prof_ops_property">地產·建造及物流</button>
         <button type="button" class="pill-btn" data-prof="student" data-i18n="prof_student">學生</button>
       </div>
 
@@ -178,7 +179,7 @@
     <div class="container">
       <div class="pricing-header">
         <h2 data-i18n="pricing_title">簡單親民的 3 級會員方案</h2>
-        <p data-i18n="pricing_sub">支援 Stripe（信用卡 / Apple Pay 自動續費）及香港 FPS 轉數快 / PayMe（0% 手續費）。</p>
+        <p data-i18n="pricing_sub">由 Stripe 安全加密收款，支援信用卡、Apple Pay 及 Google Pay，隨時可自助取消。</p>
       </div>
 
       <div class="pricing-grid">
@@ -213,7 +214,7 @@
             <li data-i18n="tier_pro_f1">無限暢讀全部教學、「🔥 熱門」專區與所有歷史檔案</li>
             <li data-i18n="tier_pro_f2">每日 08:00 HKT 早報電郵與瀏覽器推送提醒</li>
             <li data-i18n="tier_pro_f3">解鎖全行業 JobsDB 職場與學生 Prompt 範本</li>
-            <li data-i18n="tier_pro_f4">支援 Stripe 自動月扣或香港 FPS / PayMe 單月付款</li>
+            <li data-i18n="tier_pro_f4">Stripe 自動每月續費（支援信用卡 / Apple Pay），隨時可取消</li>
           </ul>
           <button type="button" class="btn btn-pro" id="planProBtn" style="margin-top:auto;" data-i18n="tier_pro_cta">立即訂閱（US$1/月）</button>
         </div>
@@ -223,12 +224,8 @@
 
   <!-- Footer -->
   <footer class="site-footer">
-    <div class="container footer-inner">
+    <div class="container footer-inner" style="justify-content:center; text-align:center;">
       <div>© 2026 <strong>AI learner</strong> (learnaiasia.com) · <span data-i18n="footer_desc">每日 08:00 HKT 整理全球實戰 AI 教學</span></div>
-      <div style="display:flex; gap:16px; align-items:center;">
-        <a href="/static/ai-learner-logo.png" download="ai-learner-logo.png" style="color:var(--text-muted); font-weight:600;">Logo PNG</a>
-        <a href="/learnaiasiaadmin" style="color:var(--text-muted); font-weight:600;">learnaiasiaadmin</a>
-      </div>
     </div>
   </footer>
 
@@ -319,15 +316,16 @@
           <div class="form-group">
             <label class="form-label" data-i18n="label_profession">職業範疇（參考 JobsDB 分類）</label>
             <select id="regProfession" class="select">
-              <option value="admin_hr">行政及人力資源 (Admin & HR)</option>
-              <option value="accounting">會計及財務 (Accounting & Finance)</option>
-              <option value="it_eng">資訊科技及工程 (IT & Engineering)</option>
-              <option value="sales_mkt">市場營銷及銷售 (Sales & Marketing)</option>
-              <option value="banking_fin">銀行及金融 (Banking & Financial Services)</option>
-              <option value="design_media">設計及媒體 (Design, Media & Creative)</option>
-              <option value="ops_logistics">營運、物流及採購 (Operations & Supply Chain)</option>
+              <option value="accounting_fin">會計、銀行及金融 (Accounting, Banking & Finance)</option>
+              <option value="admin_hr">行政、人力資源及客服 (Admin, HR & Customer Service)</option>
+              <option value="mgmt_consult">管理層、顧問及創業 (Management, Consulting & Self-Employed)</option>
+              <option value="it_eng">資訊科技、工程及科研 (IT, Engineering & Science)</option>
+              <option value="mkt_sales">市場營銷、銷售及零售 (Marketing, Sales & Retail)</option>
+              <option value="design_media">設計、廣告及媒體 (Design, Advertising & Media)</option>
+              <option value="legal_gov">法律、政府及社區服務 (Legal, Government & Community)</option>
               <option value="edu_train">教育及培訓 (Education & Training)</option>
-              <option value="healthcare_pro">醫療、法律及專業服務 (Healthcare, Legal & Pro)</option>
+              <option value="healthcare">醫療及保健 (Healthcare & Medical)</option>
+              <option value="ops_property">地產、建造、酒店及物流 (Property, Construction & Logistics)</option>
               <option value="student">學生 (Student)</option>
               <option value="other">其他行業 (Other Industries)</option>
             </select>
