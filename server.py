@@ -1,0 +1,1850 @@
+#!/usr/bin/env python3
+"""
+learnai.com & learnaiadmin Full-Stack Web Server
+- Public website (learnai.com, Japan note.com-inspired editorial UI) at `/`
+- Super Admin portal (learnaiadmin) at `/learnaiadmin` (and `learnaiadmin.*` subdomain)
+- 3-tier membership quotas: Guest (1 regular/day), Free Member (3/day + 🔥 Hot + 08:00 HKT reminders),
+  Pro Member HK$8/mo (US$1/mo) Unlimited
+- Dual payment architecture: Stripe Checkout + Webhook AND Hong Kong FPS / PayMe manual approval
+- Daily 08:00 HKT auto-updater + 3-in-1 member reminder + Daily Threads promotion studio & Meta Threads API
+"""
+
+import base64
+import csv
+import hashlib
+import hmac
+import io
+import json
+import mimetypes
+import os
+import re
+import secrets
+import threading
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta
+from http import cookies
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from daily_updater import (
+    approve_draft_lesson,
+    enqueue_draft_lesson,
+    generate_daily_threads_draft,
+    publish_threads_post_via_api,
+    rewrite_raw_post_to_draft,
+    run_daily_update,
+    upsert_or_merge_lesson,
+)
+from db import (
+    HOT_SCORE_THRESHOLD,
+    SUBSCRIPTION_PRICE_HKD,
+    SUBSCRIPTION_PRICE_USD,
+    calculate_age,
+    compute_hot_score,
+    get_analytics_summary,
+    get_conn,
+    get_quota_status,
+    get_settings,
+    hash_password,
+    init_db,
+    now_hkt,
+    now_hkt_iso,
+    record_lesson_read,
+    serialize_lesson,
+    today_hkt_str,
+    update_settings,
+    verify_password,
+)
+from seed_content import seed_initial_data
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
+PORT = int(os.environ.get("PORT", "8000"))
+HOST = os.environ.get("HOST", "127.0.0.1")
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+YT_ID_RE = re.compile(r"(?:youtu\.be/|youtube\.com/(?:watch\?v=|embed/|shorts/))([A-Za-z0-9_-]{11})")
+
+
+def extract_youtube_id(raw: str) -> str:
+    raw = (raw or "").strip()
+    if not raw:
+        return ""
+    if re.fullmatch(r"[A-Za-z0-9_-]{11}", raw):
+        return raw
+    m = YT_ID_RE.search(raw)
+    return m.group(1) if m else ""
+
+
+def next_8am_hkt_info() -> dict:
+    now = now_hkt()
+    target = now.replace(hour=8, minute=0, second=0, microsecond=0)
+    if now >= target:
+        target += timedelta(days=1)
+    seconds_left = int((target - now).total_seconds())
+    return {
+        "hkt_now": now.strftime("%Y-%m-%d %H:%M:%S HKT"),
+        "hkt_hour": now.hour,
+        "hkt_minute": now.minute,
+        "next_update_hkt": target.strftime("%Y-%m-%d 08:00 HKT"),
+        "seconds_until_next": seconds_left,
+    }
+
+
+def start_daily_hkt_scheduler():
+    def _loop():
+        while True:
+            try:
+                now = now_hkt()
+                if now.hour == 8 and now.minute < 5:
+                    today = today_hkt_str()
+                    conn = get_conn()
+                    already = conn.execute(
+                        "SELECT id FROM sync_logs WHERE run_date_hkt = ? AND triggered_by = 'scheduler_0800_hkt' LIMIT 1",
+                        (today,),
+                    ).fetchone()
+                    conn.close()
+                    if not already:
+                        run_daily_update(triggered_by="scheduler_0800_hkt")
+            except Exception as exc:
+                print(f"[scheduler] warning: {exc}", flush=True)
+            time.sleep(60)
+
+    t = threading.Thread(target=_loop, name="hkt-0800-scheduler", daemon=True)
+    t.start()
+
+
+def create_stripe_checkout_session(secret_key: str, price_id: str, user_email: str, user_id: int, site_url: str) -> dict:
+    auth_header = "Basic " + base64.b64encode(f"{secret_key}:".encode("utf-8")).decode("ascii")
+    form = urllib.parse.urlencode(
+        {
+            "mode": "subscription",
+            "line_items[0][price]": price_id,
+            "line_items[0][quantity]": "1",
+            "customer_email": user_email,
+            "client_reference_id": str(user_id),
+            "success_url": f"{site_url.rstrip('/')}/?stripe=success",
+            "cancel_url": f"{site_url.rstrip('/')}/?stripe=cancel",
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.stripe.com/v1/checkout/sessions",
+        data=form,
+        headers={
+            "Authorization": auth_header,
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def create_stripe_portal_session(secret_key: str, customer_id: str, return_url: str) -> dict:
+    auth_header = "Basic " + base64.b64encode(f"{secret_key}:".encode("utf-8")).decode("ascii")
+    form = urllib.parse.urlencode(
+        {
+            "customer": customer_id,
+            "return_url": return_url,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.stripe.com/v1/billing_portal/sessions",
+        data=form,
+        headers={
+            "Authorization": auth_header,
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+class LearnAIHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):
+        print(f"[{now_hkt().strftime('%H:%M:%S HKT')}] {self.address_string()} - {fmt % args}", flush=True)
+
+    def _drain_body(self) -> bytes:
+        if getattr(self, "_body_drained", False):
+            return self._raw_body
+        self._body_drained = True
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        if length > 0:
+            self._raw_body = self.rfile.read(min(length, 2_000_000))
+        else:
+            self._raw_body = b""
+        return self._raw_body
+
+    def _read_json(self) -> dict:
+        body = self._drain_body()
+        if not body:
+            return {}
+        try:
+            return json.loads(body.decode("utf-8"))
+        except Exception:
+            return {}
+
+    def _parse_cookies(self) -> dict:
+        c = cookies.SimpleCookie()
+        raw = self.headers.get("Cookie", "")
+        if raw:
+            try:
+                c.load(raw)
+            except Exception:
+                pass
+        return {k: v.value for k, v in c.items()}
+
+    def _send_bytes(self, status: int, data: bytes, content_type: str, extra_headers=None):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if extra_headers:
+            for k, v in extra_headers:
+                self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _send_json(self, status: int, payload: dict, extra_headers=None):
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self._send_bytes(status, data, "application/json; charset=utf-8", extra_headers)
+
+    def _send_file(self, path: str, content_type: str = None, extra_headers=None):
+        if not os.path.isfile(path):
+            self._send_json(404, {"error": "Not found"})
+            return
+        with open(path, "rb") as f:
+            data = f.read()
+        if not content_type:
+            content_type, _ = mimetypes.guess_type(path)
+            content_type = content_type or "application/octet-stream"
+        if content_type.startswith("text/") or content_type in ("application/javascript", "image/svg+xml"):
+            content_type = f"{content_type}; charset=utf-8"
+        self._send_bytes(200, data, content_type, extra_headers)
+
+    def _is_admin_host(self) -> bool:
+        host = (self.headers.get("Host") or "").lower().split(":")[0]
+        return host.startswith("learnaiasiaadmin.") or host == "learnaiasiaadmin" or host.startswith("learnaiadmin.") or host == "learnaiadmin"
+
+    def _get_session_user(self, conn, admin_only: bool = False):
+        cks = self._parse_cookies()
+        cookie_name = "learnai_admin_session" if admin_only else "learnai_session"
+        token = cks.get(cookie_name)
+        if not token:
+            return None
+        row = conn.execute(
+            """
+            SELECT u.*, s.is_admin_session, s.expires_at
+            FROM sessions s
+            JOIN users u ON u.id = s.user_id
+            WHERE s.token = ?
+            """,
+            (token,),
+        ).fetchone()
+        if not row:
+            return None
+        if admin_only and (row["role"] != "admin" or row["is_admin_session"] != 1):
+            return None
+        try:
+            exp = datetime.fromisoformat(row["expires_at"])
+            if now_hkt() > exp:
+                conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+                conn.commit()
+                return None
+        except Exception:
+            pass
+        return row
+
+    def _is_https(self) -> bool:
+        return (self.headers.get("X-Forwarded-Proto") or "").lower() == "https"
+
+    def _cookie_flags(self, max_age: int) -> str:
+        secure = "; Secure" if self._is_https() else ""
+        return f"Path=/; Max-Age={max_age}; HttpOnly; SameSite=Lax{secure}"
+
+    def _ensure_guest_token(self, conn) -> tuple[str, list]:
+        cks = self._parse_cookies()
+        token = cks.get("learnai_guest")
+        extra_headers = []
+        if not token or len(token) < 12:
+            token = secrets.token_hex(16)
+            extra_headers.append(("Set-Cookie", f"learnai_guest={token}; {self._cookie_flags(2592000)}"))
+        conn.execute(
+            "INSERT OR IGNORE INTO guest_visits (guest_token, visit_date_hkt, first_seen_at) VALUES (?, ?, ?)",
+            (token, today_hkt_str(), now_hkt_iso()),
+        )
+        conn.commit()
+        return token, extra_headers
+
+    def _create_session(self, conn, user_id: int, is_admin: bool = False) -> tuple[str, str]:
+        token = secrets.token_urlsafe(32)
+        expires = (now_hkt() + timedelta(days=14)).strftime("%Y-%m-%d %H:%M:%S+08:00")
+        conn.execute(
+            "INSERT INTO sessions (token, user_id, is_admin_session, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+            (token, user_id, 1 if is_admin else 0, now_hkt_iso(), expires),
+        )
+        conn.execute("UPDATE users SET last_login_at = ? WHERE id = ?", (now_hkt_iso(), user_id))
+        conn.commit()
+        cookie_name = "learnai_admin_session" if is_admin else "learnai_session"
+        cookie_header = f"{cookie_name}={token}; {self._cookie_flags(1209600)}"
+        return token, cookie_header
+
+    def _public_user_dict(self, row) -> dict:
+        return {
+            "id": row["id"],
+            "email": row["email"],
+            "display_name": row["display_name"],
+            "date_of_birth": row["date_of_birth"],
+            "age": calculate_age(row["date_of_birth"]),
+            "tier": row["tier"],
+            "profession": row["profession"],
+            "preferred_lang": row["preferred_lang"],
+            "daily_reminder": bool(row["daily_reminder"]),
+            "web_push_enabled": bool(row["web_push_enabled"]),
+            "subscription_expires_at": row["subscription_expires_at"],
+            "created_at": row["created_at"],
+            "subscribed_at": row["subscribed_at"],
+        }
+
+    # ---- Routing ----
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
+        query = parse_qs(parsed.query)
+
+        if path.startswith("/static/"):
+            rel = os.path.normpath(path[len("/static/"):]).lstrip("/")
+            if ".." in rel:
+                self._send_json(403, {"error": "Forbidden"})
+                return
+            self._send_file(os.path.join(STATIC_DIR, rel))
+            return
+
+        if path == "/healthz":
+            self._send_json(200, {"status": "ok", "site": "learnaiasia.com", "hkt": now_hkt_iso()})
+            return
+
+        if path == "/favicon.ico":
+            self._send_file(os.path.join(STATIC_DIR, "favicon.svg"), "image/svg+xml")
+            return
+
+        if path in ("/learnaiasiaadmin", "/learnaiasiaadmin/", "/learnaiadmin", "/learnaiadmin/", "/admin", "/admin/") or (path == "/" and self._is_admin_host()):
+            self._send_file(os.path.join(TEMPLATES_DIR, "admin.html"), "text/html; charset=utf-8")
+            return
+
+        if path in ("/", "/index.html"):
+            self._send_file(os.path.join(TEMPLATES_DIR, "index.html"), "text/html; charset=utf-8")
+            return
+
+        # Public APIs
+        if path == "/api/me":
+            self._handle_me()
+            return
+        if path == "/api/lessons":
+            self._handle_list_lessons(query)
+            return
+        if path == "/api/payment-config":
+            self._handle_payment_config()
+            return
+
+        # Admin APIs
+        if path == "/api/admin/me":
+            self._handle_admin_me()
+            return
+        if path == "/api/admin/analytics":
+            self._handle_admin_analytics()
+            return
+        if path == "/api/admin/members":
+            self._handle_admin_members(query)
+            return
+        if path == "/api/admin/members/export.csv":
+            self._handle_admin_export_csv()
+            return
+        if path == "/api/admin/lessons":
+            self._handle_admin_lessons()
+            return
+        if path == "/api/admin/payments":
+            self._handle_admin_payments()
+            return
+        if path == "/api/admin/threads":
+            self._handle_admin_threads()
+            return
+        if path == "/api/admin/settings":
+            self._handle_admin_get_settings()
+            return
+        if path == "/api/admin/drafts":
+            self._handle_admin_drafts()
+            return
+        if path == "/api/admin/sources":
+            self._handle_admin_sources()
+            return
+
+        self._send_json(404, {"error": "Endpoint not found"})
+
+    def do_POST(self):
+        self._body_drained = False
+        self._drain_body()
+        parsed = urlparse(self.path)
+        path = parsed.path
+
+        if path == "/api/auth/register":
+            self._handle_register()
+            return
+        if path == "/api/auth/login":
+            self._handle_login()
+            return
+        if path == "/api/auth/logout":
+            self._handle_logout(admin_only=False)
+            return
+        if path == "/api/profile/preferences":
+            self._handle_preferences()
+            return
+        if path == "/api/reminders/read":
+            self._handle_reminders_read()
+            return
+        if path == "/api/reminders/test-8am":
+            self._handle_test_8am_reminder()
+            return
+        if path in ("/api/subscribe", "/api/stripe/create-checkout"):
+            self._handle_subscribe()
+            return
+        if path == "/api/stripe/portal":
+            self._handle_stripe_portal()
+            return
+        if path == "/api/stripe/webhook":
+            self._handle_stripe_webhook()
+            return
+        if path == "/api/payments/manual":
+            self._handle_manual_payment()
+            return
+
+        m_unlock = re.fullmatch(r"/api/lessons/(\d+)/unlock", path)
+        if m_unlock:
+            self._handle_unlock_lesson(int(m_unlock.group(1)))
+            return
+
+        m_bm = re.fullmatch(r"/api/lessons/(\d+)/bookmark", path)
+        if m_bm:
+            self._handle_bookmark_lesson(int(m_bm.group(1)))
+            return
+
+        # Admin POST APIs
+        if path == "/api/admin/login":
+            self._handle_admin_login()
+            return
+        if path == "/api/admin/logout":
+            self._handle_logout(admin_only=True)
+            return
+        if path == "/api/admin/lessons":
+            self._handle_admin_create_lesson()
+            return
+        if path == "/api/admin/sync-now":
+            self._handle_admin_sync_now()
+            return
+        if path == "/api/admin/threads/generate":
+            self._handle_admin_generate_threads()
+            return
+        if path == "/api/admin/drafts/paste":
+            self._handle_admin_paste_draft()
+            return
+        if path == "/api/admin/sources":
+            self._handle_admin_add_source()
+            return
+
+        m_draft = re.fullmatch(r"/api/admin/drafts/(\d+)/review", path)
+        if m_draft:
+            self._handle_admin_review_draft(int(m_draft.group(1)))
+            return
+
+        m_src = re.fullmatch(r"/api/admin/sources/(\d+)/toggle", path)
+        if m_src:
+            self._handle_admin_toggle_source(int(m_src.group(1)))
+            return
+
+        m_tier = re.fullmatch(r"/api/admin/members/(\d+)/tier", path)
+        if m_tier:
+            self._handle_admin_update_tier(int(m_tier.group(1)))
+            return
+
+        m_pay = re.fullmatch(r"/api/admin/payments/(\d+)/review", path)
+        if m_pay:
+            self._handle_admin_review_payment(int(m_pay.group(1)))
+            return
+
+        m_th_pub = re.fullmatch(r"/api/admin/threads/(\d+)/publish", path)
+        if m_th_pub:
+            self._handle_admin_publish_threads(int(m_th_pub.group(1)))
+            return
+
+        self._send_json(404, {"error": "Endpoint not found"})
+
+    def do_PUT(self):
+        self._body_drained = False
+        self._drain_body()
+        parsed = urlparse(self.path)
+        path = parsed.path
+
+        if path == "/api/admin/settings":
+            self._handle_admin_put_settings()
+            return
+
+        m_lesson = re.fullmatch(r"/api/admin/lessons/(\d+)", path)
+        if m_lesson:
+            self._handle_admin_update_lesson(int(m_lesson.group(1)))
+            return
+
+        m_member = re.fullmatch(r"/api/admin/members/(\d+)", path)
+        if m_member:
+            self._handle_admin_edit_member(int(m_member.group(1)))
+            return
+
+        m_th = re.fullmatch(r"/api/admin/threads/(\d+)", path)
+        if m_th:
+            self._handle_admin_edit_threads(int(m_th.group(1)))
+            return
+
+        self._send_json(404, {"error": "Endpoint not found"})
+
+    def do_DELETE(self):
+        self._body_drained = False
+        self._drain_body()
+        parsed = urlparse(self.path)
+        path = parsed.path
+
+        m_lesson = re.fullmatch(r"/api/admin/lessons/(\d+)", path)
+        if m_lesson:
+            self._handle_admin_delete_lesson(int(m_lesson.group(1)))
+            return
+
+        m_member = re.fullmatch(r"/api/admin/members/(\d+)", path)
+        if m_member:
+            self._handle_admin_delete_member(int(m_member.group(1)))
+            return
+
+        m_th = re.fullmatch(r"/api/admin/threads/(\d+)", path)
+        if m_th:
+            self._handle_admin_delete_threads(int(m_th.group(1)))
+            return
+
+        self._send_json(404, {"error": "Endpoint not found"})
+
+    # ---- Public API Handlers ----
+    def _handle_payment_config(self):
+        conn = get_conn()
+        try:
+            s = get_settings(conn)
+            self._send_json(
+                200,
+                {
+                    "price_hkd": float(s.get("price_hkd") or SUBSCRIPTION_PRICE_HKD),
+                    "price_usd": float(s.get("price_usd") or SUBSCRIPTION_PRICE_USD),
+                    "stripe_configured": bool(s.get("stripe_secret_key") and s.get("stripe_price_id")),
+                    "fps_id": s.get("fps_id", ""),
+                    "payme_link": s.get("payme_link", ""),
+                    "fps_instructions": s.get("fps_instructions", ""),
+                },
+            )
+        finally:
+            conn.close()
+
+    def _handle_me(self):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            extra_headers = []
+            pending_payment = None
+            if user:
+                actor_key = f"user:{user['id']}"
+                tier = user["tier"]
+                quota = get_quota_status(conn, actor_key, tier)
+                unread_reminders = [
+                    dict(r)
+                    for r in conn.execute(
+                        "SELECT id, reminder_date_hkt, lesson_count, channel, created_at FROM reminder_logs WHERE user_id = ? AND is_read = 0 ORDER BY id DESC LIMIT 5",
+                        (user["id"],),
+                    ).fetchall()
+                ]
+                p_row = conn.execute(
+                    "SELECT id, method, amount_hkd, reference_note, status, created_at FROM payment_requests WHERE user_id = ? AND status = 'pending' ORDER BY id DESC LIMIT 1",
+                    (user["id"],),
+                ).fetchone()
+                pending_payment = dict(p_row) if p_row else None
+                user_payload = self._public_user_dict(user)
+            else:
+                guest_token, extra_headers = self._ensure_guest_token(conn)
+                actor_key = f"guest:{guest_token}"
+                tier = "guest"
+                quota = get_quota_status(conn, actor_key, tier)
+                unread_reminders = []
+                user_payload = None
+
+            last_sync = conn.execute(
+                "SELECT run_date_hkt, lessons_added, lessons_merged, created_at FROM sync_logs ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            top_hot = conn.execute(
+                "SELECT id, title_zh, title_en, hot_score FROM lessons WHERE is_hot = 1 ORDER BY hot_score DESC LIMIT 1"
+            ).fetchone()
+
+            self._send_json(
+                200,
+                {
+                    "authenticated": user is not None,
+                    "user": user_payload,
+                    "quota": quota,
+                    "unread_reminders": unread_reminders,
+                    "pending_payment": pending_payment,
+                    "schedule": next_8am_hkt_info(),
+                    "last_sync": dict(last_sync) if last_sync else None,
+                    "top_hot_headline": dict(top_hot) if top_hot else None,
+                    "subscription_price_hkd": SUBSCRIPTION_PRICE_HKD,
+                    "subscription_price_usd": SUBSCRIPTION_PRICE_USD,
+                },
+                extra_headers,
+            )
+        finally:
+            conn.close()
+
+    def _handle_register(self):
+        body = self._read_json()
+        email = (body.get("email") or "").strip().lower()
+        display_name = (body.get("display_name") or "").strip()
+        dob = (body.get("date_of_birth") or "").strip()
+        password = body.get("password") or ""
+        profession = (body.get("profession") or "admin_clerk").strip()
+        preferred_lang = body.get("preferred_lang") if body.get("preferred_lang") in ("zh", "en") else "zh"
+        daily_reminder = 1 if body.get("daily_reminder", True) else 0
+
+        if not display_name or len(display_name) < 2:
+            self._send_json(400, {"error": "請輸入姓名或稱呼 / Please enter your name.", "field": "display_name"})
+            return
+        if not EMAIL_RE.match(email):
+            self._send_json(400, {"error": "請輸入有效的電郵地址 / Please enter a valid email address.", "field": "email"})
+            return
+        if len(password) < 8:
+            self._send_json(400, {"error": "密碼必須為 8 位或以上 / Password must be at least 8 characters.", "field": "password"})
+            return
+        try:
+            dob_date = datetime.strptime(dob, "%Y-%m-%d").date()
+            age = calculate_age(dob)
+            if dob_date >= now_hkt().date() or age < 10 or age > 115:
+                raise ValueError("invalid dob range")
+        except Exception:
+            self._send_json(
+                400,
+                {"error": "請選擇有效的出生年月日 / Please provide a valid Date of Birth.", "field": "date_of_birth"},
+            )
+            return
+
+        allowed_profs = {"admin_clerk", "accounting", "engineer", "marketing", "design", "business_hr", "student", "other"}
+        if profession not in allowed_profs:
+            profession = "other"
+
+        conn = get_conn()
+        try:
+            if conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone():
+                self._send_json(
+                    409,
+                    {"error": "此電郵已被註冊，請直接登入 / This email is already registered.", "field": "email"},
+                )
+                return
+
+            now_iso = now_hkt_iso()
+            cur = conn.execute(
+                """
+                INSERT INTO users (
+                    email, display_name, date_of_birth, password_hash,
+                    role, tier, profession, preferred_lang, daily_reminder,
+                    created_at, last_login_at
+                ) VALUES (?, ?, ?, ?, 'member', 'free', ?, ?, ?, ?, ?)
+                """,
+                (email, display_name, dob, hash_password(password), profession, preferred_lang, daily_reminder, now_iso, now_iso),
+            )
+            uid = cur.lastrowid
+
+            if daily_reminder:
+                today_lessons = conn.execute(
+                    "SELECT COUNT(*) AS c FROM lessons WHERE published_date = ?", (today_hkt_str(),)
+                ).fetchone()["c"]
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO reminder_logs (user_id, reminder_date_hkt, lesson_count, channel, email_status, is_read, created_at)
+                    VALUES (?, ?, ?, 'in_app_email_push', 'welcome_queued', 0, ?)
+                    """,
+                    (uid, today_hkt_str(), max(today_lessons, 1), now_iso),
+                )
+
+            _, cookie_header = self._create_session(conn, uid, is_admin=False)
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+            quota = get_quota_status(conn, f"user:{uid}", user["tier"])
+            self._send_json(
+                201,
+                {"user": self._public_user_dict(user), "quota": quota},
+                [("Set-Cookie", cookie_header)],
+            )
+        finally:
+            conn.close()
+
+    def _handle_login(self):
+        body = self._read_json()
+        email = (body.get("email") or "").strip().lower()
+        password = body.get("password") or ""
+        conn = get_conn()
+        try:
+            user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+            if not user or not verify_password(password, user["password_hash"]):
+                self._send_json(401, {"error": "電郵或密碼錯誤 / Invalid email or password."})
+                return
+            _, cookie_header = self._create_session(conn, user["id"], is_admin=False)
+            quota = get_quota_status(conn, f"user:{user['id']}", user["tier"])
+            self._send_json(
+                200,
+                {"user": self._public_user_dict(user), "quota": quota},
+                [("Set-Cookie", cookie_header)],
+            )
+        finally:
+            conn.close()
+
+    def _handle_logout(self, admin_only: bool = False):
+        cks = self._parse_cookies()
+        cookie_name = "learnai_admin_session" if admin_only else "learnai_session"
+        token = cks.get(cookie_name)
+        if token:
+            conn = get_conn()
+            conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+            conn.commit()
+            conn.close()
+        self._send_json(
+            200,
+            {"ok": True},
+            [("Set-Cookie", f"{cookie_name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax")],
+        )
+
+    def _handle_preferences(self):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            if not user:
+                self._send_json(401, {"error": "請先登入 / Please sign in first."})
+                return
+            body = self._read_json()
+            reminder = 1 if body.get("daily_reminder", bool(user["daily_reminder"])) else 0
+            web_push = 1 if body.get("web_push_enabled", bool(user["web_push_enabled"])) else 0
+            lang = body.get("preferred_lang", user["preferred_lang"])
+            if lang not in ("zh", "en"):
+                lang = user["preferred_lang"]
+            prof = body.get("profession", user["profession"])
+            conn.execute(
+                "UPDATE users SET daily_reminder = ?, web_push_enabled = ?, preferred_lang = ?, profession = ? WHERE id = ?",
+                (reminder, web_push, lang, prof, user["id"]),
+            )
+            conn.commit()
+            updated = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+            self._send_json(200, {"user": self._public_user_dict(updated)})
+        finally:
+            conn.close()
+
+    def _handle_reminders_read(self):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            if not user:
+                self._send_json(401, {"error": "Unauthorized"})
+                return
+            conn.execute("UPDATE reminder_logs SET is_read = 1 WHERE user_id = ?", (user["id"],))
+            conn.commit()
+            self._send_json(200, {"ok": True})
+        finally:
+            conn.close()
+
+    def _handle_test_8am_reminder(self):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            if not user:
+                self._send_json(401, {"error": "註冊會員以上專享每日 08:00 提醒 / Registered members only."})
+                return
+            top_hot = conn.execute("SELECT title_zh, title_en FROM lessons ORDER BY hot_score DESC LIMIT 1").fetchone()
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "title_zh": "☀️ 早上 8:00 AI learner 每日新知已更新！",
+                    "body_zh": f"今日最熱門：{top_hot['title_zh'] if top_hot else '最新 AI 技巧與 Prompt'} — 點擊立即查看！",
+                    "title_en": "☀️ 8:00 AM HKT AI learner Daily Briefing!",
+                    "body_en": f"Top Hot Post: {top_hot['title_en'] if top_hot else 'Fresh AI Workflows'} — Tap to read now!",
+                },
+            )
+        finally:
+            conn.close()
+
+    def _handle_subscribe(self):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            if not user:
+                self._send_json(401, {"error": "請先註冊或登入會員 / Please register or sign in before subscribing."})
+                return
+            body = self._read_json()
+            payment_method = (body.get("payment_method") or "stripe_card").strip()
+            settings = get_settings(conn)
+            sk = (settings.get("stripe_secret_key") or "").strip()
+            price_id = (settings.get("stripe_price_id") or "").strip()
+
+            # Real Stripe Checkout if configured in learnaiadmin Settings
+            if payment_method.startswith("stripe") and sk and price_id:
+                try:
+                    site_url = settings.get("site_domain") or f"http://{self.headers.get('Host', '127.0.0.1:8787')}"
+                    session = create_stripe_checkout_session(sk, price_id, user["email"], user["id"], site_url)
+                    if session.get("url"):
+                        self._send_json(200, {"ok": True, "mode": "stripe_live_redirect", "checkout_url": session["url"]})
+                        return
+                except Exception as exc:
+                    self._send_json(502, {"error": f"Stripe Checkout 建立失敗：{exc}"})
+                    return
+
+            # Smooth instant activation (Demo / Test mode when Stripe keys are not yet added)
+            now_iso = now_hkt_iso()
+            next_bill = (now_hkt() + timedelta(days=30)).strftime("%Y-%m-%d")
+            conn.execute(
+                "UPDATE users SET tier = 'subscribed', subscribed_at = ?, subscription_expires_at = ?, daily_reminder = 1 WHERE id = ?",
+                (now_iso, next_bill, user["id"]),
+            )
+            conn.execute(
+                """
+                INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, created_at, next_billing_date)
+                VALUES (?, 'Pro Monthly (US$1)', ?, ?, 'active', ?, ?, ?)
+                """,
+                (user["id"], SUBSCRIPTION_PRICE_USD, SUBSCRIPTION_PRICE_HKD, payment_method, now_iso, next_bill),
+            )
+            conn.commit()
+            updated = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+            quota = get_quota_status(conn, f"user:{user['id']}", "subscribed")
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "mode": "instant_activated",
+                    "user": self._public_user_dict(updated),
+                    "quota": quota,
+                    "next_billing_date": next_bill,
+                    "amount_hkd": SUBSCRIPTION_PRICE_HKD,
+                    "amount_usd": SUBSCRIPTION_PRICE_USD,
+                },
+            )
+        finally:
+            conn.close()
+
+    def _handle_stripe_portal(self):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            if not user:
+                self._send_json(401, {"error": "請先登入 / Please sign in first."})
+                return
+            settings = get_settings(conn)
+            sk = (settings.get("stripe_secret_key") or "").strip()
+            cust_id = (user["stripe_customer_id"] or "").strip()
+            if not sk or not cust_id:
+                self._send_json(
+                    400,
+                    {"error": "此帳號目前為測試或手動 FPS/PayMe 訂閱，如需取消或更改請聯絡管理員（或填入正式 Stripe 金鑰後使用自助管理門戶）。"},
+                )
+                return
+            site_url = settings.get("site_domain") or f"http://{self.headers.get('Host', '127.0.0.1:8787')}"
+            portal = create_stripe_portal_session(sk, cust_id, site_url)
+            self._send_json(200, {"ok": True, "portal_url": portal.get("url", "")})
+        except Exception as exc:
+            self._send_json(502, {"error": f"Stripe Portal 錯誤：{exc}"})
+        finally:
+            conn.close()
+
+    def _handle_stripe_webhook(self):
+        raw_body = self._drain_body()
+        conn = get_conn()
+        try:
+            settings = get_settings(conn)
+            wh_secret = (settings.get("stripe_webhook_secret") or "").strip()
+            sig_header = self.headers.get("Stripe-Signature", "")
+            if wh_secret:
+                # Verify Stripe t=...,v1=... signature
+                parts = dict(p.split("=", 1) for p in sig_header.split(",") if "=" in p)
+                ts = parts.get("t", "")
+                v1 = parts.get("v1", "")
+                signed_payload = f"{ts}.".encode("utf-8") + raw_body
+                expected = hmac.new(wh_secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
+                if not v1 or not hmac.compare_digest(expected, v1):
+                    self._send_json(400, {"error": "Invalid Stripe signature"})
+                    return
+
+            event = json.loads(raw_body.decode("utf-8") or "{}")
+            etype = event.get("type", "")
+            obj = (event.get("data") or {}).get("object") or {}
+
+            if etype == "checkout.session.completed":
+                uid = obj.get("client_reference_id")
+                cust_id = obj.get("customer", "")
+                if uid:
+                    now_iso = now_hkt_iso()
+                    next_bill = (now_hkt() + timedelta(days=30)).strftime("%Y-%m-%d")
+                    conn.execute(
+                        "UPDATE users SET tier = 'subscribed', subscribed_at = ?, subscription_expires_at = ?, stripe_customer_id = ? WHERE id = ?",
+                        (now_iso, next_bill, cust_id, int(uid)),
+                    )
+                    conn.execute(
+                        """
+                        INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, reference_code, created_at, next_billing_date)
+                        VALUES (?, 'Pro Monthly (Stripe US$1)', ?, ?, 'active', 'stripe_live', ?, ?, ?)
+                        """,
+                        (int(uid), SUBSCRIPTION_PRICE_USD, SUBSCRIPTION_PRICE_HKD, obj.get("id", ""), now_iso, next_bill),
+                    )
+                    conn.commit()
+            elif etype == "invoice.payment_succeeded":
+                cust_id = obj.get("customer", "")
+                if cust_id:
+                    u = conn.execute("SELECT id FROM users WHERE stripe_customer_id = ?", (cust_id,)).fetchone()
+                    if u:
+                        now_iso = now_hkt_iso()
+                        next_bill = (now_hkt() + timedelta(days=30)).strftime("%Y-%m-%d")
+                        conn.execute(
+                            "UPDATE users SET tier = 'subscribed', subscription_expires_at = ? WHERE id = ?",
+                            (next_bill, u["id"]),
+                        )
+                        conn.execute(
+                            """
+                            INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, reference_code, created_at, next_billing_date)
+                            VALUES (?, 'Pro Monthly Renewal (Stripe US$1)', ?, ?, 'active', 'stripe_renewal', ?, ?, ?)
+                            """,
+                            (u["id"], SUBSCRIPTION_PRICE_USD, SUBSCRIPTION_PRICE_HKD, obj.get("id", ""), now_iso, next_bill),
+                        )
+                        conn.commit()
+            elif etype == "customer.subscription.deleted":
+                cust_id = obj.get("customer", "")
+                if cust_id:
+                    conn.execute("UPDATE users SET tier = 'free' WHERE stripe_customer_id = ?", (cust_id,))
+                    conn.commit()
+
+            self._send_json(200, {"received": True})
+        finally:
+            conn.close()
+
+    def _handle_manual_payment(self):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            if not user:
+                self._send_json(401, {"error": "請先登入會員再提交轉帳紀錄 / Please sign in first."})
+                return
+            body = self._read_json()
+            method = body.get("method") if body.get("method") in ("fps", "payme") else "fps"
+            ref = (body.get("reference_note") or "").strip()
+            if len(ref) < 3:
+                self._send_json(400, {"error": "請填寫 FPS / PayMe 參考編號或轉帳備註 / Please enter your transfer reference."})
+                return
+            cur = conn.execute(
+                """
+                INSERT INTO payment_requests (user_id, method, amount_hkd, reference_note, status, created_at)
+                VALUES (?, ?, ?, ?, 'pending', ?)
+                """,
+                (user["id"], method, SUBSCRIPTION_PRICE_HKD, ref, now_hkt_iso()),
+            )
+            conn.commit()
+            self._send_json(
+                201,
+                {
+                    "ok": True,
+                    "request_id": cur.lastrowid,
+                    "message_zh": "已收到你的 US$1 轉帳紀錄！管理員於後台確認後將即時為你開通 30 日訂閱會員。",
+                    "message_en": "US$1 transfer submitted! Your 30-day Pro access activates immediately once approved by admin.",
+                },
+            )
+        finally:
+            conn.close()
+
+    def _handle_list_lessons(self, query: dict):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            extra_headers = []
+            if user:
+                actor_key = f"user:{user['id']}"
+                tier = user["tier"]
+                bm_ids = {
+                    r["lesson_id"]
+                    for r in conn.execute("SELECT lesson_id FROM bookmarks WHERE user_id = ?", (user["id"],)).fetchall()
+                }
+            else:
+                guest_token, extra_headers = self._ensure_guest_token(conn)
+                actor_key = f"guest:{guest_token}"
+                tier = "guest"
+                bm_ids = set()
+
+            quota = get_quota_status(conn, actor_key, tier)
+            unlocked_set = set(quota["unlocked_lesson_ids"])
+
+            category = (query.get("category", [""])[0] or "").strip().lower()
+            ai_tool = (query.get("ai_tool", [""])[0] or "").strip().lower()
+            profession = (query.get("profession", [""])[0] or "").strip().lower()
+            date_filter = (query.get("date", [""])[0] or "").strip()
+            search_q = (query.get("q", [""])[0] or "").strip().lower()
+            only_bm = query.get("bookmarked", ["0"])[0] == "1"
+
+            order_sql = "ORDER BY hot_score DESC, published_date DESC" if category == "hot" else "ORDER BY published_date DESC, hot_score DESC"
+            rows = conn.execute(f"SELECT * FROM lessons {order_sql}").fetchall()
+
+            dates = sorted({r["published_date"] for r in rows}, reverse=True)
+            tool_counts = {"all": len(rows), "hot": 0, "chatgpt": 0, "gemini": 0, "antigravity": 0, "claude": 0}
+            prof_counts = {}
+            for r in rows:
+                if r["is_hot"] == 1:
+                    tool_counts["hot"] += 1
+                if r["ai_tool"] in tool_counts:
+                    tool_counts[r["ai_tool"]] += 1
+                for p in json.loads(r["professions"] or "[]"):
+                    prof_counts[p] = prof_counts.get(p, 0) + 1
+
+            result = []
+            for r in rows:
+                if only_bm:
+                    if r["id"] not in bm_ids:
+                        continue
+                else:
+                    if category == "hot" and r["is_hot"] != 1:
+                        continue
+                    if ai_tool and ai_tool not in ("all", "hot") and r["ai_tool"] != ai_tool:
+                        continue
+                    profs = json.loads(r["professions"] or "[]")
+                    if profession and profession != "all" and profession not in profs:
+                        continue
+                    if date_filter and date_filter != "all" and r["published_date"] != date_filter:
+                        continue
+                if search_q:
+                    haystack = f"{r['title_zh']} {r['title_en']} {r['summary_zh']} {r['summary_en']} {r['ai_tool']}".lower()
+                    if search_q not in haystack:
+                        continue
+
+                # 🔥 熱門帖 strictly requires Registered Member (free) or Subscribed Member!
+                hot_locked = (tier == "guest") and (r["is_hot"] == 1)
+                is_unlocked = (not hot_locked) and ((tier == "subscribed") or (r["id"] in unlocked_set))
+                result.append(serialize_lesson(r, locked=not is_unlocked, is_bookmarked=r["id"] in bm_ids, hot_locked=hot_locked))
+
+            self._send_json(
+                200,
+                {
+                    "lessons": result,
+                    "quota": quota,
+                    "dates": dates,
+                    "tool_counts": tool_counts,
+                    "profession_counts": prof_counts,
+                    "today_hkt": today_hkt_str(),
+                },
+                extra_headers,
+            )
+        finally:
+            conn.close()
+
+    def _handle_unlock_lesson(self, lesson_id: int):
+        conn = get_conn()
+        try:
+            row = conn.execute("SELECT * FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
+            if not row:
+                self._send_json(404, {"error": "找不到該教學 / Lesson not found."})
+                return
+
+            user = self._get_session_user(conn, admin_only=False)
+            extra_headers = []
+            if user:
+                actor_key = f"user:{user['id']}"
+                tier = user["tier"]
+                is_bm = (
+                    conn.execute(
+                        "SELECT 1 FROM bookmarks WHERE user_id = ? AND lesson_id = ?", (user["id"], lesson_id)
+                    ).fetchone()
+                    is not None
+                )
+            else:
+                guest_token, extra_headers = self._ensure_guest_token(conn)
+                actor_key = f"guest:{guest_token}"
+                tier = "guest"
+                is_bm = False
+
+            # Strict Registered-Member-Only gate for 🔥 熱門 posts!
+            if tier == "guest" and row["is_hot"] == 1:
+                quota = get_quota_status(conn, actor_key, tier)
+                self._send_json(
+                    403,
+                    {
+                        "error_code": "HOT_MEMBERS_ONLY",
+                        "error_zh": "🔥 此為「熱門」高互動精選帖，僅限免費註冊會員及以上閱讀！免費註冊即解鎖全部熱門帖＋每日 3 條＋每日 08:00 提醒。",
+                        "error_en": "🔥 This Trending Hot post is exclusive to Registered Members & above! Register free to unlock Hot posts, 3/day reads & 8 AM HKT reminders.",
+                        "quota": quota,
+                        "upgrade_target": "free",
+                    },
+                    extra_headers,
+                )
+                return
+
+            allowed, quota = record_lesson_read(conn, actor_key, tier, lesson_id)
+            if not allowed:
+                msg = (
+                    "訪客每日限閱讀 1 條 AI 知識。免費註冊即可每日看 3 條、睇全部「🔥 熱門」帖並享每日 08:00 提醒！"
+                    if tier == "guest"
+                    else "免費會員今日 3 條額度已用完。升級訂閱會員（US$1/月）即時無限暢讀全部教學與歷史檔案！"
+                )
+                msg_en = (
+                    "Guests can read 1 AI lesson per day. Register free for 3/day, all 🔥 Hot posts & 8 AM reminders!"
+                    if tier == "guest"
+                    else "You've used today's 3 free lessons. Go Pro (US$1/mo) for unlimited access!"
+                )
+                self._send_json(
+                    403,
+                    {
+                        "error_code": "QUOTA_EXCEEDED",
+                        "error_zh": msg,
+                        "error_en": msg_en,
+                        "quota": quota,
+                        "upgrade_target": "free" if tier == "guest" else "subscribed",
+                    },
+                    extra_headers,
+                )
+                return
+
+            updated_row = conn.execute("SELECT * FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
+            self._send_json(
+                200,
+                {
+                    "lesson": serialize_lesson(updated_row, locked=False, is_bookmarked=is_bm, hot_locked=False),
+                    "quota": quota,
+                },
+                extra_headers,
+            )
+        finally:
+            conn.close()
+
+    def _handle_bookmark_lesson(self, lesson_id: int):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            if not user:
+                self._send_json(401, {"error": "請先登入會員即可收藏教學 / Sign in to bookmark lessons."})
+                return
+            exists = conn.execute(
+                "SELECT 1 FROM bookmarks WHERE user_id = ? AND lesson_id = ?", (user["id"], lesson_id)
+            ).fetchone()
+            if exists:
+                conn.execute("DELETE FROM bookmarks WHERE user_id = ? AND lesson_id = ?", (user["id"], lesson_id))
+                bookmarked = False
+            else:
+                conn.execute(
+                    "INSERT OR IGNORE INTO bookmarks (user_id, lesson_id, created_at) VALUES (?, ?, ?)",
+                    (user["id"], lesson_id, now_hkt_iso()),
+                )
+                bookmarked = True
+            conn.commit()
+            self._send_json(200, {"bookmarked": bookmarked})
+        finally:
+            conn.close()
+
+    # ---- Admin Portal (learnaiadmin) API Handlers ----
+    def _require_admin(self, conn):
+        admin = self._get_session_user(conn, admin_only=True)
+        if not admin:
+            self._send_json(401, {"error": "需要管理員登入 / Admin authentication required."})
+            return None
+        return admin
+
+    def _handle_admin_login(self):
+        body = self._read_json()
+        email = (body.get("email") or "").strip().lower()
+        password = body.get("password") or ""
+        conn = get_conn()
+        try:
+            user = conn.execute("SELECT * FROM users WHERE lower(email) = ? AND role = 'admin'", (email,)).fetchone()
+            if not user or not verify_password(password, user["password_hash"]):
+                self._send_json(401, {"error": "管理員帳號或密碼錯誤 / Invalid admin credentials."})
+                return
+            _, cookie_header = self._create_session(conn, user["id"], is_admin=True)
+            self._send_json(
+                200,
+                {"admin": {"id": user["id"], "email": user["email"], "display_name": user["display_name"]}},
+                [("Set-Cookie", cookie_header)],
+            )
+        finally:
+            conn.close()
+
+    def _handle_admin_me(self):
+        conn = get_conn()
+        try:
+            admin = self._get_session_user(conn, admin_only=True)
+            if not admin:
+                self._send_json(200, {"authenticated": False, "admin": None, "schedule": next_8am_hkt_info()})
+                return
+            self._send_json(
+                200,
+                {
+                    "authenticated": True,
+                    "admin": {"id": admin["id"], "email": admin["email"], "display_name": admin["display_name"]},
+                    "schedule": next_8am_hkt_info(),
+                },
+            )
+        finally:
+            conn.close()
+
+    def _handle_admin_analytics(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            data = get_analytics_summary(conn)
+            data["schedule"] = next_8am_hkt_info()
+            self._send_json(200, data)
+        finally:
+            conn.close()
+
+    def _handle_admin_members(self, query: dict):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            tier_filter = (query.get("tier", [""])[0] or "").strip().lower()
+            q = (query.get("q", [""])[0] or "").strip().lower()
+            today = today_hkt_str()
+
+            rows = conn.execute(
+                """
+                SELECT u.*,
+                    (SELECT COUNT(*) FROM daily_reads d WHERE d.actor_key = 'user:' || u.id AND d.read_date_hkt = ?) AS reads_today,
+                    (SELECT COUNT(*) FROM daily_reads d WHERE d.actor_key = 'user:' || u.id) AS total_reads
+                FROM users u
+                WHERE u.role = 'member'
+                ORDER BY u.id DESC
+                """,
+                (today,),
+            ).fetchall()
+
+            members = []
+            for r in rows:
+                if tier_filter and tier_filter != "all" and r["tier"] != tier_filter:
+                    continue
+                if q and q not in f"{r['email']} {r['display_name']} {r['profession']}".lower():
+                    continue
+                members.append(
+                    {
+                        "id": r["id"],
+                        "email": r["email"],
+                        "display_name": r["display_name"],
+                        "date_of_birth": r["date_of_birth"],
+                        "age": calculate_age(r["date_of_birth"]),
+                        "tier": r["tier"],
+                        "profession": r["profession"],
+                        "preferred_lang": r["preferred_lang"],
+                        "daily_reminder": bool(r["daily_reminder"]),
+                        "web_push_enabled": bool(r["web_push_enabled"]),
+                        "subscription_expires_at": r["subscription_expires_at"] or "",
+                        "reads_today": r["reads_today"],
+                        "total_reads": r["total_reads"],
+                        "created_at": r["created_at"],
+                        "subscribed_at": r["subscribed_at"],
+                    }
+                )
+            self._send_json(200, {"members": members})
+        finally:
+            conn.close()
+
+    def _handle_admin_update_tier(self, user_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            tier = body.get("tier")
+            if tier not in ("free", "subscribed"):
+                self._send_json(400, {"error": "Invalid tier"})
+                return
+            sub_at = now_hkt_iso() if tier == "subscribed" else None
+            exp_at = (now_hkt() + timedelta(days=30)).strftime("%Y-%m-%d") if tier == "subscribed" else None
+            conn.execute(
+                "UPDATE users SET tier = ?, subscribed_at = COALESCE(?, subscribed_at), subscription_expires_at = ? WHERE id = ? AND role = 'member'",
+                (tier, sub_at, exp_at, user_id),
+            )
+            conn.commit()
+            self._send_json(200, {"ok": True, "tier": tier})
+        finally:
+            conn.close()
+
+    def _handle_admin_edit_member(self, user_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            row = conn.execute("SELECT * FROM users WHERE id = ? AND role = 'member'", (user_id,)).fetchone()
+            if not row:
+                self._send_json(404, {"error": "Member not found"})
+                return
+            tier = body.get("tier", row["tier"])
+            if tier not in ("free", "subscribed"):
+                tier = row["tier"]
+            conn.execute(
+                """
+                UPDATE users
+                SET display_name = ?, email = ?, date_of_birth = ?, tier = ?,
+                    profession = ?, daily_reminder = ?, subscription_expires_at = ?
+                WHERE id = ? AND role = 'member'
+                """,
+                (
+                    (body.get("display_name") or row["display_name"]).strip(),
+                    (body.get("email") or row["email"]).strip().lower(),
+                    (body.get("date_of_birth") or row["date_of_birth"]).strip(),
+                    tier,
+                    body.get("profession", row["profession"]),
+                    1 if body.get("daily_reminder", bool(row["daily_reminder"])) else 0,
+                    body.get("subscription_expires_at", row["subscription_expires_at"]),
+                    user_id,
+                ),
+            )
+            if body.get("new_password") and len(body["new_password"]) >= 8:
+                conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(body["new_password"]), user_id))
+            conn.commit()
+            self._send_json(200, {"ok": True})
+        finally:
+            conn.close()
+
+    def _handle_admin_delete_member(self, user_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            conn.execute("DELETE FROM users WHERE id = ? AND role = 'member'", (user_id,))
+            conn.commit()
+            self._send_json(200, {"ok": True})
+        finally:
+            conn.close()
+
+    def _handle_admin_export_csv(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            rows = conn.execute(
+                "SELECT id, display_name, email, date_of_birth, tier, profession, preferred_lang, daily_reminder, subscription_expires_at, created_at FROM users WHERE role = 'member' ORDER BY id DESC"
+            ).fetchall()
+            buf = io.StringIO()
+            writer = csv.writer(buf)
+            writer.writerow(
+                ["ID", "Display Name", "Email", "Date of Birth", "Age", "Tier", "Profession", "Language", "Daily 8AM Reminder", "Expires At", "Registered At"]
+            )
+            for r in rows:
+                writer.writerow(
+                    [
+                        r["id"],
+                        r["display_name"],
+                        r["email"],
+                        r["date_of_birth"],
+                        calculate_age(r["date_of_birth"]),
+                        r["tier"],
+                        r["profession"],
+                        r["preferred_lang"],
+                        "Yes" if r["daily_reminder"] else "No",
+                        r["subscription_expires_at"] or "",
+                        r["created_at"],
+                    ]
+                )
+            csv_bytes = ("\ufeff" + buf.getvalue()).encode("utf-8")
+            self._send_bytes(
+                200,
+                csv_bytes,
+                "text/csv; charset=utf-8",
+                [("Content-Disposition", f'attachment; filename="learnai-members-{today_hkt_str()}.csv"')],
+            )
+        finally:
+            conn.close()
+
+    def _handle_admin_lessons(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            rows = conn.execute("SELECT * FROM lessons ORDER BY published_date DESC, hot_score DESC").fetchall()
+            self._send_json(200, {"lessons": [serialize_lesson(r, locked=False, hot_locked=False) for r in rows]})
+        finally:
+            conn.close()
+
+    def _handle_admin_create_lesson(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            title_zh = (body.get("title_zh") or "").strip()
+            title_en = (body.get("title_en") or "").strip()
+            ai_tool = (body.get("ai_tool") or "chatgpt").strip().lower()
+            if ai_tool not in ("chatgpt", "gemini", "antigravity", "claude"):
+                ai_tool = "chatgpt"
+            if not title_zh or not title_en:
+                self._send_json(400, {"error": "中英文標題必填 / Both ZH & EN titles are required."})
+                return
+
+            topic_key = (body.get("topic_key") or "").strip().lower()
+            if not topic_key:
+                slug = re.sub(r"[^a-z0-9]+", "-", title_en.lower()).strip("-")[:48]
+                topic_key = f"{ai_tool}-{slug or secrets.token_hex(4)}"
+
+            likes = int(body.get("source_likes") or 0)
+            comments = int(body.get("source_comments") or 0)
+            shares = int(body.get("source_shares") or 0)
+
+            item = {
+                "topic_key": topic_key,
+                "ai_tool": ai_tool,
+                "professions": body.get("professions") or ["admin_clerk"],
+                "difficulty": body.get("difficulty") or "beginner",
+                "title_zh": title_zh,
+                "title_en": title_en,
+                "summary_zh": (body.get("summary_zh") or "").strip(),
+                "summary_en": (body.get("summary_en") or "").strip(),
+                "steps_zh": [s.strip() for s in (body.get("steps_zh") or []) if s.strip()],
+                "steps_en": [s.strip() for s in (body.get("steps_en") or []) if s.strip()],
+                "prompt_zh": (body.get("prompt_zh") or "").strip(),
+                "prompt_en": (body.get("prompt_en") or "").strip(),
+                "tips_zh": [t.strip() for t in (body.get("tips_zh") or []) if t.strip()],
+                "tips_en": [t.strip() for t in (body.get("tips_en") or []) if t.strip()],
+                "cover_image": (body.get("cover_image") or "").strip() or f"/static/covers/chatgpt-triro-5c-universal-prompt-formula.svg",
+                "source_likes": likes,
+                "source_comments": comments,
+                "source_shares": shares,
+                "is_hot": bool(body.get("is_hot")),
+                "read_minutes": int(body.get("read_minutes") or 3),
+                "youtube_video_id": extract_youtube_id(body.get("youtube_url_or_id") or body.get("youtube_video_id") or ""),
+                "youtube_title_zh": (body.get("youtube_title_zh") or "").strip(),
+                "youtube_title_en": (body.get("youtube_title_en") or "").strip(),
+                "youtube_channel": (body.get("youtube_channel") or "").strip(),
+                "youtube_search_query": (body.get("youtube_search_query") or title_en).strip(),
+            }
+            outcome = upsert_or_merge_lesson(conn, item, body.get("published_date") or today_hkt_str())
+            conn.commit()
+            self._send_json(201, {"ok": True, "outcome": outcome, "topic_key": topic_key})
+        finally:
+            conn.close()
+
+    def _handle_admin_update_lesson(self, lesson_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            yt_id = extract_youtube_id(body.get("youtube_url_or_id") or body.get("youtube_video_id") or "")
+            likes = int(body.get("source_likes") or 0)
+            comments = int(body.get("source_comments") or 0)
+            shares = int(body.get("source_shares") or 0)
+            hot_score = compute_hot_score(likes, comments, shares)
+            settings = get_settings(conn)
+            threshold = int(settings.get("hot_threshold") or HOT_SCORE_THRESHOLD)
+            is_hot = 1 if (body.get("is_hot") is True or (body.get("is_hot") is None and hot_score >= threshold)) else 0
+            if body.get("is_hot") is False:
+                is_hot = 0
+
+            conn.execute(
+                """
+                UPDATE lessons
+                SET ai_tool = ?, professions = ?, difficulty = ?,
+                    title_zh = ?, title_en = ?, summary_zh = ?, summary_en = ?,
+                    steps_zh = ?, steps_en = ?, prompt_zh = ?, prompt_en = ?,
+                    tips_zh = ?, tips_en = ?,
+                    cover_image = ?, source_likes = ?, source_comments = ?, source_shares = ?,
+                    hot_score = ?, is_hot = ?,
+                    youtube_video_id = ?, youtube_title_zh = ?, youtube_title_en = ?,
+                    youtube_channel = ?, youtube_search_query = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (
+                    body.get("ai_tool", "chatgpt"),
+                    json.dumps(body.get("professions") or ["admin_clerk"]),
+                    body.get("difficulty", "beginner"),
+                    body.get("title_zh", ""),
+                    body.get("title_en", ""),
+                    body.get("summary_zh", ""),
+                    body.get("summary_en", ""),
+                    json.dumps(body.get("steps_zh") or [], ensure_ascii=False),
+                    json.dumps(body.get("steps_en") or [], ensure_ascii=False),
+                    body.get("prompt_zh", ""),
+                    body.get("prompt_en", ""),
+                    json.dumps(body.get("tips_zh") or [], ensure_ascii=False),
+                    json.dumps(body.get("tips_en") or [], ensure_ascii=False),
+                    (body.get("cover_image") or "").strip(),
+                    likes,
+                    comments,
+                    shares,
+                    hot_score,
+                    is_hot,
+                    yt_id,
+                    body.get("youtube_title_zh", ""),
+                    body.get("youtube_title_en", ""),
+                    body.get("youtube_channel", ""),
+                    body.get("youtube_search_query", ""),
+                    now_hkt_iso(),
+                    lesson_id,
+                ),
+            )
+            conn.commit()
+            self._send_json(200, {"ok": True, "hot_score": hot_score, "is_hot": bool(is_hot)})
+        finally:
+            conn.close()
+
+    def _handle_admin_delete_lesson(self, lesson_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            conn.execute("DELETE FROM lessons WHERE id = ?", (lesson_id,))
+            conn.commit()
+            self._send_json(200, {"ok": True})
+        finally:
+            conn.close()
+
+    def _handle_admin_payments(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            rows = conn.execute(
+                """
+                SELECT p.*, u.display_name, u.email, u.tier
+                FROM payment_requests p
+                JOIN users u ON u.id = p.user_id
+                ORDER BY CASE WHEN p.status = 'pending' THEN 0 ELSE 1 END, p.id DESC
+                LIMIT 50
+                """
+            ).fetchall()
+            self._send_json(200, {"payments": [dict(r) for r in rows]})
+        finally:
+            conn.close()
+
+    def _handle_admin_review_payment(self, pay_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            action = body.get("action")
+            if action not in ("approve", "reject"):
+                self._send_json(400, {"error": "Invalid action"})
+                return
+            req_row = conn.execute("SELECT * FROM payment_requests WHERE id = ?", (pay_id,)).fetchone()
+            if not req_row:
+                self._send_json(404, {"error": "Payment request not found"})
+                return
+            now_iso = now_hkt_iso()
+            new_status = "approved" if action == "approve" else "rejected"
+            conn.execute(
+                "UPDATE payment_requests SET status = ?, admin_note = ?, reviewed_at = ? WHERE id = ?",
+                (new_status, (body.get("admin_note") or "").strip(), now_iso, pay_id),
+            )
+            if action == "approve":
+                next_bill = (now_hkt() + timedelta(days=30)).strftime("%Y-%m-%d")
+                conn.execute(
+                    "UPDATE users SET tier = 'subscribed', subscribed_at = ?, subscription_expires_at = ?, daily_reminder = 1 WHERE id = ?",
+                    (now_iso, next_bill, req_row["user_id"]),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, reference_code, created_at, next_billing_date)
+                    VALUES (?, 'Pro Monthly (FPS/PayMe US$1)', ?, ?, 'active', ?, ?, ?, ?)
+                    """,
+                    (
+                        req_row["user_id"],
+                        SUBSCRIPTION_PRICE_USD,
+                        req_row["amount_hkd"],
+                        req_row["method"],
+                        req_row["reference_note"],
+                        now_iso,
+                        next_bill,
+                    ),
+                )
+            conn.commit()
+            self._send_json(200, {"ok": True, "status": new_status})
+        finally:
+            conn.close()
+
+    def _handle_admin_threads(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            rows = conn.execute(
+                """
+                SELECT tp.*, l.title_zh AS lesson_title_zh, l.ai_tool, l.hot_score
+                FROM threads_posts tp
+                LEFT JOIN lessons l ON l.id = tp.lesson_id
+                ORDER BY tp.id DESC
+                LIMIT 30
+                """
+            ).fetchall()
+            self._send_json(200, {"posts": [dict(r) for r in rows]})
+        finally:
+            conn.close()
+
+    def _handle_admin_generate_threads(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            lesson_id = body.get("lesson_id")
+            lesson_row = None
+            if lesson_id:
+                lesson_row = conn.execute("SELECT * FROM lessons WHERE id = ?", (int(lesson_id),)).fetchone()
+            pid = generate_daily_threads_draft(conn, lesson_row)
+            self._send_json(201, {"ok": True, "post_id": pid})
+        finally:
+            conn.close()
+
+    def _handle_admin_edit_threads(self, post_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            conn.execute(
+                "UPDATE threads_posts SET caption_zh = ?, caption_en = ?, cover_image = ? WHERE id = ?",
+                (
+                    body.get("caption_zh", ""),
+                    body.get("caption_en", ""),
+                    body.get("cover_image", ""),
+                    post_id,
+                ),
+            )
+            conn.commit()
+            self._send_json(200, {"ok": True})
+        finally:
+            conn.close()
+
+    def _handle_admin_publish_threads(self, post_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            res = publish_threads_post_via_api(conn, post_id)
+            self._send_json(200 if res.get("ok") else 502, res)
+        finally:
+            conn.close()
+
+    def _handle_admin_delete_threads(self, post_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            conn.execute("DELETE FROM threads_posts WHERE id = ?", (post_id,))
+            conn.commit()
+            self._send_json(200, {"ok": True})
+        finally:
+            conn.close()
+
+    def _handle_admin_get_settings(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            self._send_json(200, {"settings": get_settings(conn)})
+        finally:
+            conn.close()
+
+    def _handle_admin_put_settings(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            allowed_keys = {
+                "site_name",
+                "site_domain",
+                "price_hkd",
+                "price_usd",
+                "stripe_publishable_key",
+                "stripe_secret_key",
+                "stripe_price_id",
+                "stripe_webhook_secret",
+                "fps_id",
+                "payme_link",
+                "fps_instructions",
+                "resend_api_key",
+                "email_from",
+                "threads_user_id",
+                "threads_access_token",
+                "threads_auto_publish",
+                "hot_threshold",
+                "gemini_api_key",
+                "daily_draft_limit",
+            }
+            updates = {k: v for k, v in body.items() if k in allowed_keys}
+            update_settings(conn, updates)
+            # Recompute is_hot if hot_threshold changed
+            if "hot_threshold" in updates:
+                try:
+                    th = int(updates["hot_threshold"])
+                    conn.execute("UPDATE lessons SET is_hot = CASE WHEN hot_score >= ? THEN 1 ELSE 0 END", (th,))
+                    conn.commit()
+                except Exception:
+                    pass
+            self._send_json(200, {"ok": True, "settings": get_settings(conn)})
+        finally:
+            conn.close()
+
+    def _handle_admin_sync_now(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+        finally:
+            conn.close()
+        result = run_daily_update(triggered_by="admin_manual", max_new_per_run=3)
+        self._send_json(200, result)
+
+    def _handle_admin_drafts(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            rows = conn.execute(
+                "SELECT * FROM draft_lessons ORDER BY CASE WHEN status='pending' THEN 0 ELSE 1 END, hot_score DESC, id DESC LIMIT 40"
+            ).fetchall()
+            out = []
+            for r in rows:
+                d = dict(r)
+                d["professions"] = json.loads(r["professions"] or "[]")
+                d["steps_zh"] = json.loads(r["steps_zh"] or "[]")
+                d["steps_en"] = json.loads(r["steps_en"] or "[]")
+                d["tips_zh"] = json.loads(r["tips_zh"] or "[]")
+                d["tips_en"] = json.loads(r["tips_en"] or "[]")
+                out.append(d)
+            self._send_json(200, {"drafts": out})
+        finally:
+            conn.close()
+
+    def _handle_admin_paste_draft(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            raw_text = (body.get("raw_text") or "").strip()
+            if len(raw_text) < 10:
+                self._send_json(400, {"error": "請貼上至少 10 字的來源貼文或靈感內容"})
+                return
+            ai_tool = body.get("ai_tool") if body.get("ai_tool") in ("chatgpt", "gemini", "antigravity", "claude") else "chatgpt"
+            profs = body.get("professions") or ["admin_clerk"]
+            likes = int(body.get("source_likes") or 900)
+            comments = int(body.get("source_comments") or 150)
+            shares = int(body.get("source_shares") or 220)
+            origin_label = (body.get("internal_origin") or "手動貼入 (小紅書/Dcard/LIHKG/Threads)").strip()
+            settings = get_settings(conn)
+            draft_item = rewrite_raw_post_to_draft(
+                raw_text, ai_tool, profs, likes, comments, shares, origin_label, settings.get("gemini_api_key", "")
+            )
+            did, st = enqueue_draft_lesson(conn, draft_item)
+            self._send_json(201, {"ok": True, "draft_id": did, "status": st})
+        finally:
+            conn.close()
+
+    def _handle_admin_review_draft(self, draft_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            action = body.get("action")
+            if action == "approve":
+                res = approve_draft_lesson(conn, draft_id)
+                self._send_json(200 if res.get("ok") else 404, res)
+            elif action == "reject":
+                conn.execute(
+                    "UPDATE draft_lessons SET status = 'rejected', reviewed_at = ? WHERE id = ?",
+                    (now_hkt_iso(), draft_id),
+                )
+                conn.commit()
+                self._send_json(200, {"ok": True, "status": "rejected"})
+            else:
+                self._send_json(400, {"error": "Invalid action"})
+        finally:
+            conn.close()
+
+    def _handle_admin_sources(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            rows = conn.execute("SELECT * FROM content_sources ORDER BY region, id").fetchall()
+            self._send_json(200, {"sources": [dict(r) for r in rows]})
+        finally:
+            conn.close()
+
+    def _handle_admin_toggle_source(self, source_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            row = conn.execute("SELECT enabled FROM content_sources WHERE id = ?", (source_id,)).fetchone()
+            if not row:
+                self._send_json(404, {"error": "Source not found"})
+                return
+            new_val = 0 if row["enabled"] == 1 else 1
+            conn.execute("UPDATE content_sources SET enabled = ? WHERE id = ?", (new_val, source_id))
+            conn.commit()
+            self._send_json(200, {"ok": True, "enabled": bool(new_val)})
+        finally:
+            conn.close()
+
+    def _handle_admin_add_source(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            name = (body.get("name") or "").strip()
+            region = body.get("region") if body.get("region") in ("global", "japan", "hk_tw", "cn") else "global"
+            ftype = body.get("feed_type") if body.get("feed_type") in ("rss", "json_api", "search", "manual_paste") else "rss"
+            furl = (body.get("feed_url") or "").strip()
+            fnote = (body.get("focus_note") or "").strip()
+            if not name:
+                self._send_json(400, {"error": "請輸入來源名稱"})
+                return
+            code = f"custom_{secrets.token_hex(4)}"
+            conn.execute(
+                "INSERT INTO content_sources (code, region, name, feed_type, feed_url, focus_note, enabled, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)",
+                (code, region, name, ftype, furl, fnote, now_hkt_iso()),
+            )
+            conn.commit()
+            self._send_json(201, {"ok": True, "code": code})
+        finally:
+            conn.close()
+
+
+class ReusableThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
+
+def main():
+    init_db()
+    seed_initial_data()
+    start_daily_hkt_scheduler()
+    server = ReusableThreadingHTTPServer((HOST, PORT), LearnAIHandler)
+    print("========================================================", flush=True)
+    print(f" AI learner (learnaiasia.com) running on http://{HOST}:{PORT}", flush=True)
+    print(f" Admin Portal (learnaiasiaadmin): http://{HOST}:{PORT}/learnaiasiaadmin", flush=True)
+    print(" Pricing: US$1/mo | Stripe + HK FPS/PayMe", flush=True)
+    print(" Daily Auto-Update & Threads Promo: 08:00 HKT (UTC+8)", flush=True)
+    print("========================================================", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nShutting down learnai.com server...")
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

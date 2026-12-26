@@ -1,0 +1,639 @@
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import sqlite3
+from datetime import datetime, timedelta, timezone
+
+HKT = timezone(timedelta(hours=8))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.environ.get("LEARNAI_DB_PATH", os.path.join(BASE_DIR, "learnai.db"))
+
+TIER_LIMITS = {
+    "guest": 1,
+    "free": 3,
+    "subscribed": None,  # Unlimited
+}
+SUBSCRIPTION_PRICE_HKD = 8.00
+SUBSCRIPTION_PRICE_USD = 1.00
+HOT_SCORE_THRESHOLD = 3200  # Weighted: likes*1 + comments*3 + shares*5
+
+
+def now_hkt() -> datetime:
+    return datetime.now(HKT)
+
+
+def today_hkt_str() -> str:
+    return now_hkt().strftime("%Y-%m-%d")
+
+
+def now_hkt_iso() -> str:
+    return now_hkt().strftime("%Y-%m-%d %H:%M:%S+08:00")
+
+
+def compute_hot_score(likes: int, comments: int, shares: int) -> int:
+    return int((likes or 0) * 1 + (comments or 0) * 3 + (shares or 0) * 5)
+
+
+def get_conn() -> sqlite3.Connection:
+    db_dir = os.path.dirname(os.path.abspath(DB_PATH))
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
+
+
+def hash_password(password: str, salt: str = None) -> str:
+    if salt is None:
+        salt = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120_000)
+    return f"{salt}${dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    try:
+        salt, expected_hex = stored_hash.split("$", 1)
+    except ValueError:
+        return False
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120_000)
+    return hmac.compare_digest(dk.hex(), expected_hex)
+
+
+def calculate_age(dob_str: str) -> int:
+    try:
+        dob = datetime.strptime(dob_str, "%Y-%m-%d").date()
+        today = now_hkt().date()
+        return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+    except Exception:
+        return 0
+
+
+def age_bucket(age: int) -> str:
+    if age <= 0:
+        return "Unknown"
+    if age < 18:
+        return "<18"
+    if age <= 24:
+        return "18-24"
+    if age <= 34:
+        return "25-34"
+    if age <= 44:
+        return "35-44"
+    if age <= 54:
+        return "45-54"
+    return "55+"
+
+
+def _ensure_column(cur: sqlite3.Cursor, table: str, column: str, ddl: str):
+    cols = {r["name"] for r in cur.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in cols:
+        cur.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+
+
+def init_db():
+    conn = get_conn()
+    cur = conn.cursor()
+
+    cur.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT UNIQUE NOT NULL,
+            display_name TEXT NOT NULL,
+            date_of_birth TEXT NOT NULL,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'member', -- 'member' | 'admin'
+            tier TEXT NOT NULL DEFAULT 'free',   -- 'free' | 'subscribed'
+            profession TEXT NOT NULL DEFAULT 'admin_clerk',
+            preferred_lang TEXT NOT NULL DEFAULT 'zh',
+            daily_reminder INTEGER NOT NULL DEFAULT 1,
+            web_push_enabled INTEGER NOT NULL DEFAULT 0,
+            subscription_expires_at TEXT,
+            stripe_customer_id TEXT DEFAULT '',
+            created_at TEXT NOT NULL,
+            last_login_at TEXT,
+            subscribed_at TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS sessions (
+            token TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            is_admin_session INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS lessons (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            topic_key TEXT UNIQUE NOT NULL,
+            ai_tool TEXT NOT NULL,          -- 'chatgpt' | 'gemini' | 'antigravity' | 'claude'
+            professions TEXT NOT NULL,      -- JSON array of profession slugs
+            difficulty TEXT NOT NULL DEFAULT 'beginner',
+            published_date TEXT NOT NULL,   -- YYYY-MM-DD (HKT)
+            title_zh TEXT NOT NULL,
+            title_en TEXT NOT NULL,
+            summary_zh TEXT NOT NULL,
+            summary_en TEXT NOT NULL,
+            steps_zh TEXT NOT NULL,         -- JSON array of step strings
+            steps_en TEXT NOT NULL,         -- JSON array of step strings
+            prompt_zh TEXT NOT NULL,
+            prompt_en TEXT NOT NULL,
+            tips_zh TEXT NOT NULL,          -- JSON array of tip strings
+            tips_en TEXT NOT NULL,          -- JSON array of tip strings
+            cover_image TEXT DEFAULT '',
+            source_likes INTEGER NOT NULL DEFAULT 0,
+            source_comments INTEGER NOT NULL DEFAULT 0,
+            source_shares INTEGER NOT NULL DEFAULT 0,
+            hot_score INTEGER NOT NULL DEFAULT 0,
+            is_hot INTEGER NOT NULL DEFAULT 0,
+            read_minutes INTEGER NOT NULL DEFAULT 3,
+            youtube_video_id TEXT DEFAULT '',
+            youtube_title_zh TEXT DEFAULT '',
+            youtube_title_en TEXT DEFAULT '',
+            youtube_channel TEXT DEFAULT '',
+            youtube_search_query TEXT DEFAULT '',
+            merged_count INTEGER NOT NULL DEFAULT 1,
+            view_count INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS daily_reads (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            actor_key TEXT NOT NULL,        -- 'user:<id>' or 'guest:<token>'
+            actor_type TEXT NOT NULL,       -- 'guest' | 'free' | 'subscribed'
+            lesson_id INTEGER NOT NULL,
+            read_date_hkt TEXT NOT NULL,    -- YYYY-MM-DD (HKT)
+            read_at TEXT NOT NULL,
+            UNIQUE(actor_key, lesson_id, read_date_hkt),
+            FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS bookmarks (
+            user_id INTEGER NOT NULL,
+            lesson_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, lesson_id),
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS subscriptions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            plan_name TEXT NOT NULL DEFAULT 'Pro Monthly (HK$8 / US$1)',
+            amount_usd REAL NOT NULL DEFAULT 1.00,
+            amount_hkd REAL NOT NULL DEFAULT 8.00,
+            status TEXT NOT NULL DEFAULT 'active',
+            payment_method TEXT NOT NULL DEFAULT 'stripe_card',
+            reference_code TEXT DEFAULT '',
+            created_at TEXT NOT NULL,
+            next_billing_date TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS payment_requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            method TEXT NOT NULL,           -- 'fps' | 'payme'
+            amount_hkd REAL NOT NULL DEFAULT 8.00,
+            reference_note TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending', -- 'pending' | 'approved' | 'rejected'
+            admin_note TEXT DEFAULT '',
+            created_at TEXT NOT NULL,
+            reviewed_at TEXT,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS threads_posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lesson_id INTEGER,
+            scheduled_date_hkt TEXT NOT NULL,
+            caption_zh TEXT NOT NULL,
+            caption_en TEXT NOT NULL,
+            cover_image TEXT DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'draft', -- 'draft' | 'published' | 'failed'
+            threads_permalink TEXT DEFAULT '',
+            threads_container_id TEXT DEFAULT '',
+            created_at TEXT NOT NULL,
+            published_at TEXT,
+            FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE SET NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS site_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS sync_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            run_date_hkt TEXT NOT NULL,
+            triggered_by TEXT NOT NULL,
+            lessons_added INTEGER NOT NULL DEFAULT 0,
+            lessons_merged INTEGER NOT NULL DEFAULT 0,
+            reminders_queued INTEGER NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'success',
+            notes TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS reminder_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            reminder_date_hkt TEXT NOT NULL,
+            lesson_count INTEGER NOT NULL DEFAULT 0,
+            channel TEXT NOT NULL DEFAULT 'in_app_email_push',
+            email_status TEXT NOT NULL DEFAULT 'queued',
+            is_read INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            UNIQUE(user_id, reminder_date_hkt),
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS guest_visits (
+            guest_token TEXT NOT NULL,
+            visit_date_hkt TEXT NOT NULL,
+            first_seen_at TEXT NOT NULL,
+            PRIMARY KEY (guest_token, visit_date_hkt)
+        );
+
+        CREATE TABLE IF NOT EXISTS content_sources (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            code TEXT UNIQUE NOT NULL,
+            region TEXT NOT NULL,          -- 'global' | 'japan' | 'hk_tw' | 'cn'
+            name TEXT NOT NULL,
+            feed_type TEXT NOT NULL,       -- 'json_api' | 'rss' | 'search' | 'manual_paste'
+            feed_url TEXT DEFAULT '',
+            focus_note TEXT DEFAULT '',
+            enabled INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS draft_lessons (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            topic_key TEXT NOT NULL,
+            ai_tool TEXT NOT NULL,
+            professions TEXT NOT NULL,
+            difficulty TEXT NOT NULL DEFAULT 'beginner',
+            title_zh TEXT NOT NULL,
+            title_en TEXT NOT NULL,
+            summary_zh TEXT NOT NULL,
+            summary_en TEXT NOT NULL,
+            steps_zh TEXT NOT NULL,
+            steps_en TEXT NOT NULL,
+            prompt_zh TEXT NOT NULL,
+            prompt_en TEXT NOT NULL,
+            tips_zh TEXT NOT NULL,
+            tips_en TEXT NOT NULL,
+            cover_image TEXT DEFAULT '',
+            source_likes INTEGER NOT NULL DEFAULT 0,
+            source_comments INTEGER NOT NULL DEFAULT 0,
+            source_shares INTEGER NOT NULL DEFAULT 0,
+            hot_score INTEGER NOT NULL DEFAULT 0,
+            is_hot INTEGER NOT NULL DEFAULT 0,
+            youtube_video_id TEXT DEFAULT '',
+            youtube_title_zh TEXT DEFAULT '',
+            youtube_title_en TEXT DEFAULT '',
+            youtube_channel TEXT DEFAULT '',
+            youtube_search_query TEXT DEFAULT '',
+            internal_origin TEXT DEFAULT '', -- Admin-only internal audit label; NEVER copied to public lessons!
+            will_merge_with TEXT DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'pending', -- 'pending' | 'approved' | 'rejected'
+            collected_date_hkt TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            reviewed_at TEXT
+        );
+        """
+    )
+
+    # Migrate existing tables safely if upgrading from an older learnai.db
+    _ensure_column(cur, "users", "web_push_enabled", "INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(cur, "users", "subscription_expires_at", "TEXT")
+    _ensure_column(cur, "users", "stripe_customer_id", "TEXT DEFAULT ''")
+    _ensure_column(cur, "lessons", "cover_image", "TEXT DEFAULT ''")
+    _ensure_column(cur, "lessons", "source_likes", "INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(cur, "lessons", "source_comments", "INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(cur, "lessons", "source_shares", "INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(cur, "lessons", "hot_score", "INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(cur, "lessons", "is_hot", "INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(cur, "lessons", "read_minutes", "INTEGER NOT NULL DEFAULT 3")
+    _ensure_column(cur, "subscriptions", "amount_hkd", "REAL NOT NULL DEFAULT 8.00")
+    _ensure_column(cur, "subscriptions", "reference_code", "TEXT DEFAULT ''")
+    _ensure_column(cur, "reminder_logs", "email_status", "TEXT NOT NULL DEFAULT 'queued'")
+
+    # Default admin accounts (Super Admin `admin` + backup `admin@learnai.com`)
+    default_admins = [
+        ("admin", "Super Admin", "1990-01-01", "Zxcvbnm19283746%"),
+        ("admin@learnai.com", "AI Learner Admin", "1990-05-15", "AdminLearnAI2026!"),
+    ]
+    for admin_id, admin_name, admin_dob, admin_pw in default_admins:
+        cur.execute("SELECT id FROM users WHERE email = ? LIMIT 1", (admin_id,))
+        if not cur.fetchone():
+            cur.execute(
+                """
+                INSERT INTO users (
+                    email, display_name, date_of_birth, password_hash,
+                    role, tier, profession, preferred_lang, daily_reminder, created_at
+                ) VALUES (?, ?, ?, ?, 'admin', 'subscribed', 'engineer', 'zh', 1, ?)
+                """,
+                (admin_id, admin_name, admin_dob, hash_password(admin_pw), now_hkt_iso()),
+            )
+
+    # Default site settings (editable in learnaiadmin)
+    default_settings = {
+        "site_name": "AI learner",
+        "site_domain": "https://learnaiasia.com",
+        "price_hkd": "8",
+        "price_usd": "1",
+        "stripe_publishable_key": os.environ.get("STRIPE_PUBLISHABLE_KEY", ""),
+        "stripe_secret_key": os.environ.get("STRIPE_SECRET_KEY", ""),
+        "stripe_price_id": os.environ.get("STRIPE_PRICE_ID", "price_1Uqzd6PGuaDcTDzYiDtvzlcO"),
+        "stripe_webhook_secret": os.environ.get("STRIPE_WEBHOOK_SECRET", ""),
+        "fps_id": "fps@learnaiasia.com (或 FPS 轉數快電話)",
+        "payme_link": "https://payme.hsbc/learnaiasia",
+        "fps_instructions": "請轉帳等值 US$1 至上述 FPS 轉數快或 PayMe，並填寫參考編號／轉帳時間，管理員將於確認後立即開通 30 日訂閱會員！",
+        "resend_api_key": os.environ.get("RESEND_API_KEY", ""),
+        "email_from": "AI learner Daily <daily@learnaiasia.com>",
+        "threads_user_id": os.environ.get("THREADS_USER_ID", ""),
+        "threads_access_token": os.environ.get("THREADS_ACCESS_TOKEN", ""),
+        "threads_auto_publish": "0",
+        "hot_threshold": str(HOT_SCORE_THRESHOLD),
+        "gemini_api_key": os.environ.get("GEMINI_API_KEY", ""),
+        "daily_draft_limit": "3",
+    }
+    now_iso = now_hkt_iso()
+    for k, v in default_settings.items():
+        cur.execute(
+            "INSERT OR IGNORE INTO site_settings (key, value, updated_at) VALUES (?, ?, ?)",
+            (k, v, now_iso),
+        )
+
+    # Seed Golden Multi-Region Sources (Admin-only config; strictly hidden from public site)
+    golden_sources = [
+        ("reddit_ai", "global", "Reddit (r/ChatGPTPro, r/ClaudeAI, r/Accounting)", "json_api", "https://www.reddit.com/r/ChatGPTPro/top.json?t=day&limit=5", "實戰指令、Excel 與工程師技巧"),
+        ("hacker_news", "global", "Hacker News (AI / Claude / Antigravity)", "json_api", "https://hn.algolia.com/api/v1/search_by_date?query=Claude+OR+Gemini+OR+ChatGPT&tags=story", "工程師深度工作流與工具評測"),
+        ("youtube_ai", "global", "YouTube 頂尖 AI 教學頻道", "rss", "https://www.youtube.com/results?search_query=ChatGPT+Claude+Gemini+tutorial", "配對實操教學影片（Leila Gharani / Jeff Su 等）"),
+        ("official_docs", "global", "官方指南 (OpenAI / Anthropic / Google Antigravity)", "rss", "https://blog.google/products/workspace/rss/", "第一手官方功能與 Prompt Library"),
+        ("japan_note", "japan", "日本 note.com (#生成AI / #ChatGPT / #Claude)", "rss", "https://note.com/hashtag/%E7%94%9F%E6%88%90AI/rss", "極細緻步驟拆解與職場應用"),
+        ("japan_zenn", "japan", "日本 Zenn.dev (AI / LLM 技術筆記)", "rss", "https://zenn.dev/topics/ai/feed", "工程師與學生高質量實測筆記"),
+        ("hk_lihkg", "hk_tw", "香港 LIHKG 連登（科技／職場板）", "search", "", "香港打工仔實用貼地 AI 討論"),
+        ("hk_threads", "hk_tw", "香港／台灣 Threads AI 職場圈", "search", "", "即時高互動短技巧與爆款 Prompt"),
+        ("tw_dcard", "hk_tw", "台灣 Dcard（大學生／職場新鮮人）", "search", "", "大學生論文、溫書與簡報 AI 實戰"),
+        ("tw_vocus", "hk_tw", "台灣方格子 vocus.cc / 數位時代", "rss", "https://www.bnext.com.tw/rss", "繁體中文深度職場與商業 AI 教學"),
+        ("cn_xhs", "cn", "小紅書（職場／會計／行銷／學生）", "manual_paste", "", "高讚高收藏圖文指令與效率神器"),
+        ("cn_zhihu", "cn", "知乎（AI 深度攻略與實測）", "search", "", "結構化長文教學與對比評測"),
+    ]
+    for code, region, name, ftype, furl, fnote in golden_sources:
+        cur.execute(
+            """
+            INSERT OR IGNORE INTO content_sources (code, region, name, feed_type, feed_url, focus_note, enabled, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 1, ?)
+            """,
+            (code, region, name, ftype, furl, fnote, now_iso),
+        )
+
+    conn.commit()
+    conn.close()
+
+
+def get_settings(conn: sqlite3.Connection) -> dict:
+    rows = conn.execute("SELECT key, value FROM site_settings").fetchall()
+    return {r["key"]: r["value"] for r in rows}
+
+
+def update_settings(conn: sqlite3.Connection, updates: dict):
+    now_iso = now_hkt_iso()
+    for k, v in updates.items():
+        conn.execute(
+            """
+            INSERT INTO site_settings (key, value, updated_at) VALUES (?, ?, ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+            """,
+            (str(k), "" if v is None else str(v), now_iso),
+        )
+    conn.commit()
+
+
+def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool = False, hot_locked: bool = False) -> dict:
+    """Serialize a lesson for public API. Never exposes any external forum/source URLs."""
+    professions = json.loads(row["professions"]) if row["professions"] else []
+    base = {
+        "id": row["id"],
+        "topic_key": row["topic_key"],
+        "ai_tool": row["ai_tool"],
+        "professions": professions,
+        "difficulty": row["difficulty"],
+        "published_date": row["published_date"],
+        "title_zh": row["title_zh"],
+        "title_en": row["title_en"],
+        "summary_zh": row["summary_zh"],
+        "summary_en": row["summary_en"],
+        "cover_image": row["cover_image"] or f"/static/covers/{row['topic_key']}.svg",
+        "source_likes": row["source_likes"],
+        "source_comments": row["source_comments"],
+        "source_shares": row["source_shares"],
+        "hot_score": row["hot_score"],
+        "is_hot": bool(row["is_hot"]),
+        "read_minutes": row["read_minutes"] or 3,
+        "merged_count": row["merged_count"],
+        "view_count": row["view_count"],
+        "has_youtube": bool(row["youtube_video_id"] or row["youtube_search_query"]),
+        "is_bookmarked": is_bookmarked,
+        "locked": locked,
+        "hot_locked": hot_locked,
+    }
+    if not locked and not hot_locked:
+        base.update(
+            {
+                "steps_zh": json.loads(row["steps_zh"]) if row["steps_zh"] else [],
+                "steps_en": json.loads(row["steps_en"]) if row["steps_en"] else [],
+                "prompt_zh": row["prompt_zh"],
+                "prompt_en": row["prompt_en"],
+                "tips_zh": json.loads(row["tips_zh"]) if row["tips_zh"] else [],
+                "tips_en": json.loads(row["tips_en"]) if row["tips_en"] else [],
+                "youtube_video_id": row["youtube_video_id"] or "",
+                "youtube_title_zh": row["youtube_title_zh"] or "",
+                "youtube_title_en": row["youtube_title_en"] or "",
+                "youtube_channel": row["youtube_channel"] or "",
+                "youtube_search_query": row["youtube_search_query"] or "",
+            }
+        )
+    return base
+
+
+def get_quota_status(conn: sqlite3.Connection, actor_key: str, tier: str) -> dict:
+    today = today_hkt_str()
+    rows = conn.execute(
+        "SELECT lesson_id FROM daily_reads WHERE actor_key = ? AND read_date_hkt = ?",
+        (actor_key, today),
+    ).fetchall()
+    unlocked_ids = [r["lesson_id"] for r in rows]
+    limit = TIER_LIMITS.get(tier, 1)
+    return {
+        "tier": tier,
+        "date_hkt": today,
+        "limit": limit,
+        "used": len(unlocked_ids),
+        "remaining": None if limit is None else max(0, limit - len(unlocked_ids)),
+        "unlocked_lesson_ids": unlocked_ids,
+    }
+
+
+def record_lesson_read(conn: sqlite3.Connection, actor_key: str, tier: str, lesson_id: int) -> tuple[bool, dict]:
+    """Check tier quota and unlock lesson if allowed. Returns (allowed, quota_status)."""
+    quota = get_quota_status(conn, actor_key, tier)
+    today = today_hkt_str()
+
+    if tier == "subscribed" or lesson_id in quota["unlocked_lesson_ids"]:
+        if lesson_id not in quota["unlocked_lesson_ids"]:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO daily_reads (actor_key, actor_type, lesson_id, read_date_hkt, read_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (actor_key, tier, lesson_id, today, now_hkt_iso()),
+            )
+            conn.execute("UPDATE lessons SET view_count = view_count + 1 WHERE id = ?", (lesson_id,))
+            conn.commit()
+        return True, get_quota_status(conn, actor_key, tier)
+
+    limit = TIER_LIMITS[tier]
+    if quota["used"] >= limit:
+        return False, quota
+
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO daily_reads (actor_key, actor_type, lesson_id, read_date_hkt, read_at)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (actor_key, tier, lesson_id, today, now_hkt_iso()),
+    )
+    conn.execute("UPDATE lessons SET view_count = view_count + 1 WHERE id = ?", (lesson_id,))
+    conn.commit()
+    return True, get_quota_status(conn, actor_key, tier)
+
+
+def get_analytics_summary(conn: sqlite3.Connection) -> dict:
+    today = today_hkt_str()
+    members = conn.execute(
+        "SELECT id, email, display_name, date_of_birth, tier, profession, preferred_lang, daily_reminder, web_push_enabled, created_at, last_login_at, subscribed_at, subscription_expires_at FROM users WHERE role = 'member' ORDER BY id DESC"
+    ).fetchall()
+
+    total_members = len(members)
+    free_members = sum(1 for m in members if m["tier"] == "free")
+    subscribed_members = sum(1 for m in members if m["tier"] == "subscribed")
+    reminder_opt_in = sum(1 for m in members if m["daily_reminder"] == 1)
+    mrr_hkd = round(subscribed_members * SUBSCRIPTION_PRICE_HKD, 2)
+    mrr_usd = round(subscribed_members * SUBSCRIPTION_PRICE_USD, 2)
+
+    guests_today = conn.execute(
+        "SELECT COUNT(*) AS c FROM guest_visits WHERE visit_date_hkt = ?", (today,)
+    ).fetchone()["c"]
+    reads_today = conn.execute(
+        "SELECT COUNT(*) AS c FROM daily_reads WHERE read_date_hkt = ?", (today,)
+    ).fetchone()["c"]
+    total_lessons = conn.execute("SELECT COUNT(*) AS c FROM lessons").fetchone()["c"]
+    hot_lessons = conn.execute("SELECT COUNT(*) AS c FROM lessons WHERE is_hot = 1").fetchone()["c"]
+    total_views = conn.execute("SELECT COALESCE(SUM(view_count), 0) AS s FROM lessons").fetchone()["s"]
+    pending_payments = conn.execute(
+        "SELECT COUNT(*) AS c FROM payment_requests WHERE status = 'pending'"
+    ).fetchone()["c"]
+    threads_count = conn.execute("SELECT COUNT(*) AS c FROM threads_posts").fetchone()["c"]
+
+    age_buckets = {"<18": 0, "18-24": 0, "25-34": 0, "35-44": 0, "45-54": 0, "55+": 0}
+    profession_counts = {}
+    lang_counts = {"zh": 0, "en": 0}
+    ages = []
+    for m in members:
+        age = calculate_age(m["date_of_birth"])
+        if age > 0:
+            ages.append(age)
+        b = age_bucket(age)
+        if b in age_buckets:
+            age_buckets[b] += 1
+        prof = m["profession"] or "other"
+        profession_counts[prof] = profession_counts.get(prof, 0) + 1
+        lang = m["preferred_lang"] if m["preferred_lang"] in ("zh", "en") else "zh"
+        lang_counts[lang] += 1
+
+    avg_age = round(sum(ages) / len(ages), 1) if ages else 0
+
+    trend = []
+    now_date = now_hkt().date()
+    for i in range(13, -1, -1):
+        d = (now_date - timedelta(days=i)).strftime("%Y-%m-%d")
+        signups = sum(1 for m in members if (m["created_at"] or "").startswith(d))
+        reads = conn.execute(
+            "SELECT COUNT(*) AS c FROM daily_reads WHERE read_date_hkt = ?", (d,)
+        ).fetchone()["c"]
+        trend.append({"date": d, "label": d[5:], "signups": signups, "reads": reads})
+
+    tool_rows = conn.execute(
+        "SELECT ai_tool, COUNT(*) AS lesson_count, COALESCE(SUM(view_count), 0) AS views FROM lessons GROUP BY ai_tool"
+    ).fetchall()
+    tool_stats = [
+        {"ai_tool": r["ai_tool"], "lesson_count": r["lesson_count"], "views": r["views"]}
+        for r in tool_rows
+    ]
+
+    top_lessons = [
+        {
+            "id": r["id"],
+            "ai_tool": r["ai_tool"],
+            "title_zh": r["title_zh"],
+            "title_en": r["title_en"],
+            "view_count": r["view_count"],
+            "hot_score": r["hot_score"],
+            "is_hot": bool(r["is_hot"]),
+            "published_date": r["published_date"],
+            "merged_count": r["merged_count"],
+        }
+        for r in conn.execute(
+            "SELECT id, ai_tool, title_zh, title_en, view_count, hot_score, is_hot, published_date, merged_count FROM lessons ORDER BY hot_score DESC, view_count DESC LIMIT 8"
+        ).fetchall()
+    ]
+
+    sync_logs = [
+        dict(r)
+        for r in conn.execute("SELECT * FROM sync_logs ORDER BY id DESC LIMIT 12").fetchall()
+    ]
+
+    conversion_rate = round((subscribed_members / total_members) * 100, 1) if total_members > 0 else 0.0
+    reminder_rate = round((reminder_opt_in / total_members) * 100, 1) if total_members > 0 else 0.0
+
+    return {
+        "kpis": {
+            "total_members": total_members,
+            "free_members": free_members,
+            "subscribed_members": subscribed_members,
+            "guests_today": guests_today,
+            "reads_today": reads_today,
+            "mrr_hkd": mrr_hkd,
+            "mrr_usd": mrr_usd,
+            "conversion_rate": conversion_rate,
+            "reminder_opt_in": reminder_opt_in,
+            "reminder_rate": reminder_rate,
+            "avg_age": avg_age,
+            "total_lessons": total_lessons,
+            "hot_lessons": hot_lessons,
+            "total_views": total_views,
+            "pending_payments": pending_payments,
+            "threads_count": threads_count,
+        },
+        "age_distribution": [{"bucket": k, "count": v} for k, v in age_buckets.items()],
+        "profession_distribution": [
+            {"profession": k, "count": v}
+            for k, v in sorted(profession_counts.items(), key=lambda x: x[1], reverse=True)
+        ],
+        "lang_distribution": lang_counts,
+        "daily_trend": trend,
+        "tool_stats": tool_stats,
+        "top_lessons": top_lessons,
+        "sync_logs": sync_logs,
+        "hkt_now": now_hkt_iso(),
+    }

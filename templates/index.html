@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI learner — learnaiasia.com | 每日實用 AI 技巧、指令與熱門精選</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- note.com-inspired Clean Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="/" aria-label="AI learner Home">
+        <img src="/static/logo.svg" alt="AI learner" class="brand-logo" />
+      </a>
+
+      <div class="header-search-wrap">
+        <input type="search" id="searchInput" class="note-search-input" placeholder="搜尋實用 AI 教學、Excel、合約、Prompt..." />
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="zh">繁體</button>
+          <button type="button" class="lang-btn" data-lang="en">ENG</button>
+        </div>
+
+        <span id="quotaBadge" class="quota-pill guest">...</span>
+
+        <div id="guestActions" style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn btn-secondary btn-sm" id="openLoginBtn" data-i18n="btn_login">登入</button>
+          <button type="button" class="btn btn-primary btn-sm" id="openRegisterBtn" data-i18n="btn_register">免費註冊</button>
+        </div>
+
+        <div id="memberActions" style="display:none; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="bellReminderBtn" title="每日 08:00 提醒設定">🔔 08:00</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="openProfileBtn"></button>
+          <button type="button" class="btn btn-pro btn-sm" id="headerUpgradeBtn" data-i18n="btn_upgrade_short">升級 US$1/月</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn" data-i18n="btn_logout">登出</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- note.com Horizontal Category Strip -->
+  <nav class="note-cat-bar" aria-label="Categories">
+    <div class="note-cat-inner">
+      <div class="note-tabs" id="toolFilterGroup">
+        <button type="button" class="note-tab active" data-tool="all">
+          <span data-i18n="tab_all">精選全部</span> <span class="tab-count" id="count-all">0</span>
+        </button>
+        <button type="button" class="note-tab hot-tab" data-tool="hot">
+          <span data-i18n="tab_hot">🔥 熱門</span> <span class="tab-count" id="count-hot">0</span>
+        </button>
+        <button type="button" class="note-tab" data-tool="chatgpt">
+          ChatGPT <span class="tab-count" id="count-chatgpt">0</span>
+        </button>
+        <button type="button" class="note-tab" data-tool="gemini">
+          Gemini <span class="tab-count" id="count-gemini">0</span>
+        </button>
+        <button type="button" class="note-tab" data-tool="antigravity">
+          Antigravity <span class="tab-count" id="count-antigravity">0</span>
+        </button>
+        <button type="button" class="note-tab" data-tool="claude">
+          Claude <span class="tab-count" id="count-claude">0</span>
+        </button>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+        <a href="#pricing" class="btn btn-ghost btn-sm" data-i18n="nav_pricing">會員方案 (US$1/月)</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Daily 08:00 HKT Reminder Banner (Registered Members & Above) -->
+  <div id="reminderBanner" class="reminder-banner" style="display:none;">
+    <div class="reminder-inner">
+      <div id="reminderText"></div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" id="enableWebPushQuickBtn" style="display:none;" data-i18n="btn_enable_push">🔔 開啟瀏覽器 08:00 推送</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="dismissReminderBtn" data-i18n="btn_mark_read">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editorial Intro Strip (Clean note.com Header Mood) -->
+  <section class="editorial-strip">
+    <div class="container editorial-grid">
+      <div>
+        <h1 class="editorial-title" data-i18n="hero_title">每日 3 分鐘，掌握真正落地的 AI 職場實戰技巧</h1>
+        <p class="editorial-sub" data-i18n="hero_sub">
+          每日香港時間 08:00 更新 ChatGPT、Gemini、Antigravity 與 Claude 精選教學與 Prompt，依留言／讚好／轉載熱度篩選「🔥 熱門」專區，舊文永久保留。
+        </p>
+      </div>
+      <div class="editorial-pills">
+        <span class="info-chip">⏰ <span data-i18n="next_update_label">下次更新</span>: <strong id="nextSyncVal">--</strong></span>
+        <span class="info-chip" data-i18n="tiers_chip">訪客 1條/日 · 免費 3條+熱門+提醒 · 訂閱 US$1/月</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Profession Pills & Archive Date -->
+  <section class="subfilter-bar" id="lessons">
+    <div class="container subfilter-inner">
+      <div class="pill-group" id="profFilterGroup">
+        <button type="button" class="pill-btn active" data-prof="all" data-i18n="prof_all">全部職業</button>
+        <button type="button" class="pill-btn" data-prof="admin_clerk" data-i18n="prof_admin_clerk">文員 / 行政</button>
+        <button type="button" class="pill-btn" data-prof="accounting" data-i18n="prof_accounting">會計 / 財務</button>
+        <button type="button" class="pill-btn" data-prof="engineer" data-i18n="prof_engineer">工程師</button>
+        <button type="button" class="pill-btn" data-prof="marketing" data-i18n="prof_marketing">市場營銷</button>
+        <button type="button" class="pill-btn" data-prof="design" data-i18n="prof_design">設計 / 創意</button>
+        <button type="button" class="pill-btn" data-prof="business_hr" data-i18n="prof_business_hr">管理與 HR</button>
+        <button type="button" class="pill-btn" data-prof="student" data-i18n="prof_student">學生</button>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <select id="dateFilter" class="select select-inline" aria-label="Archive date filter">
+          <option value="all">全部日期（含歷史檔案）</option>
+        </select>
+        <button type="button" class="pill-btn" id="bookmarkFilterBtn" style="display:none;" data-i18n="filter_bookmarks">★ 我的收藏</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lessons Section -->
+  <section class="lessons-section">
+    <div class="container">
+      <!-- Shown when Guest clicks 🔥 熱門 -->
+      <div id="hotGateBanner" class="hot-gate-banner" style="display:none;">
+        <div>
+          <strong style="font-size:16px; color:#991b1b;" data-i18n="hot_gate_title">🔥 「熱門」專區為免費註冊會員及以上專享</strong>
+          <p style="margin:4px 0 0; font-size:13.5px; color:#7f1d1d;" data-i18n="hot_gate_sub">
+            依據各渠道留言、讚好與轉載綜合熱度排序。免費註冊即可解鎖全部熱門帖＋每日 3 條閱讀額度＋每日香港時間 08:00 準時提醒！
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary" id="hotGateRegisterBtn" data-i18n="btn_register_unlock_hot">免費註冊立即解鎖</button>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title" id="lessonsHeading">精選 AI 實戰筆記</h2>
+        <span id="lessonsMeta" style="font-size:13px; color:var(--text-muted); font-weight:600;"></span>
+      </div>
+
+      <div id="lessonGrid" class="lesson-grid"></div>
+      <div id="emptyState" style="display:none; text-align:center; padding:56px 16px; color:var(--text-muted);"></div>
+    </div>
+  </section>
+
+  <!-- 3-Tier Membership Pricing (US$1/mo) -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <div class="pricing-header">
+        <h2 data-i18n="pricing_title">簡單親民的 3 級會員方案</h2>
+        <p data-i18n="pricing_sub">支援 Stripe（信用卡 / Apple Pay 自動續費）及香港 FPS 轉數快 / PayMe（0% 手續費）。</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="tier-card">
+          <h3 class="tier-name" data-i18n="tier_guest_name">訪客 Guest</h3>
+          <div class="tier-price">US$0 <span data-i18n="per_forever">/ 免註冊</span></div>
+          <ul class="tier-features">
+            <li data-i18n="tier_guest_f1">每日免費閱讀 1 條常規 AI 知識</li>
+            <li data-i18n="tier_guest_f2">瀏覽全部 AI 工具與職業分類目錄</li>
+            <li data-i18n="tier_guest_f3">繁體中文 / English 雙語即時切換</li>
+          </ul>
+          <a href="#lessons" class="btn btn-secondary" style="margin-top:auto;" data-i18n="tier_guest_cta">以訪客瀏覽</a>
+        </div>
+
+        <div class="tier-card">
+          <h3 class="tier-name" data-i18n="tier_free_name">免費註冊會員 Free</h3>
+          <div class="tier-price">US$0 <span data-i18n="per_month">/ 月</span></div>
+          <ul class="tier-features">
+            <li data-i18n="tier_free_f1">每日可閱讀 3 條完整 AI 教學與指令</li>
+            <li data-i18n="tier_free_f2">解鎖「🔥 熱門」高互動精選分類</li>
+            <li data-i18n="tier_free_f3">每日香港時間 08:00 三合一提醒（Email + 瀏覽器推送 + 站內）</li>
+            <li data-i18n="tier_free_f4">個人收藏清單 + YouTube 影片教學</li>
+          </ul>
+          <button type="button" class="btn btn-primary" id="planFreeBtn" style="margin-top:auto;" data-i18n="tier_free_cta">免費註冊會員</button>
+        </div>
+
+        <div class="tier-card featured">
+          <span class="tier-popular" data-i18n="tier_popular">一杯咖啡都不到的價錢</span>
+          <h3 class="tier-name" data-i18n="tier_pro_name">訂閱會員 Pro Member</h3>
+          <div class="tier-price">US$1 <span data-i18n="per_month_usd">/ 月</span></div>
+          <ul class="tier-features">
+            <li data-i18n="tier_pro_f1">無限暢讀全部教學、「🔥 熱門」專區與所有歷史檔案</li>
+            <li data-i18n="tier_pro_f2">每日 08:00 HKT 早報電郵與瀏覽器推送提醒</li>
+            <li data-i18n="tier_pro_f3">解鎖全部職場 Prompt 範本（文員/會計/工程師等）</li>
+            <li data-i18n="tier_pro_f4">支援 Stripe 自動月扣或香港 FPS / PayMe 單月付款</li>
+          </ul>
+          <button type="button" class="btn btn-pro" id="planProBtn" style="margin-top:auto;" data-i18n="tier_pro_cta">立即訂閱（US$1/月）</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 <strong>AI learner</strong> (learnaiasia.com) · <span data-i18n="footer_desc">每日 08:00 HKT 整理全球實戰 AI 教學</span></div>
+      <div style="display:flex; gap:16px; align-items:center;">
+        <a href="/static/ai-learner-logo.png" download="ai-learner-logo.png" style="color:var(--text-muted); font-weight:600;">Logo PNG</a>
+        <a href="/learnaiasiaadmin" style="color:var(--text-muted); font-weight:600;">learnaiasiaadmin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lesson Reader Modal -->
+  <div id="lessonModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="lessonModalBadges" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"></div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="btn btn-secondary btn-sm" id="modalBookmarkBtn" style="display:none;"></button>
+          <button type="button" class="modal-close" data-close="lessonModal" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="modal-body" id="lessonModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Register with DOB & 8+ Password) -->
+  <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong id="authModalTitle" style="font-size:16.5px;">會員登入 / 註冊</strong>
+        <button type="button" class="modal-close" data-close="authModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" id="tabLoginBtn" data-i18n="btn_login">登入</button>
+          <button type="button" class="tab-btn" id="tabRegisterBtn" data-i18n="btn_register">免費註冊</button>
+        </div>
+
+        <div id="authError" class="form-error"></div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_email">電郵地址</label>
+            <input type="email" id="loginEmail" class="input" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_password">密碼</label>
+            <input type="password" id="loginPassword" class="input" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btn_login_submit">登入帳號</button>
+        </form>
+
+        <form id="registerForm" style="display:none;">
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_name">稱呼 / 姓名 *</label>
+            <input type="text" id="regName" class="input" required minlength="2" placeholder="陳小明 / Alex Chan" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_email">電郵地址 *</label>
+            <input type="email" id="regEmail" class="input" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_dob">出生年月日 (Date of Birth) *</label>
+            <input type="date" id="regDob" class="input" required max="2018-12-31" min="1920-01-01" />
+            <span class="form-hint" data-i18n="hint_dob">用於會員統計分析與個人化學習體驗</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_password_8">密碼（必須 8 位以上）*</label>
+            <input type="password" id="regPassword" class="input" required minlength="8" placeholder="至少 8 個字元 / At least 8 chars" />
+            <span id="pwMeter" class="pw-meter" data-i18n="hint_pw">密碼長度需達 8 位或以上</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_profession">你的職業領域</label>
+            <select id="regProfession" class="select">
+              <option value="admin_clerk">文員 / 行政 (Admin & Clerk)</option>
+              <option value="accounting">會計 / 財務 (Accounting & Finance)</option>
+              <option value="engineer">工程師 (Software Engineer)</option>
+              <option value="marketing">市場營銷 (Marketing)</option>
+              <option value="design">設計 / 創意 (Design)</option>
+              <option value="business_hr">管理與 HR (Business & HR)</option>
+              <option value="student">學生 (Student)</option>
+              <option value="other">其他 (Other)</option>
+            </select>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="regReminder" checked style="margin-top:3px;" />
+            <span data-i18n="label_daily_reminder">開啟每日香港時間 08:00 網站更新提醒（Email + 瀏覽器通知 + 站內）</span>
+          </label>
+          <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btn_register_submit">免費註冊（每日 3 條＋解鎖🔥熱門帖）</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade / Dual Payment Modal (Stripe + HK FPS/PayMe) -->
+  <div id="upgradeModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong id="upgradeModalTitle" style="font-size:16.5px;">升級訂閱會員（US$1/月）</strong>
+        <button type="button" class="modal-close" data-close="upgradeModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="upgradeModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Profile & 08:00 HKT Three-in-One Reminder Settings Modal -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong data-i18n="profile_title" style="font-size:16.5px;">會員資料與每日 08:00 提醒設定</strong>
+        <button type="button" class="modal-close" data-close="profileModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="profileModalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

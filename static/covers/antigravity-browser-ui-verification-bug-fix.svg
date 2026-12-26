@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg_antigravity-browser-ui-verification-bug-fix" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg_antigravity-browser-ui-verification-bug-fix)"/>
+  <circle cx="580" cy="30" r="120" fill="#4F46E5" fill-opacity="0.06"/>
+  <circle cx="50" cy="340" r="110" fill="#7C3AED" fill-opacity="0.07"/>
+
+  <!-- Top AI Tool Pill -->
+  <g transform="translate(36, 34)">
+    <rect width="112" height="30" rx="15" fill="#4F46E5"/>
+    <text x="56" y="20" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">Antigravity</text>
+  </g>
+  
+
+  <!-- Editorial Headline -->
+  <text x="36" y="128" font-family="-apple-system, BlinkMacSystemFont, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#0F172A" letter-spacing="-0.02em">瀏覽器自動驗收 Bug</text>
+  <text x="36" y="172" font-family="-apple-system, BlinkMacSystemFont, Noto Sans TC, PingFang HK, sans-serif" font-size="25" font-weight="800" fill="#312E81">發現跑版即刻自我修復</text>
+
+  <!-- Benefit Chip -->
+  <g transform="translate(36, 206)">
+    <rect width="290" height="38" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#4F46E5" stroke-opacity="0.35" stroke-width="1.5"/>
+    <text x="16" y="24" font-family="-apple-system, BlinkMacSystemFont, Noto Sans TC, sans-serif" font-size="14.5" font-weight="700" fill="#312E81">✦ 前端與設計師必學閉環</text>
+  </g>
+
+  <!-- Brand Watermark -->
+  <text x="36" y="324" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5" font-weight="800" fill="#312E81" fill-opacity="0.65">AI learner  ·  learnaiasia.com</text>
+
+  <!-- Right Editorial Vector Art -->
+  
+      <rect x="404" y="68" width="198" height="186" rx="18" fill="#0F172A"/>
+      <circle cx="426" cy="90" r="5" fill="#F87171"/>
+      <circle cx="444" cy="90" r="5" fill="#FBBF24"/>
+      <circle cx="462" cy="90" r="5" fill="#34D399"/>
+      <rect x="424" y="114" width="94" height="10" rx="5" fill="#4F46E5"/>
+      <rect x="424" y="136" width="146" height="10" rx="5" fill="#334155"/>
+      <rect x="440" y="158" width="118" height="10" rx="5" fill="#38BDF8"/>
+      <rect x="440" y="180" width="90" height="10" rx="5" fill="#475569"/>
+      <rect x="424" y="206" width="136" height="24" rx="8" fill="#4F46E5" fill-opacity="0.22" stroke="#4F46E5" stroke-width="1.5"/>
+    
+</svg>

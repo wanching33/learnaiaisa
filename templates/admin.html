@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>learnaiasiaadmin — AI learner 全功能後台管理與資料分析</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body style="background:var(--bg-soft);">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-link">
+        <img src="/static/logo.svg" alt="AI learner" class="brand-logo" />
+        <span class="admin-badge-pill">learnaiasiaadmin · SUPER ADMIN</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group">
+          <button type="button" class="lang-btn active" data-lang="zh">繁體</button>
+          <button type="button" class="lang-btn" data-lang="en">ENG</button>
+        </div>
+        <a href="/static/ai-learner-logo.png" download="ai-learner-logo.png" class="btn btn-secondary btn-sm">下載 Logo PNG</a>
+        <a href="/" class="btn btn-secondary btn-sm" data-i18n="back_to_site">返回 learnaiasia.com</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="adminLogoutBtn" style="display:none;" data-i18n="logout">登出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:26px; padding-bottom:64px;">
+    <!-- Admin Login Gate -->
+    <div id="adminLoginCard" style="max-width:440px; margin:48px auto; display:none;">
+      <div class="panel-card">
+        <h2 style="margin:0 0 6px; font-size:22px;" data-i18n="login_title">learnaiasiaadmin 管理員登入</h2>
+        <p style="margin:0 0 18px; color:var(--text-secondary); font-size:13.5px;" data-i18n="login_sub">
+          請使用 Super Admin 帳號登入以進行全站內容修改、會員分析、FPS/Stripe 訂閱審批及 Threads 每日推廣。
+        </p>
+        <div id="adminLoginErr" class="form-error"></div>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label class="form-label" data-i18n="email">管理員帳號 / 電郵</label>
+            <input type="text" id="adminEmail" class="input" required value="admin" placeholder="admin" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="password">密碼</label>
+            <input type="password" id="adminPassword" class="input" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="login_btn">登入後台</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Authenticated Admin App -->
+    <div id="adminApp" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+        <div>
+          <h1 style="margin:0; font-size:23px; font-weight:850;" data-i18n="dash_heading">AI learner 全權管理後台（US$1/月 訂閱系統）</h1>
+          <div id="adminClock" style="font-size:13px; color:var(--text-muted); font-weight:600; margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="syncNowBtn" data-i18n="btn_sync_now">⚡ 立即執行 08:00 更新＋Threads 生成</button>
+          <a href="/api/admin/members/export.csv" class="btn btn-secondary btn-sm" data-i18n="btn_export_csv">匯出會員 CSV</a>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="tabs-bar" id="adminTabs">
+        <button type="button" class="tab-btn active" data-tab="analytics" data-i18n="tab_analytics">📊 資料分析</button>
+        <button type="button" class="tab-btn" data-tab="queue" id="queueTabBtn">📥 待審批與來源管理</button>
+        <button type="button" class="tab-btn" data-tab="members" data-i18n="tab_members">👥 會員全權管理</button>
+        <button type="button" class="tab-btn" data-tab="lessons" data-i18n="tab_lessons">📚 教學·封面圖·熱門度</button>
+        <button type="button" class="tab-btn" data-tab="payments" data-i18n="tab_payments">💳 訂閱收款審批</button>
+        <button type="button" class="tab-btn" data-tab="threads" data-i18n="tab_threads">🧵 Threads 每日推廣</button>
+        <button type="button" class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ 金流·AI·API設定</button>
+        <button type="button" class="tab-btn" data-tab="scheduler" data-i18n="tab_scheduler">⏰ 08:00 排程紀錄</button>
+      </div>
+
+      <!-- TAB 1: ANALYTICS -->
+      <section id="tab-analytics">
+        <div id="kpiGrid" class="kpi-grid"></div>
+
+        <div class="charts-grid">
+          <div class="panel-card">
+            <h3 class="panel-title" data-i18n="chart_age">會員年齡分佈（依出生年月日計算）</h3>
+            <div id="ageChart"></div>
+          </div>
+          <div class="panel-card">
+            <h3 class="panel-title" data-i18n="chart_prof">會員職業分佈</h3>
+            <div id="profChart"></div>
+          </div>
+          <div class="panel-card">
+            <h3 class="panel-title" data-i18n="chart_trend">近 14 日註冊人數與教學閱讀趨勢</h3>
+            <div id="trendChart"></div>
+          </div>
+          <div class="panel-card">
+            <h3 class="panel-title" data-i18n="chart_tools">各 AI 工具教學篇數與瀏覽量</h3>
+            <div id="toolChart"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 class="panel-title" data-i18n="top_lessons">🔥 熱門熱度排行榜（讚好×1 + 留言×3 + 轉載×5）</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>AI</th>
+                  <th data-i18n="col_title">教學標題</th>
+                  <th>🔥 熱度</th>
+                  <th data-i18n="col_pub">發佈日期</th>
+                  <th data-i18n="col_views">閱讀次數</th>
+                </tr>
+              </thead>
+              <tbody id="topLessonsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1.5: APPROVAL QUEUE & GOLDEN SOURCES -->
+      <section id="tab-queue" style="display:none;">
+        <div class="panel-card" style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 class="panel-title" style="margin-bottom:4px;">📥 每日 08:00 精選待審批區（每日精選 2–3 篇最爆款）</h3>
+            <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+              系統每日 08:00 HKT 從全區黃金來源自動篩選最高熱度 2–3 篇、完成繁英改寫與配圖後暫存於此。管理員按「✓ 批核上架」即自動隱藏來源並正式發佈（重複主題自動綜合）。
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="collectNowBtn">⚡ 立即收集 2–3 篇爆款草稿</button>
+        </div>
+
+        <div id="draftsGrid" class="threads-grid" style="margin-bottom:24px;"></div>
+
+        <!-- Quick Manual Paste Converter for XHS / Dcard / LIHKG / Threads -->
+        <div class="panel-card" style="margin-bottom:22px;">
+          <h3 class="panel-title">✨ 小紅書 / Dcard / LIHKG / Threads 原文一鍵隱藏來源轉化器</h3>
+          <form id="pasteDraftForm">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;">
+              <div class="form-group">
+                <label class="form-label">AI 工具</label>
+                <select id="pasteTool" class="select">
+                  <option value="chatgpt">ChatGPT</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="antigravity">Antigravity</option>
+                  <option value="claude">Claude</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">主要職業分類</label>
+                <select id="pasteProf" class="select">
+                  <option value="student">學生</option>
+                  <option value="admin_clerk">文員 / 行政</option>
+                  <option value="accounting">會計 / 財務</option>
+                  <option value="engineer">工程師</option>
+                  <option value="marketing">市場營銷</option>
+                  <option value="design">設計 / 創意</option>
+                  <option value="business_hr">管理與 HR</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">內部參考來源（上架自動刪除）</label>
+                <input type="text" id="pasteOrigin" class="input" value="小紅書 / Dcard / LIHKG" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">原帖讚好數（計算熱度）</label>
+                <input type="number" id="pasteLikes" class="input" value="1400" min="0" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">貼上原帖內容或筆記重點（系統會自動去除網址與來源字眼，整理為雙語易明教學草稿）</label>
+              <textarea id="pasteRawText" class="textarea" rows="3" required placeholder="貼上你在小紅書、Dcard、LIHKG、note.com 或 Threads 見到的實用 AI 技巧內容..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-pro btn-sm">✨ 轉化為隱藏來源雙語草稿並送入待審批區</button>
+          </form>
+        </div>
+
+        <!-- 12 Golden Multi-Region Sources Table -->
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3 class="panel-title" style="margin:0;">🌐 全區黃金收集來源清單（僅管理員可見，公開網站完全隱藏）</h3>
+          </div>
+          <div class="table-wrap" style="margin-bottom:16px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>地區</th>
+                  <th>來源網站</th>
+                  <th>抓取方式</th>
+                  <th>收集重點</th>
+                  <th>狀態</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="sourcesTableBody"></tbody>
+            </table>
+          </div>
+          <form id="addSourceForm" style="display:grid; grid-template-columns:120px 1.3fr 130px 1.4fr auto; gap:8px; align-items:end;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">地區</label>
+              <select id="newSrcRegion" class="select">
+                <option value="global">海外</option>
+                <option value="japan">日本</option>
+                <option value="hk_tw">港台</option>
+                <option value="cn">內地</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">新增網站名稱</label>
+              <input type="text" id="newSrcName" class="input" required placeholder="例如：Substack One Useful Thing" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">方式</label>
+              <select id="newSrcType" class="select">
+                <option value="rss">RSS</option>
+                <option value="json_api">JSON API</option>
+                <option value="search">Search</option>
+                <option value="manual_paste">手動貼入</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">RSS / 網址（選填）</label>
+              <input type="text" id="newSrcUrl" class="input" placeholder="https://..." />
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">+ 新增來源</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: MEMBERS -->
+      <section id="tab-members" style="display:none;">
+        <div class="panel-card" style="margin-bottom:14px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input type="search" id="memberSearch" class="input" placeholder="搜尋姓名、電郵或職業..." style="width:240px;" />
+              <select id="memberTierFilter" class="select" style="width:auto;">
+                <option value="all">全部會員等級</option>
+                <option value="free">免費會員 (Free)</option>
+                <option value="subscribed">訂閱會員 (US$1/月)</option>
+              </select>
+            </div>
+            <div id="memberCountLabel" style="font-size:13px; font-weight:700; color:var(--text-muted);"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>會員</th>
+                <th>出生年月日 / 年齡</th>
+                <th>職業</th>
+                <th>會員級別</th>
+                <th>到期日</th>
+                <th>今日/累計讀</th>
+                <th>08:00 提醒</th>
+                <th>管理操作</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: LESSONS CMS -->
+      <section id="tab-lessons" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">
+            管理員可任意編輯封面圖、實戰標題、熱度數據（讚好／留言／轉載）、手動標記「🔥 熱門」及嵌入 YouTube 影片。
+          </p>
+          <button type="button" class="btn btn-primary btn-sm" id="addLessonBtn">+ 新增 AI 教學筆記</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>封面</th>
+                <th>AI</th>
+                <th>實用標題（繁體 / ENG）</th>
+                <th>熱度（👍/💬/🔁）</th>
+                <th>🔥 熱門</th>
+                <th>日期</th>
+                <th>管理操作</th>
+              </tr>
+            </thead>
+            <tbody id="lessonsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: PAYMENTS APPROVAL (FPS / PayMe + Stripe) -->
+      <section id="tab-payments" style="display:none;">
+        <div class="panel-card" style="margin-bottom:16px;">
+          <h3 class="panel-title">💳 香港 FPS 轉數快 / PayMe 手動入數審批（US$1 / 30日）</h3>
+          <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">
+            Stripe 會員會由系統經 Webhook 全自動即時開通與續費；香港 FPS / PayMe 會員提交參考編號後會出現於下方列表，按「批核開通」即自動升為 30 日 Pro 並計入營收。
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>會員</th>
+                <th>方式</th>
+                <th>金額</th>
+                <th>轉帳參考編號 / 備註</th>
+                <th>狀態</th>
+                <th>提交時間</th>
+                <th>審批操作</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: THREADS DAILY PROMOTION STUDIO -->
+      <section id="tab-threads" style="display:none;">
+        <div class="panel-card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 class="panel-title" style="margin-bottom:4px;">🧵 每日 Threads 智能推廣工作室</h3>
+            <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">
+              每日 08:00 HKT 自動挑選最熱門教學生成港台口吻 Threads 吸睛貼文＋16:9 封面圖。可一鍵複製手動貼，或在「設定」填入 Meta Threads Token 啟用一鍵直發／全自動排程！
+            </p>
+          </div>
+          <button type="button" class="btn btn-pro btn-sm" id="genThreadsBtn">+ 立即生成新 Threads 貼文</button>
+        </div>
+
+        <div id="threadsGrid" class="threads-grid"></div>
+      </section>
+
+      <!-- TAB 6: SYSTEM SETTINGS (Stripe / FPS / Email / Threads API / Hot Threshold) -->
+      <section id="tab-settings" style="display:none;">
+        <form id="settingsForm" class="charts-grid">
+          <div class="panel-card">
+            <h3 class="panel-title">💳 Stripe 自動月費設定（US$1 / 月）</h3>
+            <div class="form-group">
+              <label class="form-label">網站公開網域 (Site Domain)</label>
+              <input type="text" id="set_site_domain" class="input" placeholder="https://learnaiasia.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stripe Secret Key (sk_test_... / sk_live_...)</label>
+              <input type="text" id="set_stripe_secret_key" class="input" placeholder="sk_live_..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stripe Price ID（US$1 月費商品）</label>
+              <input type="text" id="set_stripe_price_id" class="input" placeholder="price_1Q..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stripe Webhook Secret (whsec_...)</label>
+              <input type="text" id="set_stripe_webhook_secret" class="input" placeholder="whsec_..." />
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-title">🇭🇰 香港 FPS 轉數快 / PayMe 設定（0% 手續費）</h3>
+            <div class="form-group">
+              <label class="form-label">FPS 轉數快電話 / 電郵 / ID</label>
+              <input type="text" id="set_fps_id" class="input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">PayMe 收款連結</label>
+              <input type="text" id="set_payme_link" class="input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">付款說明文字</label>
+              <textarea id="set_fps_instructions" class="textarea" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-title">📧 每日 08:00 HKT 早報電郵設定（Resend API）</h3>
+            <div class="form-group">
+              <label class="form-label">Resend API Key (re_...)</label>
+              <input type="text" id="set_resend_api_key" class="input" placeholder="re_..." />
+              <span class="form-hint">填入後每日 08:00 自動向所有啟用提醒的註冊會員寄出早報電郵。</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">寄件人顯示名稱與電郵 (From)</label>
+              <input type="text" id="set_email_from" class="input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">🔥 熱門分類門檻分數（讚×1 + 留言×3 + 轉載×5）</label>
+              <input type="number" id="set_hot_threshold" class="input" min="100" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">🤖 Gemini API Key（自動翻譯改寫與隱藏來源引擎）</label>
+              <input type="text" id="set_gemini_api_key" class="input" placeholder="AIza..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">📥 每日 08:00 待審批候選上限（建議 2–3 篇）</label>
+              <input type="number" id="set_daily_draft_limit" class="input" min="1" max="10" value="3" />
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-title">🧵 Meta Threads Graph API 自動推廣設定</h3>
+            <div class="form-group">
+              <label class="form-label">Threads User ID</label>
+              <input type="text" id="set_threads_user_id" class="input" placeholder="例如：17841400..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Threads Long-Lived Access Token</label>
+              <input type="text" id="set_threads_access_token" class="input" placeholder="THQAA..." />
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="set_threads_auto_publish" style="margin-top:3px;" />
+              <span>每日香港時間 08:00 自動生成草稿後<strong>直接經 Threads API 發佈</strong>（不勾選則保留在草稿區供人工審核一鍵發佈）</span>
+            </label>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">💾 儲存全部系統與金流設定</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 7: SCHEDULER LOGS -->
+      <section id="tab-scheduler" style="display:none;">
+        <div class="panel-card" style="margin-bottom:16px;">
+          <h3 class="panel-title">⏰ 每日香港時間 08:00 (HKT) 自動更新與提醒排程</h3>
+          <div id="schedulerSummary" style="font-size:14px; color:var(--text-secondary); line-height:1.8;"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>日期 (HKT)</th>
+                <th>觸發方式</th>
+                <th>新增篇數</th>
+                <th>綜合重複</th>
+                <th>08:00 提醒數</th>
+                <th>執行摘要</th>
+              </tr>
+            </thead>
+            <tbody id="syncLogsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Create / Edit Lesson Modal (Full Control) -->
+  <div id="lessonEditModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="lessonEditTitle" style="font-size:16.5px;">編輯 AI 教學</strong>
+        <button type="button" class="modal-close" data-close="lessonEditModal">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="lessonEditForm">
+          <input type="hidden" id="editLessonId" />
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">AI 工具</label>
+              <select id="editTool" class="select">
+                <option value="chatgpt">ChatGPT</option>
+                <option value="gemini">Gemini</option>
+                <option value="antigravity">Antigravity</option>
+                <option value="claude">Claude</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">難度</label>
+              <select id="editDifficulty" class="select">
+                <option value="beginner">入門 Beginner</option>
+                <option value="intermediate">進階 Intermediate</option>
+                <option value="advanced">專家 Advanced</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">🔥 熱門專區顯示</label>
+              <select id="editIsHot" class="select">
+                <option value="auto">自動依熱度計算</option>
+                <option value="true">強制列為 🔥 熱門</option>
+                <option value="false">一般貼文（不列熱門）</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">👍 渠道讚好數</label>
+              <input type="number" id="editLikes" class="input" min="0" value="800" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">💬 渠道留言數</label>
+              <input type="number" id="editComments" class="input" min="0" value="120" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">🔁 渠道轉載數</label>
+              <input type="number" id="editShares" class="input" min="0" value="200" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">封面圖片路徑或網址 (16:9 Cover Image URL)</label>
+            <input type="text" id="editCover" class="input" placeholder="/static/covers/..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">職業分類（可複選）</label>
+            <div id="editProfChecks" style="display:flex; gap:12px; flex-wrap:wrap; font-size:13px;"></div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">繁體中文實用標題 *</label>
+              <input type="text" id="editTitleZh" class="input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">English Headline *</label>
+              <input type="text" id="editTitleEn" class="input" required />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">繁中簡介</label>
+              <textarea id="editSummaryZh" class="textarea" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">English Summary</label>
+              <textarea id="editSummaryEn" class="textarea" rows="2"></textarea>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">步驟教學（繁中，每行一步）</label>
+              <textarea id="editStepsZh" class="textarea" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Steps (EN, one per line)</label>
+              <textarea id="editStepsEn" class="textarea" rows="4"></textarea>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">Prompt 指令（繁中）</label>
+              <textarea id="editPromptZh" class="textarea" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Prompt (English)</label>
+              <textarea id="editPromptEn" class="textarea" rows="3"></textarea>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">YouTube 影片連結或 ID</label>
+              <input type="text" id="editYtUrl" class="input" placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">YouTube 教學搜尋關鍵字</label>
+              <input type="text" id="editYtQuery" class="input" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">💾 儲存修改（即時更新至 learnaiasia.com）</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Member Edit Modal -->
+  <div id="memberEditModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong style="font-size:16.5px;">編輯會員資料（Super Admin）</strong>
+        <button type="button" class="modal-close" data-close="memberEditModal">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="memberEditForm">
+          <input type="hidden" id="editMemberId" />
+          <div class="form-group">
+            <label class="form-label">姓名 / 稱呼</label>
+            <input type="text" id="emName" class="input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">電郵</label>
+            <input type="email" id="emEmail" class="input" required />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">出生年月日</label>
+              <input type="date" id="emDob" class="input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">會員等級</label>
+              <select id="emTier" class="select">
+                <option value="free">免費會員 (Free)</option>
+                <option value="subscribed">訂閱會員 (Pro US$1/月)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">職業</label>
+              <select id="emProf" class="select">
+                <option value="admin_clerk">文員 / 行政</option>
+                <option value="accounting">會計 / 財務</option>
+                <option value="engineer">工程師</option>
+                <option value="marketing">市場營銷</option>
+                <option value="design">設計 / 創意</option>
+                <option value="business_hr">管理與 HR</option>
+                <option value="student">學生</option>
+                <option value="other">其他</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">訂閱到期日 (YYYY-MM-DD)</label>
+              <input type="date" id="emExpires" class="input" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">重設密碼（選填，需 8 位以上）</label>
+            <input type="password" id="emPassword" class="input" minlength="8" placeholder="留空表示不修改密碼" />
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="emReminder" style="margin-top:3px;" />
+            <span>啟用每日 08:00 HKT 提醒</span>
+          </label>
+          <button type="submit" class="btn btn-primary" style="width:100%;">儲存會員修改</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

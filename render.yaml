@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: learnaiasia
+    runtime: docker
+    region: singapore
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: learnaiasia-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: TZ
+        value: Asia/Hong_Kong
+      - key: LEARNAI_DB_PATH
+        value: /data/learnai.db
+      - key: STRIPE_PRICE_ID
+        value: price_1Uqzd6PGuaDcTDzYiDtvzlcO
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: THREADS_USER_ID
+        sync: false
+      - key: THREADS_ACCESS_TOKEN
+        sync: false

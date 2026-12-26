@@ -1,0 +1,1054 @@
+#!/usr/bin/env python3
+"""
+Daily 08:00 HKT AI Knowledge Updater, Email Digest Sender & Threads Promo Generator.
+- Collects curated bilingual tutorials for ChatGPT, Gemini, Antigravity, and Claude
+- Computes Hotness Score from collected channel engagement (likes*1 + comments*3 + shares*5)
+- Preserves ALL historical archive posts & strictly hides external source URLs
+- Consolidates duplicate topics into a single guide
+- Dispatches 08:00 HKT reminders (In-App + Web Push flag + Optional Resend Email Digest)
+- Auto-generates daily Threads promotion drafts (+ optional Meta Threads API auto-publish)
+"""
+
+import json
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from db import (
+    HOT_SCORE_THRESHOLD,
+    compute_hot_score,
+    get_conn,
+    get_settings,
+    init_db,
+    now_hkt_iso,
+    today_hkt_str,
+)
+
+DAILY_INCOMING_QUEUE = [
+    {
+        "topic_key": "chatgpt-voice-commute-brainstorming-outline",
+        "ai_tool": "chatgpt",
+        "professions": ["marketing", "business_hr", "admin_clerk"],
+        "difficulty": "beginner",
+        "source_likes": 1480,
+        "source_comments": 260,
+        "source_shares": 410,
+        "read_minutes": 3,
+        "title_zh": "通勤 5 分鐘口述變企劃書！ChatGPT 語音模式高效整理靈感術",
+        "title_en": "Turn a 5-Minute Commute Voice Note into a Structured Proposal with ChatGPT",
+        "summary_zh": "沒空坐在電腦前打字？用手機語音隨口講出凌亂靈感，讓 ChatGPT 自動去蕪存菁，回到辦公室已有一份條理清晰的企劃大綱與行動清單。",
+        "summary_en": "Capture messy ideas out loud on your commute and let ChatGPT turn your spoken ramble into a clean proposal outline and prioritized to-do list before you reach your desk.",
+        "steps_zh": [
+            "第 1 步：打開手機 ChatGPT 語音模式，先下開場規則：「接下來 3 分鐘我會隨口講想法，請先只聽不打斷，直到我說『整理開始』。」",
+            "第 2 步：想到什麼講什麼，包含背景、擔心的地方與想達成的目標。",
+            "第 3 步：說「整理開始」，請它輸出成：核心目標、3 大執行步驟、潛在風險與明天第一件要做的事。"
+        ],
+        "steps_en": [
+            "Step 1: Open ChatGPT Voice and set the ground rule: 'Listen silently while I brainstorm for 3 minutes until I say Ready to organize.'",
+            "Step 2: Speak naturally about goals, worries, and rough ideas without worrying about order.",
+            "Step 3: Say 'Ready to organize' to receive a structured outline with goals, 3 steps, risks, and tomorrow's first action."
+        ],
+        "prompt_zh": """接下來我會口述一段關於 [專案名稱] 的零散想法。請先耐心聽完不要中途打斷。當我說「整理開始」時，請幫我把所有內容整理成繁體中文：
+1. 一句話核心目標
+2. 3 個執行階段與預計產出
+3. 我剛才提到但尚未釐清的 2 個問題。""",
+        "prompt_en": """I'm going to ramble through rough ideas for [Project]. Please listen without interrupting until I say 'Ready to organize.' Then structure my notes into:
+1. One-sentence core goal
+2. 3 execution phases with deliverables
+3. 2 open questions I still need to clarify.""",
+        "tips_zh": [
+            "這招特別適合開完客戶會議離開大樓的 3 分鐘內使用，記憶最鮮明，回家完全不用熬夜回想細節。"
+        ],
+        "tips_en": [
+            "Use this right after stepping out of a client meeting while details are still fresh to save hours of note reconstruction later."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "ChatGPT 語音模式職場實戰：口述變企劃與每日待辦",
+        "youtube_title_en": "ChatGPT Voice Mode Productivity Workflow Tutorial",
+        "youtube_channel": "AI Productivity Guides",
+        "youtube_search_query": "ChatGPT voice mode brainstorming workflow productivity tutorial",
+    },
+    {
+        "topic_key": "gemini-notebooklm-study-policy-audio-briefing",
+        "ai_tool": "gemini",
+        "professions": ["admin_clerk", "accounting", "business_hr"],
+        "difficulty": "beginner",
+        "source_likes": 1320,
+        "source_comments": 215,
+        "source_shares": 380,
+        "read_minutes": 4,
+        "title_zh": "200 頁公司手冊變秒答知識庫！Gemini 精準引用頁碼防幻覺教學",
+        "title_en": "Turn 200-Page Company Policies & Tax Guides into a Cited Q&A Bot with Gemini",
+        "summary_zh": "新入職或跨部門接手新業務要讀幾百頁手冊？把 PDF 集中交給 Gemini 長上下文視窗，秒速定位條文出處，還能生成新人重點溫習卡。",
+        "summary_en": "Onboarding or navigating 200-page compliance manuals? Load your PDFs into Gemini's long context window for cited instant answers and role-specific quick-reference cheat sheets.",
+        "steps_zh": [
+            "第 1 步：把公司 SOP、報銷規則或最新稅務指引 PDF 一次上傳至同一個對話。",
+            "第 2 步：要求 Gemini「只根據上傳文件作答，每次回答末尾附上章節名稱」，確保零幻覺。",
+            "第 3 步：輸入具體情境問題（例如「出差東京每日餐飲報銷上限是多少？需要附什麼單據？」），3 秒找到精準規則。"
+        ],
+        "steps_en": [
+            "Step 1: Upload your company SOP, expense policy, or tax handbook PDFs together in one Gemini session.",
+            "Step 2: Instruct Gemini to answer strictly from uploaded documents and cite the exact section header every time.",
+            "Step 3: Ask real scenario questions (e.g., 'What is our daily meal cap for international travel and which receipts are mandatory?')."
+        ],
+        "prompt_zh": """請擔任我們的內部政策查核助理。請嚴格根據我上傳的規章 PDF 回答問題（禁止使用外部猜測）：
+1. 先用 1 句話直接給出「可以 / 不可以 / 金額上限」的明確結論
+2. 列出需要準備的表單或審批流程
+3. 標註原文出自哪一章節或頁碼。""",
+        "prompt_en": """Act as an internal policy lookup assistant. Answer strictly from the uploaded handbook PDFs with zero outside guessing:
+1. Lead with a 1-sentence direct verdict (Allowed / Not Allowed / Exact Limit)
+2. List required forms or approval steps
+3. Cite the exact section title or page number.""",
+        "tips_zh": [
+            "也可以請它把 80 頁員工手冊濃縮成一張「新人第一週必知 10 條紅線」一頁懶人包，分享給整組同事。"
+        ],
+        "tips_en": [
+            "Ask Gemini to distill an 80-page handbook into a 1-page 'First-Week Cheat Sheet' for new hires."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "Google Gemini 長文件與 NotebookLM 知識庫實戰教學",
+        "youtube_title_en": "Google Gemini Long Context & NotebookLM Document Q&A Tutorial",
+        "youtube_channel": "Google / Learning AI",
+        "youtube_search_query": "Google Gemini NotebookLM PDF policy knowledge base tutorial",
+    },
+    {
+        "topic_key": "claude-sql-analytics-plain-english-queries",
+        "ai_tool": "claude",
+        "professions": ["engineer", "accounting", "marketing"],
+        "difficulty": "intermediate",
+        "source_likes": 1190,
+        "source_comments": 195,
+        "source_shares": 310,
+        "read_minutes": 4,
+        "title_zh": "不會寫 SQL 也能自己撈數據！用 Claude 零失誤寫出安全報表查詢",
+        "title_en": "Plain-English to Safe SQL: Generate & Optimize Analytical Queries with Claude",
+        "summary_zh": "行銷和財務常要等工程師幫忙拉報表？只要貼上資料表 Schema（不含真實資料），Claude 就能寫出含防呆註解的 SQL，還能幫工程師檢查索引瓶頸。",
+        "summary_en": "Paste only your table schema (no raw data) into Claude to generate clean, commented, read-only SQL queries and spot missing index bottlenecks before hitting production.",
+        "steps_zh": [
+            "第 1 步：只貼上資料表的 CREATE TABLE 結構與欄位說明（切勿貼上真實客戶數據）。",
+            "第 2 步：用白話說清楚你要看的商業指標（例如「近 30 天首次下單後在 14 天內回購的會員比例」）。",
+            "第 3 步：要求使用可讀性高的 CTE（WITH 語句）分段撰寫，並加上防除以零（NULLIF）保護。"
+        ],
+        "steps_en": [
+            "Step 1: Paste only your CREATE TABLE definitions and column meanings (never raw customer rows).",
+            "Step 2: Describe the business metric in plain English (e.g., '30-day first-time buyers who repeat within 14 days').",
+            "Step 3: Require readable CTEs (WITH blocks), NULLIF divide-by-zero protection, and a plain-English explanation of each join."
+        ],
+        "prompt_zh": """請擔任資深數據工程師（PostgreSQL / SQLite）。
+資料表結構如下：[貼上 CREATE TABLE Schema]
+商業問題：計算過去 6 個月每個月的新註冊會員數、付費訂閱轉換率，以及按年齡層分組的平均留存。
+要求：
+1. 只寫唯讀 SELECT 查詢，使用清楚的 CTE 分層結構
+2. 所有除法加上 NULLIF 防止除以零錯誤
+3. 說明哪些欄位應加索引以加快查詢速度。""",
+        "prompt_en": """Act as a senior analytics engineer (PostgreSQL / SQLite).
+Table schema: [Paste CREATE TABLE DDL]
+Business question: Calculate monthly new signups, paid subscription conversion rate, and retention by age group over the last 6 months.
+Requirements:
+1. Read-only SELECT using clean, modular CTEs
+2. Guard all divisions with NULLIF
+3. Suggest indexes to keep the query fast.""",
+        "tips_zh": [
+            "把生成的 SQL 丟進生產資料庫前，務必先加上 LIMIT 20 驗證欄位結果是否符合商業邏輯。"
+        ],
+        "tips_en": [
+            "Always append LIMIT 20 on your first test run to confirm join logic doesn't duplicate rows."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Claude AI 撰寫與優化 SQL 數據分析查詢教學",
+        "youtube_title_en": "Write & Optimize SQL Queries Using Claude AI",
+        "youtube_channel": "Data Analytics AI",
+        "youtube_search_query": "Claude AI SQL query data analysis tutorial beginners",
+    },
+    {
+        "topic_key": "antigravity-skills-rules-team-standardization",
+        "ai_tool": "antigravity",
+        "professions": ["engineer", "design"],
+        "difficulty": "intermediate",
+        "source_likes": 1240,
+        "source_comments": 210,
+        "source_shares": 340,
+        "read_minutes": 4,
+        "title_zh": "團隊效率倍增！把公司規範寫成 Antigravity Skills 讓全隊自動共享",
+        "title_en": "Scale Team Knowledge in Antigravity: Package Best Practices into Reusable Skills",
+        "summary_zh": "每次新專案都要重複教 AI 同一套規範？學會把部署流程、視覺風格或測試準則打包成標準 Skill，以後只要在專案一提相關任務就會自動載入執行。",
+        "summary_en": "Stop re-explaining the same team standards in every chat. Package recurring checklists, UI rules, or deploy flows into reusable Antigravity Skills that auto-activate when needed.",
+        "steps_zh": [
+            "第 1 步：挑出一個團隊每週都會重複做、且容易遺漏細節的流程（例如發布前檢查清單或 API 錯誤格式規範）。",
+            "第 2 步：在工作區建立 SKILL.md，清楚寫上觸發情境描述、必做步驟與驗證標準。",
+            "第 3 步：把 Skill 納入版本控制，全體成員都能立刻享有同一水準的自動化協助。"
+        ],
+        "steps_en": [
+            "Step 1: Pick one repeatable team process where people often miss edge cases (release checklist, API conventions, UI QA).",
+            "Step 2: Author a concise SKILL.md with clear trigger criteria, ordered steps, and verification checks.",
+            "Step 3: Commit it to your repo so every teammate gets the exact same high-bar AI workflow automatically."
+        ],
+        "prompt_zh": """請幫我把以下團隊常用流程整理成一份精簡的 Antigravity SKILL.md：
+流程主題：[例如：新功能上線前雙語與效能驗收]
+請包含：
+1. 清楚的觸發條件描述
+2. 5 個以內的必查項目（含具體指令或檢查方式）
+3. 常見踩雷與修復指引。""",
+        "prompt_en": """Convert our recurring team process into a concise Antigravity SKILL.md:
+Topic: [e.g., Pre-launch Bilingual & Performance QA Checklist]
+Include:
+1. Clear trigger description
+2. Up to 5 concrete verification steps
+3. Common pitfalls and quick fixes.""",
+        "tips_zh": [
+            "好的 Skill 重質不重量，重點寫「決策標準與必查清單」，避免把長篇無關理論全部塞進去。"
+        ],
+        "tips_en": [
+            "Great Skills stay concise and actionable—focus on decision criteria and must-pass checks rather than lengthy theory."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "Google Antigravity Skills 與客製化工作流完全指南",
+        "youtube_title_en": "Google Antigravity Custom Skills & Workflows Explained",
+        "youtube_channel": "Google Antigravity Guides",
+        "youtube_search_query": "Google Antigravity custom skills workflows tutorial",
+        "internal_origin": "Hacker News / Zenn.dev",
+    },
+    # Japan note.com & Taiwan Dcard / Xiaohongshu synthesized high-engagement candidates
+    {
+        "topic_key": "chatgpt-powerpoint-slide-deck-10min-structure",
+        "ai_tool": "chatgpt",
+        "professions": ["student", "marketing", "admin_clerk", "business_hr"],
+        "difficulty": "beginner",
+        "source_likes": 1920,
+        "source_comments": 335,
+        "source_shares": 540,
+        "read_minutes": 4,
+        "title_zh": "10 分鐘做出主管點頭的簡報大綱！ChatGPT「頁頁分鏡＋講稿」指令術",
+        "title_en": "Build Executive Slide Decks in 10 Mins: ChatGPT Slide-by-Slide Storyboard Prompt",
+        "summary_zh": "做 Presentation 總是文字塞爆投影片？學會這套「每頁 1 結論 + 3 短點 + 視覺圖表建議 + 口語演講稿」指令，無論大學匯報或商業提案都即刻高級一倍。",
+        "summary_en": "Stop crowding slides with walls of text. Generate a slide-by-slide deck blueprint with 1 key takeaway, 3 crisp bullets, chart layout cues, and natural speaker notes per slide.",
+        "steps_zh": [
+            "第 1 步：告訴 ChatGPT 你的簡報總頁數（例如 10 頁）、聽眾對象（教授／老闆／客戶）與報告時間（例如 8 分鐘）。",
+            "第 2 步：要求它嚴格按照「結論先行（SCQA 結構）」設計每一頁，規定每頁投影片字數不超過 35 字，把詳細說明放進「演講者備忘錄」。",
+            "第 3 步：同時要求每一頁都給出具體視覺建議（例如左圖右文、時間軸、對比表），貼進 Gamma / Canva / PowerPoint 立刻排版完成。"
+        ],
+        "steps_en": [
+            "Step 1: Define slide count (e.g., 10 slides), audience (professor, execs, or clients), and speaking time.",
+            "Step 2: Enforce '1 headline takeaway + max 30 words on slide' while putting full explanations in Speaker Notes.",
+            "Step 3: Request a specific layout cue per slide (comparison table, timeline, 2-column chart) ready to drop into PowerPoint, Canva, or Gamma."
+        ],
+        "prompt_zh": """請擔任資深簡報企劃顧問。我要做一份 [10 頁 / 8 分鐘] 的簡報，主題為「[你的主題]」，聽眾是 [教授 / 管理層 / 客戶]。
+請以表格形式產出逐頁分鏡（嚴格遵守每頁畫面不超過 35 字）：
+欄位：頁數｜吸睛標題（一句話結論）｜畫面 3 個極簡重點｜建議視覺圖表類型｜口語演講稿（約 60 秒）""",
+        "prompt_en": """Act as a senior presentation strategist. Build a 10-slide, 8-minute deck on [Topic] for [Audience].
+Output a slide-by-slide storyboard table (max 30 words per slide canvas):
+Columns: Slide # | Headline Takeaway | 3 Ultra-Short Bullets | Suggested Visual/Chart | Natural Speaker Notes.""",
+        "tips_zh": [
+            "做完大綱後，可追問「請幫我預測聽眾／教授在 Q&A 環節最可能問的 5 個尖銳問題，並附高情商標準答法」，上台零怯場！"
+        ],
+        "tips_en": [
+            "Follow up with 'Predict the 5 toughest Q&A questions the audience will ask and draft concise answers' so you walk in prepared."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 ChatGPT 10 分鐘做出專業 PowerPoint 簡報與演講稿教學",
+        "youtube_title_en": "Create Professional PowerPoint Presentations Fast with ChatGPT",
+        "youtube_channel": "Kevin Stratvert / Presentation AI",
+        "youtube_search_query": "ChatGPT PowerPoint presentation outline slides tutorial",
+        "internal_origin": "note.com / Dcard / 小紅書",
+    },
+    {
+        "topic_key": "claude-english-ielts-workplace-writing-coach",
+        "ai_tool": "claude",
+        "professions": ["student", "admin_clerk", "marketing"],
+        "difficulty": "beginner",
+        "source_likes": 1740,
+        "source_comments": 288,
+        "source_shares": 465,
+        "read_minutes": 3,
+        "title_zh": "英文寫作秒變 Native 水準！用 Claude 做「紅筆批改＋地道替換對照表」",
+        "title_en": "Write Like a Native Speaker: Claude Red-Pen Feedback & Natural Phrasing Matrix",
+        "summary_zh": "寫英文電郵、IELTS 作文或履歷總是中式英文味很重？不要只叫 AI 幫你重寫，學會這招對照批改法，每改一篇就真正吸收 5 個高階地道表達。",
+        "summary_en": "Don't just let AI rewrite your English emails or IELTS essays silently. Use this side-by-side red-pen prompt to upgrade awkward phrasing and actually learn native expressions every time.",
+        "steps_zh": [
+            "第 1 步：把你自己寫的英文初稿貼給 Claude，說明場景（例如商務電郵／IELTS Academic／大學求職信）。",
+            "第 2 步：要求它同時輸出三個版本：1) 僅修正文法錯字版、2) 地道自然母語版、3) 簡潔高級商務/學術版。",
+            "第 3 步：要求附上一張「修改對照表」（你的原句｜改寫句｜為什麼這樣寫更地道），收藏起來考前或寫信前重溫超有效。"
+        ],
+        "steps_en": [
+            "Step 1: Paste your draft English text into Claude and specify the context (business email, IELTS essay, or cover letter).",
+            "Step 2: Request 3 tiers: Grammar-Only Fix, Natural Native Tone, and Concise Executive/Academic Polish.",
+            "Step 3: Require a comparison table (Original | Upgraded | Why It Sounds More Natural) so you absorb lasting vocabulary."
+        ],
+        "prompt_zh": """請擔任母語為英語的資深商業與學術寫作教練。以下是我寫的英文草稿（場景：[商務電郵 / IELTS 作文 / 報告]）：
+[貼上英文草稿]
+
+請不要只直接重寫，請按以下結構回饋：
+1. 自然地道母語改寫版（保留我的原意）
+2. 表格對照最關鍵的 5 處修改：原句｜地道寫法｜中式英文問題點與記憶技巧（繁體中文解釋）
+3. 針對整體語氣給予 1 個具體進步建議。""",
+        "prompt_en": """Act as a native English executive & academic writing coach. Context: [Business Email / IELTS / Report].
+Draft: [Paste draft]
+Please provide:
+1. A natural native-level rewrite preserving my intent
+2. A table of the top 5 upgrades: Original | Natural Rewrite | Why It Works Better
+3. One concrete habit to improve my next draft.""",
+        "tips_zh": [
+            "如果對象是香港或英國客戶，可在指令中加上「使用英式英語拼字（UK English, 如 organise / colour）」，細節專業度瞬間拉滿。"
+        ],
+        "tips_en": [
+            "Specify UK vs US English spelling upfront to match your professor's rubric or client region."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Claude AI 練出地道英文寫作、IELTS 與商業電郵教學",
+        "youtube_title_en": "Improve English Writing & Business Emails with Claude AI",
+        "youtube_channel": "English & AI Study",
+        "youtube_search_query": "Claude AI English writing email IELTS feedback tutorial",
+        "internal_origin": "LIHKG / note.com / Dcard",
+    },
+    # Duplicate-topic consolidation test item
+    {
+        "topic_key": "chatgpt-excel-master-formula-accounting",
+        "ai_tool": "chatgpt",
+        "professions": ["accounting", "admin_clerk"],
+        "difficulty": "beginner",
+        "source_likes": 420,
+        "source_comments": 68,
+        "source_shares": 95,
+        "title_zh": "ChatGPT 清理亂碼 Excel 與樞紐分析表技巧",
+        "title_en": "ChatGPT Excel Pivot Table & Dirty Export Cleanup Tips",
+        "summary_zh": "補充跨系統匯出日期亂碼處理與 Pivot Table 建議技巧。",
+        "summary_en": "Additional tips for fixing cross-region Excel date formatting and instant Pivot Table setups.",
+        "steps_zh": [
+            "進階補充：跨區檔案常出現美式 MM/DD/YYYY 與港台 DD/MM/YYYY 混淆，請在指令明確指定「先檢查日期格式再統一轉換成 YYYY-MM-DD」。"
+        ],
+        "steps_en": [
+            "Bonus Tip: When merging US (MM/DD/YYYY) and HK/UK (DD/MM/YYYY) exports, explicitly tell ChatGPT to normalize all dates to ISO YYYY-MM-DD before running formulas."
+        ],
+        "prompt_zh": "",
+        "prompt_en": "",
+        "tips_zh": [
+            "若需要快速做樞紐分析表（Pivot Table），把欄位清單貼給 ChatGPT 並問「建議把哪欄放列、哪欄放欄、哪欄做加總」，新手也能 1 分鐘拉出高階報表。"
+        ],
+        "tips_en": [
+            "Paste your column headers and ask ChatGPT which fields belong in Rows, Columns, and Values to build executive Pivot Tables in 60 seconds."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "",
+        "youtube_title_en": "",
+        "youtube_channel": "",
+        "youtube_search_query": "",
+    },
+]
+
+
+def _tokenize(text: str) -> set:
+    cleaned = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", " ", (text or "").lower())
+    return {t for t in cleaned.split() if len(t) >= 2}
+
+
+def _jaccard(a: set, b: set) -> float:
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def upsert_or_merge_lesson(conn, item: dict, pub_date: str) -> str:
+    """
+    Insert a new lesson OR consolidate it into an existing lesson if topic_key
+    matches or title/topic similarity >= 0.55. Also updates engagement hotness score.
+    """
+    cur = conn.cursor()
+    now_iso = now_hkt_iso()
+    settings = get_settings(conn)
+    hot_threshold = int(settings.get("hot_threshold") or HOT_SCORE_THRESHOLD)
+
+    existing = cur.execute(
+        "SELECT * FROM lessons WHERE topic_key = ?", (item["topic_key"],)
+    ).fetchone()
+
+    if not existing:
+        incoming_tokens = _tokenize(f"{item['title_en']} {item['title_zh']} {item['topic_key']}")
+        candidates = cur.execute(
+            "SELECT * FROM lessons WHERE ai_tool = ?", (item["ai_tool"],)
+        ).fetchall()
+        for cand in candidates:
+            cand_tokens = _tokenize(f"{cand['title_en']} {cand['title_zh']} {cand['topic_key']}")
+            if _jaccard(incoming_tokens, cand_tokens) >= 0.55:
+                existing = cand
+                break
+
+    if existing:
+        steps_zh = json.loads(existing["steps_zh"]) if existing["steps_zh"] else []
+        steps_en = json.loads(existing["steps_en"]) if existing["steps_en"] else []
+        tips_zh = json.loads(existing["tips_zh"]) if existing["tips_zh"] else []
+        tips_en = json.loads(existing["tips_en"]) if existing["tips_en"] else []
+        profs = json.loads(existing["professions"]) if existing["professions"] else []
+
+        changed = False
+        for s in item.get("steps_zh", []):
+            if s and s not in steps_zh:
+                steps_zh.append(s)
+                changed = True
+        for s in item.get("steps_en", []):
+            if s and s not in steps_en:
+                steps_en.append(s)
+                changed = True
+        for t in item.get("tips_zh", []):
+            if t and t not in tips_zh:
+                tips_zh.append(t)
+                changed = True
+        for t in item.get("tips_en", []):
+            if t and t not in tips_en:
+                tips_en.append(t)
+                changed = True
+        for p in item.get("professions", []):
+            if p and p not in profs:
+                profs.append(p)
+                changed = True
+
+        likes = existing["source_likes"] + (int(item.get("source_likes", 0)) if changed else 0)
+        comments = existing["source_comments"] + (int(item.get("source_comments", 0)) if changed else 0)
+        shares = existing["source_shares"] + (int(item.get("source_shares", 0)) if changed else 0)
+        hot_score = compute_hot_score(likes, comments, shares)
+        is_hot = 1 if (existing["is_hot"] or hot_score >= hot_threshold) else 0
+        new_merged_count = existing["merged_count"] + (1 if changed else 0)
+
+        cur.execute(
+            """
+            UPDATE lessons
+            SET professions = ?, steps_zh = ?, steps_en = ?, tips_zh = ?, tips_en = ?,
+                source_likes = ?, source_comments = ?, source_shares = ?, hot_score = ?, is_hot = ?,
+                merged_count = ?, updated_at = ?
+            WHERE id = ?
+            """,
+            (
+                json.dumps(profs),
+                json.dumps(steps_zh, ensure_ascii=False),
+                json.dumps(steps_en, ensure_ascii=False),
+                json.dumps(tips_zh, ensure_ascii=False),
+                json.dumps(tips_en, ensure_ascii=False),
+                likes,
+                comments,
+                shares,
+                hot_score,
+                is_hot,
+                new_merged_count,
+                now_iso,
+                existing["id"],
+            ),
+        )
+        return "merged" if changed else "already_consolidated"
+
+    likes = int(item.get("source_likes", 650))
+    comments = int(item.get("source_comments", 95))
+    shares = int(item.get("source_shares", 140))
+    hot_score = compute_hot_score(likes, comments, shares)
+    is_hot = 1 if (item.get("is_hot") or hot_score >= hot_threshold) else 0
+    cover_img = item.get("cover_image") or f"/static/covers/{item['topic_key']}.svg"
+
+    cur.execute(
+        """
+        INSERT INTO lessons (
+            topic_key, ai_tool, professions, difficulty, published_date,
+            title_zh, title_en, summary_zh, summary_en,
+            steps_zh, steps_en, prompt_zh, prompt_en,
+            tips_zh, tips_en,
+            cover_image, source_likes, source_comments, source_shares, hot_score, is_hot, read_minutes,
+            youtube_video_id, youtube_title_zh, youtube_title_en,
+            youtube_channel, youtube_search_query,
+            merged_count, view_count, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)
+        """,
+        (
+            item["topic_key"],
+            item["ai_tool"],
+            json.dumps(item.get("professions", ["admin_clerk"])),
+            item.get("difficulty", "beginner"),
+            pub_date,
+            item["title_zh"],
+            item["title_en"],
+            item["summary_zh"],
+            item["summary_en"],
+            json.dumps(item.get("steps_zh", []), ensure_ascii=False),
+            json.dumps(item.get("steps_en", []), ensure_ascii=False),
+            item.get("prompt_zh", ""),
+            item.get("prompt_en", ""),
+            json.dumps(item.get("tips_zh", []), ensure_ascii=False),
+            json.dumps(item.get("tips_en", []), ensure_ascii=False),
+            cover_img,
+            likes,
+            comments,
+            shares,
+            hot_score,
+            is_hot,
+            int(item.get("read_minutes", 3)),
+            item.get("youtube_video_id", ""),
+            item.get("youtube_title_zh", ""),
+            item.get("youtube_title_en", ""),
+            item.get("youtube_channel", ""),
+            item.get("youtube_search_query", ""),
+            now_iso,
+            now_iso,
+        ),
+    )
+    return "added"
+
+
+def _send_resend_email(api_key: str, from_addr: str, to_email: str, subject: str, html_body: str) -> str:
+    if not api_key:
+        return "queued_no_api_key"
+    try:
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=json.dumps(
+                {"from": from_addr, "to": [to_email], "subject": subject, "html": html_body}
+            ).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            return "sent" if 200 <= resp.status < 300 else f"http_{resp.status}"
+    except Exception as exc:
+        return f"error:{str(exc)[:60]}"
+
+
+def publish_threads_post_via_api(conn, post_id: int) -> dict:
+    """Publish a Threads draft via Meta Threads Graph API v1.0 if token is configured, else simulated publish."""
+    post = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
+    if not post:
+        return {"ok": False, "error": "Draft not found"}
+
+    settings = get_settings(conn)
+    user_id = (settings.get("threads_user_id") or "").strip()
+    token = (settings.get("threads_access_token") or "").strip()
+    now_iso = now_hkt_iso()
+
+    if user_id and token:
+        try:
+            # Step 1: Create Threads media container
+            create_params = urllib.parse.urlencode(
+                {"media_type": "TEXT", "text": post["caption_zh"], "access_token": token}
+            ).encode("utf-8")
+            req1 = urllib.request.Request(
+                f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads",
+                data=create_params,
+                method="POST",
+            )
+            with urllib.request.urlopen(req1, timeout=12) as r1:
+                d1 = json.loads(r1.read().decode("utf-8"))
+            container_id = d1.get("id", "")
+            if not container_id:
+                raise RuntimeError("Missing creation_id from Meta Threads API")
+
+            # Step 2: Publish container
+            pub_params = urllib.parse.urlencode(
+                {"creation_id": container_id, "access_token": token}
+            ).encode("utf-8")
+            req2 = urllib.request.Request(
+                f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads_publish",
+                data=pub_params,
+                method="POST",
+            )
+            with urllib.request.urlopen(req2, timeout=12) as r2:
+                d2 = json.loads(r2.read().decode("utf-8"))
+            pub_id = d2.get("id", container_id)
+            permalink = f"https://www.threads.net/t/{pub_id}"
+            conn.execute(
+                "UPDATE threads_posts SET status = 'published', threads_container_id = ?, threads_permalink = ?, published_at = ? WHERE id = ?",
+                (pub_id, permalink, now_iso, post_id),
+            )
+            conn.commit()
+            return {"ok": True, "mode": "meta_threads_api", "permalink": permalink}
+        except Exception as exc:
+            conn.execute("UPDATE threads_posts SET status = 'failed' WHERE id = ?", (post_id,))
+            conn.commit()
+            return {"ok": False, "error": f"Meta Threads API error: {exc}"}
+
+    # Simulated preview publish when Meta Threads token is not yet filled in Settings
+    demo_permalink = f"https://www.threads.net/@ailearner/post/demo-{post_id}"
+    conn.execute(
+        "UPDATE threads_posts SET status = 'published', threads_container_id = ?, threads_permalink = ?, published_at = ? WHERE id = ?",
+        (f"demo_{post_id}", demo_permalink, now_iso, post_id),
+    )
+    conn.commit()
+    return {
+        "ok": True,
+        "mode": "preview_no_token",
+        "permalink": demo_permalink,
+        "message": "已標記發佈（預覽模式；於「系統與金流設定」填入 Meta Threads Token 即可真實自動直發！）",
+    }
+
+
+def generate_daily_threads_draft(conn, lesson_row=None) -> int:
+    """Create a fresh daily Threads promo draft for the top lesson of the day."""
+    today = today_hkt_str()
+    now_iso = now_hkt_iso()
+    settings = get_settings(conn)
+    site_url = settings.get("site_domain") or "https://learnaiasia.com"
+
+    if lesson_row is None:
+        lesson_row = conn.execute(
+            """
+            SELECT * FROM lessons
+            WHERE id NOT IN (SELECT COALESCE(lesson_id, -1) FROM threads_posts WHERE scheduled_date_hkt = ?)
+            ORDER BY is_hot DESC, hot_score DESC, published_date DESC
+            LIMIT 1
+            """,
+            (today,),
+        ).fetchone()
+    if not lesson_row:
+        lesson_row = conn.execute("SELECT * FROM lessons ORDER BY hot_score DESC LIMIT 1").fetchone()
+    if not lesson_row:
+        return 0
+
+    steps_zh = json.loads(lesson_row["steps_zh"] or "[]")
+    hook_step = steps_zh[0] if steps_zh else lesson_row["summary_zh"]
+    caption_zh = (
+        f"🔥 早上 8 點 AI 職場必學｜{lesson_row['title_zh']}\n\n"
+        f"{lesson_row['summary_zh']}\n\n"
+        f"⚡ 最關鍵一步：\n{hook_step}\n\n"
+        f"完整教學、可直接複製嘅 Prompt 指令＋精選 YouTube 影片：\n"
+        f"👉 {site_url}\n\n"
+        f"免費註冊每日睇 3 條＋解鎖「🔥 熱門」專區＋每日 08:00 提醒；US$1/月 無限暢讀全部檔案庫！\n"
+        f"#AI教學 #{lesson_row['ai_tool'].upper()} #香港上班族 #AI工具 #AIlearner"
+    )
+    caption_en = (
+        f"🔥 Daily 8 AM AI Playbook: {lesson_row['title_en']}\n\n"
+        f"{lesson_row['summary_en']}\n\n"
+        f"Copy-paste prompt + YouTube tutorial inside:\n"
+        f"👉 {site_url}\n\n"
+        f"Free members get 3/day + Hot Picks + 8 AM HKT reminders. Pro is just US$1/mo!\n"
+        f"#AITips #{lesson_row['ai_tool'].upper()} #AIlearner"
+    )
+
+    cur = conn.execute(
+        """
+        INSERT INTO threads_posts (lesson_id, scheduled_date_hkt, caption_zh, caption_en, cover_image, status, created_at)
+        VALUES (?, ?, ?, ?, ?, 'draft', ?)
+        """,
+        (lesson_row["id"], today, caption_zh, caption_en, lesson_row["cover_image"], now_iso),
+    )
+    post_id = cur.lastrowid
+    conn.commit()
+
+    if settings.get("threads_auto_publish") == "1" and settings.get("threads_access_token"):
+        publish_threads_post_via_api(conn, post_id)
+    return post_id
+
+
+def dispatch_daily_reminders(conn, lesson_count: int) -> int:
+    """Queue & optionally email daily 08:00 HKT reminders for Free & Subscribed members."""
+    today = today_hkt_str()
+    now_iso = now_hkt_iso()
+    settings = get_settings(conn)
+    resend_key = (settings.get("resend_api_key") or "").strip()
+    email_from = settings.get("email_from") or "AI learner Daily <daily@learnaiasia.com>"
+    site_url = settings.get("site_domain") or "https://learnaiasia.com"
+
+    top_hot = conn.execute("SELECT title_zh, title_en FROM lessons ORDER BY hot_score DESC LIMIT 1").fetchone()
+    hot_title_zh = top_hot["title_zh"] if top_hot else "今日精選 AI 實戰教學"
+
+    users = conn.execute(
+        "SELECT id, email, display_name, preferred_lang FROM users WHERE role = 'member' AND daily_reminder = 1"
+    ).fetchall()
+    queued = 0
+    for u in users:
+        exists = conn.execute(
+            "SELECT id FROM reminder_logs WHERE user_id = ? AND reminder_date_hkt = ?",
+            (u["id"], today),
+        ).fetchone()
+        if exists:
+            continue
+
+        email_status = "queued_in_app_and_push"
+        if resend_key:
+            subj = f"☀️ 早上 8 點 AI learner 每日精選｜{hot_title_zh}"
+            html_body = (
+                f"<h2>早安 {u['display_name']}！今日香港時間 08:00 AI 教學已更新</h2>"
+                f"<p>今日熱門必讀：<strong>{hot_title_zh}</strong></p>"
+                f"<p><a href='{site_url}' style='background:#0F766E;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;'>立即前往 learnaiasia.com 閱讀</a></p>"
+            )
+            email_status = _send_resend_email(resend_key, email_from, u["email"], subj, html_body)
+
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO reminder_logs (user_id, reminder_date_hkt, lesson_count, channel, email_status, is_read, created_at)
+            VALUES (?, ?, ?, 'in_app_email_push', ?, 0, ?)
+            """,
+            (u["id"], today, max(lesson_count, 1), email_status, now_iso),
+        )
+        queued += 1
+    return queued
+
+
+def _fetch_live_candidates_from_open_feeds(conn) -> list:
+    """
+    When running online with network access, pull fresh top candidates from enabled
+    public JSON/RSS feeds (Reddit, Hacker News, Japan note.com, Zenn.dev).
+    Gracefully returns [] when offline/sandboxed.
+    """
+    enabled = {
+        r["code"]: r
+        for r in conn.execute("SELECT * FROM content_sources WHERE enabled = 1").fetchall()
+    }
+    raw_items = []
+    if "hacker_news" in enabled:
+        try:
+            url = enabled["hacker_news"]["feed_url"]
+            req = urllib.request.Request(url, headers={"User-Agent": "AI-learner-Bot/1.0"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                for hit in (data.get("hits") or [])[:5]:
+                    title = hit.get("title") or ""
+                    if title:
+                        raw_items.append(
+                            {
+                                "raw_title": title,
+                                "likes": int(hit.get("points") or 120),
+                                "comments": int(hit.get("num_comments") or 25),
+                                "shares": int((hit.get("points") or 100) // 4),
+                                "origin": "Hacker News",
+                            }
+                        )
+        except Exception:
+            pass
+    if "reddit_ai" in enabled:
+        try:
+            url = enabled["reddit_ai"]["feed_url"]
+            req = urllib.request.Request(url, headers={"User-Agent": "AI-learner-Bot/1.0"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                for child in ((data.get("data") or {}).get("children") or [])[:5]:
+                    d = child.get("data") or {}
+                    if d.get("title"):
+                        raw_items.append(
+                            {
+                                "raw_title": d["title"],
+                                "likes": int(d.get("ups") or 150),
+                                "comments": int(d.get("num_comments") or 30),
+                                "shares": int(d.get("num_crossposts") or 15) * 4 + 40,
+                                "origin": "Reddit",
+                            }
+                        )
+        except Exception:
+            pass
+    return raw_items
+
+
+def rewrite_raw_post_to_draft(raw_text: str, ai_tool: str, professions: list, likes: int, comments: int, shares: int, origin_label: str, gemini_key: str = "") -> dict:
+    """
+    Convert pasted or fetched social post text into a clean, source-hidden,
+    bilingual beginner-friendly draft lesson. Uses Gemini API when key is configured,
+    or deterministic structured synthesizer offline.
+    """
+    raw_text = (raw_text or "").strip()
+    if gemini_key and raw_text:
+        try:
+            prompt = (
+                "You are an editor for AI learner (learnai.com). Understand the following raw AI tip/post, "
+                "COMPLETELY HIDE and remove any source name, author, forum, or URL, and rewrite it as a simple, "
+                "practical bilingual (Traditional Chinese + English) guide in strict JSON with keys: "
+                "title_zh, title_en, summary_zh, summary_en, steps_zh (array of 3-4 strings), steps_en (array of 3-4 strings), "
+                "prompt_zh, prompt_en, tips_zh (array of 1-2 strings), tips_en (array of 1-2 strings), youtube_search_query.\n\n"
+                f"Raw text:\n{raw_text[:3500]}"
+            )
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={urllib.parse.quote(gemini_key)}"
+            body = json.dumps(
+                {
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json"},
+                }
+            ).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                out = json.loads(resp.read().decode("utf-8"))
+                txt = out["candidates"][0]["content"]["parts"][0]["text"]
+                parsed = json.loads(txt)
+                slug = re.sub(r"[^a-z0-9]+", "-", (parsed.get("title_en") or "ai-tip").lower()).strip("-")[:45]
+                parsed["topic_key"] = f"{ai_tool}-{slug or 'guide'}"
+                parsed["ai_tool"] = ai_tool
+                parsed["professions"] = professions or ["admin_clerk"]
+                parsed["source_likes"] = likes
+                parsed["source_comments"] = comments
+                parsed["source_shares"] = shares
+                parsed["internal_origin"] = origin_label
+                return parsed
+        except Exception:
+            pass
+
+    # Clean offline / zero-API-key structured bilingual fallback (strips URLs & source tags)
+    cleaned = re.sub(r"https?://\S+", "", raw_text)
+    cleaned = re.sub(r"(?i)(reddit|lihkg|dcard|小紅書|知乎|ptt|threads|note\.com|來源|出處|轉載自)[:：]?\s*", "", cleaned).strip()
+    lines = [ln.strip() for ln in cleaned.splitlines() if ln.strip()]
+    first_line = (lines[0] if lines else "實用 AI 工作流技巧整理")[:64]
+    summary_body = " ".join(lines[1:3])[:180] if len(lines) > 1 else first_line
+    slug = re.sub(r"[^a-z0-9]+", "-", first_line.lower()).strip("-")[:32] or f"tip-{abs(hash(first_line)) % 100000}"
+
+    return {
+        "topic_key": f"{ai_tool}-{slug}",
+        "ai_tool": ai_tool,
+        "professions": professions or ["admin_clerk"],
+        "difficulty": "beginner",
+        "title_zh": f"實戰精選！{first_line}",
+        "title_en": f"Practical {ai_tool.upper()} Guide: {first_line[:52]}",
+        "summary_zh": summary_body,
+        "summary_en": f"Actionable step-by-step {ai_tool.upper()} workflow distilled for daily productivity.",
+        "steps_zh": [
+            f"第 1 步：打開 {ai_tool.upper()} 並先設定清楚你的工作角色與目標背景。",
+            f"第 2 步：套用重點操作：{summary_body[:110]}",
+            "第 3 步：要求輸出結構化表格或清單，快速檢查後直接應用於日常任務。"
+        ],
+        "steps_en": [
+            f"Step 1: Open {ai_tool.upper()} and set your exact role and task context first.",
+            "Step 2: Apply the core prompt structure below with 3–5 anonymized sample inputs.",
+            "Step 3: Request structured output (table or bullet checklist) and review before use."
+        ],
+        "prompt_zh": f"請擔任資深領域專家，協助我完成以下任務：{first_line}\n背景資料：[貼上你的資料]\n請用最簡潔實用的步驟與結構化格式輸出。",
+        "prompt_en": f"Act as a domain expert and help me execute: {first_line}\nContext: [Paste your anonymized context]\nRespond in a crisp, structured, actionable format.",
+        "tips_zh": ["可於審批前在後台微調步驟細節，並貼上相關 YouTube 教學連結。"],
+        "tips_en": ["Fine-tune the prompt placeholders before publishing to match your audience."],
+        "source_likes": likes,
+        "source_comments": comments,
+        "source_shares": shares,
+        "youtube_search_query": f"{ai_tool} tutorial workflow tips",
+        "youtube_title_zh": f"{ai_tool.upper()} 相關實戰教學影片",
+        "youtube_title_en": f"{ai_tool.upper()} Practical Workflow Tutorial",
+        "youtube_channel": "YouTube Tutorial Picks",
+        "internal_origin": origin_label,
+    }
+
+
+def enqueue_draft_lesson(conn, item: dict) -> tuple[int, str]:
+    """
+    Insert a candidate into `draft_lessons` (admin approval queue) instead of directly publishing.
+    Detects whether approving it will merge into an existing lesson.
+    """
+    today = today_hkt_str()
+    now_iso = now_hkt_iso()
+    settings = get_settings(conn)
+    hot_threshold = int(settings.get("hot_threshold") or HOT_SCORE_THRESHOLD)
+
+    # Check if already pending in queue
+    dup_pending = conn.execute(
+        "SELECT id FROM draft_lessons WHERE topic_key = ? AND status = 'pending' LIMIT 1",
+        (item["topic_key"],),
+    ).fetchone()
+    if dup_pending:
+        return dup_pending["id"], "already_pending"
+
+    # Check if similar/identical topic already exists in published lessons (merge notice for editor)
+    will_merge = ""
+    existing = conn.execute("SELECT title_zh FROM lessons WHERE topic_key = ?", (item["topic_key"],)).fetchone()
+    if existing:
+        will_merge = existing["title_zh"]
+    else:
+        incoming_tokens = _tokenize(f"{item['title_en']} {item['title_zh']} {item['topic_key']}")
+        for cand in conn.execute("SELECT title_zh, title_en, topic_key FROM lessons WHERE ai_tool = ?", (item["ai_tool"],)).fetchall():
+            if _jaccard(incoming_tokens, _tokenize(f"{cand['title_en']} {cand['title_zh']} {cand['topic_key']}")) >= 0.55:
+                will_merge = cand["title_zh"]
+                break
+
+    likes = int(item.get("source_likes", 800))
+    comments = int(item.get("source_comments", 120))
+    shares = int(item.get("source_shares", 200))
+    hot_score = compute_hot_score(likes, comments, shares)
+    is_hot = 1 if hot_score >= hot_threshold else 0
+
+    # Pick cover path (fallback to existing tool-themed SVG if specific cover doesn't exist)
+    cover_candidate = item.get("cover_image") or f"/static/covers/{item['topic_key']}.svg"
+    import os
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    if cover_candidate.startswith("/static/") and not os.path.isfile(os.path.join(base_dir, cover_candidate.lstrip("/"))):
+        fallback_map = {
+            "chatgpt": "/static/covers/chatgpt-triro-5c-universal-prompt-formula.svg",
+            "gemini": "/static/covers/gemini-workspace-gmail-docs-sheets-pipeline.svg",
+            "antigravity": "/static/covers/antigravity-spec-plan-multi-agent-workflow.svg",
+            "claude": "/static/covers/claude-analyze-wait-coding-writing-guardrails.svg",
+        }
+        cover_candidate = fallback_map.get(item["ai_tool"], fallback_map["chatgpt"])
+
+    cur = conn.execute(
+        """
+        INSERT INTO draft_lessons (
+            topic_key, ai_tool, professions, difficulty,
+            title_zh, title_en, summary_zh, summary_en,
+            steps_zh, steps_en, prompt_zh, prompt_en,
+            tips_zh, tips_en, cover_image,
+            source_likes, source_comments, source_shares, hot_score, is_hot,
+            youtube_video_id, youtube_title_zh, youtube_title_en, youtube_channel, youtube_search_query,
+            internal_origin, will_merge_with, status, collected_date_hkt, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+        """,
+        (
+            item["topic_key"],
+            item["ai_tool"],
+            json.dumps(item.get("professions", ["admin_clerk"])),
+            item.get("difficulty", "beginner"),
+            item["title_zh"],
+            item["title_en"],
+            item.get("summary_zh", ""),
+            item.get("summary_en", ""),
+            json.dumps(item.get("steps_zh", []), ensure_ascii=False),
+            json.dumps(item.get("steps_en", []), ensure_ascii=False),
+            item.get("prompt_zh", ""),
+            item.get("prompt_en", ""),
+            json.dumps(item.get("tips_zh", []), ensure_ascii=False),
+            json.dumps(item.get("tips_en", []), ensure_ascii=False),
+            cover_candidate,
+            likes,
+            comments,
+            shares,
+            hot_score,
+            is_hot,
+            item.get("youtube_video_id", ""),
+            item.get("youtube_title_zh", ""),
+            item.get("youtube_title_en", ""),
+            item.get("youtube_channel", ""),
+            item.get("youtube_search_query", ""),
+            item.get("internal_origin", "Global / JP / HK-TW Curated"),
+            will_merge,
+            today,
+            now_iso,
+        ),
+    )
+    conn.commit()
+    return cur.lastrowid, "queued"
+
+
+def approve_draft_lesson(conn, draft_id: int) -> dict:
+    """Approve a pending draft -> publish (or merge) into public `lessons` WITHOUT any source attribution!"""
+    d = conn.execute("SELECT * FROM draft_lessons WHERE id = ?", (draft_id,)).fetchone()
+    if not d:
+        return {"ok": False, "error": "Draft not found"}
+
+    # Deliberately omit `internal_origin` so external sources stay 100% hidden!
+    item = {
+        "topic_key": d["topic_key"],
+        "ai_tool": d["ai_tool"],
+        "professions": json.loads(d["professions"] or '["admin_clerk"]'),
+        "difficulty": d["difficulty"],
+        "title_zh": d["title_zh"],
+        "title_en": d["title_en"],
+        "summary_zh": d["summary_zh"],
+        "summary_en": d["summary_en"],
+        "steps_zh": json.loads(d["steps_zh"] or "[]"),
+        "steps_en": json.loads(d["steps_en"] or "[]"),
+        "prompt_zh": d["prompt_zh"],
+        "prompt_en": d["prompt_en"],
+        "tips_zh": json.loads(d["tips_zh"] or "[]"),
+        "tips_en": json.loads(d["tips_en"] or "[]"),
+        "cover_image": d["cover_image"],
+        "source_likes": d["source_likes"],
+        "source_comments": d["source_comments"],
+        "source_shares": d["source_shares"],
+        "is_hot": bool(d["is_hot"]),
+        "youtube_video_id": d["youtube_video_id"],
+        "youtube_title_zh": d["youtube_title_zh"],
+        "youtube_title_en": d["youtube_title_en"],
+        "youtube_channel": d["youtube_channel"],
+        "youtube_search_query": d["youtube_search_query"],
+    }
+    outcome = upsert_or_merge_lesson(conn, item, today_hkt_str())
+    conn.execute(
+        "UPDATE draft_lessons SET status = 'approved', reviewed_at = ? WHERE id = ?",
+        (now_hkt_iso(), draft_id),
+    )
+    reminders_queued = dispatch_daily_reminders(conn, 1)
+    lesson_row = conn.execute("SELECT * FROM lessons WHERE topic_key = ?", (d["topic_key"],)).fetchone()
+    threads_id = generate_daily_threads_draft(conn, lesson_row) if lesson_row else 0
+    conn.commit()
+    return {"ok": True, "outcome": outcome, "reminders_queued": reminders_queued, "threads_id": threads_id}
+
+
+def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: int = 3) -> dict:
+    """
+    Daily 08:00 HKT Approval-Queue Collector (Streamlined High-Quality Mode: top 2-3 hottest picks/day):
+    - Pulls live top posts from enabled open feeds (when online + Gemini key set) & curated multi-region pool
+    - Ranks by Hotness Score (likes*1 + comments*3 + shares*5) and queues top 2-3 into `draft_lessons`
+    - Dispatches daily 08:00 HKT reminders to opted-in members & generates Threads promo draft
+    """
+    init_db()
+    conn = get_conn()
+    today = today_hkt_str()
+    settings = get_settings(conn)
+    draft_limit = int(settings.get("daily_draft_limit") or max_new_per_run or 3)
+    gemini_key = (settings.get("gemini_api_key") or "").strip()
+
+    queued_count = 0
+    merge_candidates = 0
+
+    # 1. Try live public feeds if online & Gemini API key configured
+    if gemini_key:
+        live_raw = _fetch_live_candidates_from_open_feeds(conn)
+        live_raw.sort(key=lambda x: compute_hot_score(x["likes"], x["comments"], x["shares"]), reverse=True)
+        for r in live_raw[:draft_limit]:
+            if queued_count >= draft_limit:
+                break
+            ai_guess = "claude" if "claude" in r["raw_title"].lower() else "gemini" if "gemini" in r["raw_title"].lower() else "antigravity" if "antigravity" in r["raw_title"].lower() else "chatgpt"
+            draft_item = rewrite_raw_post_to_draft(
+                r["raw_title"], ai_guess, ["engineer", "admin_clerk"], r["likes"], r["comments"], r["shares"], r["origin"], gemini_key
+            )
+            _, st = enqueue_draft_lesson(conn, draft_item)
+            if st == "queued":
+                queued_count += 1
+
+    # 2. Fill remaining slots up to top 2-3 hottest picks from curated multi-region pool (JP note.com / TW Dcard / HK / CN / Reddit)
+    ranked_pool = sorted(
+        DAILY_INCOMING_QUEUE,
+        key=lambda x: compute_hot_score(x.get("source_likes", 0), x.get("source_comments", 0), x.get("source_shares", 0)),
+        reverse=True,
+    )
+    for item in ranked_pool:
+        if queued_count >= draft_limit:
+            break
+        already_published = conn.execute(
+            "SELECT id FROM lessons WHERE topic_key = ?", (item["topic_key"],)
+        ).fetchone()
+        already_handled = conn.execute(
+            "SELECT id FROM draft_lessons WHERE topic_key = ? AND status IN ('pending', 'approved')",
+            (item["topic_key"],),
+        ).fetchone()
+        if already_handled:
+            continue
+        # Allow 1 duplicate-merge candidate if already published, otherwise prefer fresh topics
+        if already_published and merge_candidates >= 1:
+            continue
+        _, st = enqueue_draft_lesson(conn, item)
+        if st == "queued":
+            queued_count += 1
+            if already_published:
+                merge_candidates += 1
+
+    reminders_queued = dispatch_daily_reminders(conn, max(queued_count, 1))
+    threads_draft_id = generate_daily_threads_draft(conn)
+
+    notes = (
+        f"08:00 HKT collector queued {queued_count} top hot draft(s) into Approval Queue "
+        f"({merge_candidates} merge candidate), dispatched {reminders_queued} member reminders, "
+        f"and generated Threads promo #{threads_draft_id}."
+    )
+    conn.execute(
+        """
+        INSERT INTO sync_logs (run_date_hkt, triggered_by, lessons_added, lessons_merged, reminders_queued, status, notes, created_at)
+        VALUES (?, ?, ?, ?, ?, 'success', ?, ?)
+        """,
+        (today, triggered_by, queued_count, merge_candidates, reminders_queued, notes, now_hkt_iso()),
+    )
+    conn.commit()
+    conn.close()
+    return {
+        "run_date_hkt": today,
+        "triggered_by": triggered_by,
+        "drafts_queued": queued_count,
+        "lessons_added": queued_count,
+        "lessons_merged": merge_candidates,
+        "reminders_queued": reminders_queued,
+        "threads_draft_id": threads_draft_id,
+        "notes": notes,
+    }
+
+
+if __name__ == "__main__":
+    result = run_daily_update(triggered_by="cli")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    sys.exit(0)

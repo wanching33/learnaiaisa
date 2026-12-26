@@ -1,0 +1,30 @@
+app = "learnaiasia"
+primary_region = "hkg"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "8000"
+  TZ = "Asia/Hong_Kong"
+  LEARNAI_DB_PATH = "/data/learnai.db"
+  STRIPE_PRICE_ID = "price_1Uqzd6PGuaDcTDzYiDtvzlcO"
+
+[mounts]
+  source = "learnaiasia_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/healthz"

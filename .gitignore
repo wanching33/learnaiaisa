@@ -1,0 +1,10 @@
+# Local SQLite database & Python cache (cloud uses persistent volume at /data/learnai.db)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
