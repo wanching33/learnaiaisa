@@ -387,6 +387,10 @@ def init_db():
         ("tw_vocus", "hk_tw", "台灣方格子 vocus.cc / 數位時代", "rss", "https://www.bnext.com.tw/rss", "繁體中文深度職場與商業 AI 教學"),
         ("cn_xhs", "cn", "小紅書（職場／會計／行銷／學生）", "manual_paste", "", "高讚高收藏圖文指令與效率神器"),
         ("cn_zhihu", "cn", "知乎（AI 深度攻略與實測）", "search", "", "結構化長文教學與對比評測"),
+        ("substack_mollick", "global", "Substack: One Useful Thing (Ethan Mollick)", "rss", "https://www.oneusefulthing.org/feed", "賓大教授職場、教育與學生 AI 實測天花板"),
+        ("blog_simonw", "global", "Simon Willison's Weblog (AI / Claude / Gemini)", "rss", "https://simonwillison.net/atom/everything/", "工程師與 Agentic Workflow 一手實戰筆記"),
+        ("substack_bensbites", "global", "Substack: Ben's Bites (AI 每日精選)", "rss", "https://www.bensbites.com/feed", "每日最高信噪比 AI 應用技巧與工具速報"),
+        ("rss_openai_news", "global", "OpenAI News & Guides RSS", "rss", "https://openai.com/news/rss.xml", "ChatGPT 官方最新功能與實戰教學"),
     ]
     for code, region, name, ftype, furl, fnote in golden_sources:
         cur.execute(

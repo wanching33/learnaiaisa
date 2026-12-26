@@ -15,6 +15,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 
 from db import (
     HOT_SCORE_THRESHOLD,
@@ -681,57 +682,127 @@ def dispatch_daily_reminders(conn, lesson_count: int) -> int:
     return queued
 
 
+def _strip_html(text: str) -> str:
+    clean = re.sub(r"<[^>]+>", " ", text or "")
+    clean = re.sub(r"\s+", " ", clean).strip()
+    return clean
+
+
+def _parse_rss_or_atom(xml_bytes: bytes, max_items: int = 4) -> list:
+    """Zero-dependency RSS 2.0 & Atom feed parser returning [{title, summary}]."""
+    items = []
+    try:
+        root = ET.fromstring(xml_bytes)
+    except Exception:
+        return items
+
+    # RSS 2.0 <item>
+    for el in root.findall(".//item")[:max_items]:
+        title = (el.findtext("title") or "").strip()
+        desc = _strip_html(el.findtext("description") or "")
+        if title:
+            items.append({"title": title, "summary": desc[:400]})
+    if items:
+        return items
+
+    # Atom <entry> (handles default namespaces)
+    for el in root.iter():
+        if el.tag.endswith("}entry") or el.tag == "entry":
+            title = ""
+            summary = ""
+            for child in el:
+                if child.tag.endswith("}title") or child.tag == "title":
+                    title = (child.text or "").strip()
+                elif child.tag.endswith("}summary") or child.tag == "summary" or child.tag.endswith("}content") or child.tag == "content":
+                    if not summary:
+                        summary = _strip_html(child.text or "")
+            if title:
+                items.append({"title": title, "summary": summary[:400]})
+            if len(items) >= max_items:
+                break
+    return items
+
+
 def _fetch_live_candidates_from_open_feeds(conn) -> list:
     """
-    When running online with network access, pull fresh top candidates from enabled
-    public JSON/RSS feeds (Reddit, Hacker News, Japan note.com, Zenn.dev).
-    Gracefully returns [] when offline/sandboxed.
+    Pull fresh top candidates from ALL enabled public RSS/Atom & JSON API feeds
+    (Substack One Useful Thing, Ben's Bites, Simon Willison, OpenAI, Japan note.com,
+    Zenn.dev, Google Workspace Blog, Hacker News, Reddit). Gracefully skips any
+    unreachable/offline feed.
     """
-    enabled = {
-        r["code"]: r
-        for r in conn.execute("SELECT * FROM content_sources WHERE enabled = 1").fetchall()
-    }
+    rows = conn.execute("SELECT * FROM content_sources WHERE enabled = 1").fetchall()
     raw_items = []
-    if "hacker_news" in enabled:
+    ai_keywords = ("ai", "gpt", "chatgpt", "claude", "gemini", "antigravity", "prompt", "agent", "llm", "excel", "workflow", "生成ai", "人工智慧", "人工智能")
+
+    for src in rows:
+        url = (src["feed_url"] or "").strip()
+        ftype = src["feed_type"]
+        if not url or ftype not in ("rss", "json_api"):
+            continue
+        if "youtube.com/results" in url:
+            continue
+
         try:
-            url = enabled["hacker_news"]["feed_url"]
-            req = urllib.request.Request(url, headers={"User-Agent": "AI-learner-Bot/1.0"})
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                for hit in (data.get("hits") or [])[:5]:
-                    title = hit.get("title") or ""
-                    if title:
-                        raw_items.append(
-                            {
-                                "raw_title": title,
-                                "likes": int(hit.get("points") or 120),
-                                "comments": int(hit.get("num_comments") or 25),
-                                "shares": int((hit.get("points") or 100) // 4),
-                                "origin": "Hacker News",
-                            }
-                        )
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": "Mozilla/5.0 (compatible; AI-learner-Collector/1.0; +https://learnaiasia.com)"},
+            )
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                payload = resp.read()
+
+            if ftype == "json_api":
+                data = json.loads(payload.decode("utf-8", errors="ignore"))
+                if "hits" in data:  # Hacker News Algolia
+                    for hit in (data.get("hits") or [])[:4]:
+                        title = hit.get("title") or ""
+                        if title:
+                            pts = int(hit.get("points") or 150)
+                            raw_items.append(
+                                {
+                                    "raw_title": title,
+                                    "raw_text": title,
+                                    "likes": pts,
+                                    "comments": int(hit.get("num_comments") or 30),
+                                    "shares": pts // 3 + 40,
+                                    "origin": src["name"],
+                                }
+                            )
+                elif isinstance(data.get("data"), dict) and "children" in data["data"]:  # Reddit JSON
+                    for child in (data["data"].get("children") or [])[:4]:
+                        d = child.get("data") or {}
+                        title = d.get("title") or ""
+                        if title:
+                            ups = int(d.get("ups") or 200)
+                            raw_items.append(
+                                {
+                                    "raw_title": title,
+                                    "raw_text": f"{title}\n{(d.get('selftext') or '')[:500]}",
+                                    "likes": ups,
+                                    "comments": int(d.get("num_comments") or 40),
+                                    "shares": int(d.get("num_crossposts") or 10) * 5 + 60,
+                                    "origin": src["name"],
+                                }
+                            )
+            elif ftype == "rss":
+                parsed_entries = _parse_rss_or_atom(payload, max_items=3)
+                # Editorial newsletters & curated AI blogs carry strong baseline authority
+                base_likes = 1350 if src["code"].startswith(("substack_", "blog_")) else 950
+                for idx, entry in enumerate(parsed_entries):
+                    combined = f"{entry['title']} {entry['summary']}".lower()
+                    if not any(kw in combined for kw in ai_keywords):
+                        continue
+                    raw_items.append(
+                        {
+                            "raw_title": entry["title"],
+                            "raw_text": f"{entry['title']}\n{entry['summary']}",
+                            "likes": base_likes - idx * 120,
+                            "comments": 180 - idx * 20,
+                            "shares": 310 - idx * 35,
+                            "origin": src["name"],
+                        }
+                    )
         except Exception:
-            pass
-    if "reddit_ai" in enabled:
-        try:
-            url = enabled["reddit_ai"]["feed_url"]
-            req = urllib.request.Request(url, headers={"User-Agent": "AI-learner-Bot/1.0"})
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                for child in ((data.get("data") or {}).get("children") or [])[:5]:
-                    d = child.get("data") or {}
-                    if d.get("title"):
-                        raw_items.append(
-                            {
-                                "raw_title": d["title"],
-                                "likes": int(d.get("ups") or 150),
-                                "comments": int(d.get("num_comments") or 30),
-                                "shares": int(d.get("num_crossposts") or 15) * 4 + 40,
-                                "origin": "Reddit",
-                            }
-                        )
-        except Exception:
-            pass
+            continue
     return raw_items
 
 
@@ -977,17 +1048,25 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
     queued_count = 0
     merge_candidates = 0
 
-    # 1. Try live public feeds if online & Gemini API key configured
-    if gemini_key:
-        live_raw = _fetch_live_candidates_from_open_feeds(conn)
+    # 1. Fetch live open RSS/Atom & JSON feeds (Substack, Simon Willison, OpenAI, note.com, Zenn, HN, Reddit)
+    live_raw = _fetch_live_candidates_from_open_feeds(conn)
+    if live_raw:
         live_raw.sort(key=lambda x: compute_hot_score(x["likes"], x["comments"], x["shares"]), reverse=True)
-        for r in live_raw[:draft_limit]:
+        for r in live_raw:
             if queued_count >= draft_limit:
                 break
-            ai_guess = "claude" if "claude" in r["raw_title"].lower() else "gemini" if "gemini" in r["raw_title"].lower() else "antigravity" if "antigravity" in r["raw_title"].lower() else "chatgpt"
+            low = r["raw_title"].lower()
+            ai_guess = "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
+            prof_guess = ["engineer"] if any(w in low for w in ("code", "sql", "agent", "mcp", "cli", "github", "python")) else ["student", "admin_clerk"]
             draft_item = rewrite_raw_post_to_draft(
-                r["raw_title"], ai_guess, ["engineer", "admin_clerk"], r["likes"], r["comments"], r["shares"], r["origin"], gemini_key
+                r.get("raw_text") or r["raw_title"], ai_guess, prof_guess, r["likes"], r["comments"], r["shares"], r["origin"], gemini_key
             )
+            already_handled = conn.execute(
+                "SELECT id FROM draft_lessons WHERE topic_key = ? AND status IN ('pending', 'approved')",
+                (draft_item["topic_key"],),
+            ).fetchone()
+            if already_handled:
+                continue
             _, st = enqueue_draft_lesson(conn, draft_item)
             if st == "queued":
                 queued_count += 1
