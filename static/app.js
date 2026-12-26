@@ -12,20 +12,28 @@
       btn_logout: "登出",
       btn_mark_read: "知道了",
       btn_enable_push: "🔔 開啟瀏覽器 08:00 推送",
-      hero_title: "每日 3 分鐘，掌握真正落地的 AI 職場實戰技巧",
+      hero_eyebrow: "每日香港時間 08:00 自動更新 · 亞洲雙語 AI 實戰誌",
+      hero_title: "每日 3 分鐘，把最實用的 AI 技巧直接變成職場生產力",
       hero_sub:
-        "每日香港時間 08:00 更新 ChatGPT、Gemini、Antigravity 與 Claude 精選教學與 Prompt，依留言／讚好／轉載熱度篩選「🔥 熱門」專區，舊文永久保留。",
+        "精選全球最新 ChatGPT、Gemini、Antigravity 與 Claude 高互動實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 職場範疇清晰分類，舊文永久保存。",
       next_update_label: "下次更新",
-      tiers_chip: "訪客 1條/日 · 免費 3條+熱門+提醒 · 訂閱 US$1/月",
-      prof_all: "全部職業",
-      prof_admin_clerk: "文員 / 行政",
-      prof_accounting: "會計 / 財務",
-      prof_engineer: "工程師",
-      prof_marketing: "市場營銷",
-      prof_design: "設計 / 創意",
-      prof_business_hr: "管理與 HR",
+      tiers_chip: "訪客 1條/日 · 免費 3條+熱門 · Pro US$1/月",
+      hero_cta_read: "開始閱讀今日筆記",
+      hero_cta_pro: "查看 US$1/月方案",
+      spotlight_label: "★ 今日編輯首選",
+      spotlight_go: "立即睇 →",
+      prof_all: "全部範疇",
+      prof_admin_hr: "行政及人力資源",
+      prof_accounting: "會計及財務",
+      prof_it_eng: "資訊科技及工程",
+      prof_sales_mkt: "市場營銷及銷售",
+      prof_banking_fin: "銀行及金融",
+      prof_design_media: "設計及媒體",
+      prof_ops_logistics: "營運及物流",
+      prof_edu_train: "教育及培訓",
+      prof_healthcare_pro: "醫療·法律及專業",
       prof_student: "學生",
-      prof_other: "其他",
+      prof_other: "其他行業",
       filter_bookmarks: "★ 我的收藏",
       search_placeholder: "搜尋實用 AI 教學、Excel、合約、Prompt...",
       date_all: "全部日期（含歷史檔案）",
@@ -44,8 +52,8 @@
       per_month: "/ 月",
       per_month_usd: "/ 月",
       tier_guest_f1: "每日免費閱讀 1 條常規 AI 知識",
-      tier_guest_f2: "瀏覽全部 AI 工具與職業分類目錄",
-      tier_guest_f3: "繁體中文 / English 雙語即時切換",
+      tier_guest_f2: "瀏覽全部 AI 工具與 JobsDB 行業分類目錄",
+      tier_guest_f3: "繁體中文 / English 雙語文章與圖片即時切換",
       tier_guest_cta: "以訪客瀏覽",
       tier_free_name: "免費註冊會員 Free",
       tier_free_f1: "每日可閱讀 3 條完整 AI 教學與指令",
@@ -57,10 +65,15 @@
       tier_pro_name: "訂閱會員 Pro Member",
       tier_pro_f1: "無限暢讀全部教學、「🔥 熱門」專區與所有歷史檔案",
       tier_pro_f2: "每日 08:00 HKT 早報電郵與瀏覽器推送提醒",
-      tier_pro_f3: "解鎖全部職場 Prompt 範本（文員/會計/工程師等）",
+      tier_pro_f3: "解鎖全行業 JobsDB 職場與學生 Prompt 範本",
       tier_pro_f4: "支援 Stripe 自動月扣或香港 FPS / PayMe 單月付款",
       tier_pro_cta: "立即訂閱（US$1/月）",
       footer_desc: "每日 08:00 HKT 整理全球實戰 AI 教學",
+      mob_home: "精選",
+      mob_hot: "熱門",
+      mob_saved: "收藏",
+      mob_pro: "US$1",
+      mob_account: "登入",
       label_email: "電郵地址",
       label_password: "密碼",
       btn_login_submit: "登入帳號",
@@ -69,7 +82,7 @@
       hint_dob: "用於會員統計分析與個人化學習體驗",
       label_password_8: "密碼（必須 8 位以上）*",
       hint_pw: "密碼長度需達 8 位或以上",
-      label_profession: "你的職業領域",
+      label_profession: "職業範疇（參考 JobsDB 分類）",
       label_daily_reminder: "開啟每日香港時間 08:00 網站更新提醒（Email + 瀏覽器通知 + 站內）",
       btn_register_submit: "免費註冊（每日 3 條＋解鎖🔥熱門帖）",
       profile_title: "會員資料與每日 08:00 提醒設定",
@@ -88,7 +101,7 @@
     },
     en: {
       tab_all: "All Notes",
-      tab_hot: "🔥 Trending Hot",
+      tab_hot: "🔥 Trending",
       nav_pricing: "Plans (US$1/mo)",
       btn_login: "Sign In",
       btn_register: "Register Free",
@@ -96,20 +109,28 @@
       btn_logout: "Log Out",
       btn_mark_read: "Got it",
       btn_enable_push: "🔔 Enable 8 AM Push",
-      hero_title: "Practical 3-Minute AI Playbooks — Curated Daily at 08:00 HKT",
+      hero_eyebrow: "Updated Daily 08:00 HKT · Asia's Bilingual AI Playbook",
+      hero_title: "3-Minute AI Playbooks That Save Hours Every Workday",
       hero_sub:
-        "ChatGPT, Gemini, Antigravity & Claude guides ranked by community likes, comments & shares. Full archive preserved forever.",
+        "Curated ChatGPT, Gemini, Antigravity & Claude tips, copy-paste prompts, and YouTube guides organized by JobsDB career sectors. Full archive preserved forever.",
       next_update_label: "Next Sync",
-      tiers_chip: "Guest 1/day · Free 3/day + Hot + 8 AM Alert · Pro US$1/mo",
-      prof_all: "All Roles",
-      prof_admin_clerk: "Admin & Clerk",
-      prof_accounting: "Accounting",
-      prof_engineer: "Engineer",
-      prof_marketing: "Marketing",
-      prof_design: "Design",
-      prof_business_hr: "Business & HR",
+      tiers_chip: "Guest 1/day · Free 3/day + Hot · Pro US$1/mo",
+      hero_cta_read: "Browse Today's Notes",
+      hero_cta_pro: "See US$1/mo Plan",
+      spotlight_label: "★ EDITOR'S TOP PICK",
+      spotlight_go: "Read Now →",
+      prof_all: "All Sectors",
+      prof_admin_hr: "Admin & HR",
+      prof_accounting: "Accounting & Finance",
+      prof_it_eng: "IT & Engineering",
+      prof_sales_mkt: "Sales & Marketing",
+      prof_banking_fin: "Banking & Finance",
+      prof_design_media: "Design & Media",
+      prof_ops_logistics: "Ops & Supply Chain",
+      prof_edu_train: "Education & Training",
+      prof_healthcare_pro: "Healthcare & Legal",
       prof_student: "Student",
-      prof_other: "Other",
+      prof_other: "Other Industries",
       filter_bookmarks: "★ Saved",
       search_placeholder: "Search Excel, prompts, contracts, workflows...",
       date_all: "All Dates (Archive)",
@@ -128,8 +149,8 @@
       per_month: "/ month",
       per_month_usd: "/ month",
       tier_guest_f1: "1 regular AI tip per day",
-      tier_guest_f2: "Browse all AI tool & role categories",
-      tier_guest_f3: "Instant Traditional Chinese / English toggle",
+      tier_guest_f2: "Browse all AI tools & JobsDB career categories",
+      tier_guest_f3: "Instant Traditional Chinese / English text & cover artwork toggle",
       tier_guest_cta: "Browse as Guest",
       tier_free_name: "Free Member",
       tier_free_f1: "3 full AI tutorials & prompts per day",
@@ -141,10 +162,15 @@
       tier_pro_name: "Pro Subscribed Member",
       tier_pro_f1: "Unlimited access to all notes, 🔥 Hot picks & full archive",
       tier_pro_f2: "Daily 08:00 HKT morning email digest & browser push",
-      tier_pro_f3: "Every workplace prompt template included",
+      tier_pro_f3: "Every JobsDB workplace & student prompt template included",
       tier_pro_f4: "Stripe auto-billing or HK FPS / PayMe monthly",
       tier_pro_cta: "Subscribe (US$1/mo)",
       footer_desc: "Daily 08:00 HKT bilingual AI tips & practical workflows",
+      mob_home: "Home",
+      mob_hot: "Hot",
+      mob_saved: "Saved",
+      mob_pro: "US$1",
+      mob_account: "Sign In",
       label_email: "Email Address",
       label_password: "Password",
       btn_login_submit: "Sign In",
@@ -153,7 +179,7 @@
       hint_dob: "Used for member analytics & personalized experience",
       label_password_8: "Password (min. 8 characters) *",
       hint_pw: "Must be at least 8 characters long",
-      label_profession: "Your Profession",
+      label_profession: "Career Sector (JobsDB Categories)",
       label_daily_reminder: "Enable daily 08:00 HKT reminders (Email + Browser Push + In-App)",
       btn_register_submit: "Register Free (3/day + 🔥 Hot Access)",
       profile_title: "Profile & Daily 08:00 HKT Reminder",
@@ -183,11 +209,12 @@
     paymentConfig: null,
     schedule: null,
     lessons: [],
+    spotlightLesson: null,
     dates: [],
     todayHkt: "",
     activeLesson: null,
     filters: {
-      tab: "all", // 'all' | 'hot' | 'chatgpt' | 'gemini' | 'antigravity' | 'claude'
+      tab: "all",
       profession: "all",
       date: "all",
       q: "",
@@ -205,6 +232,14 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function coverForLang(lesson) {
+    if (!lesson) return "/static/covers/zh/chatgpt-triro-5c-universal-prompt-formula.svg";
+    if (state.lang === "en") {
+      return lesson.cover_image_en || (lesson.cover_image || "").replace("/static/covers/zh/", "/static/covers/en/");
+    }
+    return lesson.cover_image_zh || (lesson.cover_image || "").replace("/static/covers/en/", "/static/covers/zh/");
   }
 
   function showToast(msg) {
@@ -230,6 +265,15 @@
 
   function profLabel(slug) { return t("prof_" + slug) || slug; }
 
+  function updateMobileBottomNav() {
+    $("mobHomeBtn").classList.toggle("active", !state.filters.bookmarked && state.filters.tab !== "hot");
+    $("mobHotBtn").classList.toggle("active", !state.filters.bookmarked && state.filters.tab === "hot");
+    $("mobSavedBtn").classList.toggle("active", state.filters.bookmarked);
+    $("mobAccountLabel").textContent = state.user
+      ? state.lang === "zh" ? "我的" : "Me"
+      : t("mob_account");
+  }
+
   function applyLanguage() {
     document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
     document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
@@ -241,10 +285,23 @@
     renderDateOptions();
     renderHeaderAuth();
     renderReminderBanner();
+    renderSpotlight();
     renderLessons();
+    updateMobileBottomNav();
     if (state.activeLesson && $("lessonModal").classList.contains("open")) {
       renderLessonModal(state.activeLesson);
     }
+  }
+
+  function renderSpotlight() {
+    const hero = $("magazineHero");
+    const showHero = !state.filters.bookmarked && state.filters.tab === "all" && state.filters.profession === "all" && !state.filters.q;
+    hero.style.display = showHero ? "block" : "none";
+    const sp = state.spotlightLesson || state.lessons[0];
+    if (!sp) return;
+    $("heroSpotlightImg").src = coverForLang(sp);
+    $("heroSpotlightTitle").textContent = state.lang === "zh" ? sp.title_zh : sp.title_en;
+    $("heroSpotlightCard").onclick = () => handleOpenLesson(sp.id);
   }
 
   function renderHeaderAuth() {
@@ -253,9 +310,9 @@
     badge.className = "quota-pill " + q.tier;
 
     if (q.tier === "subscribed") {
-      badge.textContent = state.lang === "zh" ? "👑 Pro 無限暢讀" : "👑 Pro Unlimited";
+      badge.textContent = state.lang === "zh" ? "👑 Pro 無限" : "👑 Pro";
     } else if (q.tier === "free") {
-      badge.textContent = state.lang === "zh" ? `免費會員 ${q.used}/${q.limit}` : `Free ${q.used}/${q.limit}`;
+      badge.textContent = state.lang === "zh" ? `免費 ${q.used}/${q.limit}` : `Free ${q.used}/${q.limit}`;
     } else {
       badge.textContent = state.lang === "zh" ? `訪客 ${q.used}/${q.limit}` : `Guest ${q.used}/${q.limit}`;
     }
@@ -267,7 +324,7 @@
       const tierTag = state.user.tier === "subscribed" ? "PRO" : "FREE";
       $("openProfileBtn").textContent = `${state.user.display_name} (${tierTag})`;
       $("headerUpgradeBtn").style.display = state.user.tier === "subscribed" ? "none" : "inline-flex";
-      $("bellReminderBtn").textContent = state.user.daily_reminder ? "🔔 08:00 ON" : "🔕 08:00 OFF";
+      $("bellReminderBtn").textContent = state.user.daily_reminder ? "🔔 08:00" : "🔕 OFF";
       $("planFreeBtn").textContent =
         state.lang === "zh"
           ? state.user.tier === "free" ? "目前方案" : "已包含於 Pro"
@@ -283,6 +340,7 @@
       $("planFreeBtn").textContent = t("tier_free_cta");
       $("planProBtn").textContent = t("tier_pro_cta");
     }
+    updateMobileBottomNav();
   }
 
   function renderReminderBanner() {
@@ -324,9 +382,9 @@
     const isGuest = !state.user;
     const isPro = state.quota && state.quota.tier === "subscribed";
 
-    // When viewing "My Bookmarks", hide profession/date sub-filters and show only saved items
     $("profFilterGroup").style.display = isBmMode ? "none" : "flex";
     $("dateFilter").style.display = isBmMode ? "none" : "inline-block";
+    renderSpotlight();
 
     $("hotGateBanner").style.display = isHotTab && isGuest ? "flex" : "none";
     $("lessonsHeading").textContent = isBmMode
@@ -351,9 +409,10 @@
     empty.style.display = "none";
 
     grid.innerHTML = list
-      .map((lesson) => {
+      .map((lesson, idx) => {
         const title = state.lang === "zh" ? lesson.title_zh : lesson.title_en;
         const summary = state.lang === "zh" ? lesson.summary_zh : lesson.summary_en;
+        const coverSrc = coverForLang(lesson);
         const isToday = lesson.published_date === state.todayHkt;
         const profHtml = (lesson.professions || [])
           .slice(0, 2)
@@ -372,6 +431,7 @@
           lockHtml = `<span class="lock-status locked">${escapeHtml(t("click_unlock"))} →</span>`;
         }
 
+        const rankHtml = isHotTab && idx < 3 ? `<span class="cover-rank-badge">#${idx + 1} TOP</span>` : "";
         const coverOverlay = lesson.hot_locked
           ? `<div class="member-only-overlay">
                <span>🔒 ${state.lang === "zh" ? "免費註冊會員及以上專享熱門帖" : "Registered Members+ Only"}</span>
@@ -382,7 +442,8 @@
         return `
           <article class="note-card" data-lesson-id="${lesson.id}">
             <div class="note-cover-wrap">
-              <img class="note-cover-img" src="${escapeHtml(lesson.cover_image)}" alt="${escapeHtml(title)}" loading="lazy" />
+              <img class="note-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(title)}" loading="lazy" />
+              ${rankHtml}
               <div class="cover-top-right">
                 ${lesson.is_hot ? `<span class="hot-float-pill">${escapeHtml(t("hot_badge"))}</span>` : ""}
                 ${isToday ? `<span class="today-float-pill">${escapeHtml(t("today_badge"))}</span>` : ""}
@@ -398,7 +459,7 @@
                 ${ytHtml}
               </div>
               <div class="note-card-meta">
-                <span class="hot-metrics" title="${state.lang === "zh" ? "收集渠道熱度：讚好 / 留言 / 轉載" : "Engagement: Likes / Comments / Shares"}">
+                <span class="hot-metrics" title="${state.lang === "zh" ? "熱度指標：讚好 / 留言 / 轉載" : "Engagement: Likes / Comments / Shares"}">
                   <span>👍 ${lesson.source_likes}</span>
                   <span>💬 ${lesson.source_comments}</span>
                   <span>🔁 ${lesson.source_shares}</span>
@@ -449,7 +510,7 @@
 
     $("lessonModalBadges").innerHTML = `
       <span class="tool-badge tool-${escapeHtml(lesson.ai_tool)}">${escapeHtml(TOOL_LABELS[lesson.ai_tool] || lesson.ai_tool)}</span>
-      ${lesson.is_hot ? `<span class="hot-float-pill">🔥 ${isZh ? "熱門熱度" : "Hot"} ${lesson.hot_score.toLocaleString()}</span>` : ""}
+      ${lesson.is_hot ? `<span class="hot-float-pill">🔥 ${isZh ? "熱門" : "Hot"} ${lesson.hot_score.toLocaleString()}</span>` : ""}
       <span style="font-size:12px; color:var(--text-muted); font-weight:600;">${escapeHtml(lesson.published_date)} · ${lesson.read_minutes || 3} min</span>
     `;
 
@@ -490,9 +551,9 @@
       : "";
 
     $("lessonModalBody").innerHTML = `
-      <img src="${escapeHtml(lesson.cover_image)}" alt="${escapeHtml(title)}" class="reader-cover" />
-      <h2 style="margin:0 0 8px; font-size:22px; line-height:1.38;">${escapeHtml(title)}</h2>
-      <p style="margin:0 0 12px; color:var(--text-secondary); font-size:15px;">${escapeHtml(summary)}</p>
+      <img src="${escapeHtml(coverForLang(lesson))}" alt="${escapeHtml(title)}" class="reader-cover" />
+      <h2 style="margin:0 0 8px; font-size:21px; line-height:1.38;">${escapeHtml(title)}</h2>
+      <p style="margin:0 0 12px; color:var(--text-secondary); font-size:14.8px;">${escapeHtml(summary)}</p>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:20px;">
         <div class="tag-row" style="margin:0; padding:0;">${profTags}</div>
         <span class="hot-metrics" style="font-size:12.5px; color:var(--text-muted);">
@@ -567,7 +628,6 @@
       if (pc.ok) state.paymentConfig = pc.data;
     }
     const cfg = state.paymentConfig || {
-      price_hkd: 8,
       price_usd: 1,
       stripe_configured: false,
       fps_id: "fps@learnaiasia.com",
@@ -623,7 +683,7 @@
       $("upgradeModalBody").innerHTML = `
         ${reason ? `<div class="tips-box" style="margin-bottom:14px;"><strong>${escapeHtml(reason)}</strong></div>` : ""}
         ${pendingHtml}
-        <div style="background:var(--primary-soft); border:1px solid #99f6e4; border-radius:12px; padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:var(--primary-soft); border:1px solid #99f6e4; border-radius:14px; padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
           <div>
             <strong>AI learner Pro</strong>
             <div style="font-size:12.5px; color:var(--text-secondary);">${isZh ? "無限暢讀全站 + 歷史檔案 + 每日 08:00 提醒" : "Unlimited notes + archive + 8 AM reminders"}</div>
@@ -639,7 +699,6 @@
           <button type="button" class="tab-btn" id="payTabFps">🇭🇰 FPS / PayMe (${isZh ? "0% 手續費" : "0% Fee"})</button>
         </div>
 
-        <!-- Stripe Panel -->
         <form id="stripePayForm">
           <p style="font-size:13px; color:var(--text-secondary); margin:0 0 12px;">
             ${
@@ -648,8 +707,8 @@
                   ? "點擊後將安全跳轉至 Stripe 官方結帳頁，每月自動扣款 US$1，隨時可自助取消。"
                   : "Redirects securely to Stripe Checkout (auto-renews US$1 monthly, cancel anytime)."
                 : isZh
-                  ? "目前為 Stripe 測試體驗模式（管理員於 learnaiadmin 填入 Stripe 金鑰即自動切換真實扣款）。點擊下方即時開通測試！"
-                  : "Stripe instant test mode active (add live Stripe keys in learnaiadmin to charge real cards)."
+                  ? "目前為 Stripe 測試體驗模式（管理員於後台填入 Stripe Secret Key 即自動切換真實扣款）。點擊下方即時開通測試！"
+                  : "Stripe instant test mode active (add live Stripe Secret Key in admin to charge real cards)."
             }
           </p>
           <div class="form-group">
@@ -664,9 +723,8 @@
           </button>
         </form>
 
-        <!-- FPS / PayMe Panel -->
         <form id="fpsPayForm" style="display:none;">
-          <div style="background:var(--bg-soft); border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:13px; margin-bottom:14px;">
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:13px; margin-bottom:14px;">
             <div><strong>FPS 轉數快帳號：</strong><code>${escapeHtml(cfg.fps_id)}</code></div>
             <div style="margin-top:4px;"><strong>PayMe 連結：</strong><a href="${escapeHtml(cfg.payme_link)}" target="_blank" rel="noopener">${escapeHtml(cfg.payme_link)}</a></div>
             <div style="margin-top:6px; color:var(--text-secondary); font-size:12.5px;">${escapeHtml(cfg.fps_instructions)}</div>
@@ -800,37 +858,36 @@
       <div class="status-row"><span class="status-label">${isZh ? "稱呼" : "Name"}</span><span class="status-val">${escapeHtml(u.display_name)}</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "電郵" : "Email"}</span><span class="status-val">${escapeHtml(u.email)}</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "出生年月日" : "DOB"}</span><span class="status-val">${escapeHtml(u.date_of_birth)} (${u.age}${isZh ? "歲" : "y"})</span></div>
-      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${u.tier === "subscribed" ? "👑 Pro (US$1/mo)" : isZh ? "免費註冊會員 (每日 3 條 + 🔥熱門)" : "Free (3/day + 🔥Hot)"}</span></div>
+      <div class="status-row"><span class="status-label">${isZh ? "職業範疇" : "Sector"}</span><span class="status-val">${escapeHtml(profLabel(u.profession))}</span></div>
+      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${u.tier === "subscribed" ? "👑 Pro (US$1/mo)" : isZh ? "免費會員 (每日 3 條 + 🔥熱門)" : "Free (3/day + 🔥Hot)"}</span></div>
       ${u.subscription_expires_at ? `<div class="status-row"><span class="status-label">${isZh ? "訂閱有效至" : "Valid Until"}</span><span class="status-val">${escapeHtml(u.subscription_expires_at)}</span></div>` : ""}
 
-      <div style="margin-top:16px; padding:14px; background:var(--primary-soft); border:1px solid #99f6e4; border-radius:12px;">
-        <strong style="font-size:14px; color:var(--note-green-dark);">⏰ ${isZh ? "每日香港時間 08:00 三合一提醒（註冊會員專享）" : "Daily 08:00 HKT 3-in-1 Reminder"}</strong>
-        <label class="checkbox-row" style="margin:10px 0 8px;">
+      <div style="margin-top:14px; padding:14px; background:var(--primary-soft); border:1px solid #99f6e4; border-radius:14px;">
+        <strong style="font-size:13.5px; color:var(--note-green-dark);">⏰ ${isZh ? "每日香港時間 08:00 三合一提醒" : "Daily 08:00 HKT 3-in-1 Reminder"}</strong>
+        <label class="checkbox-row" style="margin:8px 0;">
           <input type="checkbox" id="profileReminderCheck" ${u.daily_reminder ? "checked" : ""} style="margin-top:3px;" />
-          <span>${isZh ? "每日 08:00 發送 Email 早報及站內新文提示" : "Send daily 08:00 HKT Email briefing & in-app alert"}</span>
+          <span>${isZh ? "每日 08:00 發送 Email 早報及站內提示" : "Daily 08:00 HKT Email & in-app briefing"}</span>
         </label>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" id="modalEnablePushBtn">
-            ${pushPerm === "granted" ? (isZh ? "✓ 瀏覽器通知已啟用" : "✓ Push Enabled") : isZh ? "🔔 開啟瀏覽器桌面通知" : "🔔 Enable Browser Push"}
+            ${pushPerm === "granted" ? (isZh ? "✓ 瀏覽器通知已啟用" : "✓ Push Enabled") : isZh ? "🔔 開啟瀏覽器推送" : "🔔 Enable Push"}
           </button>
           <button type="button" class="btn btn-ghost btn-sm" id="modalTest8amBtn">${isZh ? "發送 08:00 測試提醒" : "Test 8 AM Alert"}</button>
         </div>
       </div>
 
-      <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" id="saveProfileBtn" style="flex:1;">${isZh ? "儲存設定" : "Save Settings"}</button>
+      <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="saveProfileBtn" style="flex:1;">${isZh ? "儲存設定" : "Save"}</button>
         ${
           u.tier !== "subscribed"
-            ? `<button type="button" class="btn btn-pro" id="profileUpgradeBtn">${isZh ? "升級 US$1/月" : "Go Pro US$1/mo"}</button>`
-            : `<button type="button" class="btn btn-secondary" id="manageStripePortalBtn">${isZh ? "管理 Stripe 訂閱 / 取消" : "Manage Stripe Billing"}</button>`
+            ? `<button type="button" class="btn btn-pro" id="profileUpgradeBtn">${isZh ? "升級 US$1/月" : "Go Pro US$1"}</button>`
+            : `<button type="button" class="btn btn-secondary" id="manageStripePortalBtn">${isZh ? "管理 Stripe 訂閱" : "Manage Billing"}</button>`
         }
+        <button type="button" class="btn btn-danger btn-sm" id="profileLogoutBtn" style="width:100%; margin-top:4px;">${isZh ? "登出帳號" : "Log Out"}</button>
       </div>
     `;
 
-    $("modalEnablePushBtn").onclick = async () => {
-      await requestBrowserPushPermission();
-      showProfileModal();
-    };
+    $("modalEnablePushBtn").onclick = async () => { await requestBrowserPushPermission(); showProfileModal(); };
     $("modalTest8amBtn").onclick = triggerTest8amNotification;
     $("saveProfileBtn").onclick = async () => {
       const r = await api("/api/profile/preferences", {
@@ -852,26 +909,33 @@
     };
     const upBtn = $("profileUpgradeBtn");
     if (upBtn) {
-      upBtn.onclick = () => {
-        closeModal("profileModal");
-        showUpgradeModal();
-      };
+      upBtn.onclick = () => { closeModal("profileModal"); showUpgradeModal(); };
     }
     const portalBtn = $("manageStripePortalBtn");
     if (portalBtn) {
       portalBtn.onclick = async () => {
         const r = await api("/api/stripe/portal", { method: "POST", body: "{}" });
-        if (r.ok && r.data.portal_url) {
-          window.location.href = r.data.portal_url;
-        } else {
-          showToast(r.data.error || "Unable to open billing portal");
-        }
+        if (r.ok && r.data.portal_url) window.location.href = r.data.portal_url;
+        else showToast(r.data.error || "Unable to open billing portal");
       };
     }
+    $("profileLogoutBtn").onclick = async () => {
+      closeModal("profileModal");
+      await performLogout();
+    };
     openModal("profileModal");
   }
 
-  // Client-side 08:00 HKT reminder watcher for open browser tabs (Registered Members+)
+  async function performLogout() {
+    await api("/api/auth/logout", { method: "POST", body: "{}" });
+    state.user = null;
+    state.filters.bookmarked = false;
+    $("bookmarkFilterBtn").classList.remove("active");
+    showToast(state.lang === "zh" ? "已安全登出" : "Signed out");
+    await loadMe();
+    await loadLessons();
+  }
+
   function startClient8amWatcher() {
     setInterval(() => {
       if (!state.user || !state.user.daily_reminder) return;
@@ -916,6 +980,10 @@
     const res = await api("/api/lessons?" + params.toString());
     if (res.ok) {
       state.lessons = res.data.lessons || [];
+      if (!state.spotlightLesson && state.lessons.length) {
+        // Pick highest-engagement regular or featured lesson for spotlight
+        state.spotlightLesson = state.lessons.find((l) => !l.is_hot) || state.lessons[0];
+      }
       state.quota = res.data.quota;
       state.dates = res.data.dates || [];
       state.todayHkt = res.data.today_hkt || "";
@@ -927,7 +995,18 @@
       renderDateOptions();
       renderHeaderAuth();
       renderLessons();
+      updateMobileBottomNav();
     }
+  }
+
+  function switchMainTab(tabName) {
+    state.filters.bookmarked = false;
+    $("bookmarkFilterBtn").classList.remove("active");
+    state.filters.tab = tabName;
+    $("toolFilterGroup").querySelectorAll(".note-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tool === tabName);
+    });
+    loadLessons();
   }
 
   function bindEvents() {
@@ -939,13 +1018,17 @@
       });
     });
 
+    $("mobileSearchBtn").addEventListener("click", () => {
+      const wrap = $("headerSearchWrap");
+      wrap.classList.toggle("open");
+      if (wrap.classList.contains("open")) $("searchInput").focus();
+    });
+
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
     });
     document.querySelectorAll(".modal-backdrop").forEach((bd) => {
-      bd.addEventListener("click", (e) => {
-        if (e.target === bd) bd.classList.remove("open");
-      });
+      bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
     });
 
     $("openLoginBtn").addEventListener("click", () => openAuthModal("login"));
@@ -957,6 +1040,32 @@
     $("bellReminderBtn").addEventListener("click", showProfileModal);
     $("enableWebPushQuickBtn").addEventListener("click", requestBrowserPushPermission);
     $("headerUpgradeBtn").addEventListener("click", () => showUpgradeModal());
+    $("logoutBtn").addEventListener("click", performLogout);
+
+    // Mobile Bottom App Navigation
+    $("mobHomeBtn").addEventListener("click", () => {
+      switchMainTab("all");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    $("mobHotBtn").addEventListener("click", () => {
+      switchMainTab("hot");
+      $("lessons").scrollIntoView({ behavior: "smooth" });
+    });
+    $("mobSavedBtn").addEventListener("click", () => {
+      if (!state.user) { openAuthModal("login"); return; }
+      state.filters.bookmarked = true;
+      $("bookmarkFilterBtn").classList.add("active");
+      loadLessons();
+      $("lessons").scrollIntoView({ behavior: "smooth" });
+    });
+    $("mobProBtn").addEventListener("click", () => {
+      if (state.user && state.user.tier === "subscribed") showProfileModal();
+      else showUpgradeModal();
+    });
+    $("mobAccountBtn").addEventListener("click", () => {
+      if (state.user) showProfileModal();
+      else openAuthModal("login");
+    });
 
     $("planFreeBtn").addEventListener("click", () => { if (!state.user) openAuthModal("register"); });
     $("planProBtn").addEventListener("click", () => {
@@ -1046,37 +1155,16 @@
       await loadLessons();
     });
 
-    $("logoutBtn").addEventListener("click", async () => {
-      await api("/api/auth/logout", { method: "POST", body: "{}" });
-      state.user = null;
-      state.filters.bookmarked = false;
-      $("bookmarkFilterBtn").classList.remove("active");
-      showToast(state.lang === "zh" ? "已安全登出" : "Signed out");
-      await loadMe();
-      await loadLessons();
-    });
-
     $("dismissReminderBtn").addEventListener("click", async () => {
       await api("/api/reminders/read", { method: "POST", body: "{}" });
       state.unreadReminders = [];
       renderReminderBanner();
     });
 
-    // Category / AI Tool Tabs (including 🔥 熱門) — exits bookmark-only view
     $("toolFilterGroup").querySelectorAll(".note-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (state.filters.bookmarked) {
-          state.filters.bookmarked = false;
-          $("bookmarkFilterBtn").classList.remove("active");
-        }
-        $("toolFilterGroup").querySelectorAll(".note-tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.filters.tab = btn.dataset.tool;
-        loadLessons();
-      });
+      btn.addEventListener("click", () => switchMainTab(btn.dataset.tool));
     });
 
-    // Profession pills
     $("profFilterGroup").querySelectorAll(".pill-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         $("profFilterGroup").querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));

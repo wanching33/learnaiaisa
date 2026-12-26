@@ -3,24 +3,41 @@
 
   const PROF_LABELS = {
     zh: {
-      admin_clerk: "文員 / 行政",
-      accounting: "會計 / 財務",
-      engineer: "工程師",
-      marketing: "市場營銷",
-      design: "設計 / 創意",
-      business_hr: "管理與 HR",
+      admin_hr: "行政及人力資源",
+      accounting: "會計及財務",
+      it_eng: "資訊科技及工程",
+      sales_mkt: "市場營銷及銷售",
+      banking_fin: "銀行及金融",
+      design_media: "設計及媒體",
+      ops_logistics: "營運及物流",
+      edu_train: "教育及培訓",
+      healthcare_pro: "醫療·法律及專業",
       student: "學生",
-      other: "其他",
+      other: "其他行業",
+      // legacy fallback labels
+      admin_clerk: "行政及人力資源",
+      business_hr: "行政及人力資源",
+      engineer: "資訊科技及工程",
+      marketing: "市場營銷及銷售",
+      design: "設計及媒體",
     },
     en: {
-      admin_clerk: "Admin & Clerk",
-      accounting: "Accounting",
-      engineer: "Engineer",
-      marketing: "Marketing",
-      design: "Design",
-      business_hr: "Business & HR",
+      admin_hr: "Admin & HR",
+      accounting: "Accounting & Finance",
+      it_eng: "IT & Engineering",
+      sales_mkt: "Sales & Marketing",
+      banking_fin: "Banking & Finance",
+      design_media: "Design & Media",
+      ops_logistics: "Ops & Supply Chain",
+      edu_train: "Education & Training",
+      healthcare_pro: "Healthcare & Legal",
       student: "Student",
-      other: "Other",
+      other: "Other Industries",
+      admin_clerk: "Admin & HR",
+      business_hr: "Admin & HR",
+      engineer: "IT & Engineering",
+      marketing: "Sales & Marketing",
+      design: "Design & Media",
     },
   };
 
@@ -531,8 +548,19 @@
   }
 
   function openLessonEditor(lesson = null) {
-    const profs = ["admin_clerk", "accounting", "engineer", "marketing", "design", "business_hr", "student"];
-    const selected = new Set(lesson ? lesson.professions : ["admin_clerk"]);
+    const profs = [
+      "admin_hr",
+      "accounting",
+      "it_eng",
+      "sales_mkt",
+      "banking_fin",
+      "design_media",
+      "ops_logistics",
+      "edu_train",
+      "healthcare_pro",
+      "student",
+    ];
+    const selected = new Set(lesson ? lesson.professions : ["admin_hr"]);
     $("editProfChecks").innerHTML = profs
       .map(
         (p) => `

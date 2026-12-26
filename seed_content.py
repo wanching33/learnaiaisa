@@ -1021,12 +1021,36 @@ def seed_initial_data():
     now = now_hkt()
     now_iso = now_hkt_iso()
 
+    # Map legacy profession slugs cleanly into JobsDB HK major categories
+    JOBSDB_PROF_MAP = {
+        "admin_clerk": "admin_hr",
+        "business_hr": "admin_hr",
+        "engineer": "it_eng",
+        "marketing": "sales_mkt",
+        "design": "design_media",
+        "accounting": "accounting",
+        "student": "student",
+    }
+    EXTRA_JOBSDB_TAGS = {
+        "chatgpt-excel-master-formula-accounting": ["accounting", "banking_fin", "ops_logistics"],
+        "claude-long-contract-financial-pdf-review": ["accounting", "banking_fin", "healthcare_pro"],
+        "chatgpt-vba-power-query-automation-non-coders": ["accounting", "ops_logistics", "it_eng"],
+        "gemini-deep-research-competitor-market-analysis": ["sales_mkt", "banking_fin", "student"],
+        "chatgpt-data-analysis-charts-business-reporting": ["accounting", "banking_fin", "sales_mkt"],
+        "gemini-notebooklm-study-policy-audio-briefing": ["admin_hr", "healthcare_pro", "edu_train"],
+        "claude-student-paper-research-study-notes": ["student", "edu_train"],
+        "gemini-student-exam-prep-flashcards-quiz": ["student", "edu_train"],
+    }
+
     for item in INITIAL_LESSONS:
         tk = item["topic_key"]
         likes, comments, shares, read_mins, title_zh, title_en = ENGAGEMENT_META[tk]
         hot_score = compute_hot_score(likes, comments, shares)
         is_hot = 1 if hot_score >= HOT_SCORE_THRESHOLD else 0
-        cover_path = f"/static/covers/{tk}.svg"
+        cover_path = f"/static/covers/zh/{tk}.svg"
+        mapped_profs = EXTRA_JOBSDB_TAGS.get(tk) or list(
+            dict.fromkeys(JOBSDB_PROF_MAP.get(p, p) for p in item["professions"])
+        )
         pub_date = (now - timedelta(days=item["days_ago"])).strftime("%Y-%m-%d")
 
         existing = cur.execute("SELECT id FROM lessons WHERE topic_key = ?", (tk,)).fetchone()
@@ -1039,7 +1063,7 @@ def seed_initial_data():
                     hot_score = ?, is_hot = ?, read_minutes = ?
                 WHERE id = ?
                 """,
-                (json.dumps(item["professions"]), title_zh, title_en, cover_path, likes, comments, shares, hot_score, is_hot, read_mins, existing["id"]),
+                (json.dumps(mapped_profs), title_zh, title_en, cover_path, likes, comments, shares, hot_score, is_hot, read_mins, existing["id"]),
             )
         else:
             cur.execute(
@@ -1058,7 +1082,7 @@ def seed_initial_data():
                 (
                     tk,
                     item["ai_tool"],
-                    json.dumps(item["professions"]),
+                    json.dumps(mapped_profs),
                     item["difficulty"],
                     pub_date,
                     title_zh,

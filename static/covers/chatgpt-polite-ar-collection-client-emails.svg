@@ -1,42 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
   <defs>
-    <linearGradient id="bg_chatgpt-polite-ar-collection-client-emails" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ECFDF5"/>
-      <stop offset="100%" stop-color="#D1FAE5"/>
+    <linearGradient id="bg_chatgpt_polite_ar_collection_client_emails_zh" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#062B22"/>
+      <stop offset="100%" stop-color="#0C4A3A"/>
     </linearGradient>
+    <radialGradient id="glow_chatgpt_polite_ar_collection_client_emails_zh" cx="78%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid_chatgpt_polite_ar_collection_client_emails_zh" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.09"/>
+    </pattern>
   </defs>
-  <rect width="640" height="360" fill="url(#bg_chatgpt-polite-ar-collection-client-emails)"/>
-  <circle cx="580" cy="30" r="120" fill="#059669" fill-opacity="0.06"/>
-  <circle cx="50" cy="340" r="110" fill="#0D9488" fill-opacity="0.07"/>
+
+  <rect width="640" height="360" fill="url(#bg_chatgpt_polite_ar_collection_client_emails_zh)"/>
+  <rect width="640" height="360" fill="url(#grid_chatgpt_polite_ar_collection_client_emails_zh)"/>
+  <rect width="640" height="360" fill="url(#glow_chatgpt_polite_ar_collection_client_emails_zh)"/>
 
   <!-- Top AI Tool Pill -->
   <g transform="translate(36, 34)">
-    <rect width="112" height="30" rx="15" fill="#059669"/>
-    <text x="56" y="20" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">ChatGPT</text>
+    <rect width="108" height="28" rx="14" fill="#10B981"/>
+    <text x="54" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#022C22">ChatGPT</text>
   </g>
   
 
   <!-- Editorial Headline -->
-  <text x="36" y="128" font-family="-apple-system, BlinkMacSystemFont, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#0F172A" letter-spacing="-0.02em">高情商催款與催件</text>
-  <text x="36" y="172" font-family="-apple-system, BlinkMacSystemFont, Noto Sans TC, PingFang HK, sans-serif" font-size="25" font-weight="800" fill="#064E3B">三段階梯電郵不傷感情</text>
+  <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">高情商催款與催件</text>
+  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="24" font-weight="700" fill="#6EE7B7">三段階梯電郵不傷客情</text>
 
-  <!-- Benefit Chip -->
-  <g transform="translate(36, 206)">
-    <rect width="290" height="38" rx="10" fill="#FFFFFF" fill-opacity="0.92" stroke="#059669" stroke-opacity="0.35" stroke-width="1.5"/>
-    <text x="16" y="24" font-family="-apple-system, BlinkMacSystemFont, Noto Sans TC, sans-serif" font-size="14.5" font-weight="700" fill="#064E3B">✦ 會計行政即抄即用範本</text>
+  <!-- Glassmorphic Benefit Chip -->
+  <g transform="translate(36, 210)">
+    <rect width="332" height="40" rx="12" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
+    <text x="16" y="25" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#F8FAFC">✦ 會計行政即抄即用範本</text>
   </g>
 
   <!-- Brand Watermark -->
-  <text x="36" y="324" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13.5" font-weight="800" fill="#064E3B" fill-opacity="0.65">AI learner  ·  learnaiasia.com</text>
+  <text x="36" y="324" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" fill-opacity="0.62" letter-spacing="0.03em">AI learner  ·  learnaiasia.com</text>
 
-  <!-- Right Editorial Vector Art -->
+  <!-- Right Editorial Vector Illustration -->
   
-      <rect x="408" y="72" width="116" height="92" rx="14" fill="#FFFFFF" stroke="#059669" stroke-width="2.2"/>
-      <path d="M416 86l50 34 50-34" stroke="#059669" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <rect x="478" y="138" width="124" height="114" rx="14" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5"/>
-      <rect x="496" y="160" width="88" height="12" rx="6" fill="#0D9488"/>
-      <rect x="496" y="182" width="72" height="10" rx="5" fill="#CBD5E1"/>
-      <rect x="496" y="202" width="82" height="10" rx="5" fill="#CBD5E1"/>
-      <rect x="496" y="222" width="54" height="10" rx="5" fill="#D1FAE5"/>
+      <rect x="410" y="70" width="122" height="94" rx="16" fill="#FFFFFF" fill-opacity="0.95"/>
+      <path d="M420 86l51 34 51-34" stroke="#10B981" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <rect x="480" y="138" width="128" height="122" rx="16" fill="#FFFFFF" fill-opacity="0.98"/>
+      <rect x="498" y="162" width="92" height="12" rx="6" fill="#10B981"/>
+      <rect x="498" y="186" width="76" height="10" rx="5" fill="#CBD5E1"/>
+      <rect x="498" y="206" width="84" height="10" rx="5" fill="#CBD5E1"/>
+      <rect x="498" y="226" width="58" height="10" rx="5" fill="#34D399" fill-opacity="0.5"/>
     
 </svg>

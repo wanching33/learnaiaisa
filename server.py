@@ -646,7 +646,19 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             )
             return
 
-        allowed_profs = {"admin_clerk", "accounting", "engineer", "marketing", "design", "business_hr", "student", "other"}
+        allowed_profs = {
+            "admin_hr",
+            "accounting",
+            "it_eng",
+            "sales_mkt",
+            "banking_fin",
+            "design_media",
+            "ops_logistics",
+            "edu_train",
+            "healthcare_pro",
+            "student",
+            "other",
+        }
         if profession not in allowed_profs:
             profession = "other"
 

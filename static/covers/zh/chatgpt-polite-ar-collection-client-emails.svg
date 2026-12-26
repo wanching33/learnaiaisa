@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg_chatgpt_polite_ar_collection_client_emails_zh" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#062B22"/>
+      <stop offset="100%" stop-color="#0C4A3A"/>
+    </linearGradient>
+    <radialGradient id="glow_chatgpt_polite_ar_collection_client_emails_zh" cx="78%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid_chatgpt_polite_ar_collection_client_emails_zh" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.09"/>
+    </pattern>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg_chatgpt_polite_ar_collection_client_emails_zh)"/>
+  <rect width="640" height="360" fill="url(#grid_chatgpt_polite_ar_collection_client_emails_zh)"/>
+  <rect width="640" height="360" fill="url(#glow_chatgpt_polite_ar_collection_client_emails_zh)"/>
+
+  <!-- Top AI Tool Pill -->
+  <g transform="translate(36, 34)">
+    <rect width="108" height="28" rx="14" fill="#10B981"/>
+    <text x="54" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#022C22">ChatGPT</text>
+  </g>
+  
+
+  <!-- Editorial Headline -->
+  <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">高情商催款與催件</text>
+  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="24" font-weight="700" fill="#6EE7B7">三段階梯電郵不傷客情</text>
+
+  <!-- Glassmorphic Benefit Chip -->
+  <g transform="translate(36, 210)">
+    <rect width="332" height="40" rx="12" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
+    <text x="16" y="25" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#F8FAFC">✦ 會計行政即抄即用範本</text>
+  </g>
+
+  <!-- Brand Watermark -->
+  <text x="36" y="324" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" fill-opacity="0.62" letter-spacing="0.03em">AI learner  ·  learnaiasia.com</text>
+
+  <!-- Right Editorial Vector Illustration -->
+  
+      <rect x="410" y="70" width="122" height="94" rx="16" fill="#FFFFFF" fill-opacity="0.95"/>
+      <path d="M420 86l51 34 51-34" stroke="#10B981" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <rect x="480" y="138" width="128" height="122" rx="16" fill="#FFFFFF" fill-opacity="0.98"/>
+      <rect x="498" y="162" width="92" height="12" rx="6" fill="#10B981"/>
+      <rect x="498" y="186" width="76" height="10" rx="5" fill="#CBD5E1"/>
+      <rect x="498" y="206" width="84" height="10" rx="5" fill="#CBD5E1"/>
+      <rect x="498" y="226" width="58" height="10" rx="5" fill="#34D399" fill-opacity="0.5"/>
+    
+</svg>

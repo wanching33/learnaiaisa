@@ -437,7 +437,9 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
         "title_en": row["title_en"],
         "summary_zh": row["summary_zh"],
         "summary_en": row["summary_en"],
-        "cover_image": row["cover_image"] or f"/static/covers/{row['topic_key']}.svg",
+        "cover_image": row["cover_image"] or f"/static/covers/zh/{row['topic_key']}.svg",
+        "cover_image_zh": (row["cover_image"] or f"/static/covers/zh/{row['topic_key']}.svg").replace("/static/covers/en/", "/static/covers/zh/"),
+        "cover_image_en": (row["cover_image"] or f"/static/covers/en/{row['topic_key']}.svg").replace("/static/covers/zh/", "/static/covers/en/"),
         "source_likes": row["source_likes"],
         "source_comments": row["source_comments"],
         "source_shares": row["source_shares"],
@@ -535,9 +537,6 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
     mrr_hkd = round(subscribed_members * SUBSCRIPTION_PRICE_HKD, 2)
     mrr_usd = round(subscribed_members * SUBSCRIPTION_PRICE_USD, 2)
 
-    guests_today = conn.execute(
-        "SELECT COUNT(*) AS c FROM guest_visits WHERE visit_date_hkt = ?", (today,)
-    ).fetchone()["c"]
     reads_today = conn.execute(
         "SELECT COUNT(*) AS c FROM daily_reads WHERE read_date_hkt = ?", (today,)
     ).fetchone()["c"]
@@ -615,7 +614,6 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
             "total_members": total_members,
             "free_members": free_members,
             "subscribed_members": subscribed_members,
-            "guests_today": guests_today,
             "reads_today": reads_today,
             "mrr_hkd": mrr_hkd,
             "mrr_usd": mrr_usd,

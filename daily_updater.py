@@ -925,16 +925,16 @@ def enqueue_draft_lesson(conn, item: dict) -> tuple[int, str]:
     hot_score = compute_hot_score(likes, comments, shares)
     is_hot = 1 if hot_score >= hot_threshold else 0
 
-    # Pick cover path (fallback to existing tool-themed SVG if specific cover doesn't exist)
-    cover_candidate = item.get("cover_image") or f"/static/covers/{item['topic_key']}.svg"
+    # Pick bilingual cover path (default zh path, frontend switches /zh/ <-> /en/ dynamically!)
+    cover_candidate = item.get("cover_image") or f"/static/covers/zh/{item['topic_key']}.svg"
     import os
     base_dir = os.path.dirname(os.path.abspath(__file__))
     if cover_candidate.startswith("/static/") and not os.path.isfile(os.path.join(base_dir, cover_candidate.lstrip("/"))):
         fallback_map = {
-            "chatgpt": "/static/covers/chatgpt-triro-5c-universal-prompt-formula.svg",
-            "gemini": "/static/covers/gemini-workspace-gmail-docs-sheets-pipeline.svg",
-            "antigravity": "/static/covers/antigravity-spec-plan-multi-agent-workflow.svg",
-            "claude": "/static/covers/claude-analyze-wait-coding-writing-guardrails.svg",
+            "chatgpt": "/static/covers/zh/chatgpt-triro-5c-universal-prompt-formula.svg",
+            "gemini": "/static/covers/zh/gemini-workspace-gmail-docs-sheets-pipeline.svg",
+            "antigravity": "/static/covers/zh/antigravity-spec-plan-multi-agent-workflow.svg",
+            "claude": "/static/covers/zh/claude-analyze-wait-coding-writing-guardrails.svg",
         }
         cover_candidate = fallback_map.get(item["ai_tool"], fallback_map["chatgpt"])
 
@@ -1057,7 +1057,7 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
                 break
             low = r["raw_title"].lower()
             ai_guess = "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
-            prof_guess = ["engineer"] if any(w in low for w in ("code", "sql", "agent", "mcp", "cli", "github", "python")) else ["student", "admin_clerk"]
+            prof_guess = ["it_eng"] if any(w in low for w in ("code", "sql", "agent", "mcp", "cli", "github", "python")) else ["student", "admin_hr"]
             draft_item = rewrite_raw_post_to_draft(
                 r.get("raw_text") or r["raw_title"], ai_guess, prof_guess, r["likes"], r["comments"], r["shares"], r["origin"], gemini_key
             )
