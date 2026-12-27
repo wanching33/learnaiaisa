@@ -525,12 +525,29 @@ def _send_resend_email(api_key: str, from_addr: str, to_email: str, subject: str
         return f"error:{str(exc)[:100]}"
 
 
+def _wait_threads_container_ready(container_id: str, token: str, max_wait_sec: int = 60) -> None:
+    """Poll Threads video container status until FINISHED before calling threads_publish."""
+    deadline = time.time() + max_wait_sec
+    while time.time() < deadline:
+        url = f"https://graph.threads.net/v1.0/{urllib.parse.quote(container_id)}?fields=status,error_message&access_token={urllib.parse.quote(token)}"
+        req = urllib.request.Request(url, headers={"User-Agent": "LearnAIAsia/1.0 (+https://learnaiasia.com)"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            info = json.loads(r.read().decode("utf-8", errors="replace") or "{}")
+        st = (info.get("status") or "").upper()
+        if st in ("FINISHED", "PUBLISHED", ""):
+            return
+        if st in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Threads video container failed: {json.dumps(info, ensure_ascii=False)}")
+        time.sleep(3)
+
+
 def publish_threads_post_via_api(conn, post_id: int) -> dict:
     """
-    Publish a 2-part anti-throttling Thread via Meta Threads Graph API v1.0:
-      1) Main Post (ZERO external links for maximum algorithm reach)
-      2) Auto-Reply #1 (reply_to_id = main_post_id) carrying the learnaiasia.com deep-link CTA
-    Falls back to preview mark when Threads token is not yet configured.
+    Publish an anti-throttling 2-part Thread via Meta Threads Graph API v1.0 using
+    Senior Marketing Hybrid Cadence:
+      - Mon/Wed/Fri/Sun: Pure Text Hook + Question (maximizes comment debates)
+      - Tue/Thu/Sat: Native 13s 9:16 Vertical Reel Video + Hook (maximizes saves/reposts)
+      - ALWAYS 0 links in Main Post + Auto-Reply #1 carrying learnaiasia.com deep link!
     """
     post = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
     if not post:
@@ -539,24 +556,64 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
     settings = get_settings(conn)
     user_id = (settings.get("threads_user_id") or "").strip()
     token = (settings.get("threads_access_token") or "").strip()
+    site_url = (settings.get("site_domain") or "https://learnaiasia.com").rstrip("/")
     now_iso = now_hkt_iso()
+
+    # Hybrid cadence: Tue(1)/Thu(3)/Sat(5) attach 9:16 Reel video when file exists; Mon/Wed/Fri/Sun stay pure text
+    from db import now_hkt
+    weekday = now_hkt().weekday()
+    lid = post["lesson_id"] or 0
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    reel_rel = f"/static/social/reels/lesson-{lid}-reel.mp4"
+    has_reel = bool(lid and os.path.isfile(os.path.join(base_dir, reel_rel.lstrip("/"))))
+    use_video = has_reel and (weekday in (1, 3, 5))
 
     if user_id and token:
         try:
-            payload1 = {"media_type": "TEXT", "text": post["caption_zh"], "access_token": token}
             topic_tag = (post["threads_topic_tag"] or "").strip().lstrip("#")
-            if topic_tag:
-                payload1["topic_tag"] = topic_tag[:50]
-            req1 = urllib.request.Request(
-                f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads",
-                data=urllib.parse.urlencode(payload1).encode("utf-8"),
-                method="POST",
-            )
-            with urllib.request.urlopen(req1, timeout=14) as r1:
-                d1 = json.loads(r1.read().decode("utf-8"))
-            container_id = d1.get("id", "")
+            used_format = "TEXT"
+            container_id = ""
+
+            if use_video:
+                try:
+                    payload_v = {
+                        "media_type": "VIDEO",
+                        "video_url": f"{site_url}{reel_rel}",
+                        "text": post["caption_zh"],
+                        "access_token": token,
+                    }
+                    if topic_tag:
+                        payload_v["topic_tag"] = topic_tag[:50]
+                    req_v = urllib.request.Request(
+                        f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads",
+                        data=urllib.parse.urlencode(payload_v).encode("utf-8"),
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req_v, timeout=20) as rv:
+                        dv = json.loads(rv.read().decode("utf-8"))
+                    container_id = dv.get("id", "")
+                    if container_id:
+                        _wait_threads_container_ready(container_id, token, max_wait_sec=60)
+                        used_format = "VIDEO"
+                except Exception as v_exc:
+                    print(f"[Threads Video Fallback to TEXT] post_id={post_id} err={v_exc}", flush=True)
+                    container_id = ""
+
             if not container_id:
-                raise RuntimeError("Missing creation_id for main Thread post")
+                payload1 = {"media_type": "TEXT", "text": post["caption_zh"], "access_token": token}
+                if topic_tag:
+                    payload1["topic_tag"] = topic_tag[:50]
+                req1 = urllib.request.Request(
+                    f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads",
+                    data=urllib.parse.urlencode(payload1).encode("utf-8"),
+                    method="POST",
+                )
+                with urllib.request.urlopen(req1, timeout=14) as r1:
+                    d1 = json.loads(r1.read().decode("utf-8"))
+                container_id = d1.get("id", "")
+                if not container_id:
+                    raise RuntimeError("Missing creation_id for main Thread post")
+                used_format = "TEXT"
 
             req2 = urllib.request.Request(
                 f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads_publish",
@@ -605,7 +662,13 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
                 (f"{pub_id}:{reply_pub_id}" if reply_pub_id else pub_id, permalink, now_iso, post_id),
             )
             conn.commit()
-            return {"ok": True, "mode": "meta_threads_api", "permalink": permalink, "reply_published": bool(reply_pub_id)}
+            return {"ok": True, "mode": f"meta_threads_api_{used_format.lower()}", "permalink": permalink, "reply_published": bool(reply_pub_id)}
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            print(f"[Meta Threads API Error] HTTP {exc.code}: {err_body}", flush=True)
+            conn.execute("UPDATE threads_posts SET status = 'failed' WHERE id = ?", (post_id,))
+            conn.commit()
+            return {"ok": False, "error": f"Meta Threads API HTTP {exc.code}: {err_body}"}
         except Exception as exc:
             conn.execute("UPDATE threads_posts SET status = 'failed' WHERE id = ?", (post_id,))
             conn.commit()
@@ -621,7 +684,7 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
         "ok": True,
         "mode": "preview_no_token",
         "permalink": demo_permalink,
-        "message": "已標記 Threads 發佈（預覽模式；於「設定」填入 Meta Threads Token 即可真實自動直發兩段串文！）",
+        "message": "已標記 Threads 發佈（預覽模式；於「設定」填入 Meta Threads Token 即可真實自動直發！）",
     }
 
 
@@ -658,7 +721,7 @@ def _meta_graph_request(url: str, params: dict = None, method: str = "POST", ste
         raise RuntimeError(f"HTTP {exc.code} ({step_label}): {err_body}") from exc
 
 
-def _wait_ig_container_ready(container_id: str, ig_token: str, max_wait_sec: int = 16) -> None:
+def _wait_ig_container_ready(container_id: str, ig_token: str, max_wait_sec: int = 75) -> None:
     """Poll container status_code on graph.facebook.com/v27.0 until FINISHED before calling media_publish."""
     deadline = time.time() + max_wait_sec
     while time.time() < deadline:
@@ -675,16 +738,16 @@ def _wait_ig_container_ready(container_id: str, ig_token: str, max_wait_sec: int
             err_json = json.dumps(info, ensure_ascii=False)
             print(f"[Meta IG Container Error] container_id={container_id} body={err_json}", flush=True)
             raise RuntimeError(f"IG container failed ({container_id}): {err_json}")
-        time.sleep(2)
+        time.sleep(3)
 
 
 def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
     """
-    Publish a 3-slide 4:5 PNG Carousel via Meta Instagram Graph API v27.0
-    (Unified endpoint: https://graph.facebook.com/v27.0/ for System User Access Token SUAT):
-      1) Create child media containers (`is_carousel_item=true`, public HTTPS PNG URLs)
-      2) Create parent `CAROUSEL` container with SEO caption
-      3) Wait until parent container is FINISHED, then publish via `/{ig_user_id}/media_publish`
+    Publish daily Instagram content via Meta Instagram Graph API v27.0
+    (Unified endpoint: https://graph.facebook.com/v27.0/ for SUAT EABCV...):
+      - PRIMARY (Senior Marketing Reach Engine): Native 9:16 (1080x1920) Vertical Reel
+        (`media_type=REELS`, `share_to_feed=true`) + Full SEO Caption & Hashtags
+      - FALLBACK (if a brand-new lesson has no 9:16 Reel MP4 yet): 3-Slide 4:5 JPEG Carousel
     """
     post = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
     if not post:
@@ -695,6 +758,60 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
     ig_token = (settings.get("ig_access_token") or "").strip()
     site_url = (settings.get("site_domain") or "https://learnaiasia.com").rstrip("/")
     now_iso = now_hkt_iso()
+
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    lid = post["lesson_id"] or 0
+    reel_rel = f"/static/social/reels/lesson-{lid}-reel.mp4"
+    has_reel = bool(lid and os.path.isfile(os.path.join(base_dir, reel_rel.lstrip("/"))))
+
+    if ig_user_id and ig_token and has_reel:
+        try:
+            reel_url = f"{site_url}{reel_rel}"
+            reel_params = {
+                "media_type": "REELS",
+                "video_url": reel_url,
+                "caption": (post["ig_caption_zh"] or "")[:2180],
+                "share_to_feed": "true",
+                "access_token": ig_token,
+            }
+            dr = _meta_graph_request(
+                f"{META_GRAPH_API_BASE}/{urllib.parse.quote(ig_user_id)}/media",
+                params=reel_params,
+                method="POST",
+                step_label="create_ig_reel",
+            )
+            reel_cid = dr.get("id", "")
+            if not reel_cid:
+                raise RuntimeError(f"Missing Reel container ID from Instagram API: {json.dumps(dr, ensure_ascii=False)}")
+
+            _wait_ig_container_ready(reel_cid, ig_token, max_wait_sec=75)
+
+            dpub = _meta_graph_request(
+                f"{META_GRAPH_API_BASE}/{urllib.parse.quote(ig_user_id)}/media_publish",
+                params={"creation_id": reel_cid, "access_token": ig_token},
+                method="POST",
+                step_label="publish_ig_reel",
+            )
+            media_id = dpub.get("id", reel_cid)
+            permalink = "https://www.instagram.com/learnaiasia/"
+            conn.execute(
+                "UPDATE threads_posts SET ig_status = 'published', ig_media_id = ?, ig_permalink = ?, ig_published_at = ? WHERE id = ?",
+                (media_id, permalink, now_iso, post_id),
+            )
+            conn.commit()
+            return {
+                "ok": True,
+                "mode": "meta_ig_reel_v27",
+                "media_id": media_id,
+                "permalink": permalink,
+                "message": "🎬 已透過 Instagram Graph API v27.0 成功發佈 9:16 豎屏 Reels 短片＋SEO 文案！",
+            }
+        except Exception as exc:
+            err_msg = f"Meta Instagram Reel API error: {exc}"
+            print(f"[IG Reel Publish Failed] post_id={post_id} {err_msg}", flush=True)
+            conn.execute("UPDATE threads_posts SET ig_status = 'failed' WHERE id = ?", (post_id,))
+            conn.commit()
+            return {"ok": False, "error": err_msg}
 
     slides = json.loads(post["ig_slides_json"] or "[]")
 

@@ -426,7 +426,7 @@
                 🧵 Threads：${tp.status === "published" ? "✅ 已發佈" : "📝 草稿"}
               </span>
               <span class="quota-pill ${tp.ig_status === "published" ? "subscribed" : "free"}">
-                📸 IG 輪播：${tp.ig_status === "published" ? "✅ 已發佈" : "📝 草稿"}
+                🎬 IG Reels：${tp.ig_status === "published" ? "✅ 已發佈" : "📝 草稿"}
               </span>
               ${tp.threads_topic_tag ? `<span class="prof-tag">#${escapeHtml(tp.threads_topic_tag)}</span>` : ""}
             </div>
@@ -439,7 +439,7 @@
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px; margin-top:6px;">
             <!-- LEFT: THREADS 2-PART ANTI-THROTTLING THREAD -->
             <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
-              <strong style="font-size:14.5px;">🧵 Threads 防降權兩段串文（08:00 通勤黃金檔）</strong>
+              <strong style="font-size:14.5px;">🧵 Threads 雙軌防降權串文（一三五日純文字引留言 · 二四六配 13s 豎屏短片吸收藏）</strong>
               <div class="form-group" style="margin:0;">
                 <label class="form-label">① 主帖正文（0 外部連結 · 痛點鉤子＋3 點乾貨＋互動提問）</label>
                 <textarea class="textarea thread-caption-zh" rows="7">${escapeHtml(tp.caption_zh)}</textarea>
@@ -456,9 +456,21 @@
               ${tp.threads_permalink ? `<div style="font-size:12px; color:var(--text-muted);">Threads 連結：<a href="${escapeHtml(tp.threads_permalink)}" target="_blank" rel="noopener">${escapeHtml(tp.threads_permalink)}</a></div>` : ""}
             </div>
 
-            <!-- RIGHT: INSTAGRAM 3-SLIDE 4:5 CAROUSEL + SOCIAL SEO -->
+            <!-- RIGHT: INSTAGRAM 9:16 REELS VIDEO + 4:5 CAROUSEL FALLBACK + SOCIAL SEO -->
             <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
-              <strong style="font-size:14.5px;">📸 Instagram 4:5 3 頁懶人包輪播（1080×1350）＋ Social SEO</strong>
+              <strong style="font-size:14.5px;">🎬 Instagram 9:16 豎屏 Reels 短片（1080×1920 含音效）＋ Social SEO</strong>
+              ${
+                tp.lesson_id
+                  ? `<div style="display:flex; gap:12px; align-items:center; background:#070b14; border-radius:12px; padding:10px;">
+                       <video src="/static/social/reels/lesson-${tp.lesson_id}-reel.mp4" controls muted loop playsinline preload="metadata" style="width:92px; height:164px; border-radius:8px; background:#000; flex-shrink:0;"></video>
+                       <div style="color:#e2e8f0; font-size:12.5px; line-height:1.55;">
+                         <div style="font-weight:800; color:#6ee7b7; margin-bottom:4px;">✅ 每日 08:00 優先發佈 9:16 Reels 短片</div>
+                         <div>符合 IG Reels 安全區（1080×1920・13秒・含打字與完成音效），並同步分享至主頁 Feed＋附完整 SEO 文案。</div>
+                         <a href="/static/social/reels/lesson-${tp.lesson_id}-reel.mp4" download="learnaiasia-reel-${tp.lesson_id}.mp4" class="btn btn-secondary btn-sm" style="margin-top:8px;">⬇ 下載 9:16 Reel MP4</a>
+                       </div>
+                     </div>`
+                  : ""
+              }
               ${slidesHtml}
               <div class="form-group" style="margin:0;">
                 <label class="form-label">IG Social SEO 文案（首 125 字關鍵字＋收藏引導＋5 精準標籤）</label>
@@ -472,7 +484,7 @@
                 <button type="button" class="btn btn-secondary btn-sm copy-ig-btn" data-id="${tp.id}">📋 複製 IG 文案</button>
                 <button type="button" class="btn btn-secondary btn-sm copy-alt-btn" data-id="${tp.id}">📋 複製 Alt Text</button>
                 ${slides.length ? `<button type="button" class="btn btn-secondary btn-sm dl-ig-png-btn" data-id="${tp.id}">⬇ 下載 3 張 PNG</button>` : ""}
-                <button type="button" class="btn btn-primary btn-sm pub-ig-btn" data-id="${tp.id}">📸 經 IG API 發佈輪播</button>
+                <button type="button" class="btn btn-primary btn-sm pub-ig-btn" data-id="${tp.id}">🎬 經 IG API 發佈 9:16 Reels</button>
               </div>
             </div>
           </div>
