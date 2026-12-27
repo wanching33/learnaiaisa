@@ -430,7 +430,7 @@ button, input, select, textarea { font-family: inherit; }
   overflow: hidden;
 }
 
-/* JobsDB Profession Horizontal Scroll Rail */
+/* JobsDB 2-Option Profession Filter + Dropdown List */
 .subfilter-bar {
   padding: 14px 0 8px;
 }
@@ -440,6 +440,95 @@ button, input, select, textarea { font-family: inherit; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.prof-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.prof-dropdown-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.prof-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prof-caret {
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.16s ease;
+}
+
+.prof-dropdown-trigger[aria-expanded="true"] .prof-caret {
+  transform: rotate(180deg);
+}
+
+.prof-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 240px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+}
+
+.prof-dropdown-menu.open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.prof-option {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.prof-option:hover {
+  background: var(--bg);
+}
+
+.prof-option .prof-check {
+  opacity: 0;
+  color: var(--note-green-dark);
+  font-weight: 900;
+}
+
+.prof-option.selected {
+  background: var(--note-green-soft);
+  color: var(--note-green-dark);
+  font-weight: 800;
+}
+
+.prof-option.selected .prof-check {
+  opacity: 1;
 }
 
 .pill-rail {
@@ -1053,6 +1142,10 @@ table.data-table tr:last-child td { border-bottom: none; }
   .hero-desc { font-size: 13.5px; margin-bottom: 14px; }
 
   .subfilter-inner { flex-direction: column; align-items: stretch; gap: 10px; }
+  .prof-filter-group { width: 100%; }
+  .prof-dropdown-wrap { position: static; flex: 1; }
+  .prof-dropdown-trigger { width: 100%; justify-content: space-between; }
+  .prof-dropdown-menu { left: 0; right: 0; width: 100%; min-width: 0; max-height: 55vh; }
   .subfilter-right { justify-content: space-between; }
   .select-inline { flex: 1; font-size: 13px; }
 

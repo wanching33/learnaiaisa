@@ -22,7 +22,9 @@
       hero_cta_pro: "查看 US$1/月方案",
       spotlight_label: "★ 今日編輯首選",
       spotlight_go: "立即睇 →",
-      prof_all: "全部範疇",
+      prof_all: "全部職業",
+      prof_specific: "個別職業",
+      prof_specific_prefix: "個別職業：",
       prof_accounting_fin: "會計·銀行及金融",
       prof_admin_hr: "行政·HR及客服",
       prof_mgmt_consult: "管理·顧問及創業",
@@ -120,7 +122,9 @@
       hero_cta_pro: "See US$1/mo Plan",
       spotlight_label: "★ EDITOR'S TOP PICK",
       spotlight_go: "Read Now →",
-      prof_all: "All Sectors",
+      prof_all: "All Professions",
+      prof_specific: "By Profession",
+      prof_specific_prefix: "Profession: ",
       prof_accounting_fin: "Accounting & Finance",
       prof_admin_hr: "Admin, HR & Support",
       prof_mgmt_consult: "Management & Consulting",
@@ -299,6 +303,7 @@
       if (typeof val === "string") el.textContent = val;
     });
     $("searchInput").placeholder = t("search_placeholder");
+    renderProfFilterState();
     renderDateOptions();
     renderHeaderAuth();
     renderReminderBanner();
@@ -403,6 +408,7 @@
     const isPro = state.quota && state.quota.tier === "subscribed";
 
     $("profFilterGroup").style.display = isBmMode ? "none" : "flex";
+    if (isBmMode) closeProfDropdown();
     $("dateFilter").style.display = isBmMode ? "none" : "inline-block";
     renderSpotlight();
 
@@ -953,6 +959,35 @@
     }
   }
 
+  function closeProfDropdown() {
+    const menu = $("profDropdownMenu");
+    const btn = $("profSpecificBtn");
+    if (menu) menu.classList.remove("open");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  function renderProfFilterState() {
+    const isAll = state.filters.profession === "all";
+    const allBtn = $("profAllBtn");
+    const specBtn = $("profSpecificBtn");
+    const specLabel = $("profSpecificLabel");
+    if (allBtn) allBtn.classList.toggle("active", isAll);
+    if (specBtn) specBtn.classList.toggle("active", !isAll);
+    if (specLabel) {
+      specLabel.textContent = isAll
+        ? t("prof_specific")
+        : `${t("prof_specific_prefix")}${profLabel(state.filters.profession)}`;
+    }
+    const menu = $("profDropdownMenu");
+    if (menu) {
+      menu.querySelectorAll(".prof-option").forEach((opt) => {
+        const selected = !isAll && opt.dataset.prof === state.filters.profession;
+        opt.classList.toggle("selected", selected);
+        opt.setAttribute("aria-selected", selected ? "true" : "false");
+      });
+    }
+  }
+
   function switchMainTab(tabName) {
     state.filters.bookmarked = false;
     $("bookmarkFilterBtn").classList.remove("active");
@@ -1119,13 +1154,37 @@
       btn.addEventListener("click", () => switchMainTab(btn.dataset.tool));
     });
 
-    $("profFilterGroup").querySelectorAll(".pill-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        $("profFilterGroup").querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.filters.profession = btn.dataset.prof;
+    $("profAllBtn").addEventListener("click", () => {
+      state.filters.profession = "all";
+      closeProfDropdown();
+      renderProfFilterState();
+      loadLessons();
+    });
+
+    $("profSpecificBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const menu = $("profDropdownMenu");
+      const willOpen = !menu.classList.contains("open");
+      menu.classList.toggle("open", willOpen);
+      $("profSpecificBtn").setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+
+    $("profDropdownMenu").querySelectorAll(".prof-option").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        state.filters.profession = opt.dataset.prof;
+        closeProfDropdown();
+        renderProfFilterState();
         loadLessons();
       });
+    });
+
+    document.addEventListener("click", (e) => {
+      const wrap = $("profDropdownWrap");
+      if (wrap && !wrap.contains(e.target)) closeProfDropdown();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeProfDropdown();
     });
 
     $("dateFilter").addEventListener("change", (e) => {

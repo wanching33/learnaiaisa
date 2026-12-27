@@ -126,22 +126,32 @@
     </div>
   </section>
 
-  <!-- JobsDB Profession Horizontal Rail & Archive Date -->
+  <!-- JobsDB Profession 2-Option Filter (All Professions + Specific Profession Dropdown) & Archive Date -->
   <section class="subfilter-bar" id="lessons">
     <div class="container subfilter-inner">
-      <div class="pill-rail" id="profFilterGroup">
-        <button type="button" class="pill-btn active" data-prof="all" data-i18n="prof_all">全部範疇</button>
-        <button type="button" class="pill-btn" data-prof="accounting_fin" data-i18n="prof_accounting_fin">會計·銀行及金融</button>
-        <button type="button" class="pill-btn" data-prof="admin_hr" data-i18n="prof_admin_hr">行政·HR及客服</button>
-        <button type="button" class="pill-btn" data-prof="mgmt_consult" data-i18n="prof_mgmt_consult">管理·顧問及創業</button>
-        <button type="button" class="pill-btn" data-prof="it_eng" data-i18n="prof_it_eng">IT·工程及科研</button>
-        <button type="button" class="pill-btn" data-prof="mkt_sales" data-i18n="prof_mkt_sales">營銷·銷售及零售</button>
-        <button type="button" class="pill-btn" data-prof="design_media" data-i18n="prof_design_media">設計·廣告及媒體</button>
-        <button type="button" class="pill-btn" data-prof="legal_gov" data-i18n="prof_legal_gov">法律及公共服務</button>
-        <button type="button" class="pill-btn" data-prof="edu_train" data-i18n="prof_edu_train">教育及培訓</button>
-        <button type="button" class="pill-btn" data-prof="healthcare" data-i18n="prof_healthcare">醫療及保健</button>
-        <button type="button" class="pill-btn" data-prof="ops_property" data-i18n="prof_ops_property">地產·建造及物流</button>
-        <button type="button" class="pill-btn" data-prof="student" data-i18n="prof_student">學生</button>
+      <div class="prof-filter-group" id="profFilterGroup">
+        <button type="button" class="pill-btn active" id="profAllBtn" data-prof="all" data-i18n="prof_all">全部職業</button>
+
+        <div class="prof-dropdown-wrap" id="profDropdownWrap">
+          <button type="button" class="pill-btn prof-dropdown-trigger" id="profSpecificBtn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="profSpecificLabel" data-i18n="prof_specific">個別職業</span>
+            <span class="prof-caret" aria-hidden="true">▾</span>
+          </button>
+
+          <div class="prof-dropdown-menu" id="profDropdownMenu" role="listbox" aria-label="Profession List">
+            <button type="button" class="prof-option" role="option" data-prof="accounting_fin"><span data-i18n="prof_accounting_fin">會計·銀行及金融</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="admin_hr"><span data-i18n="prof_admin_hr">行政·HR及客服</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="mgmt_consult"><span data-i18n="prof_mgmt_consult">管理·顧問及創業</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="it_eng"><span data-i18n="prof_it_eng">IT·工程及科研</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="mkt_sales"><span data-i18n="prof_mkt_sales">營銷·銷售及零售</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="design_media"><span data-i18n="prof_design_media">設計·廣告及媒體</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="legal_gov"><span data-i18n="prof_legal_gov">法律及公共服務</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="edu_train"><span data-i18n="prof_edu_train">教育及培訓</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="healthcare"><span data-i18n="prof_healthcare">醫療及保健</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="ops_property"><span data-i18n="prof_ops_property">地產·建造及物流</span><span class="prof-check">✓</span></button>
+            <button type="button" class="prof-option" role="option" data-prof="student"><span data-i18n="prof_student">學生</span><span class="prof-check">✓</span></button>
+          </div>
+        </div>
       </div>
 
       <div class="subfilter-right">
