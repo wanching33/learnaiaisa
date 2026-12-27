@@ -31,7 +31,7 @@ TOOL_NAMES = {
 }
 
 _SOURCE_LEAK_RE = re.compile(
-    r"(https?://\S+|www\.\S+|(?i)\b(reddit|r/\w+|lihkg|dcard|ptt|zhihu|xiaohongshu|note\.com|zenn\.dev|substack|hacker\s*news|medium\.com)\b|小紅書|小红书|連登|连登|知乎|方格子)",
+    r"(https?://\S+|www\.\S+|\b(reddit|r/\w+|lihkg|dcard|ptt|zhihu|xiaohongshu|note\.com|zenn\.dev|substack|hacker\s*news|medium\.com)\b|小紅書|小红书|連登|连登|知乎|方格子)",
     re.IGNORECASE,
 )
 
