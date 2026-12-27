@@ -40,10 +40,10 @@ ENGAGEMENT_META = {
     "antigravity-design-system-tokens-ui-polish": (790, 120, 185, 4, "告別東拼西湊介面！用 Antigravity 統一全站 Design Tokens 視覺質感", "Consistent Pro UI: Enforce Design Tokens Across Every Page in Antigravity"),
     "claude-student-paper-research-study-notes": (1680, 290, 470, 4, "10 分鐘讀透 50 頁英文論文！學生必學 Claude 文獻拆解與零抄襲筆記法", "Read 50-Page Papers in 10 Mins: Student Research & Study Notes with Claude"),
     "gemini-student-exam-prep-flashcards-quiz": (1210, 195, 310, 3, "Exam 溫書效率 3 倍！用 Gemini 把課堂講義一秒變重點閃卡與模擬測驗題", "3x Faster Exam Prep: Turn Lecture Slides into Quizzes & Flashcards with Gemini"),
-    "manus-market-research-deck-end-to-end": (1890, 330, 515, 4, "一次落單交齊報告＋簡報＋網頁！Manus 全自動深度競品調研指令法", "One Prompt -> Full Report, Deck & Site: End-to-End Market Research with Manus"),
-    "manus-excel-financial-audit-dashboard": (1640, 275, 455, 4, "亂表丟入去自動變互動 Dashboard！Manus 財務／營運數據清理與圖表全流程", "Messy Spreadsheets -> Interactive Dashboard: Automated Data Analytics in Manus"),
-    "manus-travel-event-itinerary-comparison": (1080, 168, 255, 3, "3 分鐘自動格價＋排路線＋算預算！Manus 商務出差與活動統籌實戰指南", "3-Min Auto Price Compare & Itinerary: Business Travel & Event Ops with Manus"),
-    "manus-academic-literature-web-app-builder": (1190, 185, 290, 4, "論文資料整理兼一鍵出互動展示網頁！學生與工程師必學 Manus 任務拆解法", "Literature Review to Live Interactive Web App: Manus Multi-Step Blueprint"),
+    "muse-spark-instant-thinking-contemplating-guide": (1920, 335, 520, 4, "搞懂 Meta Muse 三段推理模式！Instant、Thinking 與 Contemplating 多代理平行思考實戰", "Master Meta Muse Spark's 3 Modes: Instant, Thinking & Multi-Agent Contemplating"),
+    "muse-whatsapp-ig-calendar-daily-autopilot": (1690, 285, 465, 4, "串聯 WhatsApp、IG 與日曆！用 Meta Muse 個人代理自動追蹤目標、比價與排程", "Connect WhatsApp, IG & Calendar: Meta Muse Proactive Personal Agent Playbook"),
+    "muse-visual-cot-screenshot-diagram-analysis": (1140, 175, 270, 3, "睇圖一步步推理！Meta Muse「視覺思維鏈」精準拆解複雜圖表、介面與手寫筆記", "Visual Chain of Thought: Decode Complex Charts, UI & Sketches with Meta Muse"),
+    "muse-secure-vm-custom-tool-spaces-collab": (1230, 192, 305, 4, "安全雲端沙盒＋自動寫小工具！Meta Muse Secure VM 與 Muse Spaces 協作全攻略", "Sandboxed Execution & Custom Tools: Meta Muse Secure VM & Shared Spaces Guide"),
 }
 
 # Preserve full detailed lessons content
@@ -1014,201 +1014,179 @@ Please generate:
     },
     {
         "days_ago": 0,
-        "topic_key": "manus-market-research-deck-end-to-end",
-        "ai_tool": "manus",
-        "professions": ["mkt_sales", "mgmt_consult", "accounting_fin"],
+        "topic_key": "muse-spark-instant-thinking-contemplating-guide",
+        "ai_tool": "muse",
+        "professions": ["mgmt_consult", "it_eng", "mkt_sales"],
         "difficulty": "beginner",
-        "summary_zh": "一般聊天 AI 只會給文字回答，而 Manus 能自己上網查資料、整理競品定價表，再一次交付 PDF 報告、簡報大綱及互動摘要網頁！關鍵在於先定好「最終交付物清單」。",
-        "summary_en": "Unlike standard chat AIs, Manus browses live sources, builds pricing matrices, and delivers finished PDFs, slide decks, and interactive web briefs in one run—once you define exact deliverables upfront.",
+        "summary_zh": "Meta Muse 背後的 Muse Spark 模型提供三級思考引擎：日常快答用 Instant、數理邏輯與寫碼用 Thinking、遇到高難度商業決策或深度研究就開啟 Contemplating 多代理平行推理！",
+        "summary_en": "Meta Muse's Muse Spark engine offers three reasoning tiers: Instant for fast chats, Thinking for structured logic and coding, and Contemplating to run parallel sub-agents on tough research and strategy.",
         "steps_zh": [
-            "第 1 步：在任務開頭寫明「最終交付物清單」（例如：1 份 Excel 競品對比表 + 1 份 8 頁簡報大綱 + 1 個互動摘要網頁）。",
-            "第 2 步：限定調查範圍與地區（例如：只限香港及台灣市場、最近 12 個月的公開定價與方案），避免 Manus 抓到過時海外資訊。",
-            "第 3 步：要求 Manus 先輸出「執行計劃（Todo 清單）」並確認每一步資料來源，中途若發現方向偏離可即時暫停微調。",
-            "第 4 步：成品生成後，檢查所有關鍵數字的引用連結，再請它把結論壓縮成 3 點管理層一分鐘決策摘要。"
+            "第 1 步：日常起草電郵、即時翻譯或簡短查詢，保持在 Instant 模式，回覆極快且省配額。",
+            "第 2 步：需要核對財務計算、比較多份合約條款或排除程式 Bug 時，切換至 Thinking 模式，讓 Muse Spark 先在背景逐步邏輯推演。",
+            "第 3 步：面對跨領域商業策略、多角度市場評估或複雜研究題，開啟 Contemplating 模式，讓多個平行子代理從不同觀點交叉驗證後整合最優解。",
+            "第 4 步：在指令結尾要求「輸出 3 點核心結論＋各方案取捨對照表」，把深度推演成果直接變成可執行決策。"
         ],
         "steps_en": [
-            "Step 1: List your exact deliverables upfront (e.g., 1 Excel competitor table + 1 8-slide deck outline + 1 interactive summary page).",
-            "Step 2: Constrain geography and recency (e.g., HK/TW market only, public pricing from the last 12 months) to avoid stale data.",
-            "Step 3: Review Manus's initial task plan and intervene early if any research angle drifts off target.",
-            "Step 4: Spot-check source links on key pricing figures, then ask Manus to distill a 3-bullet executive decision brief."
+            "Step 1: Keep Instant mode on for fast email drafts, translations, and everyday Q&A.",
+            "Step 2: Switch to Thinking mode for math, financial logic, multi-clause comparisons, or code debugging.",
+            "Step 3: Enable Contemplating mode on high-stakes strategy or deep research so parallel sub-agents cross-verify competing hypotheses.",
+            "Step 4: End with 'Deliver a 3-bullet executive verdict + trade-off comparison table' to turn deep reasoning into immediate action."
         ],
-        "prompt_zh": """請擔任資深市場策略顧問，利用 Manus 自主研究能力完成以下競品分析任務：
-- 目標產品／行業：[填入你的行業，例如：香港健身室月費市場 / B2B SaaS 工具]
-- 調查地區與時間：香港與亞洲區，最近 12 個月公開資料
-- 請自動完成並交付 3 份檔案：
-  1. 競品比較表（CSV/Excel）：比較 5 個主要對手的收費模式、核心賣點、用戶常見負評與目標客群
-  2. 管理層報告（Markdown/PDF）：總結 3 個明顯市場缺口與我們的差異化定位建議
-  3. 互動摘要網頁：用清晰卡片與圖表呈現上述發現，方便直接發給團隊查閱。
-請先列出執行步驟清單，每個數據必須標註公開參考時間。""",
-        "prompt_en": """Act as a senior market strategist and execute this end-to-end competitor analysis in Manus:
-- Target industry/product: [Insert your niche]
-- Scope: Asia / Hong Kong market, public data from the past 12 months
-- Produce 3 finished deliverables:
-  1. Competitor matrix (CSV/Excel): pricing tiers, core differentiators, top customer pain points, and target audience for 5 rivals
-  2. Executive brief (Markdown/PDF): 3 clear market gaps + recommended positioning
-  3. Interactive summary webpage with clean KPI cards and comparison charts ready to share with stakeholders.
-Show your execution checklist first and date-stamp all pricing metrics.""",
+        "prompt_zh": """請使用 Meta Muse 的 Thinking / Contemplating 模式，從多個獨立專家視角平行評估以下商業決策：
+- 決策題目：[填入你的問題，例如：香港中小企應先投 IG 廣告定做 SEO 內容？]
+- 預算與時間限制：[例如：每月預算 HK$8,000，希望 3 個月內見到自然註冊增長]
+請執行以下分析：
+1. 分別由「增長行銷總監」、「財務控制官」與「挑剔目標客」三個角度提出核心論點與風險
+2. 交叉比對三個視角的衝突點，指出最容易踩中的 2 個盲點
+3. 輸出最終綜合建議：30/60/90 天具體行動表＋關鍵衡量 KPI。""",
+        "prompt_en": """Use Meta Muse Thinking / Contemplating mode to evaluate this business decision from multiple parallel viewpoints:
+- Decision: [Insert your strategic question]
+- Constraints: [Budget, headcount, and 90-day target]
+Please deliver:
+1. Independent assessments from a Growth Lead, CFO, and Skeptical Customer
+2. Cross-examination of conflicts and the top 2 hidden blind spots
+3. Unified 30/60/90-day action roadmap with measurable KPIs.""",
         "tips_zh": [
-            "給 Manus 下指令不要像聊天一樣逐句問，把「目標 + 邊界條件 + 檔案格式」一次寫清最能發揮它的全自動交付優勢。",
-            "遇到大型任務可先要求產出精簡版驗證結構，滿意後再擴充深度，大幅節省 Credits 消耗。"
+            "不是每條問題都要開最重的 Contemplating 模式——「80% 日常用 Instant、15% 邏輯分析用 Thinking、5% 關鍵決策用 Contemplating」最快最省力！",
+            "Contemplating 特別擅長幫你「反駁自己的盲點」，非常適合做商業計劃壓力測試。"
         ],
         "tips_en": [
-            "Give Manus a complete brief (goal + boundaries + output file formats) in one message rather than chatting turn-by-turn.",
-            "Validate a compact draft structure first on large tasks to save agent credits before expanding."
+            "Follow an 80/15/5 split: Instant for speed, Thinking for hard logic, and Contemplating for major strategic decisions.",
+            "Contemplating shines at stress-testing assumptions from conflicting viewpoints."
         ],
         "youtube_video_id": "",
-        "youtube_title_zh": "Manus AI 全自動市場調研與多檔案交付實戰教學",
-        "youtube_title_en": "Manus AI Full Tutorial: Automated Market Research, Decks & Reports",
-        "youtube_channel": "Manus AI Workflows",
-        "youtube_search_query": "Manus AI tutorial market research report presentation workflow",
+        "youtube_title_zh": "Meta Muse AI 與 Muse Spark 三段推理模式完整評測與實戰教學",
+        "youtube_title_en": "Meta Muse & Muse Spark Full Guide: Instant, Thinking & Contemplating Modes",
+        "youtube_channel": "Meta AI Workflows",
+        "youtube_search_query": "Meta Muse Spark AI Contemplating Thinking mode tutorial review",
         "merged_count": 3,
-        "view_count": 310,
+        "view_count": 325,
     },
     {
         "days_ago": 0,
-        "topic_key": "manus-excel-financial-audit-dashboard",
-        "ai_tool": "manus",
-        "professions": ["accounting_fin", "ops_property", "admin_hr"],
+        "topic_key": "muse-whatsapp-ig-calendar-daily-autopilot",
+        "ai_tool": "muse",
+        "professions": ["admin_hr", "mkt_sales", "ops_property"],
         "difficulty": "beginner",
-        "summary_zh": "把多張格式不統一的銷售、庫存或開支報表直接打包上傳給 Manus，它會在沙盒自動寫 Python 清數、抓出重複與異常單據，再直接輸出乾淨 Excel＋可點選篩選的互動視覺化 Dashboard！",
-        "summary_en": "Upload messy multi-sheet sales, inventory, or expense files to Manus. It automatically cleans anomalies in its Python sandbox and delivers a clean Excel workbook plus a clickable interactive KPI dashboard.",
+        "summary_zh": "Meta Muse 不只是聊天視窗，更是能串聯 WhatsApp、Instagram、Email 與日曆的個人 AI 代理！只要設定好長期目標與審批紅線，它就能主動幫你追行程、監測降價、盤點月費訂閱與提醒跟進。",
+        "summary_en": "Meta Muse acts as a proactive personal agent across WhatsApp, Instagram, Email, and Calendar—tracking long-term goals, monitoring price drops, auditing subscriptions, and requesting your approval before sensitive actions.",
         "steps_zh": [
-            "第 1 步：先把敏感客戶姓名或銀行帳號脫敏（改成編號），將多份 CSV / Excel 檔一次拖入 Manus 對話框。",
-            "第 2 步：明確指定資料清洗規則：例如「統一日期為 YYYY-MM-DD、移除完全重複列、標出金額超過平均 3 倍的異常交易」。",
-            "第 3 步：要求 Manus 交付「乾淨合併版 Excel（分頁含明細＋樞紐彙總）」以及「單頁互動 HTML Dashboard（可按月份與分店篩選）」。",
-            "第 4 步：核對總金額與原始檔筆數是否 100% 吻合，確認無誤後即可直接向主管匯報。"
+            "第 1 步：只授權你真正需要的應用連接（例如先開日曆與電郵唯讀整合），嚴格設定「凡寄出訊息、付款或預訂必須先經我手動確認」。",
+            "第 2 步：把零散待辦改寫成「長期目標指令」（例如：監察下月大阪機票低於 HK$2,200 時通知我、每週五整理下週會議衝突與準備清單）。",
+            "第 3 步：善用 Muse 主動進度追蹤，每週花 2 分鐘審閱它整理好的行動草稿，批核後一鍵執行。",
+            "第 4 步：搭配 IG / WhatsApp 商務溝通整理，把客人重複查詢歸納成待回覆摘要，大幅減少漏覆訊息。"
         ],
         "steps_en": [
-            "Step 1: Anonymize sensitive client names or bank numbers, then drop all CSV/Excel files into Manus at once.",
-            "Step 2: Specify cleaning rules clearly: normalize dates to YYYY-MM-DD, drop exact duplicates, and flag outliers >3x average.",
-            "Step 3: Request two outputs: a clean multi-tab Excel workbook (Raw Cleaned + Summary Pivot) and a clickable interactive HTML dashboard.",
-            "Step 4: Reconcile total row count and grand sums against your source files before sharing with leadership."
+            "Step 1: Connect only the apps you truly need first (e.g., Calendar & Email) and enforce explicit approval before any outbound message or payment.",
+            "Step 2: Assign ongoing goal-based tasks (e.g., track flight price drops, audit recurring subscriptions, or flag next week's calendar clashes every Friday).",
+            "Step 3: Review Muse's drafted action plan in 2 minutes and approve only what you want executed.",
+            "Step 4: Summarize recurring WhatsApp/IG inquiries into prioritized follow-up drafts so no lead slips through."
         ],
-        "prompt_zh": """我上傳了多份營運／財務原始報表，請在你的沙盒環境自動完成資料清理與分析：
-1. 清理規則：統一欄位名稱與日期格式（YYYY-MM-DD）、去除完全重複紀錄、將空白數值補 0 並列出所有被修正的紀錄清單。
-2. 異常核查：找出金額異常偏高、負數或分類缺失的單據，單獨放進「異常檢查」分頁。
-3. 交付檔案：
-   - cleaned_report.xlsx（包含：總覽 KPI、月度趨勢表、異常檢查清單、清理後明細）
-   - dashboard.html（可按月份與部門篩選的專業互動視覺化圖表）
-完成後請列出原始總金額與清理後總金額的核對結果。""",
-        "prompt_en": """I have attached multiple raw operations/finance spreadsheets. Please clean and analyze them inside your sandbox:
-1. Cleaning rules: standardize headers and dates (YYYY-MM-DD), remove exact duplicates, fill missing amounts with 0, and log all edits.
-2. Audit check: isolate outliers, negative anomalies, or uncategorized entries in an 'Audit_Flags' tab.
-3. Deliverables:
-   - cleaned_report.xlsx (KPI Summary, Monthly Trend, Audit_Flags, Cleaned_Data)
-   - dashboard.html (interactive visual dashboard with month & department filters)
-Print a reconciliation check comparing raw totals vs. cleaned totals at the end.""",
+        "prompt_zh": """請在 Meta Muse 建立一個「每週職場＋生活主動追蹤目標」：
+1. 每個星期五下午 17:00，檢查我下星期日曆：找出所有時間撞期、未附會議連結或缺少議程的行程，列成清單提醒我處理。
+2. 追蹤我的每月固定開支與軟件訂閱清單，如發現 30 日未用或即將自動續費的項目，提前 3 天提醒我決定是否取消。
+3. 所有對外發送電郵、WhatsApp 訊息或取消預訂的操作，必須先列出草稿並等待我明確按「批准」才執行。""",
+        "prompt_en": """Set up a recurring proactive goal in Meta Muse:
+1. Every Friday at 5 PM, audit next week's calendar for double-bookings, missing meeting links, or missing agendas.
+2. Track my recurring software subscriptions and alert me 3 days before any auto-renewal on tools unused for 30 days.
+3. Guardrail: Always draft outbound emails, WhatsApp messages, or booking changes for my explicit approval—never execute irreversible actions automatically.""",
         "tips_zh": [
-            "一定要在最後加上「輸出原始總額 vs 清理後總額核對表」，養成這習慣就永遠不怕 AI 漏算任何一筆數。"
+            "連接外部 App 時謹記「最小權限＋發送前必經人工批准」，既享受主動代理便利又確保零誤發風險。"
         ],
         "tips_en": [
-            "Always request a 'raw total vs. cleaned total' reconciliation check at the end so zero transactions are silently dropped."
+            "Stick to least-privilege app connectors and mandatory human approval on every external message or payment."
         ],
         "youtube_video_id": "",
-        "youtube_title_zh": "免寫程式！用 Manus AI 把雜亂 Excel 變成互動財務 Dashboard",
-        "youtube_title_en": "Manus AI Data Analysis: Turn Raw Excel Files into Interactive Dashboards",
-        "youtube_channel": "AI Office Automation",
-        "youtube_search_query": "Manus AI Excel data analysis interactive dashboard tutorial",
+        "youtube_title_zh": "Meta Muse 個人 AI 代理實測：串聯日曆、WhatsApp 與主動目標追蹤",
+        "youtube_title_en": "Meta Muse Personal AI Agent Demo: Calendar, WhatsApp & Goal Tracking",
+        "youtube_channel": "AI Productivity Hub",
+        "youtube_search_query": "Meta Muse personal AI agent app connectors WhatsApp calendar tutorial",
         "merged_count": 2,
-        "view_count": 265,
+        "view_count": 278,
     },
     {
         "days_ago": 1,
-        "topic_key": "manus-travel-event-itinerary-comparison",
-        "ai_tool": "manus",
-        "professions": ["admin_hr", "ops_property", "student"],
+        "topic_key": "muse-visual-cot-screenshot-diagram-analysis",
+        "ai_tool": "muse",
+        "professions": ["design_media", "accounting_fin", "student"],
         "difficulty": "beginner",
-        "summary_zh": "幫老闆安排商務出差、籌辦公司 Offsite 或計劃畢業旅行？把人數、預算與偏好交給 Manus，自動上網比對航班、酒店位置、交通時間與備案，3 分鐘輸出可直接發給團隊的行程手冊！",
-        "summary_en": "Planning an executive business trip, company offsite, or group itinerary? Give Manus your dates, budget, and constraints to auto-compare flights, hotel proximity, transit times, and export a shareable itinerary handbook.",
+        "summary_zh": "一般 AI 睇圖只係大概形容畫面，而 Meta Muse 原生支援「視覺思維鏈（Visual Chain of Thought）」——能像專家一樣逐區放大審視複雜圖表、財報截圖、UI 設計稿或手寫數學／流程筆記，精準抽重點與抓錯！",
+        "summary_en": "Meta Muse's native Visual Chain of Thought inspects complex charts, financial screenshots, UI mockups, and handwritten diagrams step-by-step—extracting exact figures and layout flaws instead of vague image captions.",
         "steps_zh": [
-            "第 1 步：寫清 5 個硬條件：出發地／目的地、日期、人數、人均預算上限、必去地點或會議地址。",
-            "第 2 步：要求 Manus 以「距離會場 15 分鐘內交通」為優先篩選 3 間酒店與 2 組航班方案，並列出各自優缺點。",
-            "第 3 步：請它順手加入雨天備案、緊急聯絡／機場交通方式，並匯出成手機好讀的 PDF 或網頁行程卡。"
+            "第 1 步：確保截圖或相片字體清晰（高對比度、避免反光），直接上傳至 Meta Muse 並開啟 Thinking 模式。",
+            "第 2 步：不要只問「呢張圖講咩？」，改為指定檢視順序：「先讀出座標軸單位與所有關鍵數值 → 再計算升跌幅度 → 最後指出圖中最容易誤導讀者的地方」。",
+            "第 3 步：針對網頁／App 設計截圖，要求 Muse 逐區檢視導覽列、按鈕對比度、手機版留白與視覺動線，輸出可直接執行的改版清單。"
         ],
         "steps_en": [
-            "Step 1: Provide 5 hard constraints: origin/destination, dates, headcount, budget cap per person, and key venue addresses.",
-            "Step 2: Ask Manus to shortlist 3 hotels within 15 minutes of the main venue plus 2 flight options with pros/cons.",
-            "Step 3: Include rain backups, airport transfer steps, and export a mobile-friendly PDF or web itinerary card."
+            "Step 1: Upload a crisp, well-lit screenshot or photo to Meta Muse with Thinking enabled.",
+            "Step 2: Guide its visual reasoning order: read axis units and exact figures first, compute deltas second, then flag anomalies or misleading scales.",
+            "Step 3: For UI/UX mockups, ask Muse to audit hierarchy, button contrast, mobile spacing, and conversion friction region by region."
         ],
-        "prompt_zh": """請擔任專業行政與活動統籌，幫我規劃以下行程並交付完整比較表：
-- 目的地與日期：[例如：東京 4 日 3 夜商務出差，下月 10–13 日]
-- 人數與預算：[例如：3 人，人均機票＋酒店上限 HK$10,000]
-- 核心會場／必到地點：[填入地址或區域]
-請自動完成：
-1. 比較 3 間鄰近會場的酒店（含參考每晚價格、步行／地鐵時間、優缺點）
-2. 逐日時間表（含早午晚餐鄰近高評分餐廳建議＋雨天備案）
-3. 總預算明細表（CSV/表格）及一頁式手機閱讀行程網頁。""",
-        "prompt_en": """Act as an executive operations planner and build a complete travel & comparison pack:
-- Destination & dates: [e.g., Tokyo 4D3N business trip]
-- Headcount & budget cap: [e.g., 3 travelers, max US$1,300/person]
-- Key venue/office address: [Insert area]
-Please deliver:
-1. Comparison table of 3 nearby hotels (est. nightly rate, transit time to venue, pros/cons)
-2. Day-by-day schedule with nearby dining options and rainy-day backups
-3. Budget breakdown table + a clean mobile-ready itinerary page.""",
+        "prompt_zh": """請啟動 Meta Muse 視覺思維鏈，逐步審視我上傳的這張圖表／設計截圖：
+1. 視覺盤點：先精準讀出圖中所有標題、座標軸單位、關鍵數字或介面區塊（切勿跳過細節）。
+2. 邏輯分析：指出 3 個最有價值的數據趨勢，或 3 個影響用戶體驗的排版／對比度問題。
+3. 改進輸出：整理成乾淨 Markdown 數據表或「問題位置｜影響｜具體修改建議」清單，方便我立即跟進。""",
+        "prompt_en": """Use Meta Muse Visual Chain of Thought to inspect the attached chart or UI screenshot step-by-step:
+1. Visual Inventory: Read every header, axis unit, exact figure, or UI block carefully without skipping small labels.
+2. Deep Analysis: Identify the top 3 data trends or top 3 UX/layout/contrast flaws.
+3. Actionable Output: Present a clean Markdown table of exact figures or a prioritized 'Area | Issue | Specific Fix' checklist.""",
         "tips_zh": [
-            "預訂機票酒店前務必點擊 Manus 提供的官方連結複核即時價格與取消條款，把它當作超強初篩助理最安全。"
+            "貼上包含大量數字的圖表時，加上「若圖中某個字模糊不清請標註『看不清』，切勿猜測數字」，準確度大幅提升！"
         ],
         "tips_en": [
-            "Always click through the official booking links to confirm live pricing and cancellation policies before paying."
+            "Add 'Mark any blurry label as [Unclear] rather than guessing numbers' to guarantee reliable visual extraction."
         ],
         "youtube_video_id": "",
-        "youtube_title_zh": "Manus AI 自動規劃商務出差與旅遊行程格價實測",
-        "youtube_title_en": "Manus AI Travel & Event Planning Automation Walkthrough",
-        "youtube_channel": "Practical AI Guides",
-        "youtube_search_query": "Manus AI travel itinerary planning comparison tutorial",
+        "youtube_title_zh": "Meta Muse 視覺思維鏈（Visual CoT）讀圖、拆表與 UI 審查實測",
+        "youtube_title_en": "Meta Muse Spark Visual Chain of Thought: Charts, Diagrams & UI Review",
+        "youtube_channel": "Multimodal AI Lab",
+        "youtube_search_query": "Meta Muse Spark Visual Chain of Thought multimodal reasoning demo",
         "merged_count": 2,
-        "view_count": 190,
+        "view_count": 205,
     },
     {
         "days_ago": 1,
-        "topic_key": "manus-academic-literature-web-app-builder",
-        "ai_tool": "manus",
-        "professions": ["student", "edu_train", "it_eng"],
+        "topic_key": "muse-secure-vm-custom-tool-spaces-collab",
+        "ai_tool": "muse",
+        "professions": ["it_eng", "mgmt_consult", "student"],
         "difficulty": "intermediate",
-        "summary_zh": "寫大學專題、做課堂 Demo 或快速驗證產品點子？學會 Manus「先拆階段 → 檢查檔案結構 → 一鍵部署公開預覽連結」工作流，半小時內把文獻資料變成可互動展示網頁！",
-        "summary_en": "Building a capstone project, class demo, or quick MVP? Master Manus's staged build workflow—scope milestones, verify file structure, and deploy a live shareable interactive web demo in under 30 minutes.",
+        "summary_zh": "需要在安全環境跑數據腳本、自動建立專屬小工具，甚至讓幾位組員各自的 AI 代理在共享空間協作？學會 Meta Muse Secure VM 隔離沙盒與 Muse Spaces 的任務派發心法！",
+        "summary_en": "Need an isolated cloud sandbox to run scripts, dynamically build custom mini-tools, or coordinate across teammates? Master Meta Muse Secure VM and shared Muse Spaces collaboration.",
         "steps_zh": [
-            "第 1 步：把你的題目、參考論文 PDF 或課程評分準則（Rubric）一次上傳，請 Manus 先歸納核心論點與數據。",
-            "第 2 步：下達「兩階段建置指令」：階段一先產出結構化文獻對照表；確認內容無誤後，階段二再打包成可互動篩選的展示網頁或小工具。",
-            "第 3 步：要求 Manus 在沙盒自動測試所有按鈕、手機版排版與圖表載入，最後生成可分享給教授或團隊的預覽連結及原始碼壓縮檔。"
+            "第 1 步：把需要瀏覽多頁資料、清洗 CSV 或批次轉檔的任務交給 Muse Secure VM，它在獨立 Linux 虛擬機運行，不影響你本機檔案安全。",
+            "第 2 步：若現成功能無法處理你的特殊格式（例如特定報表轉換或自動格價計算機），明確指示 Muse「在安全沙盒內先寫一個可重用小工具並測試通過」。",
+            "第 3 步：規劃團隊活動、公司出差或家庭旅行時，建立共享 Muse Space 連結多位成員的 Muse，統一彙整各自時間表、預算上限與投票結果。"
         ],
         "steps_en": [
-            "Step 1: Upload your project brief, reference PDFs, or grading rubric so Manus extracts verified claims and datasets first.",
-            "Step 2: Use a 2-phase command: Phase 1 builds the structured literature matrix; once approved, Phase 2 packages it into an interactive web showcase.",
-            "Step 3: Have Manus self-test every filter button and mobile layout in its sandbox before exporting the live preview URL and source zip."
+            "Step 1: Delegate heavy browser research, CSV cleaning, or batch file conversions to Muse Secure VM so everything runs transparently inside an isolated sandbox.",
+            "Step 2: When no built-in connector fits a niche workflow, instruct Muse to code and self-test a small reusable utility inside its VM.",
+            "Step 3: Use a shared Muse Space for team offsites, group projects, or family trips to coordinate everyone's availability, budget caps, and decisions."
         ],
-        "prompt_zh": """請用兩階段方式幫我完成這個專題研究與互動展示網頁：
-【階段一：文獻與數據整理】
-根據我上傳的資料，整理成表格比較各來源的研究方法、關鍵發現、數據樣本與局限性（所有引用必須標明出處標題，不可虛構）。完成後先停下來讓我確認。
-
-【階段二：互動展示網頁建置】
-我確認後，請製作一個支援手機與電腦瀏覽的互動展示網頁：
-- 頂部 KPI 摘要卡＋可按主題篩選的比較表
-- 1 個清晰互動圖表呈現核心趨勢
-- 完成後請在沙盒測試無錯誤，並提供原始碼下載與預覽。""",
-        "prompt_en": """Build this research showcase in two strict phases:
-[Phase 1: Literature & Data Matrix]
-Using only my uploaded references, compare each source's methodology, key findings, sample size, and limitations (cite exact titles—no fabricated references). Pause for my review before coding.
-
-[Phase 2: Interactive Web Showcase]
-Once approved, build a responsive mobile + desktop interactive web page featuring:
-- Top KPI summary cards + filterable comparison table
-- 1 clean interactive chart highlighting the core trend
-- Self-test in sandbox for zero console errors, then provide preview + downloadable source.""",
+        "prompt_zh": """請在 Meta Muse Secure VM 安全沙盒中執行以下任務，並保持每步進度透明：
+- 任務目標：[例如：自動整理這批 CSV 並建立一個可重複使用的費用核對小工具]
+- 執行要求：
+  1. 先列出分階段計劃與所需檔案，確認無誤後才開始在沙盒執行
+  2. 若需要自訂工具或腳本，請寫完後先用 5 行樣本資料自測零錯誤，再處理全量檔案
+  3. 最後輸出：整理好的結果檔＋操作摘要（如有團隊成員加入 Muse Space，額外附一份 1 分鐘進度簡報）。""",
+        "prompt_en": """Execute this workflow inside Meta Muse Secure VM with full step-by-step transparency:
+- Goal: [e.g., Clean these CSV exports and build a reusable expense-audit mini-tool]
+- Requirements:
+  1. Present a milestone checklist first before running commands in the sandbox
+  2. If coding a custom utility, self-test it on 5 sample rows with zero errors before processing full inputs
+  3. Deliver the finished output files + a concise 1-minute team update ready to share in our Muse Space.""",
         "tips_zh": [
-            "加上「階段一完成後先停下來讓我確認」能避免 Manus 根據未核對的內容直接寫網頁，質素穩定得多！"
+            "善用 Secure VM 的透明檢視介面，隨時可以中途暫停、修正方向或接管瀏覽器操作，安全又可控。"
         ],
         "tips_en": [
-            "Pausing after Phase 1 prevents Manus from coding an entire web app around unverified summaries."
+            "Take advantage of Secure VM's live visibility—you can pause, steer, or take over the sandbox browser at any step."
         ],
         "youtube_video_id": "",
-        "youtube_title_zh": "學生與工程師必學：用 Manus AI 打造互動研究網頁與專題原型",
-        "youtube_title_en": "Build & Deploy Interactive Research Web Apps with Manus AI",
-        "youtube_channel": "AI Builder Lab",
-        "youtube_search_query": "Manus AI build interactive web app research project tutorial",
+        "youtube_title_zh": "Meta Muse Secure VM 沙盒自動造工具＋Muse Spaces 多人協作教學",
+        "youtube_title_en": "Meta Muse Secure VM, Custom Tool Building & Muse Spaces Collaboration",
+        "youtube_channel": "AI Agent Builders",
+        "youtube_search_query": "Meta Muse Secure VM Spaces custom tools AI agent tutorial",
         "merged_count": 2,
-        "view_count": 215,
+        "view_count": 228,
     },
 ]
 
@@ -1245,6 +1223,9 @@ def seed_initial_data():
         "claude-hr-interview-jd-performance-review-toolkit": ["admin_hr", "mgmt_consult"],
         "chatgpt-polite-ar-collection-client-emails": ["accounting_fin", "admin_hr", "ops_property"],
     }
+
+    # Clean out legacy Manus placeholder rows if present (replaced by Meta Muse AI)
+    cur.execute("DELETE FROM lessons WHERE ai_tool = 'manus'")
 
     for item in INITIAL_LESSONS:
         tk = item["topic_key"]

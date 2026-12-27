@@ -788,7 +788,7 @@ def _build_social_package(lesson_row, site_url: str) -> dict:
     """
     lid = lesson_row["id"]
     tool = (lesson_row["ai_tool"] or "chatgpt").lower()
-    tool_disp = {"chatgpt": "ChatGPT", "gemini": "Gemini", "claude": "Claude", "antigravity": "Antigravity", "manus": "Manus"}.get(tool, tool.upper())
+    tool_disp = {"chatgpt": "ChatGPT", "gemini": "Gemini", "claude": "Claude", "antigravity": "Antigravity", "muse": "Meta Muse"}.get(tool, tool.upper())
     profs = json.loads(lesson_row["professions"] or "[]")
     prof_zh_map = {
         "accounting_fin": "會計金融",
@@ -816,7 +816,7 @@ def _build_social_package(lesson_row, site_url: str) -> dict:
         "claude": f"你覺得 {tool_disp} 寫出嚟嘅文同分析係咪明顯少啲「AI 味」？留言講下你點用👇",
         "gemini": "平時返工已經用開 Google Workspace 嘅舉手🙋‍♂️ 呢招你試過未？",
         "antigravity": "如果 AI 可以幫你自動搞掂每日重複流程，你最想第一個外判邊項工作？留言話我知👇",
-        "manus": "如果 Manus 可以自動幫你交齊成份報告＋Excel＋簡報，你最想交邊項任務畀佢做？留言講下👇",
+        "muse": "你最想用 Meta Muse 串聯 WhatsApp、IG 定日曆幫你自動搞掂邊件日常煩事？留言講下👇",
     }
     engage_q = hook_questions_zh.get(tool, "你返工最想用 AI 幫你慳返邊段時間？留言話我知👇")
 
@@ -1111,7 +1111,7 @@ def _fetch_live_candidates_from_open_feeds(conn) -> list:
     """
     rows = conn.execute("SELECT * FROM content_sources WHERE enabled = 1").fetchall()
     raw_items = []
-    ai_keywords = ("ai", "gpt", "chatgpt", "claude", "gemini", "antigravity", "manus", "prompt", "agent", "llm", "excel", "workflow", "生成ai", "人工智慧", "人工智能")
+    ai_keywords = ("ai", "gpt", "chatgpt", "claude", "gemini", "antigravity", "muse", "prompt", "agent", "llm", "excel", "workflow", "生成ai", "人工智慧", "人工智能")
 
     for src in rows:
         url = (src["feed_url"] or "").strip()
@@ -1314,7 +1314,7 @@ def enqueue_draft_lesson(conn, item: dict) -> tuple[int, str]:
             "gemini": "/static/covers/zh/gemini-workspace-gmail-docs-sheets-pipeline.svg",
             "antigravity": "/static/covers/zh/antigravity-spec-plan-multi-agent-workflow.svg",
             "claude": "/static/covers/zh/claude-analyze-wait-coding-writing-guardrails.svg",
-            "manus": "/static/covers/zh/manus-market-research-deck-end-to-end.svg",
+            "muse": "/static/covers/zh/muse-spark-instant-thinking-contemplating-guide.svg",
         }
         cover_candidate = fallback_map.get(item["ai_tool"], fallback_map["chatgpt"])
 
@@ -1436,7 +1436,7 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
             if queued_count >= draft_limit:
                 break
             low = r["raw_title"].lower()
-            ai_guess = "manus" if "manus" in low else "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
+            ai_guess = "muse" if "muse" in low else "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
             prof_guess = ["it_eng"] if any(w in low for w in ("code", "sql", "agent", "mcp", "cli", "github", "python")) else ["student", "admin_hr"]
             draft_item = rewrite_raw_post_to_draft(
                 r.get("raw_text") or r["raw_title"], ai_guess, prof_guess, r["likes"], r["comments"], r["shares"], r["origin"], gemini_key
