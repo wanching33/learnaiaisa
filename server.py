@@ -266,7 +266,10 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             content_type = content_type or "application/octet-stream"
         if content_type.startswith("text/") or content_type in ("application/javascript", "image/svg+xml"):
             content_type = f"{content_type}; charset=utf-8"
-        self._send_bytes(200, data, content_type, extra_headers)
+        hdrs = list(extra_headers or [])
+        if not any(k.lower() == "cache-control" for k, _ in hdrs):
+            hdrs.append(("Cache-Control", "no-cache"))
+        self._send_bytes(200, data, content_type, hdrs)
 
     def _is_admin_host(self) -> bool:
         host = (self.headers.get("Host") or "").lower().split(":")[0]
