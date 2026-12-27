@@ -1101,6 +1101,11 @@
     });
   }
 
+  const backLink = $("backToSiteLink");
+  if (backLink && (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost")) {
+    backLink.href = "/";
+  }
+
   bindEvents();
   checkAuth();
 })();
