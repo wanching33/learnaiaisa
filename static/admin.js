@@ -708,6 +708,12 @@
     $("set_threads_auto_publish").checked = s.threads_auto_publish === "1";
     const igAuto = $("set_ig_auto_publish");
     if (igAuto) igAuto.checked = s.ig_auto_publish === "1";
+    const schedSt = $("scheduleSocialStatus");
+    if (schedSt) {
+      schedSt.textContent = s.social_test_publish_at_hkt
+        ? `✅ 已預約於 ${s.social_test_publish_at_hkt} HKT 自動經 API 雙發 Threads＋IG（觸發後會記錄於「⏰ 08:00 排程紀錄」）`
+        : "💡 提示：於「⚙️ 設定」填入 Threads 與 IG Token 後，可點上方「⏰ 預約此時間試發」定時自動直發。";
+    }
   }
 
   function openLessonEditor(lesson = null) {
@@ -905,6 +911,25 @@
         await refreshAll();
       }
     });
+
+    const schedBtn = $("scheduleSocialBtn");
+    if (schedBtn) {
+      schedBtn.addEventListener("click", async () => {
+        const val = ($("scheduleSocialAtInput").value || "").trim();
+        if (!/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}$/.test(val)) {
+          showToast("請輸入正確格式，例如：2026-12-27 10:00");
+          return;
+        }
+        const r = await api("/api/admin/settings", {
+          method: "PUT",
+          body: JSON.stringify({ social_test_publish_at_hkt: val }),
+        });
+        if (r.ok) {
+          showToast(`⏰ 已預約於 ${val} HKT 自動雙發 Threads＋IG！`);
+          await refreshAll();
+        }
+      });
+    }
 
     $("genThreadsBtn").addEventListener("click", async () => {
       const r = await api("/api/admin/threads/generate", { method: "POST", body: "{}" });

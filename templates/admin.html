@@ -303,7 +303,12 @@
               每日 08:00 HKT 自動輪選 30 日不重複熱門教學，同步生成 <strong>Threads 防降權兩段串文（主帖 0 連結＋自動第 1 樓直達連結）</strong> 與 <strong>IG 4:5 3 頁懶人包輪播 PNG（1080×1350）＋ Social SEO 文案與 Alt Text</strong>。填入 Meta Token 即每日 08:00 全自動直發，未填則存為草稿一鍵複製／下載 PNG！
             </p>
           </div>
-          <button type="button" class="btn btn-pro btn-sm" id="genThreadsBtn">+ 立即生成新 Threads＋IG 推廣包</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="scheduleSocialAtInput" class="input" style="width:170px; padding:7px 10px; font-size:13px;" value="2026-12-27 10:00" placeholder="YYYY-MM-DD HH:MM" />
+            <button type="button" class="btn btn-primary btn-sm" id="scheduleSocialBtn">⏰ 預約此時間試發 Threads＋IG</button>
+            <button type="button" class="btn btn-pro btn-sm" id="genThreadsBtn">+ 立即生成新 Threads＋IG 推廣包</button>
+          </div>
+          <div id="scheduleSocialStatus" style="width:100%; font-size:12.5px; color:var(--note-green-dark); font-weight:700;"></div>
         </div>
 
         <div id="threadsGrid" style="display:flex; flex-direction:column; gap:18px;"></div>

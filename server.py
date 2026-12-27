@@ -110,9 +110,47 @@ def start_daily_hkt_scheduler():
                     conn.close()
                     if not already:
                         run_daily_update(triggered_by="scheduler_0800_hkt")
+
+                # One-shot scheduled social test publish (e.g. "2026-12-27 10:00")
+                conn = get_conn()
+                try:
+                    settings = get_settings(conn)
+                    sched_str = (settings.get("social_test_publish_at_hkt") or "").strip()
+                    if sched_str:
+                        now_hm = now.strftime("%Y-%m-%d %H:%M")
+                        if now_hm >= sched_str:
+                            # Clear immediately so it only fires once
+                            update_settings(conn, {"social_test_publish_at_hkt": ""})
+                            latest = conn.execute(
+                                "SELECT id, status, ig_status FROM threads_posts ORDER BY id DESC LIMIT 1"
+                            ).fetchone()
+                            if not latest or (latest["status"] == "published" and latest["ig_status"] == "published"):
+                                post_id = generate_daily_threads_draft(conn, auto_publish=False)
+                            else:
+                                post_id = latest["id"]
+
+                            th_res = {"skipped": "missing_threads_token"}
+                            ig_res = {"skipped": "missing_ig_token"}
+                            if post_id:
+                                if (settings.get("threads_user_id") or "").strip() and (settings.get("threads_access_token") or "").strip():
+                                    th_res = publish_threads_post_via_api(conn, post_id)
+                                if (settings.get("ig_user_id") or "").strip() and (settings.get("ig_access_token") or "").strip():
+                                    ig_res = publish_ig_carousel_via_api(conn, post_id)
+
+                            note = f"Scheduled social publish ({sched_str} HKT) post #{post_id} | Threads={th_res} | IG={ig_res}"
+                            conn.execute(
+                                """
+                                INSERT INTO sync_logs (run_date_hkt, triggered_by, lessons_added, lessons_merged, reminders_queued, status, notes, created_at)
+                                VALUES (?, 'scheduled_social_publish', 0, 0, 0, 'success', ?, ?)
+                                """,
+                                (today_hkt_str(), note[:500], now_hkt_iso()),
+                            )
+                            conn.commit()
+                finally:
+                    conn.close()
             except Exception as exc:
                 print(f"[scheduler] warning: {exc}", flush=True)
-            time.sleep(60)
+            time.sleep(30)
 
     t = threading.Thread(target=_loop, name="hkt-0800-scheduler", daemon=True)
     t.start()
@@ -1861,6 +1899,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "ig_user_id",
                 "ig_access_token",
                 "ig_auto_publish",
+                "social_test_publish_at_hkt",
                 "hot_threshold",
                 "gemini_api_key",
                 "daily_draft_limit",
