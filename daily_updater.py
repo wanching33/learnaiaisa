@@ -941,6 +941,80 @@ def generate_daily_threads_draft(conn, lesson_row=None, auto_publish: bool = Tru
     return post_id
 
 
+def build_8am_digest_email(conn, display_name: str = "會員") -> tuple:
+    """Build a crisp branded Learn AI Asia 08:00 HKT morning digest email (subject, html_body, plain_text)."""
+    from html import escape as html_esc
+
+    settings = get_settings(conn)
+    site_url = (settings.get("site_domain") or "https://learnaiasia.com").rstrip("/")
+    today = today_hkt_str()
+    top_lessons = conn.execute(
+        "SELECT id, ai_tool, title_zh, summary_zh, steps_zh, hot_score, is_hot FROM lessons ORDER BY is_hot DESC, hot_score DESC LIMIT 3"
+    ).fetchall()
+    top_hot = top_lessons[0] if top_lessons else None
+    hot_title_zh = top_hot["title_zh"] if top_hot else "今日精選 AI 實戰教學"
+    hot_url = f"{site_url}/?lesson={top_hot['id']}&utm_source=email_8am" if top_hot else site_url
+
+    cards_html = []
+    plain_lines = [
+        f"早安 {display_name}！今日（{today}）香港時間 08:00 Learn AI Asia 每日 AI 精選已更新：",
+        "",
+    ]
+    for idx, l in enumerate(top_lessons, 1):
+        l_url = f"{site_url}/?lesson={l['id']}&utm_source=email_8am"
+        badge = "🔥 熱門" if l["is_hot"] else "✨ 精選"
+        cards_html.append(
+            f'<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:16px 18px;margin-bottom:12px;">'
+            f'<div style="font-size:12px;font-weight:700;color:#0f766e;margin-bottom:6px;">{badge} · {html_esc((l["ai_tool"] or "").upper())}</div>'
+            f'<div style="font-size:16px;font-weight:800;color:#0f172a;margin-bottom:6px;">{idx}. {html_esc(l["title_zh"])}</div>'
+            f'<div style="font-size:13.5px;color:#475569;line-height:1.6;margin-bottom:10px;">{html_esc(l["summary_zh"])}</div>'
+            f'<a href="{html_esc(l_url)}" style="display:inline-block;background:#0f172a;color:#fef08a;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:999px;text-decoration:none;">立即閱讀＋複製 Prompt →</a>'
+            f"</div>"
+        )
+        plain_lines.append(f"{idx}. [{(l['ai_tool'] or '').upper()}] {l['title_zh']}")
+        plain_lines.append(f"   {l['summary_zh']}")
+        plain_lines.append(f"   直達閱讀：{l_url}\n")
+
+    plain_lines.append(f"立即前往網站：{site_url}")
+    plain_lines.append("— Learn AI Asia（每日香港時間 08:00 自動更新）")
+
+    subject = f"☀️ 早上 8 點 Learn AI Asia 每日精選｜{hot_title_zh}"
+    html_body = f"""
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif;max-width:600px;margin:0 auto;background:#f6f5f0;padding:24px 18px;color:#0f172a;">
+      <div style="background:#0f172a;color:#ffffff;border-radius:18px;padding:22px 24px;margin-bottom:18px;">
+        <div style="font-size:12px;font-weight:800;color:#34d399;letter-spacing:0.06em;">LEARN AI ASIA · DAILY 08:00 HKT BRIEFING</div>
+        <h2 style="margin:8px 0 6px;font-size:21px;line-height:1.35;">☀️ 早安 {html_esc(display_name)}！今日 08:00 AI 職場實戰已上架</h2>
+        <p style="margin:0;font-size:13.5px;color:#cbd5e1;">今日（{html_esc(today)}）精選 3 篇高互動 AI 技巧、即抄 Prompt 與 YouTube 教學：</p>
+      </div>
+      {"".join(cards_html)}
+      <div style="text-align:center;margin:22px 0 12px;">
+        <a href="{html_esc(hot_url)}" style="display:inline-block;background:linear-gradient(135deg,#0f766e,#10b981);color:#ffffff;font-size:15px;font-weight:800;padding:13px 28px;border-radius:999px;text-decoration:none;">立即前往 Learn AI Asia 閱讀今日全部筆記</a>
+      </div>
+      <div style="text-align:center;font-size:12px;color:#64748b;margin-top:14px;">
+        Learn AI Asia (learnaiasia.com) · 免費會員每日 3 條＋🔥熱門 · Pro 會員 US$1/月無限暢讀
+      </div>
+    </div>
+    """
+    return subject, html_body, "\n".join(plain_lines)
+
+
+def send_test_8am_email(conn, to_email: str, display_name: str = "Admin") -> dict:
+    """Immediately send a simulated 08:00 HKT briefing email to `to_email` using Resend API."""
+    settings = get_settings(conn)
+    resend_key = (settings.get("resend_api_key") or "").strip()
+    email_from = (settings.get("email_from") or "Learn AI Asia Daily <daily@learnaiasia.com>").strip()
+    if not resend_key:
+        return {
+            "ok": False,
+            "error": "尚未設定 Resend API Key！請先於「⚙️ 金流·AI·API設定」填入 Resend API Key（re_...，免費每月 3,000 封）並儲存後再試。",
+        }
+    subj, html_body, _ = build_8am_digest_email(conn, display_name)
+    status = _send_resend_email(resend_key, email_from, to_email, subj, html_body)
+    if status == "sent":
+        return {"ok": True, "status": status, "to": to_email, "subject": subj}
+    return {"ok": False, "error": f"Resend 寄送失敗（{status}），請檢查 Resend API Key 及寄件人網域設定（若未驗證網域可暫用 onboarding@resend.dev）。"}
+
+
 def dispatch_daily_reminders(conn, lesson_count: int) -> int:
     """Queue & optionally email daily 08:00 HKT reminders for Free & Subscribed members."""
     today = today_hkt_str()
@@ -948,10 +1022,6 @@ def dispatch_daily_reminders(conn, lesson_count: int) -> int:
     settings = get_settings(conn)
     resend_key = (settings.get("resend_api_key") or "").strip()
     email_from = settings.get("email_from") or "Learn AI Asia Daily <daily@learnaiasia.com>"
-    site_url = settings.get("site_domain") or "https://learnaiasia.com"
-
-    top_hot = conn.execute("SELECT title_zh, title_en FROM lessons ORDER BY hot_score DESC LIMIT 1").fetchone()
-    hot_title_zh = top_hot["title_zh"] if top_hot else "今日精選 AI 實戰教學"
 
     users = conn.execute(
         "SELECT id, email, display_name, preferred_lang FROM users WHERE role = 'member' AND daily_reminder = 1"
@@ -967,12 +1037,7 @@ def dispatch_daily_reminders(conn, lesson_count: int) -> int:
 
         email_status = "queued_in_app_and_push"
         if resend_key:
-            subj = f"☀️ 早上 8 點 Learn AI Asia 每日精選｜{hot_title_zh}"
-            html_body = (
-                f"<h2>早安 {u['display_name']}！今日香港時間 08:00 AI 教學已更新</h2>"
-                f"<p>今日熱門必讀：<strong>{hot_title_zh}</strong></p>"
-                f"<p><a href='{site_url}' style='background:#0F766E;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;'>立即前往 learnaiasia.com 閱讀</a></p>"
-            )
+            subj, html_body, _ = build_8am_digest_email(conn, u["display_name"])
             email_status = _send_resend_email(resend_key, email_from, u["email"], subj, html_body)
 
         conn.execute(

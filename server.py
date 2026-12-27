@@ -36,6 +36,7 @@ from daily_updater import (
     publish_threads_post_via_api,
     rewrite_raw_post_to_draft,
     run_daily_update,
+    send_test_8am_email,
     upsert_or_merge_lesson,
 )
 from db import (
@@ -507,6 +508,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/admin/sources":
             self._handle_admin_add_source()
+            return
+        if path == "/api/admin/email/test-8am":
+            self._handle_admin_test_8am_email()
             return
 
         m_draft = re.fullmatch(r"/api/admin/drafts/(\d+)/review", path)
@@ -1861,6 +1865,22 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             conn.execute("DELETE FROM threads_posts WHERE id = ?", (post_id,))
             conn.commit()
             self._send_json(200, {"ok": True})
+        finally:
+            conn.close()
+
+    def _handle_admin_test_8am_email(self):
+        conn = get_conn()
+        try:
+            admin = self._require_admin(conn)
+            if not admin:
+                return
+            body = self._read_json()
+            to_email = (body.get("to_email") or "").strip()
+            if not to_email or "@" not in to_email:
+                self._send_json(400, {"error": "請輸入有效的收件人電郵地址"})
+                return
+            res = send_test_8am_email(conn, to_email, admin["display_name"] or "Admin")
+            self._send_json(200 if res.get("ok") else 400, res)
         finally:
             conn.close()
 

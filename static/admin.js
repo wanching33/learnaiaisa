@@ -999,6 +999,28 @@
       }
     });
 
+    const testEmailBtn = $("sendTest8amEmailBtn");
+    if (testEmailBtn) {
+      testEmailBtn.addEventListener("click", async () => {
+        const to = ($("testEmailTo").value || "").trim();
+        if (!to || !to.includes("@")) {
+          showToast("請先輸入有效的測試收件電郵地址");
+          return;
+        }
+        testEmailBtn.disabled = true;
+        const r = await api("/api/admin/email/test-8am", {
+          method: "POST",
+          body: JSON.stringify({ to_email: to }),
+        });
+        testEmailBtn.disabled = false;
+        if (r.ok) {
+          showToast(`✅ 已成功將 08:00 早報測試電郵寄至 ${to}！`);
+        } else {
+          showToast(r.data.error || "寄送失敗");
+        }
+      });
+    }
+
     $("settingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = {
