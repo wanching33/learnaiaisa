@@ -325,6 +325,18 @@ def init_db():
     _ensure_column(cur, "subscriptions", "amount_hkd", "REAL NOT NULL DEFAULT 8.00")
     _ensure_column(cur, "subscriptions", "reference_code", "TEXT DEFAULT ''")
     _ensure_column(cur, "reminder_logs", "email_status", "TEXT NOT NULL DEFAULT 'queued'")
+    _ensure_column(cur, "threads_posts", "threads_reply_zh", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "threads_reply_en", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "threads_topic_tag", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "ig_caption_zh", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "ig_caption_en", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "ig_alt_text_zh", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "ig_alt_text_en", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "ig_slides_json", "TEXT DEFAULT '[]'")
+    _ensure_column(cur, "threads_posts", "ig_status", "TEXT NOT NULL DEFAULT 'draft'")
+    _ensure_column(cur, "threads_posts", "ig_media_id", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "ig_permalink", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "ig_published_at", "TEXT DEFAULT ''")
 
     # Default admin accounts (Super Admin `admin` + backup `admin@learnai.com`)
     default_admins = [
@@ -358,7 +370,10 @@ def init_db():
         "email_from": "Learn AI Asia Daily <daily@learnaiasia.com>",
         "threads_user_id": os.environ.get("THREADS_USER_ID", ""),
         "threads_access_token": os.environ.get("THREADS_ACCESS_TOKEN", ""),
-        "threads_auto_publish": "0",
+        "threads_auto_publish": "1",
+        "ig_user_id": os.environ.get("IG_USER_ID", ""),
+        "ig_access_token": os.environ.get("IG_ACCESS_TOKEN", ""),
+        "ig_auto_publish": "1",
         "hot_threshold": str(HOT_SCORE_THRESHOLD),
         "gemini_api_key": os.environ.get("GEMINI_API_KEY", ""),
         "daily_draft_limit": "3",

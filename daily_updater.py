@@ -26,6 +26,7 @@ from db import (
     now_hkt_iso,
     today_hkt_str,
 )
+from generate_social_cards import generate_ig_carousel_for_lesson
 
 DAILY_INCOMING_QUEUE = [
     {
@@ -514,7 +515,12 @@ def _send_resend_email(api_key: str, from_addr: str, to_email: str, subject: str
 
 
 def publish_threads_post_via_api(conn, post_id: int) -> dict:
-    """Publish a Threads draft via Meta Threads Graph API v1.0 if token is configured, else simulated publish."""
+    """
+    Publish a 2-part anti-throttling Thread via Meta Threads Graph API v1.0:
+      1) Main Post (ZERO external links for maximum algorithm reach)
+      2) Auto-Reply #1 (reply_to_id = main_post_id) carrying the learnaiasia.com deep-link CTA
+    Falls back to preview mark when Threads token is not yet configured.
+    """
     post = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
     if not post:
         return {"ok": False, "error": "Draft not found"}
@@ -526,47 +532,75 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
 
     if user_id and token:
         try:
-            # Step 1: Create Threads media container
-            create_params = urllib.parse.urlencode(
-                {"media_type": "TEXT", "text": post["caption_zh"], "access_token": token}
-            ).encode("utf-8")
+            payload1 = {"media_type": "TEXT", "text": post["caption_zh"], "access_token": token}
+            topic_tag = (post["threads_topic_tag"] or "").strip().lstrip("#")
+            if topic_tag:
+                payload1["topic_tag"] = topic_tag[:50]
             req1 = urllib.request.Request(
                 f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads",
-                data=create_params,
+                data=urllib.parse.urlencode(payload1).encode("utf-8"),
                 method="POST",
             )
-            with urllib.request.urlopen(req1, timeout=12) as r1:
+            with urllib.request.urlopen(req1, timeout=14) as r1:
                 d1 = json.loads(r1.read().decode("utf-8"))
             container_id = d1.get("id", "")
             if not container_id:
-                raise RuntimeError("Missing creation_id from Meta Threads API")
+                raise RuntimeError("Missing creation_id for main Thread post")
 
-            # Step 2: Publish container
-            pub_params = urllib.parse.urlencode(
-                {"creation_id": container_id, "access_token": token}
-            ).encode("utf-8")
             req2 = urllib.request.Request(
                 f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads_publish",
-                data=pub_params,
+                data=urllib.parse.urlencode({"creation_id": container_id, "access_token": token}).encode("utf-8"),
                 method="POST",
             )
-            with urllib.request.urlopen(req2, timeout=12) as r2:
+            with urllib.request.urlopen(req2, timeout=14) as r2:
                 d2 = json.loads(r2.read().decode("utf-8"))
             pub_id = d2.get("id", container_id)
+
+            # Auto-Reply #1 with deep-link URL (avoids main-post reach suppression)
+            reply_text = (post["threads_reply_zh"] or "").strip()
+            reply_pub_id = ""
+            if reply_text and pub_id:
+                try:
+                    req3 = urllib.request.Request(
+                        f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads",
+                        data=urllib.parse.urlencode(
+                            {
+                                "media_type": "TEXT",
+                                "text": reply_text,
+                                "reply_to_id": pub_id,
+                                "access_token": token,
+                            }
+                        ).encode("utf-8"),
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req3, timeout=14) as r3:
+                        d3 = json.loads(r3.read().decode("utf-8"))
+                    reply_cid = d3.get("id", "")
+                    if reply_cid:
+                        req4 = urllib.request.Request(
+                            f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads_publish",
+                            data=urllib.parse.urlencode({"creation_id": reply_cid, "access_token": token}).encode("utf-8"),
+                            method="POST",
+                        )
+                        with urllib.request.urlopen(req4, timeout=14) as r4:
+                            d4 = json.loads(r4.read().decode("utf-8"))
+                        reply_pub_id = d4.get("id", reply_cid)
+                except Exception:
+                    pass
+
             permalink = f"https://www.threads.net/t/{pub_id}"
             conn.execute(
                 "UPDATE threads_posts SET status = 'published', threads_container_id = ?, threads_permalink = ?, published_at = ? WHERE id = ?",
-                (pub_id, permalink, now_iso, post_id),
+                (f"{pub_id}:{reply_pub_id}" if reply_pub_id else pub_id, permalink, now_iso, post_id),
             )
             conn.commit()
-            return {"ok": True, "mode": "meta_threads_api", "permalink": permalink}
+            return {"ok": True, "mode": "meta_threads_api", "permalink": permalink, "reply_published": bool(reply_pub_id)}
         except Exception as exc:
             conn.execute("UPDATE threads_posts SET status = 'failed' WHERE id = ?", (post_id,))
             conn.commit()
             return {"ok": False, "error": f"Meta Threads API error: {exc}"}
 
-    # Simulated preview publish when Meta Threads token is not yet filled in Settings
-    demo_permalink = f"https://www.threads.net/@ailearner/post/demo-{post_id}"
+    demo_permalink = f"https://www.threads.net/@learnaiasia/post/demo-{post_id}"
     conn.execute(
         "UPDATE threads_posts SET status = 'published', threads_container_id = ?, threads_permalink = ?, published_at = ? WHERE id = ?",
         (f"demo_{post_id}", demo_permalink, now_iso, post_id),
@@ -576,64 +610,334 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
         "ok": True,
         "mode": "preview_no_token",
         "permalink": demo_permalink,
-        "message": "已標記發佈（預覽模式；於「系統與金流設定」填入 Meta Threads Token 即可真實自動直發！）",
+        "message": "已標記 Threads 發佈（預覽模式；於「設定」填入 Meta Threads Token 即可真實自動直發兩段串文！）",
     }
 
 
-def generate_daily_threads_draft(conn, lesson_row=None) -> int:
-    """Create a fresh daily Threads promo draft for the top lesson of the day."""
+def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
+    """
+    Publish a 3-slide 4:5 PNG Carousel via Meta Instagram Graph API v21.0:
+      1) Create 3 child media containers (`is_carousel_item=true`, public HTTPS PNG URLs)
+      2) Create parent `CAROUSEL` container with SEO caption
+      3) Publish parent container via `/{ig_user_id}/media_publish`
+    """
+    post = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
+    if not post:
+        return {"ok": False, "error": "Draft not found"}
+
+    settings = get_settings(conn)
+    ig_user_id = (settings.get("ig_user_id") or "").strip()
+    ig_token = (settings.get("ig_access_token") or "").strip()
+    site_url = (settings.get("site_domain") or "https://learnaiasia.com").rstrip("/")
+    now_iso = now_hkt_iso()
+
+    slides = json.loads(post["ig_slides_json"] or "[]")
+    png_urls = [f"{site_url}{s['png']}" for s in slides if s.get("png")]
+
+    if ig_user_id and ig_token:
+        if len(png_urls) < 2:
+            return {
+                "ok": False,
+                "error": "IG Graph API 需要公開 HTTPS PNG 輪播圖（部署至 Render Docker 後會自動輸出 1080×1350 PNG）。",
+            }
+        try:
+            child_ids = []
+            alt_text = (post["ig_alt_text_zh"] or "")[:950]
+            for img_url in png_urls[:10]:
+                c_params = {
+                    "image_url": img_url,
+                    "is_carousel_item": "true",
+                    "access_token": ig_token,
+                }
+                if alt_text:
+                    c_params["alt_text"] = alt_text
+                req_c = urllib.request.Request(
+                    f"https://graph.facebook.com/v21.0/{urllib.parse.quote(ig_user_id)}/media",
+                    data=urllib.parse.urlencode(c_params).encode("utf-8"),
+                    method="POST",
+                )
+                with urllib.request.urlopen(req_c, timeout=20) as rc:
+                    dc = json.loads(rc.read().decode("utf-8"))
+                cid = dc.get("id", "")
+                if not cid:
+                    raise RuntimeError("Missing child carousel container ID from Instagram API")
+                child_ids.append(cid)
+
+            parent_params = {
+                "media_type": "CAROUSEL",
+                "children": ",".join(child_ids),
+                "caption": (post["ig_caption_zh"] or "")[:2180],
+                "access_token": ig_token,
+            }
+            req_p = urllib.request.Request(
+                f"https://graph.facebook.com/v21.0/{urllib.parse.quote(ig_user_id)}/media",
+                data=urllib.parse.urlencode(parent_params).encode("utf-8"),
+                method="POST",
+            )
+            with urllib.request.urlopen(req_p, timeout=20) as rp:
+                dp = json.loads(rp.read().decode("utf-8"))
+            parent_id = dp.get("id", "")
+            if not parent_id:
+                raise RuntimeError("Missing parent carousel container ID from Instagram API")
+
+            req_pub = urllib.request.Request(
+                f"https://graph.facebook.com/v21.0/{urllib.parse.quote(ig_user_id)}/media_publish",
+                data=urllib.parse.urlencode({"creation_id": parent_id, "access_token": ig_token}).encode("utf-8"),
+                method="POST",
+            )
+            with urllib.request.urlopen(req_pub, timeout=20) as rpub:
+                dpub = json.loads(rpub.read().decode("utf-8"))
+            media_id = dpub.get("id", parent_id)
+            permalink = "https://www.instagram.com/learnaiasia/"
+            conn.execute(
+                "UPDATE threads_posts SET ig_status = 'published', ig_media_id = ?, ig_permalink = ?, ig_published_at = ? WHERE id = ?",
+                (media_id, permalink, now_iso, post_id),
+            )
+            conn.commit()
+            return {"ok": True, "mode": "meta_ig_api", "media_id": media_id, "permalink": permalink}
+        except Exception as exc:
+            conn.execute("UPDATE threads_posts SET ig_status = 'failed' WHERE id = ?", (post_id,))
+            conn.commit()
+            return {"ok": False, "error": f"Meta Instagram API error: {exc}"}
+
+    demo_ig_link = "https://www.instagram.com/learnaiasia/"
+    conn.execute(
+        "UPDATE threads_posts SET ig_status = 'published', ig_media_id = ?, ig_permalink = ?, ig_published_at = ? WHERE id = ?",
+        (f"demo_ig_{post_id}", demo_ig_link, now_iso, post_id),
+    )
+    conn.commit()
+    return {
+        "ok": True,
+        "mode": "preview_no_token",
+        "permalink": demo_ig_link,
+        "message": "已標記 IG 發佈（預覽模式；於「設定」填入 Instagram Business Account ID 與 Access Token 即可 08:00 真實自動發 3 頁 PNG 輪播！）",
+    }
+
+
+def _select_next_promo_lesson(conn):
+    """
+    30-day non-repeating topic rotation across all 4 AI tools:
+    - Excludes lessons promoted within the last 30 days
+    - Prefers a different AI tool than the most recent post for channel variety
+    """
+    recent_rows = conn.execute(
+        """
+        SELECT tp.lesson_id, l.ai_tool
+        FROM threads_posts tp
+        LEFT JOIN lessons l ON l.id = tp.lesson_id
+        WHERE tp.scheduled_date_hkt >= date('now', '-30 days')
+        ORDER BY tp.id DESC
+        """
+    ).fetchall()
+    recent_ids = [r["lesson_id"] for r in recent_rows if r["lesson_id"]]
+    last_tool = recent_rows[0]["ai_tool"] if recent_rows else ""
+
+    if recent_ids:
+        placeholders = ",".join("?" for _ in recent_ids)
+        row = conn.execute(
+            f"""
+            SELECT * FROM lessons
+            WHERE id NOT IN ({placeholders}) AND ai_tool != ?
+            ORDER BY is_hot DESC, hot_score DESC, published_date DESC
+            LIMIT 1
+            """,
+            (*recent_ids, last_tool),
+        ).fetchone()
+        if row:
+            return row
+        row = conn.execute(
+            f"""
+            SELECT * FROM lessons
+            WHERE id NOT IN ({placeholders})
+            ORDER BY is_hot DESC, hot_score DESC, published_date DESC
+            LIMIT 1
+            """,
+            tuple(recent_ids),
+        ).fetchone()
+        if row:
+            return row
+
+    return conn.execute(
+        """
+        SELECT l.* FROM lessons l
+        LEFT JOIN (
+            SELECT lesson_id, MAX(id) AS last_tp_id FROM threads_posts GROUP BY lesson_id
+        ) tp ON tp.lesson_id = l.id
+        ORDER BY COALESCE(tp.last_tp_id, 0) ASC, l.hot_score DESC
+        LIMIT 1
+        """
+    ).fetchone()
+
+
+def _build_social_package(lesson_row, site_url: str) -> dict:
+    """
+    Craft dual-platform marketing copy optimized for 2026 Meta Algorithms + Social SEO:
+    - Threads: 2-part Thread (Main Post = 0 external links, HK/TW hook + 3 bullets + engagement question + 1 topic tag;
+               Reply #1 = direct lesson deep-link with UTM + soft Free/US$1 Pro CTA)
+    - Instagram: 3-slide 4:5 Carousel SEO Caption (first 125 chars keyword-rich + Save CTA + steps + Bio link + 5 tiered hashtags)
+                 + dedicated SEO Alt Text
+    """
+    lid = lesson_row["id"]
+    tool = (lesson_row["ai_tool"] or "chatgpt").lower()
+    tool_disp = {"chatgpt": "ChatGPT", "gemini": "Gemini", "claude": "Claude", "antigravity": "Antigravity"}.get(tool, tool.upper())
+    profs = json.loads(lesson_row["professions"] or "[]")
+    prof_zh_map = {
+        "accounting_fin": "會計金融",
+        "admin_hr": "行政HR",
+        "mgmt_consult": "管理顧問",
+        "it_eng": "IT工程師",
+        "mkt_sales": "營銷銷售",
+        "design_media": "設計媒體",
+        "legal_gov": "法律公職",
+        "edu_train": "教育培訓",
+        "healthcare": "醫療保健",
+        "ops_property": "地產物流",
+        "student": "大學生",
+    }
+    audience_zh = "、".join([prof_zh_map.get(p, "職場人") for p in profs[:2]]) or "香港打工仔"
+    steps_zh = json.loads(lesson_row["steps_zh"] or "[]")
+    steps_en = json.loads(lesson_row["steps_en"] or "[]")
+    tips_zh = json.loads(lesson_row["tips_zh"] or "[]")
+
+    bullets_zh = "\n".join([f"{i}️⃣ {s}" for i, s in enumerate(steps_zh[:3], 1)]) or f"1️⃣ {lesson_row['summary_zh']}"
+    bullets_en = "\n".join([f"{i}. {s}" for i, s in enumerate(steps_en[:3], 1)]) or f"1. {lesson_row['summary_en']}"
+
+    hook_questions_zh = {
+        "chatgpt": f"你返工最常用 {tool_disp} 處理邊種重複工作？留言分享下，睇下邊個最需要呢套指令👇",
+        "claude": f"你覺得 {tool_disp} 寫出嚟嘅文同分析係咪明顯少啲「AI 味」？留言講下你點用👇",
+        "gemini": "平時返工已經用開 Google Workspace 嘅舉手🙋‍♂️ 呢招你試過未？",
+        "antigravity": "如果 AI 可以幫你自動搞掂每日重複流程，你最想第一個外判邊項工作？留言話我知👇",
+    }
+    engage_q = hook_questions_zh.get(tool, "你返工最想用 AI 幫你慳返邊段時間？留言話我知👇")
+
+    deep_link_threads = f"{site_url.rstrip('/')}/?lesson={lid}&utm_source=threads&utm_medium=reply1"
+    topic_tag = f"{tool_disp}教學"
+
+    threads_main_zh = (
+        f"返工每日仲手動慢慢做？其實用 {tool_disp} 3 分鐘就搞掂⚡\n\n"
+        f"今日重點｜{lesson_row['title_zh']}\n"
+        f"（特別適合：{audience_zh}）\n\n"
+        f"重點拆解：\n{bullets_zh}\n\n"
+        f"{engage_q}"
+    )
+
+    threads_reply_zh = (
+        f"👇 完整可直接複製嘅中文／英文 Prompt 指令＋精選 YouTube 示範教學整理好喺呢度：\n"
+        f"{deep_link_threads}\n\n"
+        f"☀️ 免費註冊每日睇 3 條＋解鎖「🔥 熱門」高互動專區＋香港時間 08:00 準時提醒；"
+        f"想無限睇晒全站職場 Prompt 庫都只係 US$1/月（約 HK$7.8），隨時可取消。"
+    )
+
+    threads_main_en = (
+        f"Still doing this manually at work? {tool_disp} handles it in 3 minutes ⚡\n\n"
+        f"{lesson_row['title_en']}\n\n"
+        f"Key workflow:\n{bullets_en}\n\n"
+        f"Which repetitive task would you automate first with {tool_disp}? Drop it below 👇"
+    )
+    threads_reply_en = (
+        f"👇 Full copy-paste prompt template + matching YouTube walkthrough:\n"
+        f"{deep_link_threads}\n\n"
+        f"Free members get 3 playbooks/day + 🔥 Hot picks + 8 AM HKT reminders. Pro unlimited is just US$1/mo!"
+    )
+
+    tip_line = f"\n💡 避坑貼士：{tips_zh[0]}\n" if tips_zh else ""
+    ig_caption_zh = (
+        f"【{tool_disp} 職場實戰｜{audience_zh}必學】{lesson_row['title_zh']} 📌 先收藏慢慢睇！\n\n"
+        f"{lesson_row['summary_zh']}\n\n"
+        f"🧭 3 分鐘上手步驟（往右滑睇圖卡＋指令預覽）：\n{bullets_zh}\n"
+        f"{tip_line}\n"
+        f"📋 想一鍵複製完整中英 Prompt 指令＋觀看 YouTube 實操影片？\n"
+        f"👉 點擊主頁 Bio 連結（learnaiasia.com）即可免費閱讀！\n"
+        f"⏰ 每日香港時間 08:00 自動更新，免費會員每日睇 3 條＋解鎖🔥熱門，Pro 無限暢讀僅 US$1/月。\n\n"
+        f"#LearnAIAsia #{tool_disp}教學 #香港上班族 #AI職場效率 #AI指令"
+    )
+    ig_caption_en = (
+        f"[{tool_disp} Playbook] {lesson_row['title_en']} 📌 Save this for work!\n\n"
+        f"{lesson_row['summary_en']}\n\n"
+        f"Step-by-step workflow:\n{bullets_en}\n\n"
+        f"👉 Tap the link in bio (learnaiasia.com) for the full copy-paste prompt & YouTube tutorial.\n"
+        f"Updated daily at 08:00 HKT · Free 3/day + Hot Picks · Pro US$1/mo.\n\n"
+        f"#LearnAIAsia #{tool_disp}Tips #AIProductivity #PromptEngineering #WorkSmarter"
+    )
+
+    ig_alt_zh = (
+        f"Learn AI Asia {tool_disp} 職場教學懶人包：{lesson_row['title_zh']}。"
+        f"適合{audience_zh}使用，包含 3 步實操流程與可直接複製的 {tool_disp} AI Prompt 指令示範，來源網站 learnaiasia.com。"
+    )
+    ig_alt_en = (
+        f"Learn AI Asia {tool_disp} carousel guide: {lesson_row['title_en']}. "
+        f"Step-by-step AI workflow and copy-paste prompt preview from learnaiasia.com."
+    )
+
+    return {
+        "threads_main_zh": threads_main_zh,
+        "threads_reply_zh": threads_reply_zh,
+        "threads_main_en": threads_main_en,
+        "threads_reply_en": threads_reply_en,
+        "threads_topic_tag": topic_tag,
+        "ig_caption_zh": ig_caption_zh,
+        "ig_caption_en": ig_caption_en,
+        "ig_alt_text_zh": ig_alt_zh,
+        "ig_alt_text_en": ig_alt_en,
+    }
+
+
+def generate_daily_threads_draft(conn, lesson_row=None, auto_publish: bool = True) -> int:
+    """
+    Create a fresh daily 08:00 HKT Dual-Platform Social Package:
+      - Threads 2-part Thread (0-link main post + deep-link Reply #1)
+      - Instagram 3-slide 4:5 Carousel (1080x1350 SVG/PNG + SEO Caption + Alt Text)
+    Automatically publishes to Threads and/or Instagram at 08:00 HKT if enabled & tokens exist.
+    """
     today = today_hkt_str()
     now_iso = now_hkt_iso()
     settings = get_settings(conn)
     site_url = settings.get("site_domain") or "https://learnaiasia.com"
 
     if lesson_row is None:
-        lesson_row = conn.execute(
-            """
-            SELECT * FROM lessons
-            WHERE id NOT IN (SELECT COALESCE(lesson_id, -1) FROM threads_posts WHERE scheduled_date_hkt = ?)
-            ORDER BY is_hot DESC, hot_score DESC, published_date DESC
-            LIMIT 1
-            """,
-            (today,),
-        ).fetchone()
-    if not lesson_row:
-        lesson_row = conn.execute("SELECT * FROM lessons ORDER BY hot_score DESC LIMIT 1").fetchone()
+        lesson_row = _select_next_promo_lesson(conn)
     if not lesson_row:
         return 0
 
-    steps_zh = json.loads(lesson_row["steps_zh"] or "[]")
-    hook_step = steps_zh[0] if steps_zh else lesson_row["summary_zh"]
-    caption_zh = (
-        f"🔥 早上 8 點 AI 職場必學｜{lesson_row['title_zh']}\n\n"
-        f"{lesson_row['summary_zh']}\n\n"
-        f"⚡ 最關鍵一步：\n{hook_step}\n\n"
-        f"完整教學、可直接複製嘅 Prompt 指令＋精選 YouTube 影片：\n"
-        f"👉 {site_url}\n\n"
-        f"免費註冊每日睇 3 條＋解鎖「🔥 熱門」專區＋每日 08:00 提醒；US$1/月 無限暢讀全部檔案庫！\n"
-        f"#AI教學 #{lesson_row['ai_tool'].upper()} #香港上班族 #AI工具 #AIlearner"
-    )
-    caption_en = (
-        f"🔥 Daily 8 AM AI Playbook: {lesson_row['title_en']}\n\n"
-        f"{lesson_row['summary_en']}\n\n"
-        f"Copy-paste prompt + YouTube tutorial inside:\n"
-        f"👉 {site_url}\n\n"
-        f"Free members get 3/day + Hot Picks + 8 AM HKT reminders. Pro is just US$1/mo!\n"
-        f"#AITips #{lesson_row['ai_tool'].upper()} #AIlearner"
-    )
+    pkg = _build_social_package(lesson_row, site_url)
+    slides = generate_ig_carousel_for_lesson(lesson_row)
 
     cur = conn.execute(
         """
-        INSERT INTO threads_posts (lesson_id, scheduled_date_hkt, caption_zh, caption_en, cover_image, status, created_at)
-        VALUES (?, ?, ?, ?, ?, 'draft', ?)
+        INSERT INTO threads_posts (
+            lesson_id, scheduled_date_hkt, caption_zh, caption_en,
+            threads_reply_zh, threads_reply_en, threads_topic_tag,
+            ig_caption_zh, ig_caption_en, ig_alt_text_zh, ig_alt_text_en, ig_slides_json,
+            ig_status, cover_image, status, created_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, 'draft', ?)
         """,
-        (lesson_row["id"], today, caption_zh, caption_en, lesson_row["cover_image"], now_iso),
+        (
+            lesson_row["id"],
+            today,
+            pkg["threads_main_zh"],
+            pkg["threads_main_en"],
+            pkg["threads_reply_zh"],
+            pkg["threads_reply_en"],
+            pkg["threads_topic_tag"],
+            pkg["ig_caption_zh"],
+            pkg["ig_caption_en"],
+            pkg["ig_alt_text_zh"],
+            pkg["ig_alt_text_en"],
+            json.dumps(slides, ensure_ascii=False),
+            lesson_row["cover_image"],
+            now_iso,
+        ),
     )
     post_id = cur.lastrowid
     conn.commit()
 
-    if settings.get("threads_auto_publish") == "1" and settings.get("threads_access_token"):
-        publish_threads_post_via_api(conn, post_id)
+    if auto_publish:
+        if settings.get("threads_auto_publish") == "1" and (settings.get("threads_user_id") or "").strip() and (settings.get("threads_access_token") or "").strip():
+            publish_threads_post_via_api(conn, post_id)
+        if settings.get("ig_auto_publish") == "1" and (settings.get("ig_user_id") or "").strip() and (settings.get("ig_access_token") or "").strip():
+            publish_ig_carousel_via_api(conn, post_id)
+
     return post_id
 
 
@@ -643,7 +947,7 @@ def dispatch_daily_reminders(conn, lesson_count: int) -> int:
     now_iso = now_hkt_iso()
     settings = get_settings(conn)
     resend_key = (settings.get("resend_api_key") or "").strip()
-    email_from = settings.get("email_from") or "AI learner Daily <daily@learnaiasia.com>"
+    email_from = settings.get("email_from") or "Learn AI Asia Daily <daily@learnaiasia.com>"
     site_url = settings.get("site_domain") or "https://learnaiasia.com"
 
     top_hot = conn.execute("SELECT title_zh, title_en FROM lessons ORDER BY hot_score DESC LIMIT 1").fetchone()
@@ -663,7 +967,7 @@ def dispatch_daily_reminders(conn, lesson_count: int) -> int:
 
         email_status = "queued_in_app_and_push"
         if resend_key:
-            subj = f"☀️ 早上 8 點 AI learner 每日精選｜{hot_title_zh}"
+            subj = f"☀️ 早上 8 點 Learn AI Asia 每日精選｜{hot_title_zh}"
             html_body = (
                 f"<h2>早安 {u['display_name']}！今日香港時間 08:00 AI 教學已更新</h2>"
                 f"<p>今日熱門必讀：<strong>{hot_title_zh}</strong></p>"

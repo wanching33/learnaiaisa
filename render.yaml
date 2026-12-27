@@ -30,3 +30,7 @@ services:
         sync: false
       - key: THREADS_ACCESS_TOKEN
         sync: false
+      - key: IG_USER_ID
+        sync: false
+      - key: IG_ACCESS_TOKEN
+        sync: false

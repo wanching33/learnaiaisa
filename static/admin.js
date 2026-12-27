@@ -352,43 +352,175 @@
     });
   }
 
+  async function downloadSlideAsPng(slideObj, filename) {
+    if (slideObj.png) {
+      const a = document.createElement("a");
+      a.href = slideObj.png;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+    const resp = await fetch(slideObj.svg);
+    const svgText = await resp.text();
+    const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, 1080, 1350);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((pngBlob) => {
+          const dlUrl = URL.createObjectURL(pngBlob);
+          const a = document.createElement("a");
+          a.href = dlUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+          resolve();
+        }, "image/png");
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(); };
+      img.src = url;
+    });
+  }
+
   function renderThreadsStudio() {
     if (!state.threads.length) {
-      $("threadsGrid").innerHTML = `<div class="panel-card">尚未有 Threads 推廣草稿，請點擊上方「立即生成新 Threads 貼文」。</div>`;
+      $("threadsGrid").innerHTML = `<div class="panel-card">尚未有 Threads / IG 推廣包，請點擊右上角「+ 立即生成新 Threads＋IG 推廣包」。</div>`;
       return;
     }
     $("threadsGrid").innerHTML = state.threads
-      .map(
-        (tp) => `
-        <div class="threads-card" data-tid="${tp.id}">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span class="quota-pill ${tp.status === "published" ? "subscribed" : "free"}">
-              ${tp.status === "published" ? "✅ 已發佈 Published" : "📝 待發佈 Draft"} · ${escapeHtml(tp.scheduled_date_hkt)}
-            </span>
-            <button type="button" class="btn btn-ghost btn-sm del-thread-btn" data-id="${tp.id}">刪除</button>
+      .map((tp) => {
+        let slides = [];
+        try { slides = JSON.parse(tp.ig_slides_json || "[]"); } catch { slides = []; }
+        const slidesHtml = slides.length
+          ? `<div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+               ${slides
+                 .map(
+                   (s) =>
+                     `<a href="${escapeHtml(s.png || s.svg)}" target="_blank" rel="noopener" title="點擊放大第 ${s.slide} 頁">
+                        <img src="${escapeHtml(s.png || s.svg)}" alt="IG Slide ${s.slide}" style="width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:10px; border:1px solid var(--border); display:block;" />
+                      </a>`
+                 )
+                 .join("")}
+             </div>`
+          : tp.cover_image
+            ? `<img src="${escapeHtml(tp.cover_image)}" alt="Cover" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; border:1px solid var(--border);" />`
+            : "";
+
+        return `
+        <div class="panel-card threads-card" data-tid="${tp.id}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <strong>📅 ${escapeHtml(tp.scheduled_date_hkt)}</strong>
+              <span class="quota-pill ${tp.status === "published" ? "subscribed" : "free"}">
+                🧵 Threads：${tp.status === "published" ? "✅ 已發佈" : "📝 草稿"}
+              </span>
+              <span class="quota-pill ${tp.ig_status === "published" ? "subscribed" : "free"}">
+                📸 IG 輪播：${tp.ig_status === "published" ? "✅ 已發佈" : "📝 草稿"}
+              </span>
+              ${tp.threads_topic_tag ? `<span class="prof-tag">#${escapeHtml(tp.threads_topic_tag)}</span>` : ""}
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="btn btn-secondary btn-sm save-thread-btn" data-id="${tp.id}">💾 儲存全部修改</button>
+              <button type="button" class="btn btn-ghost btn-sm del-thread-btn" data-id="${tp.id}">刪除</button>
+            </div>
           </div>
-          ${tp.cover_image ? `<img src="${escapeHtml(tp.cover_image)}" alt="Cover" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; border:1px solid var(--border);" />` : ""}
-          <div class="form-group" style="margin:0;">
-            <label class="form-label">Threads 港台口吻推廣貼文（可直接修改）</label>
-            <textarea class="textarea thread-caption-zh" rows="7">${escapeHtml(tp.caption_zh)}</textarea>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px; margin-top:6px;">
+            <!-- LEFT: THREADS 2-PART ANTI-THROTTLING THREAD -->
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
+              <strong style="font-size:14.5px;">🧵 Threads 防降權兩段串文（08:00 通勤黃金檔）</strong>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">① 主帖正文（0 外部連結 · 痛點鉤子＋3 點乾貨＋互動提問）</label>
+                <textarea class="textarea thread-caption-zh" rows="7">${escapeHtml(tp.caption_zh)}</textarea>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">② 自動第 1 樓留言（承接文章直達連結＋UTM＋免費／US$1 轉化）</label>
+                <textarea class="textarea thread-reply-zh" rows="4">${escapeHtml(tp.threads_reply_zh || "")}</textarea>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
+                <button type="button" class="btn btn-secondary btn-sm copy-thread-btn" data-id="${tp.id}">📋 複製主帖</button>
+                <button type="button" class="btn btn-secondary btn-sm copy-reply-btn" data-id="${tp.id}">📋 複製第 1 樓</button>
+                <button type="button" class="btn btn-pro btn-sm pub-thread-btn" data-id="${tp.id}">🚀 經 Threads API 發佈兩段</button>
+              </div>
+              ${tp.threads_permalink ? `<div style="font-size:12px; color:var(--text-muted);">Threads 連結：<a href="${escapeHtml(tp.threads_permalink)}" target="_blank" rel="noopener">${escapeHtml(tp.threads_permalink)}</a></div>` : ""}
+            </div>
+
+            <!-- RIGHT: INSTAGRAM 3-SLIDE 4:5 CAROUSEL + SOCIAL SEO -->
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
+              <strong style="font-size:14.5px;">📸 Instagram 4:5 3 頁懶人包輪播（1080×1350）＋ Social SEO</strong>
+              ${slidesHtml}
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">IG Social SEO 文案（首 125 字關鍵字＋收藏引導＋5 精準標籤）</label>
+                <textarea class="textarea ig-caption-zh" rows="6">${escapeHtml(tp.ig_caption_zh || "")}</textarea>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">IG SEO Alt Text（供 IG 搜尋引擎與 Google 收錄）</label>
+                <input type="text" class="input ig-alt-zh" value="${escapeHtml(tp.ig_alt_text_zh || "")}" />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
+                <button type="button" class="btn btn-secondary btn-sm copy-ig-btn" data-id="${tp.id}">📋 複製 IG 文案</button>
+                <button type="button" class="btn btn-secondary btn-sm copy-alt-btn" data-id="${tp.id}">📋 複製 Alt Text</button>
+                ${slides.length ? `<button type="button" class="btn btn-secondary btn-sm dl-ig-png-btn" data-id="${tp.id}">⬇ 下載 3 張 PNG</button>` : ""}
+                <button type="button" class="btn btn-primary btn-sm pub-ig-btn" data-id="${tp.id}">📸 經 IG API 發佈輪播</button>
+              </div>
+            </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm copy-thread-btn" data-id="${tp.id}">📋 複製文案</button>
-            ${tp.cover_image ? `<a href="${escapeHtml(tp.cover_image)}" download class="btn btn-secondary btn-sm">⬇ 下載配圖</a>` : ""}
-            <button type="button" class="btn btn-secondary btn-sm save-thread-btn" data-id="${tp.id}">💾 儲存編輯</button>
-            <button type="button" class="btn btn-pro btn-sm pub-thread-btn" data-id="${tp.id}">🚀 經 Threads API 發佈</button>
-          </div>
-          ${tp.threads_permalink ? `<div style="font-size:12px; color:var(--text-muted);">連結：<a href="${escapeHtml(tp.threads_permalink)}" target="_blank" rel="noopener">${escapeHtml(tp.threads_permalink)}</a></div>` : ""}
-        </div>`
-      )
+        </div>`;
+      })
       .join("");
 
     document.querySelectorAll(".copy-thread-btn").forEach((b) => {
       b.addEventListener("click", async () => {
-        const card = b.closest(".threads-card");
-        const txt = card.querySelector(".thread-caption-zh").value;
+        const txt = b.closest(".threads-card").querySelector(".thread-caption-zh").value;
         await navigator.clipboard.writeText(txt).catch(() => {});
-        showToast("📋 已複製 Threads 文案，可直接貼到 Threads！");
+        showToast("📋 已複製 Threads 主帖（0 連結防降權版）！");
+      });
+    });
+
+    document.querySelectorAll(".copy-reply-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const txt = b.closest(".threads-card").querySelector(".thread-reply-zh").value;
+        await navigator.clipboard.writeText(txt).catch(() => {});
+        showToast("📋 已複製 Threads 第 1 樓導流留言！");
+      });
+    });
+
+    document.querySelectorAll(".copy-ig-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const txt = b.closest(".threads-card").querySelector(".ig-caption-zh").value;
+        await navigator.clipboard.writeText(txt).catch(() => {});
+        showToast("📋 已複製 Instagram Social SEO 文案！");
+      });
+    });
+
+    document.querySelectorAll(".copy-alt-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const txt = b.closest(".threads-card").querySelector(".ig-alt-zh").value;
+        await navigator.clipboard.writeText(txt).catch(() => {});
+        showToast("📋 已複製 Instagram Alt Text！");
+      });
+    });
+
+    document.querySelectorAll(".dl-ig-png-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const tp = state.threads.find((x) => x.id === Number(b.dataset.id));
+        if (!tp) return;
+        let slides = [];
+        try { slides = JSON.parse(tp.ig_slides_json || "[]"); } catch { slides = []; }
+        showToast("⬇ 正在匯出 3 張 1080×1350 PNG 輪播圖...");
+        for (const s of slides) {
+          await downloadSlideAsPng(s, `learnaiasia-${tp.scheduled_date_hkt}-slide${s.slide}.png`);
+        }
       });
     });
 
@@ -401,10 +533,17 @@
           body: JSON.stringify({
             caption_zh: card.querySelector(".thread-caption-zh").value,
             caption_en: tp ? tp.caption_en : "",
+            threads_reply_zh: card.querySelector(".thread-reply-zh").value,
+            threads_reply_en: tp ? tp.threads_reply_en || "" : "",
+            threads_topic_tag: tp ? tp.threads_topic_tag || "" : "",
+            ig_caption_zh: card.querySelector(".ig-caption-zh").value,
+            ig_caption_en: tp ? tp.ig_caption_en || "" : "",
+            ig_alt_text_zh: card.querySelector(".ig-alt-zh").value,
+            ig_alt_text_en: tp ? tp.ig_alt_text_en || "" : "",
             cover_image: tp ? tp.cover_image : "",
           }),
         });
-        if (r.ok) showToast("✅ 已儲存 Threads 草稿修改");
+        if (r.ok) showToast("✅ 已儲存 Threads 與 IG 文案修改！");
       });
     });
 
@@ -412,10 +551,22 @@
       b.addEventListener("click", async () => {
         const r = await api(`/api/admin/threads/${b.dataset.id}/publish`, { method: "POST", body: "{}" });
         if (r.ok) {
-          showToast(r.data.message || "🚀 已成功發佈至 Threads！");
+          showToast(r.data.message || "🚀 已成功發佈兩段串文至 Threads！");
           await refreshAll();
         } else {
-          showToast(r.data.error || "發佈失敗");
+          showToast(r.data.error || "Threads 發佈失敗");
+        }
+      });
+    });
+
+    document.querySelectorAll(".pub-ig-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const r = await api(`/api/admin/threads/${b.dataset.id}/publish-ig`, { method: "POST", body: "{}" });
+        if (r.ok) {
+          showToast(r.data.message || "📸 已成功發佈 3 頁輪播至 Instagram！");
+          await refreshAll();
+        } else {
+          showToast(r.data.error || "Instagram 發佈失敗");
         }
       });
     });
@@ -424,7 +575,7 @@
       b.addEventListener("click", async () => {
         const r = await api(`/api/admin/threads/${b.dataset.id}`, { method: "DELETE" });
         if (r.ok) {
-          showToast("已刪除草稿");
+          showToast("已刪除推廣包");
           await refreshAll();
         }
       });
@@ -547,12 +698,16 @@
       "daily_draft_limit",
       "threads_user_id",
       "threads_access_token",
+      "ig_user_id",
+      "ig_access_token",
     ];
     keys.forEach((k) => {
       const el = $("set_" + k);
       if (el) el.value = s[k] || "";
     });
     $("set_threads_auto_publish").checked = s.threads_auto_publish === "1";
+    const igAuto = $("set_ig_auto_publish");
+    if (igAuto) igAuto.checked = s.ig_auto_publish === "1";
   }
 
   function openLessonEditor(lesson = null) {
@@ -834,10 +989,13 @@
         threads_user_id: $("set_threads_user_id").value.trim(),
         threads_access_token: $("set_threads_access_token").value.trim(),
         threads_auto_publish: $("set_threads_auto_publish").checked ? "1" : "0",
+        ig_user_id: $("set_ig_user_id").value.trim(),
+        ig_access_token: $("set_ig_access_token").value.trim(),
+        ig_auto_publish: $("set_ig_auto_publish").checked ? "1" : "0",
       };
       const r = await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(payload) });
       if (r.ok) {
-        showToast("✅ 全部金流、Email、熱門門檻與 Threads API 設定已儲存！");
+        showToast("✅ 全部金流、Email、Threads 與 Instagram API 設定已儲存！");
         await refreshAll();
       }
     });

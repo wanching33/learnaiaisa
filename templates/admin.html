@@ -70,7 +70,7 @@
         <button type="button" class="tab-btn" data-tab="queue" id="queueTabBtn">📥 待審批與來源管理</button>
         <button type="button" class="tab-btn" data-tab="members" data-i18n="tab_members">👥 會員全權管理</button>
         <button type="button" class="tab-btn" data-tab="lessons" data-i18n="tab_lessons">📚 教學·封面圖·熱門度</button>
-        <button type="button" class="tab-btn" data-tab="threads" data-i18n="tab_threads">🧵 Threads 每日推廣</button>
+        <button type="button" class="tab-btn" data-tab="threads" data-i18n="tab_threads">🧵 Threads & IG 推廣</button>
         <button type="button" class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ 金流·AI·API設定</button>
         <button type="button" class="tab-btn" data-tab="scheduler" data-i18n="tab_scheduler">⏰ 08:00 排程紀錄</button>
       </div>
@@ -294,19 +294,19 @@
         </div>
       </section>
 
-      <!-- TAB 5: THREADS DAILY PROMOTION STUDIO -->
+      <!-- TAB 5: THREADS & INSTAGRAM DAILY PROMOTION STUDIO -->
       <section id="tab-threads" style="display:none;">
         <div class="panel-card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
-            <h3 class="panel-title" style="margin-bottom:4px;">🧵 每日 Threads 智能推廣工作室</h3>
+            <h3 class="panel-title" style="margin-bottom:4px;">🧵📸 每日 08:00 HKT Threads & Instagram 雙平台智能推廣工作室</h3>
             <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">
-              每日 08:00 HKT 自動挑選最熱門教學生成港台口吻 Threads 吸睛貼文＋16:9 封面圖。可一鍵複製手動貼，或在「設定」填入 Meta Threads Token 啟用一鍵直發／全自動排程！
+              每日 08:00 HKT 自動輪選 30 日不重複熱門教學，同步生成 <strong>Threads 防降權兩段串文（主帖 0 連結＋自動第 1 樓直達連結）</strong> 與 <strong>IG 4:5 3 頁懶人包輪播 PNG（1080×1350）＋ Social SEO 文案與 Alt Text</strong>。填入 Meta Token 即每日 08:00 全自動直發，未填則存為草稿一鍵複製／下載 PNG！
             </p>
           </div>
-          <button type="button" class="btn btn-pro btn-sm" id="genThreadsBtn">+ 立即生成新 Threads 貼文</button>
+          <button type="button" class="btn btn-pro btn-sm" id="genThreadsBtn">+ 立即生成新 Threads＋IG 推廣包</button>
         </div>
 
-        <div id="threadsGrid" class="threads-grid"></div>
+        <div id="threadsGrid" style="display:flex; flex-direction:column; gap:18px;"></div>
       </section>
 
       <!-- TAB 6: SYSTEM SETTINGS (Stripe / FPS / Email / Threads API / Hot Threshold) -->
@@ -369,9 +369,26 @@
             </div>
             <label class="checkbox-row">
               <input type="checkbox" id="set_threads_auto_publish" style="margin-top:3px;" />
-              <span>每日香港時間 08:00 自動生成草稿後<strong>直接經 Threads API 發佈</strong>（不勾選則保留在草稿區供人工審核一鍵發佈）</span>
+              <span>每日 08:00 HKT 自動發佈 <strong>Threads 兩段串文</strong>（主帖 0 連結＋自動第 1 樓連結）</span>
             </label>
-            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">💾 儲存全部系統與金流設定</button>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-title">📸 Meta Instagram Graph API（3 頁輪播 PNG）</h3>
+            <div class="form-group">
+              <label class="form-label">Instagram Business / Creator Account ID</label>
+              <input type="text" id="set_ig_user_id" class="input" placeholder="例如：17841405..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Instagram / Facebook Page Long-Lived Token</label>
+              <input type="text" id="set_ig_access_token" class="input" placeholder="EAAG..." />
+              <span class="form-hint">需連結 IG 專業帳號與 Facebook 專頁並具備 `instagram_content_publish` 權限；未填時仍會自動生成草稿與 PNG 供手動發佈。</span>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="set_ig_auto_publish" style="margin-top:3px;" />
+              <span>每日 08:00 HKT 自動發佈 <strong>IG 3 頁 4:5 PNG 輪播＋SEO 文案與 Alt Text</strong></span>
+            </label>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">💾 儲存全部系統、金流與社群 API 設定</button>
           </div>
         </form>
       </section>

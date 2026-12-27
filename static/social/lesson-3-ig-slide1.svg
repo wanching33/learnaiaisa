@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1080" y2="1350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2d1609"/>
+      <stop offset="100%" stop-color="#5c2b12"/>
+    </linearGradient>
+    <linearGradient id="laaIconGrad" x1="72" y1="64" x2="136" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="url(#bgGrad)"/>
+  <circle cx="960" cy="240" r="320" fill="#f59e0b" opacity="0.14"/>
+  <circle cx="120" cy="1120" r="280" fill="#f59e0b" opacity="0.10"/>
+  
+  <!-- Top Brand Header -->
+  <rect x="72" y="64" width="64" height="64" rx="18" fill="url(#laaIconGrad)"/>
+  <path d="M104 75L106.8 82.6L114.4 85.4L106.8 88.2L104 95.8L101.2 88.2L93.6 85.4L101.2 82.6L104 75Z" fill="#FFFFFF"/>
+  <path d="M90.5 93.2C95.8 93.7 100.3 95.4 103 98.9V114.6C99.8 111.7 95.5 110.4 90.5 110.1V93.2Z" fill="#FFFFFF"/>
+  <path d="M117.5 93.2C112.2 93.7 107.7 95.4 105 98.9V114.6C108.2 111.7 112.5 110.4 117.5 110.1V93.2Z" fill="#FFFFFF"/>
+  <text x="154" y="96" font-family="'Noto Sans CJK TC', 'PingFang TC', 'Plus Jakarta Sans', sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">Learn AI Asia</text>
+  <text x="154" y="124" font-family="'Plus Jakarta Sans', 'Noto Sans CJK TC', sans-serif" font-size="20" font-weight="600" fill="rgba(255,255,255,0.68)">learnaiasia.com · 每日 08:00 AI 實戰誌</text>
+  <circle cx="928" cy="96" r="8" fill="#f59e0b"/><circle cx="956" cy="96" r="6" fill="rgba(255,255,255,0.28)"/><circle cx="984" cy="96" r="6" fill="rgba(255,255,255,0.28)"/>
+
+
+  <!-- Category Pill -->
+  <rect x="72" y="250" width="236" height="58" rx="29" fill="#92400e" stroke="#f59e0b" stroke-width="2"/>
+  <text x="190" y="289" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Noto Sans CJK TC', sans-serif" font-size="27" font-weight="800" fill="#FFFFFF">Claude 實戰</text>
+  <rect x="330" y="250" width="248" height="58" rx="29" fill="#dc2626"/><text x="454" y="289" text-anchor="middle" font-family="'Noto Sans CJK TC', sans-serif" font-size="26" font-weight="800" fill="#FFFFFF">🔥 熱度 5,585</text>
+
+  <!-- Hero Headline -->
+  <text x="72" y="430" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="66" font-weight="900" fill="#FFFFFF">高手不外傳 4 招！Claude</text><text x="72" y="522" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="66" font-weight="900" fill="#FFFFFF">防亂改「煞車指令」、硬限制</text><text x="72" y="614" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="66" font-weight="900" fill="#FFFFFF">與零 AI 味寫作法</text>
+
+  <!-- Summary -->
+  <text x="72" y="742" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="33" font-weight="500" fill="rgba(255,255,255,0.84)">整合各地工程師與文案高手的實戰經驗：用「先分析</text><text x="72" y="792" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="33" font-weight="500" fill="rgba(255,255,255,0.84)">並等我回覆」防止 Claude 過快亂改檔案，加上硬</text><text x="72" y="842" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="33" font-weight="500" fill="rgba(255,255,255,0.84)">字數限制與雙版本對比法，輸出品質立刻翻倍。</text>
+
+  <!-- Save Hook Card -->
+  <rect x="72" y="1015" width="936" height="132" rx="26" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+  <text x="114" y="1072" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="30" font-weight="800" fill="#fde68a">📌 先收藏慢慢睇 · 往右滑睇 3 步實操＋即抄指令 →</text>
+  <text x="114" y="1118" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="24" font-weight="500" fill="rgba(255,255,255,0.78)">每日早上 08:00 HKT 嚴選職場省時 AI 技巧</text>
+
+  
+  <!-- Footer Bar -->
+  <line x1="72" y1="1210" x2="1008" y2="1210" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+  <text x="72" y="1268" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="26" font-weight="700" fill="#fde68a">👉 往右滑睇實操步驟</text>
+  <text x="1008" y="1268" text-anchor="end" font-family="'Plus Jakarta Sans', 'Noto Sans CJK TC', sans-serif" font-size="24" font-weight="700" fill="rgba(255,255,255,0.65)">01 / 03</text>
+
+</svg>

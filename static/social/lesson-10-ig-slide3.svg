@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1080" y2="1350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#062c24"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="laaIconGrad" x1="72" y1="64" x2="136" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="url(#bgGrad)"/>
+  
+  <!-- Top Brand Header -->
+  <rect x="72" y="64" width="64" height="64" rx="18" fill="url(#laaIconGrad)"/>
+  <path d="M104 75L106.8 82.6L114.4 85.4L106.8 88.2L104 95.8L101.2 88.2L93.6 85.4L101.2 82.6L104 75Z" fill="#FFFFFF"/>
+  <path d="M90.5 93.2C95.8 93.7 100.3 95.4 103 98.9V114.6C99.8 111.7 95.5 110.4 90.5 110.1V93.2Z" fill="#FFFFFF"/>
+  <path d="M117.5 93.2C112.2 93.7 107.7 95.4 105 98.9V114.6C108.2 111.7 112.5 110.4 117.5 110.1V93.2Z" fill="#FFFFFF"/>
+  <text x="154" y="96" font-family="'Noto Sans CJK TC', 'PingFang TC', 'Plus Jakarta Sans', sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">Learn AI Asia</text>
+  <text x="154" y="124" font-family="'Plus Jakarta Sans', 'Noto Sans CJK TC', sans-serif" font-size="20" font-weight="600" fill="rgba(255,255,255,0.68)">learnaiasia.com · 每日 08:00 AI 實戰誌</text>
+  <circle cx="928" cy="96" r="6" fill="rgba(255,255,255,0.28)"/><circle cx="956" cy="96" r="6" fill="rgba(255,255,255,0.28)"/><circle cx="984" cy="96" r="8" fill="#10b981"/>
+
+
+  <text x="72" y="228" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="46" font-weight="900" fill="#FFFFFF">📋 完整即抄 Prompt 預覽</text>
+  <text x="72" y="272" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="25" font-weight="600" fill="#a7f3d0">想一鍵複製完整指令＋睇 YouTube 示範片？去 Bio 連結！</text>
+
+  <!-- Terminal Prompt Box -->
+  <rect x="72" y="308" width="936" height="480" rx="28" fill="#020617" stroke="#10b981" stroke-width="2.5"/>
+  <circle cx="116" cy="342" r="9" fill="#ef4444"/>
+  <circle cx="146" cy="342" r="9" fill="#f59e0b"/>
+  <circle cx="176" cy="342" r="9" fill="#10b981"/>
+  <text x="116" y="380" font-family="'Noto Sans CJK TC', 'PingFang TC', monospace" font-size="28" font-weight="500" fill="#E2E8F0">請擔任資深數碼行銷總監。以下是我們的新產品簡介：</text><text x="116" y="428" font-family="'Noto Sans CJK TC', 'PingFang TC', monospace" font-size="28" font-weight="500" fill="#E2E8F0">[貼上產品重點]。 請先用 FAB 法則整理 3 個最</text><text x="116" y="476" font-family="'Noto Sans CJK TC', 'PingFang TC', monospace" font-size="28" font-weight="500" fill="#E2E8F0">打動上班族的賣點，再把同一份內容改寫成 3 個平</text><text x="116" y="524" font-family="'Noto Sans CJK TC', 'PingFang TC', monospace" font-size="28" font-weight="500" fill="#E2E8F0">台版本（繁體中文，自然不帶硬銷感）： 1.</text><text x="116" y="572" font-family="'Noto Sans CJK TC', 'PingFang TC', monospace" font-size="28" font-weight="500" fill="#E2E8F0">Instagram 貼文：吸睛首行鉤子 + 120 字短文 +</text><text x="116" y="620" font-family="'Noto Sans CJK TC', 'PingFang TC', monospace" font-size="28" font-weight="500" fill="#E2E8F0">5 張 Carousel 圖片文字大綱 + 8 個 Hashtag</text><text x="116" y="668" font-family="'Noto Sans CJK TC', 'PingFang TC', monospace" font-size="28" font-weight="500" fill="#E2E8F0">2. Facebook 互動貼文：職場故事開場 + 引發留</text><text x="116" y="716" font-family="'Noto Sans CJK TC', 'PingFang TC', monospace" font-size="28" font-weight="500" fill="#E2E8F0">言討論的結尾提問 3. 小紅書種草筆記：5 個「…</text>
+
+  <!-- Conversion CTA Box -->
+  <rect x="72" y="834" width="936" height="328" rx="30" fill="#FFFFFF"/>
+  <text x="122" y="906" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="38" font-weight="900" fill="#0F172A">免費領取今日完整指令 ＋ 熱門精選</text>
+  <text x="122" y="962" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="27" font-weight="600" fill="#334155">✅ 免費註冊：每日 3 條實戰教學 ＋ 解鎖 🔥 熱門專區</text>
+  <text x="122" y="1008" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="27" font-weight="600" fill="#334155">✅ 每日 08:00 HKT 自動更新 · Pro 會員僅 US$1/月</text>
+  <rect x="122" y="1044" width="836" height="80" rx="40" fill="#0F172A"/>
+  <text x="540" y="1095" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Noto Sans CJK TC', sans-serif" font-size="31" font-weight="800" fill="#FEF08A">🔗 點擊 Bio 連結 · learnaiasia.com</text>
+
+  
+  <!-- Footer Bar -->
+  <line x1="72" y1="1210" x2="1008" y2="1210" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+  <text x="72" y="1268" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="26" font-weight="700" fill="#a7f3d0">💾 記得按右下角收藏，返工隨時拎出嚟用</text>
+  <text x="1008" y="1268" text-anchor="end" font-family="'Plus Jakarta Sans', 'Noto Sans CJK TC', sans-serif" font-size="24" font-weight="700" fill="rgba(255,255,255,0.65)">03 / 03</text>
+
+</svg>

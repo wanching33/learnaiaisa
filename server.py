@@ -32,6 +32,7 @@ from daily_updater import (
     approve_draft_lesson,
     enqueue_draft_lesson,
     generate_daily_threads_draft,
+    publish_ig_carousel_via_api,
     publish_threads_post_via_api,
     rewrite_raw_post_to_draft,
     run_daily_update,
@@ -339,12 +340,20 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             self._send_file(os.path.join(STATIC_DIR, "favicon.svg"), "image/svg+xml")
             return
 
+        if path == "/robots.txt":
+            self._handle_robots_txt()
+            return
+
+        if path == "/sitemap.xml":
+            self._handle_sitemap_xml()
+            return
+
         if path in ("/learnaiasiaadmin", "/learnaiasiaadmin/", "/learnaiadmin", "/learnaiadmin/", "/admin", "/admin/") or (path == "/" and self._is_admin_host()):
             self._send_file(os.path.join(TEMPLATES_DIR, "admin.html"), "text/html; charset=utf-8")
             return
 
         if path in ("/", "/index.html"):
-            self._send_file(os.path.join(TEMPLATES_DIR, "index.html"), "text/html; charset=utf-8")
+            self._handle_index_seo(query)
             return
 
         # Public APIs
@@ -485,6 +494,11 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         m_th_pub = re.fullmatch(r"/api/admin/threads/(\d+)/publish", path)
         if m_th_pub:
             self._handle_admin_publish_threads(int(m_th_pub.group(1)))
+            return
+
+        m_ig_pub = re.fullmatch(r"/api/admin/threads/(\d+)/publish-ig", path)
+        if m_ig_pub:
+            self._handle_admin_publish_ig(int(m_ig_pub.group(1)))
             return
 
         self._send_json(404, {"error": "Endpoint not found"})
@@ -1589,6 +1603,130 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
+    def _handle_robots_txt(self):
+        conn = get_conn()
+        try:
+            site_url = (get_settings(conn).get("site_domain") or "https://learnaiasia.com").rstrip("/")
+        finally:
+            conn.close()
+        txt = (
+            "User-agent: *\n"
+            "Allow: /\n"
+            "Disallow: /learnaiasiaadmin\n"
+            "Disallow: /learnaiadmin\n"
+            "Disallow: /admin\n"
+            "Disallow: /api/\n\n"
+            f"Sitemap: {site_url}/sitemap.xml\n"
+        ).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(txt)))
+        self.end_headers()
+        self.wfile.write(txt)
+
+    def _handle_sitemap_xml(self):
+        conn = get_conn()
+        try:
+            site_url = (get_settings(conn).get("site_domain") or "https://learnaiasia.com").rstrip("/")
+            rows = conn.execute("SELECT id, published_date FROM lessons ORDER BY id DESC").fetchall()
+        finally:
+            conn.close()
+        today = today_hkt_str()
+        urls = [
+            f"  <url><loc>{site_url}/</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>"
+        ]
+        for r in rows:
+            lastmod = r["published_date"] or today
+            urls.append(
+                f"  <url><loc>{site_url}/?lesson={r['id']}</loc><lastmod>{lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>"
+            )
+        xml_bytes = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "\n".join(urls)
+            + "\n</urlset>\n"
+        ).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/xml; charset=utf-8")
+        self.send_header("Content-Length", str(len(xml_bytes)))
+        self.end_headers()
+        self.wfile.write(xml_bytes)
+
+    def _handle_index_seo(self, query: dict):
+        from html import escape as html_esc
+
+        with open(os.path.join(TEMPLATES_DIR, "index.html"), "r", encoding="utf-8") as f:
+            html = f.read()
+
+        conn = get_conn()
+        try:
+            site_url = (get_settings(conn).get("site_domain") or "https://learnaiasia.com").rstrip("/")
+            lesson_row = None
+            raw_lid = (query.get("lesson") or [""])[0].strip()
+            if raw_lid.isdigit():
+                lesson_row = conn.execute("SELECT * FROM lessons WHERE id = ?", (int(raw_lid),)).fetchone()
+        finally:
+            conn.close()
+
+        if lesson_row:
+            page_title = f"{lesson_row['title_zh']} | Learn AI Asia"
+            page_desc = lesson_row["summary_zh"] or "每日 08:00 HKT 更新 ChatGPT、Gemini、Antigravity 與 Claude 實戰教學與 Prompt 指令。"
+            canonical = f"{site_url}/?lesson={lesson_row['id']}"
+            og_image = f"{site_url}/static/learnaiasia-logo.png"
+            ld_json = {
+                "@context": "https://schema.org",
+                "@type": "Article",
+                "headline": lesson_row["title_zh"],
+                "alternativeHeadline": lesson_row["title_en"],
+                "description": page_desc,
+                "datePublished": lesson_row["published_date"],
+                "publisher": {"@type": "Organization", "name": "Learn AI Asia", "url": site_url},
+                "mainEntityOfPage": canonical,
+                "inLanguage": ["zh-Hant", "en"],
+            }
+        else:
+            page_title = "Learn AI Asia — learnaiasia.com | 每日實用 AI 技巧、Prompt 指令與熱門精選"
+            page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity 及 Claude 職場實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 行業與學生分類。"
+            canonical = f"{site_url}/"
+            og_image = f"{site_url}/static/learnaiasia-logo.png"
+            ld_json = {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "Learn AI Asia",
+                "url": site_url,
+                "description": page_desc,
+                "inLanguage": ["zh-Hant", "en"],
+            }
+
+        seo_block = (
+            f'<title>{html_esc(page_title)}</title>\n'
+            f'  <meta name="description" content="{html_esc(page_desc)}" />\n'
+            f'  <meta name="keywords" content="Learn AI Asia, ChatGPT教學, Claude教學, Gemini教學, Google Antigravity, AI Prompt指令, 香港AI工具, 職場AI效率" />\n'
+            f'  <link rel="canonical" href="{html_esc(canonical)}" />\n'
+            f'  <meta property="og:site_name" content="Learn AI Asia" />\n'
+            f'  <meta property="og:type" content="{"article" if lesson_row else "website"}" />\n'
+            f'  <meta property="og:title" content="{html_esc(page_title)}" />\n'
+            f'  <meta property="og:description" content="{html_esc(page_desc)}" />\n'
+            f'  <meta property="og:url" content="{html_esc(canonical)}" />\n'
+            f'  <meta property="og:image" content="{html_esc(og_image)}" />\n'
+            f'  <meta name="twitter:card" content="summary_large_image" />\n'
+            f'  <meta name="twitter:title" content="{html_esc(page_title)}" />\n'
+            f'  <meta name="twitter:description" content="{html_esc(page_desc)}" />\n'
+            f'  <meta name="twitter:image" content="{html_esc(og_image)}" />\n'
+            f'  <script type="application/ld+json">{json.dumps(ld_json, ensure_ascii=False)}</script>'
+        )
+
+        if "<!-- SEO_META_SLOT -->" in html:
+            html = html.replace("<!-- SEO_META_SLOT -->", seo_block, 1)
+
+        data = html.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(data)
+
     def _handle_admin_threads(self):
         conn = get_conn()
         try:
@@ -1617,7 +1755,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             lesson_row = None
             if lesson_id:
                 lesson_row = conn.execute("SELECT * FROM lessons WHERE id = ?", (int(lesson_id),)).fetchone()
-            pid = generate_daily_threads_draft(conn, lesson_row)
+            # Manual generation creates editable draft (08:00 HKT scheduler uses auto_publish=True)
+            pid = generate_daily_threads_draft(conn, lesson_row, auto_publish=False)
             self._send_json(201, {"ok": True, "post_id": pid})
         finally:
             conn.close()
@@ -1629,10 +1768,24 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 return
             body = self._read_json()
             conn.execute(
-                "UPDATE threads_posts SET caption_zh = ?, caption_en = ?, cover_image = ? WHERE id = ?",
+                """
+                UPDATE threads_posts
+                SET caption_zh = ?, caption_en = ?,
+                    threads_reply_zh = ?, threads_reply_en = ?, threads_topic_tag = ?,
+                    ig_caption_zh = ?, ig_caption_en = ?, ig_alt_text_zh = ?, ig_alt_text_en = ?,
+                    cover_image = ?
+                WHERE id = ?
+                """,
                 (
                     body.get("caption_zh", ""),
                     body.get("caption_en", ""),
+                    body.get("threads_reply_zh", ""),
+                    body.get("threads_reply_en", ""),
+                    body.get("threads_topic_tag", ""),
+                    body.get("ig_caption_zh", ""),
+                    body.get("ig_caption_en", ""),
+                    body.get("ig_alt_text_zh", ""),
+                    body.get("ig_alt_text_en", ""),
                     body.get("cover_image", ""),
                     post_id,
                 ),
@@ -1648,6 +1801,16 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             if not self._require_admin(conn):
                 return
             res = publish_threads_post_via_api(conn, post_id)
+            self._send_json(200 if res.get("ok") else 502, res)
+        finally:
+            conn.close()
+
+    def _handle_admin_publish_ig(self, post_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            res = publish_ig_carousel_via_api(conn, post_id)
             self._send_json(200 if res.get("ok") else 502, res)
         finally:
             conn.close()
@@ -1695,6 +1858,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "threads_user_id",
                 "threads_access_token",
                 "threads_auto_publish",
+                "ig_user_id",
+                "ig_access_token",
+                "ig_auto_publish",
                 "hot_threshold",
                 "gemini_api_key",
                 "daily_draft_limit",

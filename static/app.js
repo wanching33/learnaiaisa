@@ -1230,6 +1230,11 @@
     } else if (urlParams.get("stripe") === "cancel") {
       showToast(state.lang === "zh" ? "已取消 Stripe 結帳，隨時可再次升級。" : "Stripe checkout cancelled.");
       window.history.replaceState({}, "", "/");
+    } else if (urlParams.get("lesson")) {
+      const targetId = Number(urlParams.get("lesson"));
+      if (Number.isInteger(targetId) && targetId > 0) {
+        await handleOpenLesson(targetId);
+      }
     }
     startClient8amWatcher();
   }
