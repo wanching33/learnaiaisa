@@ -505,13 +505,22 @@ def _send_resend_email(api_key: str, from_addr: str, to_email: str, subject: str
             headers={
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
+                "User-Agent": "LearnAIAsia/1.0 (+https://learnaiasia.com)",
             },
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=8) as resp:
+        with urllib.request.urlopen(req, timeout=12) as resp:
             return "sent" if 200 <= resp.status < 300 else f"http_{resp.status}"
+    except urllib.error.HTTPError as he:
+        detail = ""
+        try:
+            err_json = json.loads(he.read().decode("utf-8", errors="ignore"))
+            detail = err_json.get("message") or str(err_json)
+        except Exception:
+            detail = str(he)
+        return f"http_{he.code}:{detail[:140]}"
     except Exception as exc:
-        return f"error:{str(exc)[:60]}"
+        return f"error:{str(exc)[:100]}"
 
 
 def publish_threads_post_via_api(conn, post_id: int) -> dict:
