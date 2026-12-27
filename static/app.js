@@ -5,6 +5,12 @@
     zh: {
       tab_all: "精選全部",
       tab_hot: "🔥 熱門",
+      tab_ai101: "📘 AI 101問",
+      ai101_free_badge: "✓ 100% 免費開放閱讀 · 不扣每日額度",
+      ai101_heading: "📘 AI 101問：從零看懂 AI 的 101 篇白話百科",
+      ai101_sub:
+        "涵蓋「AI 係咩？」、「五大 AI 點揀？」、「Prompt 提問法」、「圖片／PDF／Excel」、「AI Agent」到「職場私隱避坑」，8 大章節逐篇拆解，中英雙語即時切換。",
+      ai101_search_ph: "搜尋 101 問（例如：Claude、Token、洩密、Excel、Agent...）",
       nav_pricing: "會員方案 (US$1/月)",
       btn_login: "登入",
       btn_register: "免費註冊",
@@ -105,6 +111,12 @@
     en: {
       tab_all: "All Notes",
       tab_hot: "🔥 Trending",
+      tab_ai101: "📘 AI 101",
+      ai101_free_badge: "✓ 100% Free to Read · Zero Daily Quota Used",
+      ai101_heading: "📘 AI 101: 101 Plain-English Beginner Guides to AI",
+      ai101_sub:
+        "From 'What is AI?' and comparing the Big 5 tools to prompting, multimodal workflows, AI Agents, and workplace privacy—8 structured chapters in Traditional Chinese & English.",
+      ai101_search_ph: "Search all 101 guides (e.g. Claude, Token, Excel, Agent, privacy...)",
       nav_pricing: "Plans (US$1/mo)",
       btn_login: "Sign In",
       btn_register: "Register Free",
@@ -215,6 +227,8 @@
     paymentConfig: null,
     schedule: null,
     lessons: [],
+    ai101: { total: 101, chapters: [], items: [], loaded: false, chapter: "all", q: "" },
+    activeAi101: null,
     spotlightLesson: null,
     dates: [],
     todayHkt: "",
@@ -303,17 +317,23 @@
       if (typeof val === "string") el.textContent = val;
     });
     $("searchInput").placeholder = t("search_placeholder");
+    const ai101Search = $("ai101SearchInput");
+    if (ai101Search) ai101Search.placeholder = t("ai101_search_ph");
     renderProfFilterState();
     renderDateOptions();
     renderHeaderAuth();
     renderReminderBanner();
     renderSpotlight();
     renderLessons();
+    if (state.filters.tab === "ai101" && !state.filters.bookmarked) {
+      renderAi101();
+    }
     updateMobileBottomNav();
     const modalLangBtn = $("modalLangBtn");
     if (modalLangBtn) modalLangBtn.textContent = state.lang === "zh" ? "ENG" : "繁體";
-    if (state.activeLesson && $("lessonModal").classList.contains("open")) {
-      renderLessonModal(state.activeLesson);
+    if ($("lessonModal").classList.contains("open")) {
+      if (state.activeAi101) renderAi101Modal(state.activeAi101);
+      else if (state.activeLesson) renderLessonModal(state.activeLesson);
     }
   }
 
@@ -405,10 +425,20 @@
     const grid = $("lessonGrid");
     const empty = $("emptyState");
     const list = state.lessons;
+    const isAi101Mode = state.filters.tab === "ai101" && !state.filters.bookmarked;
     const isHotTab = state.filters.tab === "hot" && !state.filters.bookmarked;
     const isBmMode = state.filters.bookmarked;
     const isGuest = !state.user;
     const isPro = state.quota && state.quota.tier === "subscribed";
+
+    $("lessons").style.display = isAi101Mode ? "none" : "block";
+    $("lessonsSection").style.display = isAi101Mode ? "none" : "block";
+    $("ai101Section").style.display = isAi101Mode ? "block" : "none";
+    if (isAi101Mode) {
+      renderSpotlight();
+      renderAi101();
+      return;
+    }
 
     $("profFilterGroup").style.display = isBmMode ? "none" : "flex";
     if (isBmMode) closeProfDropdown();
@@ -519,6 +549,7 @@
       return;
     }
     state.quota = res.data.quota;
+    state.activeAi101 = null;
     state.activeLesson = res.data.lesson;
     const idx = state.lessons.findIndex((x) => x.id === lessonId);
     if (idx !== -1) state.lessons[idx] = res.data.lesson;
@@ -1002,6 +1033,181 @@
     }
   }
 
+  async function loadAi101() {
+    const params = new URLSearchParams();
+    if (state.ai101.chapter !== "all") params.set("chapter", state.ai101.chapter);
+    const q = (state.ai101.q || state.filters.q || "").trim();
+    if (q) params.set("q", q);
+    const res = await api("/api/ai101?" + params.toString());
+    if (res.ok) {
+      state.ai101.total = res.data.total || 101;
+      state.ai101.chapters = res.data.chapters || [];
+      state.ai101.items = res.data.items || [];
+      state.ai101.loaded = true;
+      const cntEl = $("count-ai101");
+      if (cntEl) cntEl.textContent = state.ai101.total;
+      if (state.filters.tab === "ai101" && !state.filters.bookmarked) renderAi101();
+    }
+  }
+
+  function renderAi101() {
+    const isZh = state.lang === "zh";
+    const bar = $("ai101ChapterBar");
+    const grid = $("ai101Grid");
+    const empty = $("ai101Empty");
+    if (!bar || !grid) return;
+
+    const allLabel = isZh ? `全部 ${state.ai101.total} 問` : `All ${state.ai101.total} Guides`;
+    const chapBtns = [
+      `<button type="button" class="pill-btn ${state.ai101.chapter === "all" ? "active" : ""}" data-chap="all">${escapeHtml(allLabel)}</button>`,
+      ...state.ai101.chapters.map(
+        (c) =>
+          `<button type="button" class="pill-btn ${state.ai101.chapter === c.id ? "active" : ""}" data-chap="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(isZh ? c.zh : c.en)} (${c.count})</button>`
+      ),
+    ];
+    bar.innerHTML = chapBtns.join("");
+    bar.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.ai101.chapter = btn.dataset.chap;
+        loadAi101();
+      });
+    });
+
+    const activeChap = state.ai101.chapters.find((c) => c.id === state.ai101.chapter);
+    $("ai101ListHeading").textContent = activeChap
+      ? `${activeChap.icon} ${isZh ? activeChap.zh : activeChap.en}`
+      : allLabel;
+    $("ai101Meta").textContent = isZh
+      ? `顯示 ${state.ai101.items.length} / ${state.ai101.total} 篇 · 全部免費免扣額度`
+      : `Showing ${state.ai101.items.length} / ${state.ai101.total} guides · 100% Free`;
+
+    if (!state.ai101.items.length) {
+      grid.innerHTML = "";
+      empty.textContent = isZh ? "沒有符合的 AI 101 問答，請嘗試其他關鍵字或切換章節。" : "No matching AI 101 guides found. Try another keyword or chapter.";
+      empty.style.display = "block";
+      return;
+    }
+    empty.style.display = "none";
+
+    grid.innerHTML = state.ai101.items
+      .map((item) => {
+        const title = isZh ? item.title_zh : item.title_en;
+        const tldr = isZh ? item.tldr_zh : item.tldr_en;
+        const chapName = isZh ? item.chapter_zh : item.chapter_en;
+        const toolBadge =
+          item.recommended_tool && item.recommended_tool !== "all"
+            ? `<span class="tool-badge tool-${escapeHtml(item.recommended_tool)}">${escapeHtml(TOOL_LABELS[item.recommended_tool] || item.recommended_tool)}</span>`
+            : `<span style="color:#047857;">✓ ${isZh ? "免費開放" : "Free"}</span>`;
+        return `
+          <article class="ai101-card" data-qid="${item.id}">
+            <div class="ai101-card-top">
+              <span class="ai101-q-code">${escapeHtml(item.code)}</span>
+              <span class="ai101-chap-tag">${escapeHtml(item.chapter_icon)} ${escapeHtml(chapName)}</span>
+            </div>
+            <h4 class="ai101-card-title">${escapeHtml(title)}</h4>
+            <p class="ai101-card-tldr">${escapeHtml(tldr)}</p>
+            <div class="ai101-card-foot">
+              ${toolBadge}
+              <span style="color:#4338ca;">${isZh ? "閱讀完整解說 →" : "Read Guide →"}</span>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    grid.querySelectorAll(".ai101-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const qid = Number(card.dataset.qid);
+        const found = state.ai101.items.find((x) => x.id === qid);
+        if (found) openAi101Modal(found);
+      });
+    });
+  }
+
+  function openAi101Modal(item) {
+    state.activeLesson = null;
+    state.activeAi101 = item;
+    renderAi101Modal(item);
+    openModal("lessonModal");
+  }
+
+  function renderAi101Modal(item) {
+    const isZh = state.lang === "zh";
+    const title = isZh ? item.title_zh : item.title_en;
+    const tldr = isZh ? item.tldr_zh : item.tldr_en;
+    const body = isZh ? item.body_zh : item.body_en;
+    const example = isZh ? item.example_zh : item.example_en;
+    const takeaway = isZh ? item.takeaway_zh : item.takeaway_en;
+    const chapName = isZh ? item.chapter_zh : item.chapter_en;
+
+    $("modalBookmarkBtn").style.display = "none";
+    $("lessonModalBadges").innerHTML = `
+      <span class="ai101-q-code" style="font-size:13px;">📘 ${escapeHtml(item.code)}</span>
+      <span class="prof-tag">${escapeHtml(item.chapter_icon)} ${escapeHtml(chapName)}</span>
+      <span class="lock-status unlocked">✓ ${isZh ? "100% 免費開放 · 不扣額度" : "100% Free · No Quota Used"}</span>
+    `;
+
+    const bodyHtml = escapeHtml(body)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br/>");
+
+    const curIdx = state.ai101.items.findIndex((x) => x.id === item.id);
+    const prevItem = curIdx > 0 ? state.ai101.items[curIdx - 1] : null;
+    const nextItem = curIdx !== -1 && curIdx < state.ai101.items.length - 1 ? state.ai101.items[curIdx + 1] : null;
+
+    $("lessonModalBody").innerHTML = `
+      <h2 style="margin:0 0 14px; font-size:21px; line-height:1.4;">${escapeHtml(item.code)}｜${escapeHtml(title)}</h2>
+
+      <div class="ai101-tldr-box">
+        <div style="font-size:12px; font-weight:800; color:#4338ca; margin-bottom:4px;">⚡ ${isZh ? "一句話重點（TL;DR）" : "Quick Answer (TL;DR)"}</div>
+        <strong>${escapeHtml(tldr)}</strong>
+      </div>
+
+      <h3 style="margin:0 0 10px; font-size:16px;">📖 ${isZh ? "白話深入淺出解說" : "Plain-English Explanation"}</h3>
+      <div style="font-size:15px; line-height:1.8; color:var(--text); margin-bottom:16px;">${bodyHtml}</div>
+
+      <div class="ai101-example-box">
+        <div style="font-size:12.5px; font-weight:800; color:#0f766e; margin-bottom:4px;">🎯 ${isZh ? "實際應用例子" : "Real-World Example"}</div>
+        <div>${escapeHtml(example)}</div>
+      </div>
+
+      <div class="tips-box">
+        <strong style="font-size:14px; color:#92400e;">💡 ${isZh ? "新手必記重點" : "Key Takeaway"}</strong>
+        <p style="margin:6px 0 0; font-size:14.2px; color:#78350f;">${escapeHtml(takeaway)}</p>
+      </div>
+
+      ${
+        !state.user
+          ? `<div style="background:var(--obsidian); color:#fff; border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+               <div style="font-size:13.5px;">
+                 <strong>${isZh ? "睇完概念想落手試實戰 Prompt？" : "Ready to try hands-on prompts?"}</strong>
+                 <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${isZh ? "免費註冊即享每日 3 條實戰筆記＋解鎖 🔥 熱門實用技巧！" : "Register free for 3 practical playbooks/day + 🔥 Trending tips!"}</div>
+               </div>
+               <button type="button" class="btn btn-primary btn-sm" id="ai101RegisterCta">${isZh ? "免費註冊" : "Register Free"}</button>
+             </div>`
+          : ""
+      }
+
+      <div class="ai101-nav-row">
+        ${prevItem ? `<button type="button" class="btn btn-secondary btn-sm" id="ai101PrevBtn">← ${escapeHtml(prevItem.code)} ${isZh ? "上一問" : "Prev"}</button>` : `<span></span>`}
+        ${nextItem ? `<button type="button" class="btn btn-primary btn-sm" id="ai101NextBtn">${isZh ? "下一問" : "Next"} ${escapeHtml(nextItem.code)} →</button>` : `<span></span>`}
+      </div>
+    `;
+
+    const regCta = $("ai101RegisterCta");
+    if (regCta) {
+      regCta.onclick = () => { closeModal("lessonModal"); openAuthModal("register"); };
+    }
+    const prevBtn = $("ai101PrevBtn");
+    if (prevBtn && prevItem) {
+      prevBtn.onclick = () => { openAi101Modal(prevItem); $("lessonModal").querySelector(".modal").scrollTop = 0; };
+    }
+    const nextBtn = $("ai101NextBtn");
+    if (nextBtn && nextItem) {
+      nextBtn.onclick = () => { openAi101Modal(nextItem); $("lessonModal").querySelector(".modal").scrollTop = 0; };
+    }
+  }
+
   function switchMainTab(tabName) {
     state.filters.bookmarked = false;
     $("bookmarkFilterBtn").classList.remove("active");
@@ -1009,7 +1215,12 @@
     $("toolFilterGroup").querySelectorAll(".note-tab").forEach((b) => {
       b.classList.toggle("active", b.dataset.tool === tabName);
     });
-    loadLessons();
+    if (tabName === "ai101") {
+      if (!state.ai101.loaded) loadAi101();
+      renderLessons();
+    } else {
+      loadLessons();
+    }
   }
 
   function bindEvents() {
@@ -1226,9 +1437,28 @@
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
         state.filters.q = e.target.value.trim();
-        loadLessons();
+        if (state.filters.tab === "ai101" && !state.filters.bookmarked) {
+          state.ai101.q = state.filters.q;
+          const sub = $("ai101SearchInput");
+          if (sub && sub.value !== state.ai101.q) sub.value = state.ai101.q;
+          loadAi101();
+        } else {
+          loadLessons();
+        }
       }, 200);
     });
+
+    const ai101SearchInput = $("ai101SearchInput");
+    if (ai101SearchInput) {
+      let ai101Timer;
+      ai101SearchInput.addEventListener("input", (e) => {
+        clearTimeout(ai101Timer);
+        ai101Timer = setTimeout(() => {
+          state.ai101.q = e.target.value.trim();
+          loadAi101();
+        }, 160);
+      });
+    }
   }
 
   async function init() {
@@ -1243,6 +1473,12 @@
     } else if (urlParams.get("stripe") === "cancel") {
       showToast(state.lang === "zh" ? "已取消 Stripe 結帳，隨時可再次升級。" : "Stripe checkout cancelled.");
       window.history.replaceState({}, "", "/");
+    } else if (urlParams.get("ai101")) {
+      const qid = Number(urlParams.get("ai101"));
+      switchMainTab("ai101");
+      await loadAi101();
+      const found = state.ai101.items.find((x) => x.id === qid);
+      if (found) openAi101Modal(found);
     } else if (urlParams.get("lesson")) {
       const targetId = Number(urlParams.get("lesson"));
       if (Number.isInteger(targetId) && targetId > 0) {

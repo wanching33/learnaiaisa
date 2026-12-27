@@ -28,6 +28,7 @@ from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from ai101_data import AI101_BY_ID, AI101_ITEMS, get_ai101_payload
 from daily_updater import (
     approve_draft_lesson,
     enqueue_draft_lesson,
@@ -404,6 +405,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/lessons":
             self._handle_list_lessons(query)
+            return
+        if path == "/api/ai101":
+            self._handle_list_ai101(query)
             return
         if path == "/api/payment-config":
             self._handle_payment_config()
@@ -1036,6 +1040,11 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             )
         finally:
             conn.close()
+
+    def _handle_list_ai101(self, query: dict):
+        chapter = (query.get("chapter") or ["all"])[0]
+        q = (query.get("q") or [""])[0]
+        self._send_json(200, get_ai101_payload(chapter=chapter, q=q))
 
     def _handle_list_lessons(self, query: dict):
         conn = get_conn()
@@ -1679,6 +1688,10 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             urls.append(
                 f"  <url><loc>{site_url}/?lesson={r['id']}</loc><lastmod>{lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>"
             )
+        for q_item in AI101_ITEMS:
+            urls.append(
+                f"  <url><loc>{site_url}/?ai101={q_item['id']}</loc><lastmod>{today}</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>"
+            )
         xml_bytes = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -1707,7 +1720,27 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
-        if lesson_row:
+        ai101_item = None
+        raw_qid = (query.get("ai101") or [""])[0].strip()
+        if raw_qid.isdigit():
+            ai101_item = AI101_BY_ID.get(int(raw_qid))
+
+        if ai101_item:
+            page_title = f"{ai101_item['code']} {ai101_item['title_zh']} | AI 101問 · Learn AI Asia"
+            page_desc = ai101_item["tldr_zh"]
+            canonical = f"{site_url}/?ai101={ai101_item['id']}"
+            og_image = f"{site_url}/static/learnaiasia-logo.png"
+            ld_json = {
+                "@context": "https://schema.org",
+                "@type": "Article",
+                "headline": f"{ai101_item['code']} {ai101_item['title_zh']}",
+                "alternativeHeadline": ai101_item["title_en"],
+                "description": page_desc,
+                "publisher": {"@type": "Organization", "name": "Learn AI Asia", "url": site_url},
+                "mainEntityOfPage": canonical,
+                "inLanguage": ["zh-Hant", "en"],
+            }
+        elif lesson_row:
             page_title = f"{lesson_row['title_zh']} | Learn AI Asia"
             page_desc = lesson_row["summary_zh"] or "每日 08:00 HKT 更新 ChatGPT、Gemini、Antigravity 與 Claude 實戰教學與 Prompt 指令。"
             canonical = f"{site_url}/?lesson={lesson_row['id']}"

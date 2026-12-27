@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261227" />
   <link rel="icon" type="image/png" sizes="180x180" href="/static/apple-touch-icon.png?v=20261227" />
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=20261227" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261227d" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261227e" />
 </head>
 <body>
   <!-- Frosted Glass Editorial Header -->
@@ -72,6 +72,9 @@
         </button>
         <button type="button" class="note-tab" data-tool="manus">
           Manus <span class="tab-count" id="count-manus">0</span>
+        </button>
+        <button type="button" class="note-tab ai101-tab" data-tool="ai101">
+          <span data-i18n="tab_ai101">📘 AI 101問</span> <span class="tab-count" id="count-ai101">101</span>
         </button>
       </div>
 
@@ -167,7 +170,7 @@
   </section>
 
   <!-- Lessons Section -->
-  <section class="lessons-section">
+  <section class="lessons-section" id="lessonsSection">
     <div class="container">
       <div id="hotGateBanner" class="hot-gate-banner" style="display:none;">
         <div>
@@ -186,6 +189,35 @@
 
       <div id="lessonGrid" class="lesson-grid"></div>
       <div id="emptyState" style="display:none; text-align:center; padding:56px 16px; color:var(--text-muted);"></div>
+    </div>
+  </section>
+
+  <!-- Dedicated 100% Free AI 101問 Encyclopedia Section -->
+  <section class="ai101-section" id="ai101Section" style="display:none;">
+    <div class="container">
+      <div class="ai101-hero">
+        <div>
+          <span class="ai101-free-pill" data-i18n="ai101_free_badge">✓ 100% 免費開放閱讀 · 不扣每日額度</span>
+          <h2 class="ai101-title" data-i18n="ai101_heading">📘 AI 101問：從零看懂 AI 的 101 篇白話百科</h2>
+          <p class="ai101-sub" data-i18n="ai101_sub">
+            涵蓋「AI 係咩？」、「五大 AI 點揀？」、「Prompt 提問法」、「圖片／PDF／Excel」、「AI Agent」到「職場私隱避坑」，8 大章節逐篇拆解，中英雙語即時切換。
+          </p>
+        </div>
+        <div class="ai101-search-box">
+          <span class="search-icon-prefix">🔍</span>
+          <input type="search" id="ai101SearchInput" class="note-search-input" placeholder="搜尋 101 問（例如：Claude、Token、洩密、Excel、Agent...）" />
+        </div>
+      </div>
+
+      <div class="ai101-chapters" id="ai101ChapterBar"></div>
+
+      <div class="section-header" style="margin-top:16px;">
+        <h3 class="section-title" id="ai101ListHeading">全部 101 問</h3>
+        <span id="ai101Meta" style="font-size:13px; color:var(--text-muted); font-weight:700;"></span>
+      </div>
+
+      <div id="ai101Grid" class="ai101-grid"></div>
+      <div id="ai101Empty" style="display:none; text-align:center; padding:48px 16px; color:var(--text-muted);"></div>
     </div>
   </section>
 
@@ -374,6 +406,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/app.js?v=20261227d"></script>
+  <script src="/static/app.js?v=20261227e"></script>
 </body>
 </html>
