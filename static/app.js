@@ -327,11 +327,14 @@
     badge.className = "quota-pill " + q.tier;
 
     if (q.tier === "subscribed") {
+      badge.style.display = "inline-flex";
       badge.textContent = state.lang === "zh" ? "👑 Pro 無限" : "👑 Pro";
     } else if (q.tier === "free") {
+      badge.style.display = "inline-flex";
       badge.textContent = state.lang === "zh" ? `免費 ${q.used}/${q.limit}` : `Free ${q.used}/${q.limit}`;
     } else {
-      badge.textContent = state.lang === "zh" ? `訪客 ${q.used}/${q.limit}` : `Guest ${q.used}/${q.limit}`;
+      badge.style.display = "none";
+      badge.textContent = "";
     }
 
     if (state.user) {
