@@ -6,6 +6,8 @@
       tab_all: "精選全部",
       tab_hot: "🔥 熱門",
       tab_ai101: "📘 AI 101問",
+      tab_ai_tools: "AI 工具",
+      tab_ai_tools_prefix: "AI：",
       ai101_free_badge: "✓ 100% 免費開放閱讀 · 不扣每日額度",
       ai101_heading: "📘 AI 101問：從零看懂 AI 的 101 篇白話百科",
       ai101_sub:
@@ -113,6 +115,8 @@
       tab_all: "All Notes",
       tab_hot: "🔥 Trending",
       tab_ai101: "📘 AI 101",
+      tab_ai_tools: "AI Tools",
+      tab_ai_tools_prefix: "AI: ",
       ai101_free_badge: "✓ 100% Free to Read · Zero Daily Quota Used",
       ai101_heading: "📘 AI 101: 101 Plain-English Beginner Guides to AI",
       ai101_sub:
@@ -220,6 +224,8 @@
       tab_all: "精选全部",
       tab_hot: "🔥 热门",
       tab_ai101: "📘 AI 101问",
+      tab_ai_tools: "AI 工具",
+      tab_ai_tools_prefix: "AI：",
       ai101_free_badge: "✓ 100% 免费开放阅读 · 不扣每日额度",
       ai101_heading: "📘 AI 101问：从零看懂 AI 的 101 篇白话百科",
       ai101_sub:
@@ -439,6 +445,7 @@
     const ai101Search = $("ai101SearchInput");
     if (ai101Search) ai101Search.placeholder = t("ai101_search_ph");
     renderProfFilterState();
+    renderAiTabState();
     renderDateOptions();
     renderHeaderAuth();
     renderReminderBanner();
@@ -1346,13 +1353,43 @@
     }
   }
 
+  function closeAiDropdown() {
+    const menu = $("aiToolDropdownMenu");
+    const btn = $("aiToolDropdownBtn");
+    if (menu) menu.classList.remove("open");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  function renderAiTabState() {
+    const tab = state.filters.tab;
+    const isSpecificAi = Boolean(TOOL_LABELS[tab]);
+    $("toolFilterGroup").querySelectorAll(".note-tab[data-tool]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tool === tab);
+    });
+    const aiBtn = $("aiToolDropdownBtn");
+    const aiLabel = $("aiToolDropdownLabel");
+    if (aiBtn) aiBtn.classList.toggle("active", isSpecificAi);
+    if (aiLabel) {
+      aiLabel.textContent = isSpecificAi
+        ? `${t("tab_ai_tools_prefix")}${TOOL_LABELS[tab]}`
+        : t("tab_ai_tools");
+    }
+    const menu = $("aiToolDropdownMenu");
+    if (menu) {
+      menu.querySelectorAll(".ai-tool-option").forEach((opt) => {
+        const selected = isSpecificAi && opt.dataset.tool === tab;
+        opt.classList.toggle("selected", selected);
+        opt.setAttribute("aria-selected", selected ? "true" : "false");
+      });
+    }
+  }
+
   function switchMainTab(tabName) {
     state.filters.bookmarked = false;
     $("bookmarkFilterBtn").classList.remove("active");
     state.filters.tab = tabName;
-    $("toolFilterGroup").querySelectorAll(".note-tab").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tool === tabName);
-    });
+    closeAiDropdown();
+    renderAiTabState();
     if (tabName === "ai101") {
       if (!state.ai101.loaded) loadAi101();
       renderLessons();
@@ -1522,9 +1559,28 @@
       renderReminderBanner();
     });
 
-    $("toolFilterGroup").querySelectorAll(".note-tab").forEach((btn) => {
+    $("toolFilterGroup").querySelectorAll(".note-tab[data-tool]").forEach((btn) => {
       btn.addEventListener("click", () => switchMainTab(btn.dataset.tool));
     });
+
+    const aiDropBtn = $("aiToolDropdownBtn");
+    if (aiDropBtn) {
+      aiDropBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeProfDropdown();
+        const menu = $("aiToolDropdownMenu");
+        const willOpen = !menu.classList.contains("open");
+        menu.classList.toggle("open", willOpen);
+        aiDropBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+    }
+
+    const aiDropMenu = $("aiToolDropdownMenu");
+    if (aiDropMenu) {
+      aiDropMenu.querySelectorAll(".ai-tool-option").forEach((opt) => {
+        opt.addEventListener("click", () => switchMainTab(opt.dataset.tool));
+      });
+    }
 
     $("profAllBtn").addEventListener("click", () => {
       state.filters.profession = "all";
@@ -1573,10 +1629,15 @@
     document.addEventListener("click", (e) => {
       const wrap = $("profDropdownWrap");
       if (wrap && !wrap.contains(e.target)) closeProfDropdown();
+      const aiWrap = $("aiToolDropdownWrap");
+      if (aiWrap && !aiWrap.contains(e.target)) closeAiDropdown();
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeProfDropdown();
+      if (e.key === "Escape") {
+        closeProfDropdown();
+        closeAiDropdown();
+      }
     });
 
     $("dateFilter").addEventListener("change", (e) => {

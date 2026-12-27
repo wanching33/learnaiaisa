@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261227" />
   <link rel="icon" type="image/png" sizes="180x180" href="/static/apple-touch-icon.png?v=20261227" />
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=20261227" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261227g" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261227h" />
 </head>
 <body>
   <!-- Frosted Glass Editorial Header -->
@@ -59,24 +59,39 @@
         <button type="button" class="note-tab hot-tab" data-tool="hot">
           <span data-i18n="tab_hot">🔥 熱門</span> <span class="tab-count" id="count-hot">0</span>
         </button>
-        <button type="button" class="note-tab" data-tool="chatgpt">
-          ChatGPT <span class="tab-count" id="count-chatgpt">0</span>
-        </button>
-        <button type="button" class="note-tab" data-tool="gemini">
-          Gemini <span class="tab-count" id="count-gemini">0</span>
-        </button>
-        <button type="button" class="note-tab" data-tool="antigravity">
-          Antigravity <span class="tab-count" id="count-antigravity">0</span>
-        </button>
-        <button type="button" class="note-tab" data-tool="claude">
-          Claude <span class="tab-count" id="count-claude">0</span>
-        </button>
-        <button type="button" class="note-tab" data-tool="muse">
-          Meta Muse <span class="tab-count" id="count-muse">0</span>
-        </button>
         <button type="button" class="note-tab ai101-tab" data-tool="ai101">
           <span data-i18n="tab_ai101">📘 AI 101問</span> <span class="tab-count" id="count-ai101">101</span>
         </button>
+
+        <div class="ai-dropdown-wrap" id="aiToolDropdownWrap">
+          <button type="button" class="note-tab ai-tool-trigger" id="aiToolDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="aiToolDropdownLabel" data-i18n="tab_ai_tools">AI 工具</span>
+            <span class="prof-caret" aria-hidden="true">▾</span>
+          </button>
+
+          <div class="ai-dropdown-menu" id="aiToolDropdownMenu" role="listbox" aria-label="AI Tools List">
+            <button type="button" class="ai-tool-option" role="option" data-tool="chatgpt">
+              <span class="ai-opt-left"><span class="tool-badge tool-chatgpt">ChatGPT</span></span>
+              <span class="ai-opt-right"><span class="tab-count" id="count-chatgpt">0</span><span class="prof-check">✓</span></span>
+            </button>
+            <button type="button" class="ai-tool-option" role="option" data-tool="gemini">
+              <span class="ai-opt-left"><span class="tool-badge tool-gemini">Gemini</span></span>
+              <span class="ai-opt-right"><span class="tab-count" id="count-gemini">0</span><span class="prof-check">✓</span></span>
+            </button>
+            <button type="button" class="ai-tool-option" role="option" data-tool="antigravity">
+              <span class="ai-opt-left"><span class="tool-badge tool-antigravity">Antigravity</span></span>
+              <span class="ai-opt-right"><span class="tab-count" id="count-antigravity">0</span><span class="prof-check">✓</span></span>
+            </button>
+            <button type="button" class="ai-tool-option" role="option" data-tool="claude">
+              <span class="ai-opt-left"><span class="tool-badge tool-claude">Claude</span></span>
+              <span class="ai-opt-right"><span class="tab-count" id="count-claude">0</span><span class="prof-check">✓</span></span>
+            </button>
+            <button type="button" class="ai-tool-option" role="option" data-tool="muse">
+              <span class="ai-opt-left"><span class="tool-badge tool-muse">Meta Muse</span></span>
+              <span class="ai-opt-right"><span class="tab-count" id="count-muse">0</span><span class="prof-check">✓</span></span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="desktop-only" style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
@@ -408,6 +423,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/app.js?v=20261227g"></script>
+  <script src="/static/app.js?v=20261227h"></script>
 </body>
 </html>
