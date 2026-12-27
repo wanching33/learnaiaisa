@@ -833,8 +833,8 @@ def _build_social_package(lesson_row, site_url: str) -> dict:
     threads_reply_zh = (
         f"👇 完整可直接複製嘅中文／英文 Prompt 指令＋精選 YouTube 示範教學整理好喺呢度：\n"
         f"{deep_link_threads}\n\n"
-        f"☀️ 免費註冊每日睇 3 條＋解鎖「🔥 熱門」高互動專區＋香港時間 08:00 準時提醒；"
-        f"想無限睇晒全站職場 Prompt 庫都只係 US$1/月（約 HK$7.8），隨時可取消。"
+        f"☀️ 免費註冊每日睇 3 條＋解鎖「🔥 熱門」高互動專區；"
+        f"升級 Pro（US$1/月）享無限暢讀＋每日 08:00 HKT 早報電郵與推送提醒，隨時可取消。"
     )
 
     threads_main_en = (
@@ -846,7 +846,7 @@ def _build_social_package(lesson_row, site_url: str) -> dict:
     threads_reply_en = (
         f"👇 Full copy-paste prompt template + matching YouTube walkthrough:\n"
         f"{deep_link_threads}\n\n"
-        f"Free members get 3 playbooks/day + 🔥 Hot picks + 8 AM HKT reminders. Pro unlimited is just US$1/mo!"
+        f"Free members get 3 playbooks/day + 🔥 Hot picks. Go Pro (US$1/mo) for unlimited reads + daily 08:00 HKT reminders!"
     )
 
     tip_line = f"\n💡 避坑貼士：{tips_zh[0]}\n" if tips_zh else ""
@@ -1025,7 +1025,7 @@ def send_test_8am_email(conn, to_email: str, display_name: str = "Admin") -> dic
 
 
 def dispatch_daily_reminders(conn, lesson_count: int) -> int:
-    """Queue & optionally email daily 08:00 HKT reminders for Free & Subscribed members."""
+    """Queue & optionally email daily 08:00 HKT reminders for Pro Subscribed members only."""
     today = today_hkt_str()
     now_iso = now_hkt_iso()
     settings = get_settings(conn)
@@ -1033,7 +1033,7 @@ def dispatch_daily_reminders(conn, lesson_count: int) -> int:
     email_from = settings.get("email_from") or "Learn AI Asia Daily <daily@learnaiasia.com>"
 
     users = conn.execute(
-        "SELECT id, email, display_name, preferred_lang FROM users WHERE role = 'member' AND daily_reminder = 1"
+        "SELECT id, email, display_name, preferred_lang FROM users WHERE role = 'member' AND tier = 'subscribed' AND daily_reminder = 1"
     ).fetchall()
     queued = 0
     for u in users:

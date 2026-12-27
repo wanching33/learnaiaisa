@@ -170,7 +170,7 @@
         <div>
           <strong style="font-size:16px; color:#fca5a5;" data-i18n="hot_gate_title">🔥 「熱門」專區為免費註冊會員及以上專享</strong>
           <p style="margin:4px 0 0; font-size:13.5px; color:#e2e8f0;" data-i18n="hot_gate_sub">
-            依據各渠道留言、讚好與轉載綜合熱度排序。免費註冊即可解鎖全部熱門帖＋每日 3 條閱讀額度＋每日香港時間 08:00 準時提醒！
+            依據各渠道留言、讚好與轉載綜合熱度排序。免費註冊即可解鎖全部熱門帖＋每日 3 條閱讀額度＋個人收藏清單！
           </p>
         </div>
         <button type="button" class="btn btn-primary" id="hotGateRegisterBtn" data-i18n="btn_register_unlock_hot">免費註冊立即解鎖</button>
@@ -212,7 +212,6 @@
           <ul class="tier-features">
             <li data-i18n="tier_free_f1">每日可閱讀 3 條完整 AI 教學與指令</li>
             <li data-i18n="tier_free_f2">解鎖「🔥 熱門」高互動精選分類</li>
-            <li data-i18n="tier_free_f3">每日香港時間 08:00 三合一提醒（Email + 瀏覽器推送 + 站內）</li>
             <li data-i18n="tier_free_f4">個人收藏清單 + YouTube 影片教學</li>
           </ul>
           <button type="button" class="btn btn-primary" id="planFreeBtn" style="margin-top:auto;" data-i18n="tier_free_cta">免費註冊會員</button>
@@ -224,7 +223,7 @@
           <div class="tier-price">US$1 <span data-i18n="per_month_usd">/ 月</span></div>
           <ul class="tier-features">
             <li data-i18n="tier_pro_f1">無限暢讀全部教學、「🔥 熱門」專區與所有歷史檔案</li>
-            <li data-i18n="tier_pro_f2">每日 08:00 HKT 早報電郵與瀏覽器推送提醒</li>
+            <li data-i18n="tier_pro_f2">每日香港時間 08:00 三合一提醒（Email 早報 + 瀏覽器推送 + 站內）</li>
             <li data-i18n="tier_pro_f3">解鎖全行業 JobsDB 職場與學生 Prompt 範本</li>
             <li data-i18n="tier_pro_f4">Stripe 自動每月續費（支援信用卡 / Apple Pay），隨時可取消</li>
           </ul>
@@ -343,11 +342,7 @@
               <option value="other">其他行業 (Other Industries)</option>
             </select>
           </div>
-          <label class="checkbox-row">
-            <input type="checkbox" id="regReminder" checked style="margin-top:3px;" />
-            <span data-i18n="label_daily_reminder">開啟每日香港時間 08:00 網站更新提醒（Email + 瀏覽器通知 + 站內）</span>
-          </label>
-          <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btn_register_submit">免費註冊（每日 3 條＋解鎖🔥熱門帖）</button>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;" data-i18n="btn_register_submit">免費註冊（每日 3 條＋解鎖🔥熱門帖）</button>
         </form>
       </div>
     </div>
@@ -376,6 +371,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/app.js?v=20261227"></script>
+  <script src="/static/app.js?v=20261227b"></script>
 </body>
 </html>

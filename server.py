@@ -627,13 +627,17 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 actor_key = f"user:{user['id']}"
                 tier = user["tier"]
                 quota = get_quota_status(conn, actor_key, tier)
-                unread_reminders = [
-                    dict(r)
-                    for r in conn.execute(
-                        "SELECT id, reminder_date_hkt, lesson_count, channel, created_at FROM reminder_logs WHERE user_id = ? AND is_read = 0 ORDER BY id DESC LIMIT 5",
-                        (user["id"],),
-                    ).fetchall()
-                ]
+                unread_reminders = (
+                    [
+                        dict(r)
+                        for r in conn.execute(
+                            "SELECT id, reminder_date_hkt, lesson_count, channel, created_at FROM reminder_logs WHERE user_id = ? AND is_read = 0 ORDER BY id DESC LIMIT 5",
+                            (user["id"],),
+                        ).fetchall()
+                    ]
+                    if tier == "subscribed"
+                    else []
+                )
                 p_row = conn.execute(
                     "SELECT id, method, amount_hkd, reference_note, status, created_at FROM payment_requests WHERE user_id = ? AND status = 'pending' ORDER BY id DESC LIMIT 1",
                     (user["id"],),
@@ -732,29 +736,18 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 return
 
             now_iso = now_hkt_iso()
+            # Free members do NOT receive daily 08:00 reminders (Pro-only perk)
             cur = conn.execute(
                 """
                 INSERT INTO users (
                     email, display_name, date_of_birth, password_hash,
                     role, tier, profession, preferred_lang, daily_reminder,
                     created_at, last_login_at
-                ) VALUES (?, ?, ?, ?, 'member', 'free', ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, 'member', 'free', ?, ?, 0, ?, ?)
                 """,
-                (email, display_name, dob, hash_password(password), profession, preferred_lang, daily_reminder, now_iso, now_iso),
+                (email, display_name, dob, hash_password(password), profession, preferred_lang, now_iso, now_iso),
             )
             uid = cur.lastrowid
-
-            if daily_reminder:
-                today_lessons = conn.execute(
-                    "SELECT COUNT(*) AS c FROM lessons WHERE published_date = ?", (today_hkt_str(),)
-                ).fetchone()["c"]
-                conn.execute(
-                    """
-                    INSERT OR IGNORE INTO reminder_logs (user_id, reminder_date_hkt, lesson_count, channel, email_status, is_read, created_at)
-                    VALUES (?, ?, ?, 'in_app_email_push', 'welcome_queued', 0, ?)
-                    """,
-                    (uid, today_hkt_str(), max(today_lessons, 1), now_iso),
-                )
 
             _, cookie_header = self._create_session(conn, uid, is_admin=False)
             user = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
@@ -810,8 +803,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 self._send_json(401, {"error": "請先登入 / Please sign in first."})
                 return
             body = self._read_json()
-            reminder = 1 if body.get("daily_reminder", bool(user["daily_reminder"])) else 0
-            web_push = 1 if body.get("web_push_enabled", bool(user["web_push_enabled"])) else 0
+            is_pro = user["tier"] == "subscribed"
+            reminder = (1 if body.get("daily_reminder", bool(user["daily_reminder"])) else 0) if is_pro else 0
+            web_push = (1 if body.get("web_push_enabled", bool(user["web_push_enabled"])) else 0) if is_pro else 0
             lang = body.get("preferred_lang", user["preferred_lang"])
             if lang not in ("zh", "en"):
                 lang = user["preferred_lang"]
@@ -843,8 +837,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         conn = get_conn()
         try:
             user = self._get_session_user(conn, admin_only=False)
-            if not user:
-                self._send_json(401, {"error": "註冊會員以上專享每日 08:00 提醒 / Registered members only."})
+            if not user or user["tier"] != "subscribed":
+                self._send_json(403, {"error": "每日 08:00 三合一提醒為訂閱會員 Pro 專享 / Pro members only."})
                 return
             top_hot = conn.execute("SELECT title_zh, title_en FROM lessons ORDER BY hot_score DESC LIMIT 1").fetchone()
             self._send_json(

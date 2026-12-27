@@ -44,7 +44,7 @@
       hot_badge: "🔥 熱門",
       hot_gate_title: "🔥 「熱門」專區為免費註冊會員及以上專享",
       hot_gate_sub:
-        "依據各渠道留言、讚好與轉載綜合熱度排序。免費註冊即可解鎖全部熱門帖＋每日 3 條閱讀額度＋每日香港時間 08:00 準時提醒！",
+        "依據各渠道留言、讚好與轉載綜合熱度排序。免費註冊即可解鎖全部熱門帖＋每日 3 條閱讀額度＋個人收藏清單！",
       btn_register_unlock_hot: "免費註冊立即解鎖",
       lessons_heading: "精選 AI 實戰筆記",
       hot_heading: "🔥 熱門高互動 AI 精選（依留言·讚好·轉載熱度排序）",
@@ -61,13 +61,12 @@
       tier_free_name: "免費註冊會員 Free",
       tier_free_f1: "每日可閱讀 3 條完整 AI 教學與指令",
       tier_free_f2: "解鎖「🔥 熱門」高互動精選分類",
-      tier_free_f3: "每日香港時間 08:00 三合一提醒（Email + 瀏覽器推送 + 站內）",
       tier_free_f4: "個人收藏清單 + YouTube 影片教學",
       tier_free_cta: "免費註冊會員",
       tier_popular: "超值推薦",
       tier_pro_name: "訂閱會員 Pro Member",
       tier_pro_f1: "無限暢讀全部教學、「🔥 熱門」專區與所有歷史檔案",
-      tier_pro_f2: "每日 08:00 HKT 早報電郵與瀏覽器推送提醒",
+      tier_pro_f2: "每日香港時間 08:00 三合一提醒（Email 早報 + 瀏覽器推送 + 站內）",
       tier_pro_f3: "解鎖全行業 JobsDB 職場與學生 Prompt 範本",
       tier_pro_f4: "Stripe 自動每月續費（支援信用卡 / Apple Pay），隨時可取消",
       tier_pro_cta: "立即訂閱（US$1/月）",
@@ -145,7 +144,7 @@
       hot_badge: "🔥 HOT",
       hot_gate_title: "🔥 Trending Hot Posts Are Exclusive to Registered Members+",
       hot_gate_sub:
-        "Ranked by engagement (likes, comments & shares). Register free to unlock all Hot posts, 3 reads/day, and daily 08:00 HKT reminders!",
+        "Ranked by engagement (likes, comments & shares). Register free to unlock all Hot posts, 3 reads/day, and personal bookmarks!",
       btn_register_unlock_hot: "Register Free to Unlock",
       lessons_heading: "Featured AI Notes",
       hot_heading: "🔥 Trending Hot AI Notes (Ranked by Likes, Comments & Shares)",
@@ -162,13 +161,12 @@
       tier_free_name: "Free Member",
       tier_free_f1: "3 full AI tutorials & prompts per day",
       tier_free_f2: "Unlock the 🔥 Trending Hot category",
-      tier_free_f3: "Daily 08:00 HKT 3-in-1 Reminder (Email + Browser Push + In-App)",
       tier_free_f4: "Bookmarks + YouTube video tutorials",
       tier_free_cta: "Register Free",
       tier_popular: "Best Value",
       tier_pro_name: "Pro Subscribed Member",
       tier_pro_f1: "Unlimited access to all notes, 🔥 Hot picks & full archive",
-      tier_pro_f2: "Daily 08:00 HKT morning email digest & browser push",
+      tier_pro_f2: "Daily 08:00 HKT 3-in-1 Reminder (Email Digest + Browser Push + In-App)",
       tier_pro_f3: "Every JobsDB workplace & student prompt template included",
       tier_pro_f4: "Auto-renews via Stripe (Card / Apple Pay), cancel anytime",
       tier_pro_cta: "Subscribe (US$1/mo)",
@@ -353,6 +351,7 @@
       const tierTag = state.user.tier === "subscribed" ? "PRO" : "FREE";
       $("openProfileBtn").textContent = `${state.user.display_name} (${tierTag})`;
       $("headerUpgradeBtn").style.display = state.user.tier === "subscribed" ? "none" : "inline-flex";
+      $("bellReminderBtn").style.display = state.user.tier === "subscribed" ? "inline-flex" : "none";
       $("bellReminderBtn").textContent = state.user.daily_reminder ? "🔔 08:00" : "🔕 OFF";
       $("planFreeBtn").textContent =
         state.lang === "zh"
@@ -374,7 +373,7 @@
 
   function renderReminderBanner() {
     const banner = $("reminderBanner");
-    if (state.user && state.user.daily_reminder && state.unreadReminders.length > 0) {
+    if (state.user && state.user.tier === "subscribed" && state.user.daily_reminder && state.unreadReminders.length > 0) {
       const latest = state.unreadReminders[0];
       $("reminderText").innerHTML =
         state.lang === "zh"
@@ -673,7 +672,7 @@
           <div class="panel-card" style="padding:16px;">
             <strong>${isZh ? "選項 1：免費註冊會員（US$0）" : "Option 1: Register Free (US$0)"}</strong>
             <p style="margin:6px 0 12px; font-size:13.5px; color:var(--text-secondary);">
-              ${isZh ? "立即解鎖全部「🔥 熱門」帖 + 每日 3 條教學 + 每日香港時間 08:00 準時提醒！" : "Unlock all 🔥 Hot posts + 3 lessons/day + daily 08:00 HKT reminders!"}
+              ${isZh ? "立即解鎖全部「🔥 熱門」帖 + 每日 3 條教學 + 個人收藏清單！" : "Unlock all 🔥 Hot posts + 3 lessons/day + personal bookmarks!"}
             </p>
             <button type="button" class="btn btn-primary" style="width:100%;" id="modalGoRegisterBtn">
               ${isZh ? "免費註冊（20 秒完成）" : "Register Free (20 sec)"}
@@ -772,7 +771,7 @@
     $("loginForm").style.display = isReg ? "none" : "block";
     $("registerForm").style.display = isReg ? "block" : "none";
     $("authModalTitle").textContent = isReg
-      ? state.lang === "zh" ? "免費註冊（解鎖🔥熱門＋每日 3 條＋08:00 提醒）" : "Create Free Account"
+      ? state.lang === "zh" ? "免費註冊（解鎖🔥熱門＋每日 3 條教學）" : "Create Free Account"
       : state.lang === "zh" ? "會員登入" : "Member Sign In";
     openModal("authModal");
   }
@@ -815,59 +814,73 @@
     const pushSupported = "Notification" in window;
     const pushPerm = pushSupported ? Notification.permission : "unsupported";
 
+    const isProUser = u.tier === "subscribed";
+    const reminderBlockHtml = isProUser
+      ? `<div style="margin-top:14px; padding:14px; background:var(--primary-soft); border:1px solid #99f6e4; border-radius:14px;">
+          <strong style="font-size:13.5px; color:var(--note-green-dark);">⏰ ${isZh ? "每日香港時間 08:00 三合一提醒（Pro 專享）" : "Daily 08:00 HKT 3-in-1 Reminder (Pro)"}</strong>
+          <label class="checkbox-row" style="margin:8px 0;">
+            <input type="checkbox" id="profileReminderCheck" ${u.daily_reminder ? "checked" : ""} style="margin-top:3px;" />
+            <span>${isZh ? "每日 08:00 發送 Email 早報及站內提示" : "Daily 08:00 HKT Email & in-app briefing"}</span>
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="modalEnablePushBtn">
+              ${pushPerm === "granted" ? (isZh ? "✓ 瀏覽器通知已啟用" : "✓ Push Enabled") : isZh ? "🔔 開啟瀏覽器推送" : "🔔 Enable Push"}
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="modalTest8amBtn">${isZh ? "發送 08:00 測試提醒" : "Test 8 AM Alert"}</button>
+          </div>
+        </div>`
+      : `<div style="margin-top:14px; padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:14px;">
+          <strong style="font-size:13.5px; color:var(--text);">🔒 ${isZh ? "每日香港時間 08:00 三合一提醒為 Pro 會員專享" : "Daily 08:00 HKT 3-in-1 Reminders Are Pro-Only"}</strong>
+          <p style="margin:6px 0 0; font-size:12.5px; color:var(--text-secondary);">
+            ${isZh ? "升級訂閱會員（US$1/月）即可解鎖每日 08:00 Email 早報、瀏覽器推送與站內更新提醒，兼享全站無限暢讀。" : "Upgrade to Pro (US$1/mo) for daily 08:00 HKT Email digests, browser push, in-app reminders & unlimited reading."}
+          </p>
+        </div>`;
+
     $("profileModalBody").innerHTML = `
       <div class="status-row"><span class="status-label">${isZh ? "稱呼" : "Name"}</span><span class="status-val">${escapeHtml(u.display_name)}</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "電郵" : "Email"}</span><span class="status-val">${escapeHtml(u.email)}</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "出生年月日" : "DOB"}</span><span class="status-val">${escapeHtml(u.date_of_birth)} (${u.age}${isZh ? "歲" : "y"})</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "職業範疇" : "Sector"}</span><span class="status-val">${escapeHtml(profLabel(u.profession))}</span></div>
-      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${u.tier === "subscribed" ? "👑 Pro (US$1/mo)" : isZh ? "免費會員 (每日 3 條 + 🔥熱門)" : "Free (3/day + 🔥Hot)"}</span></div>
+      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${isProUser ? "👑 Pro (US$1/mo)" : isZh ? "免費會員 (每日 3 條 + 🔥熱門)" : "Free (3/day + 🔥Hot)"}</span></div>
       ${u.subscription_expires_at ? `<div class="status-row"><span class="status-label">${isZh ? "訂閱有效至" : "Valid Until"}</span><span class="status-val">${escapeHtml(u.subscription_expires_at)}</span></div>` : ""}
-
-      <div style="margin-top:14px; padding:14px; background:var(--primary-soft); border:1px solid #99f6e4; border-radius:14px;">
-        <strong style="font-size:13.5px; color:var(--note-green-dark);">⏰ ${isZh ? "每日香港時間 08:00 三合一提醒" : "Daily 08:00 HKT 3-in-1 Reminder"}</strong>
-        <label class="checkbox-row" style="margin:8px 0;">
-          <input type="checkbox" id="profileReminderCheck" ${u.daily_reminder ? "checked" : ""} style="margin-top:3px;" />
-          <span>${isZh ? "每日 08:00 發送 Email 早報及站內提示" : "Daily 08:00 HKT Email & in-app briefing"}</span>
-        </label>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" id="modalEnablePushBtn">
-            ${pushPerm === "granted" ? (isZh ? "✓ 瀏覽器通知已啟用" : "✓ Push Enabled") : isZh ? "🔔 開啟瀏覽器推送" : "🔔 Enable Push"}
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" id="modalTest8amBtn">${isZh ? "發送 08:00 測試提醒" : "Test 8 AM Alert"}</button>
-        </div>
-      </div>
+      ${reminderBlockHtml}
 
       <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" id="saveProfileBtn" style="flex:1;">${isZh ? "儲存設定" : "Save"}</button>
+        ${isProUser ? `<button type="button" class="btn btn-primary" id="saveProfileBtn" style="flex:1;">${isZh ? "儲存設定" : "Save"}</button>` : ""}
         ${
-          u.tier !== "subscribed"
-            ? `<button type="button" class="btn btn-pro" id="profileUpgradeBtn">${isZh ? "升級 US$1/月" : "Go Pro US$1"}</button>`
+          !isProUser
+            ? `<button type="button" class="btn btn-pro" id="profileUpgradeBtn" style="flex:1;">${isZh ? "升級 US$1/月（解鎖 08:00 提醒＋無限暢讀）" : "Go Pro US$1/mo (Unlock 8 AM Alerts)"}</button>`
             : `<button type="button" class="btn btn-secondary" id="manageStripePortalBtn">${isZh ? "管理 Stripe 訂閱" : "Manage Billing"}</button>`
         }
         <button type="button" class="btn btn-danger btn-sm" id="profileLogoutBtn" style="width:100%; margin-top:4px;">${isZh ? "登出帳號" : "Log Out"}</button>
       </div>
     `;
 
-    $("modalEnablePushBtn").onclick = async () => { await requestBrowserPushPermission(); showProfileModal(); };
-    $("modalTest8amBtn").onclick = triggerTest8amNotification;
-    $("saveProfileBtn").onclick = async () => {
-      const r = await api("/api/profile/preferences", {
-        method: "POST",
-        body: JSON.stringify({
-          daily_reminder: $("profileReminderCheck").checked,
-          web_push_enabled: Notification && Notification.permission === "granted",
-          preferred_lang: state.lang,
-          profession: u.profession,
-        }),
-      });
-      if (r.ok) {
-        state.user = r.data.user;
-        renderHeaderAuth();
-        renderReminderBanner();
-        closeModal("profileModal");
-        showToast(isZh ? "✅ 已儲存每日 08:00 提醒設定！" : "✅ Reminder settings saved!");
-      }
-    };
+    const enablePushBtn = $("modalEnablePushBtn");
+    if (enablePushBtn) enablePushBtn.onclick = async () => { await requestBrowserPushPermission(); showProfileModal(); };
+    const test8amBtn = $("modalTest8amBtn");
+    if (test8amBtn) test8amBtn.onclick = triggerTest8amNotification;
+    const saveBtn = $("saveProfileBtn");
+    if (saveBtn) {
+      saveBtn.onclick = async () => {
+        const r = await api("/api/profile/preferences", {
+          method: "POST",
+          body: JSON.stringify({
+            daily_reminder: $("profileReminderCheck").checked,
+            web_push_enabled: Notification && Notification.permission === "granted",
+            preferred_lang: state.lang,
+            profession: u.profession,
+          }),
+        });
+        if (r.ok) {
+          state.user = r.data.user;
+          renderHeaderAuth();
+          renderReminderBanner();
+          closeModal("profileModal");
+          showToast(isZh ? "✅ 已儲存每日 08:00 提醒設定！" : "✅ Reminder settings saved!");
+        }
+      };
+    }
     const upBtn = $("profileUpgradeBtn");
     if (upBtn) {
       upBtn.onclick = () => { closeModal("profileModal"); showUpgradeModal(); };
@@ -899,7 +912,7 @@
 
   function startClient8amWatcher() {
     setInterval(() => {
-      if (!state.user || !state.user.daily_reminder) return;
+      if (!state.user || state.user.tier !== "subscribed" || !state.user.daily_reminder) return;
       const nowHkt = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Hong_Kong" }));
       const key = `learnai_8am_notified_${nowHkt.toISOString().slice(0, 10)}`;
       if (nowHkt.getHours() === 8 && nowHkt.getMinutes() <= 5 && !localStorage.getItem(key)) {
@@ -1106,7 +1119,7 @@
           password: pw,
           profession: $("regProfession").value,
           preferred_lang: state.lang,
-          daily_reminder: $("regReminder").checked,
+          daily_reminder: false,
         }),
       });
       if (!res.ok) {
@@ -1120,8 +1133,8 @@
       $("registerForm").reset();
       showToast(
         state.lang === "zh"
-          ? "🎉 註冊成功！已解鎖「🔥 熱門」專區＋每日 3 條＋每日 08:00 提醒！"
-          : "🎉 Account created! 🔥 Hot posts, 3/day & 8 AM reminders unlocked!"
+          ? "🎉 註冊成功！已解鎖「🔥 熱門」專區＋每日 3 條教學！"
+          : "🎉 Account created! 🔥 Hot posts & 3 reads/day unlocked!"
       );
       await loadMe();
       await loadLessons();

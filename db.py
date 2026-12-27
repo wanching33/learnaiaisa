@@ -444,6 +444,9 @@ def init_db():
         if changed:
             cur.execute("UPDATE lessons SET professions = ? WHERE id = ?", (json.dumps(mapped), row[0]))
 
+    # Ensure Free members never have Pro-only daily 08:00 reminders enabled
+    cur.execute("UPDATE users SET daily_reminder = 0, web_push_enabled = 0 WHERE role = 'member' AND tier = 'free'")
+
     conn.commit()
     conn.close()
 
