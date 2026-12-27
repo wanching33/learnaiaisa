@@ -12,6 +12,7 @@ Daily 08:00 HKT AI Knowledge Updater, Email Digest Sender & Threads Promo Genera
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -623,12 +624,66 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
     }
 
 
+META_GRAPH_API_BASE = "https://graph.facebook.com/v27.0"
+
+
+def _meta_graph_request(url: str, params: dict = None, method: str = "POST", step_label: str = "meta_api") -> dict:
+    """Call Meta Graph API v27.0 (graph.facebook.com/v27.0) and log full JSON error body on HTTP 4xx/5xx."""
+    data = urllib.parse.urlencode(params).encode("utf-8") if (params is not None and method == "POST") else None
+    req_url = url
+    if params is not None and method == "GET":
+        sep = "&" if "?" in url else "?"
+        req_url = f"{url}{sep}{urllib.parse.urlencode(params)}"
+    req = urllib.request.Request(
+        req_url,
+        data=data,
+        headers={"User-Agent": "LearnAIAsia/1.0 (+https://learnaiasia.com)"},
+        method=method,
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as exc:
+        err_body = ""
+        try:
+            err_body = exc.read().decode("utf-8", errors="replace")
+        except Exception:
+            err_body = str(exc)
+        print(
+            f"[Meta IG API Error] step={step_label} HTTP {exc.code} url={url} body={err_body}",
+            flush=True,
+        )
+        raise RuntimeError(f"HTTP {exc.code} ({step_label}): {err_body}") from exc
+
+
+def _wait_ig_container_ready(container_id: str, ig_token: str, max_wait_sec: int = 16) -> None:
+    """Poll container status_code on graph.facebook.com/v27.0 until FINISHED before calling media_publish."""
+    deadline = time.time() + max_wait_sec
+    while time.time() < deadline:
+        info = _meta_graph_request(
+            f"{META_GRAPH_API_BASE}/{urllib.parse.quote(container_id)}",
+            params={"fields": "status_code,status", "access_token": ig_token},
+            method="GET",
+            step_label="check_container_status",
+        )
+        st = (info.get("status_code") or "").upper()
+        if st in ("FINISHED", "PUBLISHED", ""):
+            return
+        if st in ("ERROR", "EXPIRED"):
+            err_json = json.dumps(info, ensure_ascii=False)
+            print(f"[Meta IG Container Error] container_id={container_id} body={err_json}", flush=True)
+            raise RuntimeError(f"IG container failed ({container_id}): {err_json}")
+        time.sleep(2)
+
+
 def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
     """
-    Publish a 3-slide 4:5 PNG Carousel via Meta Instagram Graph API v21.0:
-      1) Create 3 child media containers (`is_carousel_item=true`, public HTTPS PNG URLs)
+    Publish a 3-slide 4:5 PNG Carousel via Meta Instagram Graph API v27.0
+    (Unified endpoint: https://graph.facebook.com/v27.0/ for System User Access Token SUAT):
+      1) Create child media containers (`is_carousel_item=true`, public HTTPS PNG URLs)
       2) Create parent `CAROUSEL` container with SEO caption
-      3) Publish parent container via `/{ig_user_id}/media_publish`
+      3) Wait until parent container is FINISHED, then publish via `/{ig_user_id}/media_publish`
     """
     post = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
     if not post:
@@ -652,7 +707,7 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
         try:
             child_ids = []
             alt_text = (post["ig_alt_text_zh"] or "")[:950]
-            for img_url in png_urls[:10]:
+            for idx, img_url in enumerate(png_urls[:10], start=1):
                 c_params = {
                     "image_url": img_url,
                     "is_carousel_item": "true",
@@ -660,16 +715,15 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
                 }
                 if alt_text:
                     c_params["alt_text"] = alt_text
-                req_c = urllib.request.Request(
-                    f"https://graph.facebook.com/v21.0/{urllib.parse.quote(ig_user_id)}/media",
-                    data=urllib.parse.urlencode(c_params).encode("utf-8"),
+                dc = _meta_graph_request(
+                    f"{META_GRAPH_API_BASE}/{urllib.parse.quote(ig_user_id)}/media",
+                    params=c_params,
                     method="POST",
+                    step_label=f"create_child_{idx}",
                 )
-                with urllib.request.urlopen(req_c, timeout=20) as rc:
-                    dc = json.loads(rc.read().decode("utf-8"))
                 cid = dc.get("id", "")
                 if not cid:
-                    raise RuntimeError("Missing child carousel container ID from Instagram API")
+                    raise RuntimeError(f"Missing child carousel container ID from Instagram API: {json.dumps(dc, ensure_ascii=False)}")
                 child_ids.append(cid)
 
             parent_params = {
@@ -678,24 +732,24 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
                 "caption": (post["ig_caption_zh"] or "")[:2180],
                 "access_token": ig_token,
             }
-            req_p = urllib.request.Request(
-                f"https://graph.facebook.com/v21.0/{urllib.parse.quote(ig_user_id)}/media",
-                data=urllib.parse.urlencode(parent_params).encode("utf-8"),
+            dp = _meta_graph_request(
+                f"{META_GRAPH_API_BASE}/{urllib.parse.quote(ig_user_id)}/media",
+                params=parent_params,
                 method="POST",
+                step_label="create_carousel_parent",
             )
-            with urllib.request.urlopen(req_p, timeout=20) as rp:
-                dp = json.loads(rp.read().decode("utf-8"))
             parent_id = dp.get("id", "")
             if not parent_id:
-                raise RuntimeError("Missing parent carousel container ID from Instagram API")
+                raise RuntimeError(f"Missing parent carousel container ID from Instagram API: {json.dumps(dp, ensure_ascii=False)}")
 
-            req_pub = urllib.request.Request(
-                f"https://graph.facebook.com/v21.0/{urllib.parse.quote(ig_user_id)}/media_publish",
-                data=urllib.parse.urlencode({"creation_id": parent_id, "access_token": ig_token}).encode("utf-8"),
+            _wait_ig_container_ready(parent_id, ig_token)
+
+            dpub = _meta_graph_request(
+                f"{META_GRAPH_API_BASE}/{urllib.parse.quote(ig_user_id)}/media_publish",
+                params={"creation_id": parent_id, "access_token": ig_token},
                 method="POST",
+                step_label="media_publish",
             )
-            with urllib.request.urlopen(req_pub, timeout=20) as rpub:
-                dpub = json.loads(rpub.read().decode("utf-8"))
             media_id = dpub.get("id", parent_id)
             permalink = "https://www.instagram.com/learnaiasia/"
             conn.execute(
@@ -703,11 +757,13 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
                 (media_id, permalink, now_iso, post_id),
             )
             conn.commit()
-            return {"ok": True, "mode": "meta_ig_api", "media_id": media_id, "permalink": permalink}
+            return {"ok": True, "mode": "meta_ig_api_v27", "media_id": media_id, "permalink": permalink}
         except Exception as exc:
+            err_msg = f"Meta Instagram API error: {exc}"
+            print(f"[IG Publish Failed] post_id={post_id} {err_msg}", flush=True)
             conn.execute("UPDATE threads_posts SET ig_status = 'failed' WHERE id = ?", (post_id,))
             conn.commit()
-            return {"ok": False, "error": f"Meta Instagram API error: {exc}"}
+            return {"ok": False, "error": err_msg}
 
     demo_ig_link = "https://www.instagram.com/learnaiasia/"
     conn.execute(

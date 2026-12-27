@@ -475,9 +475,30 @@ def init_db():
     conn.close()
 
 
+ENV_FALLBACK_KEYS = {
+    "stripe_publishable_key": "STRIPE_PUBLISHABLE_KEY",
+    "stripe_secret_key": "STRIPE_SECRET_KEY",
+    "stripe_price_id": "STRIPE_PRICE_ID",
+    "stripe_webhook_secret": "STRIPE_WEBHOOK_SECRET",
+    "resend_api_key": "RESEND_API_KEY",
+    "threads_user_id": "THREADS_USER_ID",
+    "threads_access_token": "THREADS_ACCESS_TOKEN",
+    "ig_user_id": "IG_USER_ID",
+    "ig_access_token": "IG_ACCESS_TOKEN",
+    "gemini_api_key": "GEMINI_API_KEY",
+}
+
+
 def get_settings(conn: sqlite3.Connection) -> dict:
     rows = conn.execute("SELECT key, value FROM site_settings").fetchall()
-    return {r["key"]: r["value"] for r in rows}
+    out = {r["key"]: r["value"] for r in rows}
+    # If a secret/ID is blank in SQLite, automatically fall back to Render / system env vars
+    for setting_key, env_name in ENV_FALLBACK_KEYS.items():
+        if not (out.get(setting_key) or "").strip():
+            env_val = (os.environ.get(env_name) or "").strip()
+            if env_val:
+                out[setting_key] = env_val
+    return out
 
 
 def update_settings(conn: sqlite3.Connection, updates: dict):

@@ -567,7 +567,10 @@
           showToast(r.data.message || "📸 已成功發佈 3 頁輪播至 Instagram！");
           await refreshAll();
         } else {
-          showToast(r.data.error || "Instagram 發佈失敗");
+          const errDetail = r.data.error || "Instagram 發佈失敗";
+          console.error("[IG Publish Error]", errDetail);
+          showToast("Instagram 發佈失敗（已顯示完整 Meta 錯誤詳情）");
+          window.alert(errDetail);
         }
       });
     });

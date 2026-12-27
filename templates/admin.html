@@ -402,15 +402,15 @@
           </div>
 
           <div class="panel-card">
-            <h3 class="panel-title">📸 Meta Instagram Graph API（3 頁輪播 PNG）</h3>
+            <h3 class="panel-title">📸 Meta Instagram Graph API v27.0（3 頁輪播 PNG）</h3>
             <div class="form-group">
-              <label class="form-label">Instagram Business / Creator Account ID</label>
-              <input type="text" id="set_ig_user_id" class="input" placeholder="例如：17841405..." />
+              <label class="form-label">Instagram Business / Creator Account ID（Render 環境變數：<code>IG_USER_ID</code>）</label>
+              <input type="text" id="set_ig_user_id" class="input" placeholder="例如：17841403749586307" />
             </div>
             <div class="form-group">
-              <label class="form-label">Instagram / Facebook Page Long-Lived Token</label>
-              <input type="text" id="set_ig_access_token" class="input" placeholder="EAAG..." />
-              <span class="form-hint">需連結 IG 專業帳號與 Facebook 專頁並具備 `instagram_content_publish` 權限；未填時仍會自動生成草稿與 PNG 供手動發佈。</span>
+              <label class="form-label">System User / Page Long-Lived Token（Render 環境變數：<code>IG_ACCESS_TOKEN</code>）</label>
+              <input type="text" id="set_ig_access_token" class="input" placeholder="EABCV... / EAAG..." />
+              <span class="form-hint">統一使用 <code>https://graph.facebook.com/v27.0/</code>（支援 SUAT <code>EABCV...</code> 與 Page Token）；可於此處或 Render 環境變數填入 <code>IG_USER_ID</code> 及 <code>IG_ACCESS_TOKEN</code>。</span>
             </div>
             <label class="checkbox-row">
               <input type="checkbox" id="set_ig_auto_publish" style="margin-top:3px;" />
@@ -640,6 +640,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/admin.js?v=20261227j"></script>
+  <script src="/static/admin.js?v=20261227k"></script>
 </body>
 </html>
