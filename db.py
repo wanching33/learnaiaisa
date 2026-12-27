@@ -528,6 +528,9 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
         cover_sc = cover_zh.replace("/static/covers/zh/", "/static/covers/sc/")
         cover_en = cover_zh.replace("/static/covers/zh/", "/static/covers/en/")
 
+    demo_rel = f"/static/demos/lesson-{row['id']}-demo.mp4"
+    has_demo = os.path.isfile(os.path.join(BASE_DIR, "static", "demos", f"lesson-{row['id']}-demo.mp4"))
+
     base = {
         "id": row["id"],
         "topic_key": row["topic_key"],
@@ -545,6 +548,8 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
         "cover_image_zh": cover_zh,
         "cover_image_sc": cover_sc,
         "cover_image_en": cover_en,
+        "demo_video": demo_rel if has_demo else "",
+        "has_demo_video": has_demo,
         "source_likes": row["source_likes"],
         "source_comments": row["source_comments"],
         "source_shares": row["source_shares"],

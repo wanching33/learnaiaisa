@@ -487,7 +487,12 @@
   }
 
   function openModal(id) { $(id).classList.add("open"); }
-  function closeModal(id) { $(id).classList.remove("open"); }
+  function closeModal(id) {
+    const el = $(id);
+    if (!el) return;
+    el.querySelectorAll("video").forEach((v) => { try { v.pause(); } catch {} });
+    el.classList.remove("open");
+  }
 
   async function api(url, opts = {}) {
     const res = await fetch(url, {
@@ -711,6 +716,7 @@
           .map((p) => `<span class="prof-tag">${escapeHtml(profLabel(p))}</span>`)
           .join("");
         const ytHtml = lesson.has_youtube ? `<span class="yt-mini-tag">▶ YT</span>` : "";
+        const demoHtml = lesson.has_demo_video ? `<span class="demo-mini-tag">🎬 ${L("13s 短片", "13s 短片", "13s Demo")}</span>` : "";
 
         let lockHtml = "";
         if (lesson.hot_locked) {
@@ -748,6 +754,7 @@
               <div class="tag-row">
                 <span class="tool-badge tool-${escapeHtml(lesson.ai_tool)}">${escapeHtml(TOOL_LABELS[lesson.ai_tool] || lesson.ai_tool)}</span>
                 ${profHtml}
+                ${demoHtml}
                 ${ytHtml}
               </div>
               <div class="note-card-meta">
@@ -842,8 +849,21 @@
          </div>`
       : "";
 
+    const mediaHeroHtml = lesson.demo_video
+      ? `<div class="reader-demo-wrap">
+           <div class="reader-demo-head">
+             <span>🎬 ${L("13 秒 Prompt 實戰效果短片（終端機指令 → 即時成果）", "13 秒 Prompt 实战效果短片（终端机指令 → 即时成果）", "13s Live Prompt-to-Result Demo")}</span>
+             <button type="button" class="btn btn-secondary btn-sm" id="toggleDemoCoverBtn" style="padding:3px 10px; font-size:11.5px;">${L("🖼 睇封面圖", "🖼 看封面图", "🖼 View Cover")}</button>
+           </div>
+           <video id="lessonDemoVideo" class="reader-demo-video" controls autoplay muted loop playsinline preload="metadata" poster="${escapeHtml(coverForLang(lesson))}">
+             <source src="${escapeHtml(lesson.demo_video)}" type="video/mp4" />
+           </video>
+           <img id="lessonCoverAlt" src="${escapeHtml(coverForLang(lesson))}" alt="${escapeHtml(title)}" class="reader-cover" style="display:none; margin:0; border:none; border-radius:0;" />
+         </div>`
+      : `<img src="${escapeHtml(coverForLang(lesson))}" alt="${escapeHtml(title)}" class="reader-cover" />`;
+
     $("lessonModalBody").innerHTML = `
-      <img src="${escapeHtml(coverForLang(lesson))}" alt="${escapeHtml(title)}" class="reader-cover" />
+      ${mediaHeroHtml}
       <h2 style="margin:0 0 8px; font-size:21px; line-height:1.38;">${escapeHtml(title)}</h2>
       <p style="margin:0 0 12px; color:var(--text-secondary); font-size:14.8px;">${escapeHtml(summary)}</p>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:20px;">
@@ -896,6 +916,24 @@
           : ""
       }
     `;
+
+    const toggleDemoBtn = $("toggleDemoCoverBtn");
+    if (toggleDemoBtn) {
+      let showingCover = false;
+      toggleDemoBtn.addEventListener("click", () => {
+        showingCover = !showingCover;
+        const vid = $("lessonDemoVideo");
+        const img = $("lessonCoverAlt");
+        if (vid) {
+          vid.style.display = showingCover ? "none" : "block";
+          if (showingCover) vid.pause(); else vid.play().catch(() => {});
+        }
+        if (img) img.style.display = showingCover ? "block" : "none";
+        toggleDemoBtn.textContent = showingCover
+          ? L("🎬 播 13s 短片", "🎬 播 13s 短片", "🎬 Play 13s Demo")
+          : L("🖼 睇封面圖", "🖼 看封面图", "🖼 View Cover");
+      });
+    }
 
     if (prompt) {
       $("promptPre").textContent = prompt;

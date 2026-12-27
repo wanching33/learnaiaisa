@@ -262,8 +262,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         if not os.path.isfile(path):
             self._send_json(404, {"error": "Not found"})
             return
-        with open(path, "rb") as f:
-            data = f.read()
+        file_size = os.path.getsize(path)
         if not content_type:
             content_type, _ = mimetypes.guess_type(path)
             content_type = content_type or "application/octet-stream"
@@ -271,7 +270,44 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             content_type = f"{content_type}; charset=utf-8"
         hdrs = list(extra_headers or [])
         if not any(k.lower() == "cache-control" for k, _ in hdrs):
-            hdrs.append(("Cache-Control", "no-cache"))
+            if content_type.startswith("video/"):
+                hdrs.append(("Cache-Control", "public, max-age=86400"))
+            else:
+                hdrs.append(("Cache-Control", "no-cache"))
+
+        # Support HTTP Range (206 Partial Content) so iOS Safari & Chrome play MP4 videos smoothly
+        range_hdr = self.headers.get("Range")
+        if range_hdr and range_hdr.startswith("bytes=") and file_size > 0:
+            try:
+                spec = range_hdr[len("bytes="):].split(",")[0].strip()
+                start_s, end_s = spec.split("-", 1)
+                if start_s == "":
+                    length = int(end_s)
+                    start = max(0, file_size - length)
+                    end = file_size - 1
+                else:
+                    start = int(start_s)
+                    end = int(end_s) if end_s else file_size - 1
+                if start >= file_size or start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{file_size}")
+                    self.end_headers()
+                    return
+                end = min(end, file_size - 1)
+                chunk_len = end - start + 1
+                with open(path, "rb") as f:
+                    f.seek(start)
+                    chunk = f.read(chunk_len)
+                hdrs.append(("Accept-Ranges", "bytes"))
+                hdrs.append(("Content-Range", f"bytes {start}-{end}/{file_size}"))
+                self._send_bytes(206, chunk, content_type, hdrs)
+                return
+            except Exception:
+                pass
+
+        with open(path, "rb") as f:
+            data = f.read()
+        hdrs.append(("Accept-Ranges", "bytes"))
         self._send_bytes(200, data, content_type, hdrs)
 
     def _is_admin_host(self) -> bool:
@@ -379,6 +415,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(size))
+            self.send_header("Accept-Ranges", "bytes")
             self.send_header("Cache-Control", "public, max-age=300")
             self.end_headers()
             return
