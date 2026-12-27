@@ -8,6 +8,31 @@
       tab_ai101: "📘 AI 101問",
       tab_ai_tools: "AI 工具",
       tab_ai_tools_prefix: "AI：",
+      tab_custom_qa: "✨ 客製解答",
+      qa_pro_badge: "👑 PRO 訂閱會員專享 · 內置 Gemini 讀圖＋全網搜尋原創改寫",
+      qa_heading: "✨ 客製化 AI 實戰解答：貼問題或截圖，即時為你寫一篇專屬教學",
+      qa_sub:
+        "遇到 Excel 報錯、難搞電郵、合約截圖或 AI 工具難題？直接輸入問題並上傳截圖，系統會自動搜尋站內與全網解法、吸收理解後改寫成 Learn AI Asia 原創實操步驟與即抄 Prompt！",
+      qa_gate_title: "升級 Pro 會員（US$1/月），即時解鎖你的專屬內置 AI 教練",
+      qa_gate_f1: "📸 支援上傳或 Ctrl/Cmd+V 貼上截圖（Excel 錯誤、表格、UI 設計、文件皆可讀）",
+      qa_gate_f2: "🌐 自動檢索站內 127 篇實戰與百科＋全網最新解法，原創改寫隱藏雜亂來源",
+      qa_gate_f3: "📋 每次提問直接交付「核心結論＋實操步驟＋一鍵複製專屬 Prompt＋避坑貼士」",
+      qa_gate_f4: "💾 自動保存個人過往提問紀錄，支援繁體／简体／ENG 三語切換，每日高達 10 次！",
+      qa_gate_cta: "👑 立即升級 Pro（US$1/月）解鎖",
+      qa_gate_login: "已有 Pro 帳號？立即登入",
+      qa_mock_q: "「我呢張 Excel XLOOKUP 出 #N/A（附截圖），點先可以忽略前後空格配對？」",
+      qa_mock_a:
+        "→ AI 自動睇懂截圖欄位 → 綜合實戰解法 → 輸出完整 3 步修正指南 ＋ 可直接複製公式與 Prompt ＋ 推薦站內相關教學！",
+      qa_input_label: "輸入你想解決的工作／學習問題（愈具體愈精準）",
+      qa_tool_auto: "✨ 自動推薦最適合 AI",
+      qa_input_ph: "例如：我係香港會計，呢份 Excel 報表用 XLOOKUP 成日出 #N/A（見附圖），點樣用 AI 一鍵清理兼寫準確公式？",
+      qa_upload_hint: "📎 點擊上傳圖片／拖放到此／或直接 Cmd+V 貼上截圖（選填，自動壓縮）",
+      qa_remove_img: "移除圖片",
+      qa_privacy_note: "🛡️ 私隱提醒：上傳截圖前請先遮蔽密碼、身份證或銀行帳號；圖片僅作即時分析，不會永久儲存於伺服器。",
+      qa_submit_btn: "✨ 生成專屬原創解答",
+      qa_loading_title: "正在為你客製化撰寫專屬原創教學...",
+      qa_loading_sub: "同步分析你的問題與截圖 → 搜尋站內外實戰解法 → 整理成步驟與可複製 Prompt（約需 5–12 秒）",
+      qa_history_title: "🗂️ 我的客製解答紀錄",
       ai101_free_badge: "✓ 100% 免費開放閱讀 · 不扣每日額度",
       ai101_heading: "📘 AI 101問：從零看懂 AI 的 101 篇白話百科",
       ai101_sub:
@@ -78,6 +103,7 @@
       tier_pro_f2: "每日香港時間 08:00 三合一提醒（Email 早報 + 瀏覽器推送 + 站內）",
       tier_pro_f3: "解鎖全行業 JobsDB 職場與學生 Prompt 範本",
       tier_pro_f4: "Stripe 自動每月續費（支援信用卡 / Apple Pay），隨時可取消",
+      tier_pro_f5: "✨ 專享「客製化 AI 解答」（支援貼圖讀圖＋全網搜尋改寫，每日 10 次）",
       tier_pro_cta: "立即訂閱（US$1/月）",
       footer_desc: "每日 08:00 HKT 整理全球實戰 AI 教學",
       mob_home: "精選",
@@ -117,6 +143,31 @@
       tab_ai101: "📘 AI 101",
       tab_ai_tools: "AI Tools",
       tab_ai_tools_prefix: "AI: ",
+      tab_custom_qa: "✨ Custom Q&A",
+      qa_pro_badge: "👑 PRO EXCLUSIVE · Built-in Gemini Vision + Live Web Search Rewrite",
+      qa_heading: "✨ Custom AI Playbook Studio: Ask Any Question or Paste a Screenshot",
+      qa_sub:
+        "Stuck on an Excel error, tricky email, screenshot, or AI workflow? Ask with an optional image and get an original Learn AI Asia step-by-step tutorial + copy-paste Prompt.",
+      qa_gate_title: "Upgrade to Pro (US$1/mo) to Unlock Your Built-in AI Tutor",
+      qa_gate_f1: "📸 Upload or paste screenshots (Excel errors, UI mockups, tables & documents)",
+      qa_gate_f2: "🌐 Searches all 127 internal guides + live web solutions, rewritten cleanly with sources hidden",
+      qa_gate_f3: "📋 Every answer delivers a TL;DR, step-by-step playbook, copyable Prompt & watch-out tips",
+      qa_gate_f4: "💾 Saves your personal Q&A archive in Traditional / Simplified / English — up to 10/day!",
+      qa_gate_cta: "👑 Upgrade to Pro (US$1/mo) to Unlock",
+      qa_gate_login: "Already Pro? Sign In",
+      qa_mock_q: "“My Excel XLOOKUP returns #N/A (screenshot attached)—how do I ignore extra spaces?”",
+      qa_mock_a:
+        "→ Vision reads your columns → Synthesizes best workflow → Outputs a 3-step fix + copyable formula/prompt + related internal guides!",
+      qa_input_label: "Describe the work or study problem you want to solve",
+      qa_tool_auto: "✨ Auto-Pick Best AI Tool",
+      qa_input_ph: "e.g., My Excel report XLOOKUP keeps throwing #N/A (see screenshot). How can I clean it up and generate a reliable formula?",
+      qa_upload_hint: "📎 Click to upload, drag & drop, or Cmd/Ctrl+V paste a screenshot (optional, auto-compressed)",
+      qa_remove_img: "Remove Image",
+      qa_privacy_note: "🛡️ Privacy tip: blur passwords, IDs or bank numbers before uploading. Images are analyzed in-memory and never saved on disk.",
+      qa_submit_btn: "✨ Generate Custom Playbook",
+      qa_loading_title: "Writing your custom original playbook...",
+      qa_loading_sub: "Analyzing your question & screenshot → Searching internal & web solutions → Crafting steps & Prompt (5–12 sec)",
+      qa_history_title: "🗂️ My Custom Q&A History",
       ai101_free_badge: "✓ 100% Free to Read · Zero Daily Quota Used",
       ai101_heading: "📘 AI 101: 101 Plain-English Beginner Guides to AI",
       ai101_sub:
@@ -187,6 +238,7 @@
       tier_pro_f2: "Daily 08:00 HKT 3-in-1 Reminder (Email Digest + Browser Push + In-App)",
       tier_pro_f3: "Every JobsDB workplace & student prompt template included",
       tier_pro_f4: "Auto-renews via Stripe (Card / Apple Pay), cancel anytime",
+      tier_pro_f5: "✨ Pro-only Custom AI Q&A Studio (Screenshot Vision + Live Search, 10/day)",
       tier_pro_cta: "Subscribe (US$1/mo)",
       footer_desc: "Daily 08:00 HKT bilingual AI tips & practical workflows",
       mob_home: "Home",
@@ -226,6 +278,31 @@
       tab_ai101: "📘 AI 101问",
       tab_ai_tools: "AI 工具",
       tab_ai_tools_prefix: "AI：",
+      tab_custom_qa: "✨ 定制解答",
+      qa_pro_badge: "👑 PRO 订阅会员专享 · 内置 Gemini 读图＋全网搜索原创改写",
+      qa_heading: "✨ 定制化 AI 实战解答：贴问题或截图，即时为你写一篇专属教学",
+      qa_sub:
+        "遇到 Excel 报错、棘手邮件、合同截图或 AI 工具难题？直接输入问题并上传截图，系统会自动搜索站内与全网解法、吸收理解后改写成 Learn AI Asia 原创实操步骤与即抄 Prompt！",
+      qa_gate_title: "升级 Pro 会员（US$1/月），即时解锁你的专属内置 AI 教练",
+      qa_gate_f1: "📸 支持上传或 Ctrl/Cmd+V 粘贴截图（Excel 错误、表格、UI 设计、文档皆可读）",
+      qa_gate_f2: "🌐 自动检索站内 127 篇实战与百科＋全网最新解法，原创改写隐藏杂乱来源",
+      qa_gate_f3: "📋 每次提问直接交付「核心结论＋实操步骤＋一键复制专属 Prompt＋避坑贴士」",
+      qa_gate_f4: "💾 自动保存个人过往提问记录，支持繁体／简体／ENG 三语切换，每日高达 10 次！",
+      qa_gate_cta: "👑 立即升级 Pro（US$1/月）解锁",
+      qa_gate_login: "已有 Pro 账号？立即登录",
+      qa_mock_q: "「我这张 Excel XLOOKUP 出 #N/A（附截图），怎么才能忽略前后空格匹配？」",
+      qa_mock_a:
+        "→ AI 自动读懂截图字段 → 综合实战解法 → 输出完整 3 步修正指南 ＋ 可直接复制公式与 Prompt ＋ 推荐站内相关教学！",
+      qa_input_label: "输入你想解决的工作／学习问题（越具体越精准）",
+      qa_tool_auto: "✨ 自动推荐最适合 AI",
+      qa_input_ph: "例如：我是会计，这份 Excel 报表用 XLOOKUP 总是出 #N/A（见附图），怎么用 AI 一键清理并写出准确公式？",
+      qa_upload_hint: "📎 点击上传图片／拖放到此／或直接 Cmd+V 粘贴截图（选填，自动压缩）",
+      qa_remove_img: "移除图片",
+      qa_privacy_note: "🛡️ 隐私提醒：上传截图前请先遮蔽密码、身份证或银行账号；图片仅作即时分析，不会永久保存于服务器。",
+      qa_submit_btn: "✨ 生成专属原创解答",
+      qa_loading_title: "正在为你定制化撰写专属原创教学...",
+      qa_loading_sub: "同步分析你的问题与截图 → 搜索站内外实战解法 → 整理成步骤与可复制 Prompt（约需 5–12 秒）",
+      qa_history_title: "🗂️ 我的定制解答记录",
       ai101_free_badge: "✓ 100% 免费开放阅读 · 不扣每日额度",
       ai101_heading: "📘 AI 101问：从零看懂 AI 的 101 篇白话百科",
       ai101_sub:
@@ -296,6 +373,7 @@
       tier_pro_f2: "每日 08:00 三合一提醒（邮件早报 + 浏览器推送 + 站内）",
       tier_pro_f3: "解锁全行业职场与学生 Prompt 模板",
       tier_pro_f4: "Stripe 自动每月续费（支持信用卡 / Apple Pay），随时可取消",
+      tier_pro_f5: "✨ 专享「定制化 AI 解答」（支持贴图读图＋全网搜索改写，每日 10 次）",
       tier_pro_cta: "立即订阅（US$1/月）",
       footer_desc: "每日 08:00 整理全球实战 AI 教学",
       mob_home: "精选",
@@ -344,6 +422,18 @@
     lessons: [],
     ai101: { total: 101, chapters: [], items: [], loaded: false, chapter: "all", q: "" },
     activeAi101: null,
+    customQa: {
+      loaded: false,
+      allowed: false,
+      dailyLimit: 10,
+      usedToday: 0,
+      remainingToday: 0,
+      geminiConfigured: false,
+      history: [],
+      activeAnswer: null,
+      imageBase64: "",
+      imageMime: "",
+    },
     spotlightLesson: null,
     dates: [],
     todayHkt: "",
@@ -444,6 +534,8 @@
     $("searchInput").placeholder = t("search_placeholder");
     const ai101Search = $("ai101SearchInput");
     if (ai101Search) ai101Search.placeholder = t("ai101_search_ph");
+    const qaInput = $("qaQuestionInput");
+    if (qaInput) qaInput.placeholder = t("qa_input_ph");
     renderProfFilterState();
     renderAiTabState();
     renderDateOptions();
@@ -453,6 +545,8 @@
     renderLessons();
     if (state.filters.tab === "ai101" && !state.filters.bookmarked) {
       renderAi101();
+    } else if (state.filters.tab === "custom_qa" && !state.filters.bookmarked) {
+      renderCustomQa();
     }
     updateMobileBottomNav();
     const modalLangBtn = $("modalLangBtn");
@@ -553,17 +647,25 @@
     const empty = $("emptyState");
     const list = state.lessons;
     const isAi101Mode = state.filters.tab === "ai101" && !state.filters.bookmarked;
+    const isCustomQaMode = state.filters.tab === "custom_qa" && !state.filters.bookmarked;
     const isHotTab = state.filters.tab === "hot" && !state.filters.bookmarked;
     const isBmMode = state.filters.bookmarked;
     const isGuest = !state.user;
     const isPro = state.quota && state.quota.tier === "subscribed";
 
-    $("lessons").style.display = isAi101Mode ? "none" : "block";
-    $("lessonsSection").style.display = isAi101Mode ? "none" : "block";
+    $("lessons").style.display = isAi101Mode || isCustomQaMode ? "none" : "block";
+    $("lessonsSection").style.display = isAi101Mode || isCustomQaMode ? "none" : "block";
     $("ai101Section").style.display = isAi101Mode ? "block" : "none";
+    const qaSec = $("customQaSection");
+    if (qaSec) qaSec.style.display = isCustomQaMode ? "block" : "none";
     if (isAi101Mode) {
       renderSpotlight();
       renderAi101();
+      return;
+    }
+    if (isCustomQaMode) {
+      renderSpotlight();
+      renderCustomQa();
       return;
     }
 
@@ -918,6 +1020,7 @@
         showToast(isZh ? "🎉 訂閱成功！已解鎖全站無限 AI 筆記！" : "🎉 Welcome to Pro! All notes unlocked!");
         await loadLessons();
         renderHeaderAuth();
+        if (state.filters.tab === "custom_qa") await loadCustomQa();
       };
     }
 
@@ -1069,6 +1172,7 @@
     showToast(state.lang === "zh" ? "已安全登出" : "Signed out");
     await loadMe();
     await loadLessons();
+    if (state.filters.tab === "custom_qa") await loadCustomQa();
   }
 
   function startClient8amWatcher() {
@@ -1384,6 +1488,264 @@
     }
   }
 
+  async function loadCustomQa() {
+    const res = await api("/api/custom-qa");
+    if (res.ok) {
+      state.customQa.loaded = true;
+      state.customQa.allowed = Boolean(res.data.allowed);
+      state.customQa.dailyLimit = res.data.daily_limit || 10;
+      state.customQa.usedToday = res.data.used_today || 0;
+      state.customQa.remainingToday = res.data.remaining_today || 0;
+      state.customQa.geminiConfigured = Boolean(res.data.gemini_configured);
+      state.customQa.history = res.data.history || [];
+      renderCustomQa();
+    }
+  }
+
+  function renderCustomQa() {
+    const quotaBox = $("qaQuotaBox");
+    const gateCard = $("qaGateCard");
+    const workspace = $("qaWorkspace");
+    const loginBtn = $("qaGateLoginBtn");
+    if (!quotaBox || !gateCard || !workspace) return;
+
+    const cq = state.customQa;
+    if (!cq.allowed) {
+      quotaBox.innerHTML = `
+        <div class="qa-quota-num">🔒 PRO</div>
+        <div class="qa-quota-label">${L("US$1 / 月解鎖 · 每日 10 次", "US$1 / 月解锁 · 每日 10 次", "US$1/mo · 10 Questions/day")}</div>
+      `;
+      gateCard.style.display = "block";
+      workspace.style.display = "none";
+      if (loginBtn) loginBtn.style.display = state.user ? "none" : "inline-flex";
+      return;
+    }
+
+    const modeBadge = cq.geminiConfigured
+      ? L("⚡ Gemini 讀圖＋全網搜尋已就緒", "⚡ Gemini 读图＋全网搜索已就绪", "⚡ Gemini Vision + Web Search Live")
+      : L("📚 站內原創引擎模式（填入 Gemini Key 升級讀圖）", "📚 站内原创引擎模式（填入 Gemini Key 升级读图）", "📚 Built-in RAG Mode (Add Gemini Key for Vision)");
+
+    quotaBox.innerHTML = `
+      <div class="qa-quota-num">${cq.remainingToday} / ${cq.dailyLimit}</div>
+      <div class="qa-quota-label">${L("今日剩餘客製提問額度", "今日剩余定制提问额度", "Custom Q&A Left Today")}</div>
+      <div style="font-size:11px; color:#a5b4fc; margin-top:4px;">${escapeHtml(modeBadge)}</div>
+    `;
+    gateCard.style.display = "none";
+    workspace.style.display = "block";
+
+    const submitBtn = $("qaSubmitBtn");
+    if (submitBtn) {
+      submitBtn.disabled = cq.remainingToday <= 0;
+      submitBtn.textContent =
+        cq.remainingToday <= 0
+          ? L("今日額度已用完（明日 00:00 重置）", "今日额度已用完（明日 00:00 重置）", "Daily Limit Reached (Resets 00:00 HKT)")
+          : t("qa_submit_btn");
+    }
+
+    if (cq.activeAnswer) renderCustomQaResult(cq.activeAnswer);
+    renderCustomQaHistory();
+  }
+
+  function renderCustomQaResult(ans) {
+    const wrap = $("qaResultContainer");
+    if (!wrap || !ans) return;
+    wrap.style.display = "block";
+
+    const toolLabel = TOOL_LABELS[ans.target_tool] || ans.target_tool || "AI";
+    const stepsHtml = (ans.steps || [])
+      .map((s, i) => `<li class="step-item"><span class="step-num">${i + 1}</span><div>${escapeHtml(s)}</div></li>`)
+      .join("");
+    const tipsHtml = (ans.tips || []).map((x) => `<li>${escapeHtml(x)}</li>`).join("");
+    const relatedHtml = (ans.related || [])
+      .map(
+        (rel) => `
+          <div class="qa-rel-card" data-rel-kind="${escapeHtml(rel.kind || "lesson")}" data-rel-id="${Number(rel.id || 0)}">
+            <div style="font-size:11.5px; font-weight:800; color:#4338ca; margin-bottom:4px;">
+              ${rel.kind === "ai101" ? "📘 AI 101" : escapeHtml(TOOL_LABELS[rel.ai_tool] || rel.ai_tool || "Playbook")}
+            </div>
+            <div style="font-weight:800; font-size:13.5px; line-height:1.4; margin-bottom:4px;">${escapeHtml(rel.title)}</div>
+            <div style="font-size:12px; color:var(--text-secondary); line-height:1.45;">${escapeHtml(rel.summary || "")}</div>
+          </div>
+        `
+      )
+      .join("");
+
+    const modeTag = ans.used_web_search
+      ? L("🌐 已結合全網最新解法＋站內原創改寫", "🌐 已结合全网最新解法＋站内原创改写", "🌐 Synthesized from Live Web + Internal Playbooks")
+      : L("📚 Learn AI Asia 原創知識庫即時合成", "📚 Learn AI Asia 原创知识库即时合成", "📚 Learn AI Asia Original Knowledge Synthesis");
+
+    wrap.innerHTML = `
+      <article class="qa-result-article">
+        <div class="qa-result-head">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="tool-badge tool-${escapeHtml(ans.target_tool || "chatgpt")}">${escapeHtml(toolLabel)}</span>
+            ${ans.has_image ? `<span class="prof-tag">📸 ${L("已分析截圖", "已分析截图", "Screenshot Analyzed")}</span>` : ""}
+            <span style="font-size:12px; color:var(--text-muted); font-weight:700;">${escapeHtml(modeTag)}</span>
+          </div>
+          <span style="font-size:12px; color:var(--text-muted);">${escapeHtml((ans.created_at || "").slice(0, 16).replace("T", " "))}</span>
+        </div>
+
+        <h3 style="margin:0 0 10px; font-size:21px; line-height:1.38;">${escapeHtml(ans.title)}</h3>
+        <div class="ai101-tldr-box" style="margin-bottom:18px;">
+          <div style="font-size:12px; font-weight:800; color:#4338ca; margin-bottom:4px;">💡 ${L("專屬核心解法", "专属核心解法", "Tailored Solution Summary")}</div>
+          <strong>${escapeHtml(ans.summary)}</strong>
+        </div>
+
+        <h4 style="margin:0 0 10px; font-size:15.5px;">🧭 ${escapeHtml(t("steps_title"))}</h4>
+        <ol class="step-list">${stepsHtml}</ol>
+
+        ${
+          ans.prompt
+            ? `<div class="prompt-box">
+                 <div class="prompt-box-head">
+                   <span>📋 ${escapeHtml(t("prompt_title"))}</span>
+                   <button type="button" class="btn btn-secondary btn-sm" id="qaCopyPromptBtn">${escapeHtml(t("copy_btn"))}</button>
+                 </div>
+                 <pre class="prompt-pre" id="qaPromptPre"></pre>
+               </div>`
+            : ""
+        }
+
+        ${
+          tipsHtml
+            ? `<div class="tips-box">
+                 <strong style="font-size:14px; color:#92400e;">💡 ${escapeHtml(t("tips_title"))}</strong>
+                 <ul>${tipsHtml}</ul>
+               </div>`
+            : ""
+        }
+
+        ${
+          relatedHtml
+            ? `<div style="margin-top:18px;">
+                 <strong style="font-size:14px; display:block; margin-bottom:8px;">📖 ${L("站內延伸閱讀推薦", "站内延伸阅读推荐", "Related Learn AI Asia Guides")}</strong>
+                 <div class="qa-related-grid">${relatedHtml}</div>
+               </div>`
+            : ""
+        }
+      </article>
+    `;
+
+    if (ans.prompt) {
+      $("qaPromptPre").textContent = ans.prompt;
+      $("qaCopyPromptBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(ans.prompt);
+          showToast(t("copied_toast"));
+        } catch {
+          showToast("Copied");
+        }
+      });
+    }
+
+    wrap.querySelectorAll(".qa-rel-card").forEach((card) => {
+      card.addEventListener("click", async () => {
+        const kind = card.dataset.relKind;
+        const rid = Number(card.dataset.relId);
+        if (!rid) return;
+        if (kind === "ai101") {
+          if (!state.ai101.loaded) await loadAi101();
+          const found = state.ai101.items.find((x) => x.id === rid);
+          if (found) openAi101Modal(found);
+        } else {
+          await handleOpenLesson(rid);
+        }
+      });
+    });
+  }
+
+  function renderCustomQaHistory() {
+    const list = $("qaHistoryList");
+    const meta = $("qaHistoryMeta");
+    if (!list) return;
+    const items = state.customQa.history || [];
+    if (meta) {
+      meta.textContent = L(`共 ${items.length} 條過往解答`, `共 ${items.length} 条过往解答`, `${items.length} saved answers`);
+    }
+    if (!items.length) {
+      list.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted); font-size:13.5px; background:var(--surface); border:1px dashed var(--border); border-radius:14px;">${L("你暫時未有提問紀錄，在上方輸入任何工作或 AI 難題即可即時生成專屬原創教學！", "你暂时没有提问记录，在上方输入任何工作或 AI 难题即可即时生成专属原创教学！", "No custom Q&A history yet. Ask your first question above to generate a tailored playbook!")}</div>`;
+      return;
+    }
+    list.innerHTML = items
+      .map(
+        (it) => `
+          <div class="qa-hist-card" data-qa-id="${it.id}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <span class="tool-badge tool-${escapeHtml(it.target_tool || "chatgpt")}">${escapeHtml(TOOL_LABELS[it.target_tool] || it.target_tool || "AI")}</span>
+              <span style="font-size:11.5px; color:var(--text-muted);">${it.has_image ? "📸 · " : ""}${escapeHtml(it.ask_date_hkt || "")}</span>
+            </div>
+            <div style="font-weight:800; font-size:14px; line-height:1.4; margin-bottom:4px;">${escapeHtml(it.title)}</div>
+            <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(it.question_text)}</div>
+          </div>
+        `
+      )
+      .join("");
+
+    list.querySelectorAll(".qa-hist-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const qid = Number(card.dataset.qaId);
+        const found = state.customQa.history.find((x) => x.id === qid);
+        if (found) {
+          state.customQa.activeAnswer = found;
+          renderCustomQaResult(found);
+          $("qaResultContainer").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+  }
+
+  function clearQaImage() {
+    state.customQa.imageBase64 = "";
+    state.customQa.imageMime = "";
+    const input = $("qaImageInput");
+    if (input) input.value = "";
+    const wrap = $("qaImagePreviewWrap");
+    if (wrap) wrap.style.display = "none";
+    const preview = $("qaImagePreview");
+    if (preview) preview.src = "";
+  }
+
+  function handleQaImageFile(file) {
+    if (!file || !file.type || !file.type.startsWith("image/")) {
+      showToast(L("請選擇 PNG、JPG 或 WebP 圖片檔案", "请选择 PNG、JPG 或 WebP 图片文件", "Please choose a PNG, JPG, or WebP image"));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1280;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w >= h) {
+            h = Math.round((h * maxSide) / w);
+            w = maxSide;
+          } else {
+            w = Math.round((w * maxSide) / h);
+            h = maxSide;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, w);
+        canvas.height = Math.max(1, h);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        const parts = dataUrl.split(",");
+        state.customQa.imageMime = "image/jpeg";
+        state.customQa.imageBase64 = parts[1] || "";
+        const preview = $("qaImagePreview");
+        if (preview) preview.src = dataUrl;
+        const wrap = $("qaImagePreviewWrap");
+        if (wrap) wrap.style.display = "flex";
+        showToast(L("✅ 已附加並自動壓縮圖片！", "✅ 已附加并自动压缩图片！", "✅ Screenshot attached & compressed!"));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   function switchMainTab(tabName) {
     state.filters.bookmarked = false;
     $("bookmarkFilterBtn").classList.remove("active");
@@ -1393,6 +1755,9 @@
     if (tabName === "ai101") {
       if (!state.ai101.loaded) loadAi101();
       renderLessons();
+    } else if (tabName === "custom_qa") {
+      renderLessons();
+      loadCustomQa();
     } else {
       loadLessons();
     }
@@ -1524,6 +1889,7 @@
       );
       await loadMe();
       await loadLessons();
+      if (state.filters.tab === "custom_qa") await loadCustomQa();
       if (window.__upgradeAfterRegister) {
         window.__upgradeAfterRegister = false;
         showUpgradeModal();
@@ -1551,6 +1917,7 @@
       showToast(state.lang === "zh" ? "歡迎回來！" : "Welcome back!");
       await loadMe();
       await loadLessons();
+      if (state.filters.tab === "custom_qa") await loadCustomQa();
     });
 
     $("dismissReminderBtn").addEventListener("click", async () => {
@@ -1676,6 +2043,98 @@
           state.ai101.q = e.target.value.trim();
           loadAi101();
         }, 160);
+      });
+    }
+
+    // Custom AI Q&A Studio events
+    const qaUnlockProBtn = $("qaUnlockProBtn");
+    if (qaUnlockProBtn) qaUnlockProBtn.addEventListener("click", () => showUpgradeModal());
+    const qaGateLoginBtn = $("qaGateLoginBtn");
+    if (qaGateLoginBtn) qaGateLoginBtn.addEventListener("click", () => openAuthModal("login"));
+    const qaClearImageBtn = $("qaClearImageBtn");
+    if (qaClearImageBtn) qaClearImageBtn.addEventListener("click", clearQaImage);
+
+    const qaImageInput = $("qaImageInput");
+    if (qaImageInput) {
+      qaImageInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleQaImageFile(f);
+      });
+    }
+
+    const qaUploadZone = $("qaUploadZone");
+    if (qaUploadZone) {
+      qaUploadZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        qaUploadZone.classList.add("dragover");
+      });
+      qaUploadZone.addEventListener("dragleave", () => qaUploadZone.classList.remove("dragover"));
+      qaUploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        qaUploadZone.classList.remove("dragover");
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleQaImageFile(f);
+      });
+    }
+
+    document.addEventListener("paste", (e) => {
+      if (state.filters.tab !== "custom_qa" || !state.customQa.allowed) return;
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.startsWith("image/")) {
+          const f = items[i].getAsFile();
+          if (f) {
+            e.preventDefault();
+            handleQaImageFile(f);
+            break;
+          }
+        }
+      }
+    });
+
+    const customQaForm = $("customQaForm");
+    if (customQaForm) {
+      customQaForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const qText = ($("qaQuestionInput").value || "").trim();
+        if (qText.length < 4) {
+          showToast(L("請輸入至少 4 個字的問題描述！", "请输入至少 4 个字的问题描述！", "Please enter at least 4 characters."));
+          return;
+        }
+        const submitBtn = $("qaSubmitBtn");
+        const loadingCard = $("qaLoadingCard");
+        submitBtn.disabled = true;
+        loadingCard.style.display = "flex";
+        try {
+          const r = await api("/api/custom-qa/ask", {
+            method: "POST",
+            body: JSON.stringify({
+              question: qText,
+              target_tool: $("qaToolSelect").value || "auto",
+              lang: state.lang,
+              image_base64: state.customQa.imageBase64 || "",
+              image_mime: state.customQa.imageMime || "",
+            }),
+          });
+          if (!r.ok) {
+            if (r.status === 401 || r.status === 403) showUpgradeModal();
+            showToast(r.data.error || "Unable to generate answer");
+            return;
+          }
+          state.customQa.dailyLimit = r.data.daily_limit;
+          state.customQa.usedToday = r.data.used_today;
+          state.customQa.remainingToday = r.data.remaining_today;
+          state.customQa.activeAnswer = r.data.answer;
+          state.customQa.history = [r.data.answer, ...(state.customQa.history || [])].slice(0, 20);
+          $("qaQuestionInput").value = "";
+          clearQaImage();
+          renderCustomQa();
+          showToast(L("✨ 已生成你的專屬原創教學！", "✨ 已生成你的专属原创教学！", "✨ Your custom playbook is ready!"));
+          $("qaResultContainer").scrollIntoView({ behavior: "smooth", block: "start" });
+        } finally {
+          loadingCard.style.display = "none";
+          renderCustomQa();
+        }
       });
     }
   }

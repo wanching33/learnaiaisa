@@ -6,7 +6,7 @@
   <title>learnaiasiaadmin — Learn AI Asia 全功能後台管理與資料分析</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261227" />
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=20261227" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261227g" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261227i" />
 </head>
 <body style="background:var(--bg-soft);">
   <header class="site-header">
@@ -178,6 +178,15 @@
             </div>
             <button type="submit" class="btn btn-pro btn-sm">✨ 轉化為隱藏來源雙語草稿並送入待審批區</button>
           </form>
+        </div>
+
+        <!-- Member Custom Q&A Inspiration Vault (Anonymized text only, no private images stored) -->
+        <div class="panel-card" style="margin-bottom:22px;">
+          <h3 class="panel-title">💬 會員客製提問靈感庫（僅顯示文字 · 不保存會員私密截圖）</h3>
+          <p style="margin:-6px 0 14px; font-size:13px; color:var(--text-secondary);">
+            查看 Pro 會員在「✨ 客製解答」提出的真實職場難題，遇到優質通用問題可按「✨ 轉成公開教學草稿」送入上方待審批區！
+          </p>
+          <div id="adminCustomQaList" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
 
         <!-- 12 Golden Multi-Region Sources Table -->
@@ -366,6 +375,14 @@
               <label class="form-label">📥 每日 08:00 待審批候選上限（建議 2–3 篇）</label>
               <input type="number" id="set_daily_draft_limit" class="input" min="1" max="10" value="3" />
             </div>
+            <div class="form-group">
+              <label class="form-label">✨ Pro 會員「客製化 AI 解答」每日上限（次／日）</label>
+              <input type="number" id="set_qa_pro_daily_limit" class="input" min="1" max="100" value="10" />
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="set_qa_enable_google_search" style="margin-top:3px;" />
+              <span>客製解答啟用 <strong>Gemini Google Search 聯網搜尋</strong>（自動搜尋全網最新分享並改寫成原創教學）</span>
+            </label>
           </div>
 
           <div class="panel-card">
@@ -623,6 +640,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/admin.js?v=20261227d"></script>
+  <script src="/static/admin.js?v=20261227i"></script>
 </body>
 </html>

@@ -309,6 +309,27 @@ def init_db():
             created_at TEXT NOT NULL,
             reviewed_at TEXT
         );
+
+        CREATE TABLE IF NOT EXISTS custom_qa_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            ask_date_hkt TEXT NOT NULL,
+            lang TEXT NOT NULL DEFAULT 'zh',
+            target_tool TEXT NOT NULL DEFAULT 'auto',
+            question_text TEXT NOT NULL,
+            has_image INTEGER NOT NULL DEFAULT 0,
+            title TEXT NOT NULL,
+            summary TEXT NOT NULL,
+            steps_json TEXT NOT NULL,
+            prompt_text TEXT NOT NULL,
+            tips_json TEXT NOT NULL,
+            related_lessons_json TEXT NOT NULL DEFAULT '[]',
+            used_web_search INTEGER NOT NULL DEFAULT 0,
+            model_used TEXT NOT NULL DEFAULT 'local_rag',
+            promoted_draft_id INTEGER DEFAULT 0,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
         """
     )
 
@@ -378,6 +399,8 @@ def init_db():
         "hot_threshold": str(HOT_SCORE_THRESHOLD),
         "gemini_api_key": os.environ.get("GEMINI_API_KEY", ""),
         "daily_draft_limit": "3",
+        "qa_pro_daily_limit": "10",
+        "qa_enable_google_search": "1",
     }
     now_iso = now_hkt_iso()
     for k, v in default_settings.items():

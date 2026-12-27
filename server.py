@@ -29,6 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from ai101_data import AI101_BY_ID, AI101_ITEMS, get_ai101_payload
+from ai_tutor import answer_custom_question
 from zh_convert import to_simplified
 from daily_updater import (
     approve_draft_lesson,
@@ -218,7 +219,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         self._body_drained = True
         length = int(self.headers.get("Content-Length", "0") or "0")
         if length > 0:
-            self._raw_body = self.rfile.read(min(length, 2_000_000))
+            self._raw_body = self.rfile.read(min(length, 6_000_000))
         else:
             self._raw_body = b""
         return self._raw_body
@@ -410,6 +411,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         if path == "/api/ai101":
             self._handle_list_ai101(query)
             return
+        if path == "/api/custom-qa":
+            self._handle_get_custom_qa()
+            return
         if path == "/api/payment-config":
             self._handle_payment_config()
             return
@@ -444,6 +448,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/admin/sources":
             self._handle_admin_sources()
+            return
+        if path == "/api/admin/custom-qa":
+            self._handle_admin_custom_qa()
             return
 
         self._send_json(404, {"error": "Endpoint not found"})
@@ -483,6 +490,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/payments/manual":
             self._handle_manual_payment()
+            return
+        if path == "/api/custom-qa/ask":
+            self._handle_ask_custom_qa()
             return
 
         m_unlock = re.fullmatch(r"/api/lessons/(\d+)/unlock", path)
@@ -549,6 +559,11 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         m_ig_pub = re.fullmatch(r"/api/admin/threads/(\d+)/publish-ig", path)
         if m_ig_pub:
             self._handle_admin_publish_ig(int(m_ig_pub.group(1)))
+            return
+
+        m_qa_prom = re.fullmatch(r"/api/admin/custom-qa/(\d+)/to-draft", path)
+        if m_qa_prom:
+            self._handle_admin_promote_qa(int(m_qa_prom.group(1)))
             return
 
         self._send_json(404, {"error": "Endpoint not found"})
@@ -1039,6 +1054,271 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     "message_en": "US$1 transfer submitted! Your 30-day Pro access activates immediately once approved by admin.",
                 },
             )
+        finally:
+            conn.close()
+
+    def _serialize_qa_row(self, r) -> dict:
+        return {
+            "id": r["id"],
+            "ask_date_hkt": r["ask_date_hkt"],
+            "lang": r["lang"],
+            "target_tool": r["target_tool"],
+            "question_text": r["question_text"],
+            "has_image": bool(r["has_image"]),
+            "title": r["title"],
+            "summary": r["summary"],
+            "steps": json.loads(r["steps_json"] or "[]"),
+            "prompt": r["prompt_text"],
+            "tips": json.loads(r["tips_json"] or "[]"),
+            "related": json.loads(r["related_lessons_json"] or "[]"),
+            "used_web_search": bool(r["used_web_search"]),
+            "model_used": r["model_used"],
+            "promoted_draft_id": r["promoted_draft_id"] or 0,
+            "created_at": r["created_at"],
+        }
+
+    def _handle_get_custom_qa(self):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            settings = get_settings(conn)
+            pro_limit = max(1, int(settings.get("qa_pro_daily_limit") or 10))
+            gemini_configured = bool((settings.get("gemini_api_key") or "").strip())
+            today = today_hkt_str()
+
+            if not user:
+                self._send_json(
+                    200,
+                    {
+                        "allowed": False,
+                        "reason": "PRO_ONLY",
+                        "tier": "guest",
+                        "daily_limit": pro_limit,
+                        "used_today": 0,
+                        "remaining_today": 0,
+                        "gemini_configured": gemini_configured,
+                        "history": [],
+                    },
+                )
+                return
+
+            is_pro = user["tier"] == "subscribed" or user["role"] == "admin"
+            used_today = conn.execute(
+                "SELECT COUNT(*) AS c FROM custom_qa_logs WHERE user_id = ? AND ask_date_hkt = ?",
+                (user["id"], today),
+            ).fetchone()["c"]
+            rows = conn.execute(
+                "SELECT * FROM custom_qa_logs WHERE user_id = ? ORDER BY id DESC LIMIT 20",
+                (user["id"],),
+            ).fetchall()
+
+            self._send_json(
+                200,
+                {
+                    "allowed": is_pro,
+                    "reason": "" if is_pro else "PRO_ONLY",
+                    "tier": user["tier"],
+                    "daily_limit": pro_limit,
+                    "used_today": used_today,
+                    "remaining_today": max(0, pro_limit - used_today) if is_pro else 0,
+                    "gemini_configured": gemini_configured,
+                    "history": [self._serialize_qa_row(r) for r in rows],
+                },
+            )
+        finally:
+            conn.close()
+
+    def _handle_ask_custom_qa(self):
+        conn = get_conn()
+        try:
+            user = self._get_session_user(conn, admin_only=False)
+            if not user:
+                self._send_json(
+                    401,
+                    {
+                        "error_code": "PRO_ONLY",
+                        "error": "「✨ AI 客製解答」為訂閱會員 Pro（US$1/月）專享，請先登入或升級！",
+                    },
+                )
+                return
+            is_pro = user["tier"] == "subscribed" or user["role"] == "admin"
+            if not is_pro:
+                self._send_json(
+                    403,
+                    {
+                        "error_code": "PRO_ONLY",
+                        "error": "「✨ AI 客製解答」為訂閱會員 Pro（US$1/月）專享，升級即享每日 10 次讀圖＋全網搜尋原創解答！",
+                    },
+                )
+                return
+
+            settings = get_settings(conn)
+            pro_limit = max(1, int(settings.get("qa_pro_daily_limit") or 10))
+            today = today_hkt_str()
+            used_today = conn.execute(
+                "SELECT COUNT(*) AS c FROM custom_qa_logs WHERE user_id = ? AND ask_date_hkt = ?",
+                (user["id"], today),
+            ).fetchone()["c"]
+            if used_today >= pro_limit:
+                self._send_json(
+                    429,
+                    {
+                        "error_code": "QA_QUOTA_EXCEEDED",
+                        "error": f"你今日的 {pro_limit} 次客製化解答額度已用完，明日香港時間 00:00 自動重置！",
+                        "daily_limit": pro_limit,
+                        "used_today": used_today,
+                        "remaining_today": 0,
+                    },
+                )
+                return
+
+            body = self._read_json()
+            question = (body.get("question") or "").strip()
+            if len(question) < 4:
+                self._send_json(400, {"error": "請輸入至少 4 個字的問題描述（愈具體解答愈精準！）"})
+                return
+            if len(question) > 3000:
+                question = question[:3000]
+
+            target_tool = (body.get("target_tool") or "auto").strip().lower()
+            lang = (body.get("lang") or user["preferred_lang"] or "zh").strip().lower()
+            if lang not in ("zh", "sc", "en"):
+                lang = "zh"
+
+            image_b64 = (body.get("image_base64") or "").strip()
+            image_mime = (body.get("image_mime") or "").strip().lower()
+            if image_b64:
+                if image_mime not in ("image/jpeg", "image/png", "image/webp"):
+                    self._send_json(400, {"error": "僅支援 PNG / JPG / WebP 圖片格式"})
+                    return
+                if len(image_b64) > 5_200_000:
+                    self._send_json(400, {"error": "圖片檔案過大，請重新選擇或壓縮後再上傳"})
+                    return
+
+            gemini_key = (settings.get("gemini_api_key") or "").strip()
+            enable_search = (settings.get("qa_enable_google_search") or "1") == "1"
+
+            ans = answer_custom_question(
+                conn=conn,
+                question=question,
+                target_tool=target_tool,
+                lang=lang,
+                image_base64=image_b64,
+                image_mime=image_mime,
+                gemini_key=gemini_key,
+                enable_search=enable_search,
+            )
+
+            now_iso = now_hkt_iso()
+            cur = conn.execute(
+                """
+                INSERT INTO custom_qa_logs (
+                    user_id, ask_date_hkt, lang, target_tool, question_text, has_image,
+                    title, summary, steps_json, prompt_text, tips_json, related_lessons_json,
+                    used_web_search, model_used, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    user["id"],
+                    today,
+                    lang,
+                    ans["recommended_tool"],
+                    question,
+                    1 if image_b64 else 0,
+                    ans["title"],
+                    ans["summary"],
+                    json.dumps(ans["steps"], ensure_ascii=False),
+                    ans["prompt"],
+                    json.dumps(ans["tips"], ensure_ascii=False),
+                    json.dumps(ans["related"], ensure_ascii=False),
+                    1 if ans["used_web_search"] else 0,
+                    ans["model_used"],
+                    now_iso,
+                ),
+            )
+            new_id = cur.lastrowid
+            conn.commit()
+
+            saved = conn.execute("SELECT * FROM custom_qa_logs WHERE id = ?", (new_id,)).fetchone()
+            new_used = used_today + 1
+            self._send_json(
+                201,
+                {
+                    "ok": True,
+                    "answer": self._serialize_qa_row(saved),
+                    "daily_limit": pro_limit,
+                    "used_today": new_used,
+                    "remaining_today": max(0, pro_limit - new_used),
+                },
+            )
+        finally:
+            conn.close()
+
+    def _handle_admin_custom_qa(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            rows = conn.execute(
+                """
+                SELECT q.*, u.display_name, u.profession
+                FROM custom_qa_logs q
+                LEFT JOIN users u ON u.id = q.user_id
+                ORDER BY q.id DESC
+                LIMIT 30
+                """
+            ).fetchall()
+            out = []
+            for r in rows:
+                d = self._serialize_qa_row(r)
+                d["member_name"] = r["display_name"] or "Member"
+                d["member_profession"] = r["profession"] or "admin_hr"
+                out.append(d)
+            self._send_json(200, {"items": out})
+        finally:
+            conn.close()
+
+    def _handle_admin_promote_qa(self, qa_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            row = conn.execute(
+                """
+                SELECT q.*, u.profession
+                FROM custom_qa_logs q
+                LEFT JOIN users u ON u.id = q.user_id
+                WHERE q.id = ?
+                """,
+                (qa_id,),
+            ).fetchone()
+            if not row:
+                self._send_json(404, {"error": "Q&A record not found"})
+                return
+            settings = get_settings(conn)
+            gemini_key = (settings.get("gemini_api_key") or "").strip()
+            prof = row["profession"] if row["profession"] else "admin_hr"
+            raw_material = (
+                f"Title: {row['title']}\n"
+                f"Question: {row['question_text']}\n"
+                f"Summary: {row['summary']}\n"
+                f"Steps: {row['steps_json']}\n"
+                f"Prompt: {row['prompt_text']}"
+            )
+            draft_item = rewrite_raw_post_to_draft(
+                raw_text=raw_material,
+                ai_tool=row["target_tool"] if row["target_tool"] in ("chatgpt", "gemini", "antigravity", "claude", "muse") else "chatgpt",
+                professions=[prof],
+                likes=1250,
+                comments=160,
+                shares=240,
+                origin_label="會員客製提問靈感庫（已匿名去圖）",
+                gemini_key=gemini_key,
+            )
+            draft_id, st = enqueue_draft_lesson(conn, draft_item)
+            conn.execute("UPDATE custom_qa_logs SET promoted_draft_id = ? WHERE id = ?", (draft_id, qa_id))
+            conn.commit()
+            self._send_json(201, {"ok": True, "draft_id": draft_id, "status": st})
         finally:
             conn.close()
 
@@ -1961,6 +2241,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "hot_threshold",
                 "gemini_api_key",
                 "daily_draft_limit",
+                "qa_pro_daily_limit",
+                "qa_enable_google_search",
             }
             updates = {k: v for k, v in body.items() if k in allowed_keys}
             update_settings(conn, updates)

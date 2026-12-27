@@ -61,6 +61,7 @@
     threads: [],
     drafts: [],
     sources: [],
+    customQa: [],
     settings: {},
   };
 
@@ -684,6 +685,51 @@
     });
   }
 
+  function renderAdminCustomQa() {
+    const box = $("adminCustomQaList");
+    if (!box) return;
+    if (!state.customQa.length) {
+      box.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">目前尚未有 Pro 會員提交客製提問。會員提問後會自動顯示於此供靈感參考。</div>`;
+      return;
+    }
+    box.innerHTML = state.customQa
+      .map(
+        (q) => `
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:240px;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="tool-badge tool-${escapeHtml(q.target_tool)}">${escapeHtml((q.target_tool || "chatgpt").toUpperCase())}</span>
+              <span style="font-size:12px; color:var(--text-muted);">${escapeHtml(q.ask_date_hkt)} · ${q.has_image ? "📸 附圖分析（未存原圖）" : "📝 純文字"} · ${escapeHtml(q.model_used)}</span>
+            </div>
+            <strong style="font-size:14px; display:block; margin-bottom:3px;">${escapeHtml(q.title)}</strong>
+            <div style="font-size:12.5px; color:var(--text-secondary);">提問：${escapeHtml(q.question_text.slice(0, 140))}${q.question_text.length > 140 ? "…" : ""}</div>
+          </div>
+          <div>
+            ${
+              q.promoted_draft_id
+                ? `<span class="quota-pill free">✅ 已轉草稿 #${q.promoted_draft_id}</span>`
+                : `<button type="button" class="btn btn-pro btn-sm promote-qa-btn" data-id="${q.id}">✨ 轉成公開教學草稿</button>`
+            }
+          </div>
+        </div>`
+      )
+      .join("");
+
+    box.querySelectorAll(".promote-qa-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        const r = await api(`/api/admin/custom-qa/${btn.dataset.id}/to-draft`, { method: "POST", body: "{}" });
+        if (r.ok) {
+          showToast("✅ 已匿名轉成公開教學草稿並送入上方待審批區！");
+          await refreshAll();
+        } else {
+          btn.disabled = false;
+          showToast(r.data.error || "轉換失敗");
+        }
+      });
+    });
+  }
+
   function renderSettingsForm() {
     const s = state.settings || {};
     const keys = [
@@ -696,6 +742,7 @@
       "hot_threshold",
       "gemini_api_key",
       "daily_draft_limit",
+      "qa_pro_daily_limit",
       "threads_user_id",
       "threads_access_token",
       "ig_user_id",
@@ -705,6 +752,8 @@
       const el = $("set_" + k);
       if (el) el.value = s[k] || "";
     });
+    const qaSearchEl = $("set_qa_enable_google_search");
+    if (qaSearchEl) qaSearchEl.checked = (s.qa_enable_google_search || "1") === "1";
     $("set_threads_auto_publish").checked = s.threads_auto_publish === "1";
     const igAuto = $("set_ig_auto_publish");
     if (igAuto) igAuto.checked = s.ig_auto_publish === "1";
@@ -774,13 +823,14 @@
   }
 
   async function refreshAll() {
-    const [aRes, lRes, tRes, sRes, dRes, srcRes] = await Promise.all([
+    const [aRes, lRes, tRes, sRes, dRes, srcRes, qaRes] = await Promise.all([
       api("/api/admin/analytics"),
       api("/api/admin/lessons"),
       api("/api/admin/threads"),
       api("/api/admin/settings"),
       api("/api/admin/drafts"),
       api("/api/admin/sources"),
+      api("/api/admin/custom-qa"),
     ]);
     if (aRes.ok) { state.analytics = aRes.data; renderAnalytics(); }
     if (lRes.ok) { state.lessons = lRes.data.lessons || []; renderLessonsTable(); }
@@ -788,6 +838,7 @@
     if (sRes.ok) { state.settings = sRes.data.settings || {}; renderSettingsForm(); }
     if (dRes.ok) { state.drafts = dRes.data.drafts || []; renderDraftsQueue(); }
     if (srcRes.ok) { state.sources = srcRes.data.sources || []; renderSourcesTable(); }
+    if (qaRes.ok) { state.customQa = qaRes.data.items || []; renderAdminCustomQa(); }
     await loadMembers();
   }
 
@@ -1033,6 +1084,8 @@
         hot_threshold: $("set_hot_threshold").value.trim(),
         gemini_api_key: $("set_gemini_api_key").value.trim(),
         daily_draft_limit: $("set_daily_draft_limit").value.trim(),
+        qa_pro_daily_limit: $("set_qa_pro_daily_limit") ? $("set_qa_pro_daily_limit").value.trim() : "10",
+        qa_enable_google_search: $("set_qa_enable_google_search") && $("set_qa_enable_google_search").checked ? "1" : "0",
         threads_user_id: $("set_threads_user_id").value.trim(),
         threads_access_token: $("set_threads_access_token").value.trim(),
         threads_auto_publish: $("set_threads_auto_publish").checked ? "1" : "0",
