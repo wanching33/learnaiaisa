@@ -60,6 +60,17 @@ PALETTES = {
         "pill_text": "#451A03",
         "pill": "Claude",
     },
+    "manus": {
+        "bg1": "#082F49",
+        "bg2": "#0E4A6F",
+        "card_bg": "#ECFEFF",
+        "accent": "#06B6D4",
+        "accent2": "#22D3EE",
+        "glow": "#67E8F9",
+        "pill_bg": "#22D3EE",
+        "pill_text": "#083344",
+        "pill": "Manus",
+    },
 }
 
 ICONS = {
@@ -293,6 +304,18 @@ COVER_SPECS = [
     ("claude-english-ielts-workplace-writing-coach", "claude",
      "英文寫作秒變 Native", "紅筆批改＋地道替換對照", "IELTS·商務電郵告別中式英文",
      "Native English Coach", "Red-Pen Upgrades Matrix", "IELTS & Business Email Polish", "document", True),
+    ("manus-market-research-deck-end-to-end", "manus",
+     "一鍵交齊報告＋簡報", "Manus 全自動競品調研", "定價表·策略分析·網頁全交付",
+     "End-to-End Research", "Manus Auto Report + Deck", "Competitor Matrix & Web Brief", "agents", True),
+    ("manus-excel-financial-audit-dashboard", "manus",
+     "亂表自動變互動儀表板", "Manus 財報數據全流程", "免寫程式自動清數兼做圖表",
+     "Raw CSV -> Dashboard", "Manus Auto Data Cleanup", "Interactive KPI Charts Ready", "spreadsheet", True),
+    ("manus-travel-event-itinerary-comparison", "manus",
+     "3 分鐘自動格價出行程", "Manus 商務出差統籌神器", "機票酒店路線預算一表搞掂",
+     "Auto Trip & Event Ops", "Manus Price + Route Grid", "Budget & Itinerary Ready Fast", "chart", False),
+    ("manus-academic-literature-web-app-builder", "manus",
+     "論文整理兼一鍵出網頁", "Manus 任務拆解實戰心法", "大學專題與原型自動部署上線",
+     "Paper -> Live Web App", "Manus Multi-Step Builder", "Research Notes & Live Demo", "code", False),
 ]
 
 

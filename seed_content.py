@@ -40,6 +40,10 @@ ENGAGEMENT_META = {
     "antigravity-design-system-tokens-ui-polish": (790, 120, 185, 4, "告別東拼西湊介面！用 Antigravity 統一全站 Design Tokens 視覺質感", "Consistent Pro UI: Enforce Design Tokens Across Every Page in Antigravity"),
     "claude-student-paper-research-study-notes": (1680, 290, 470, 4, "10 分鐘讀透 50 頁英文論文！學生必學 Claude 文獻拆解與零抄襲筆記法", "Read 50-Page Papers in 10 Mins: Student Research & Study Notes with Claude"),
     "gemini-student-exam-prep-flashcards-quiz": (1210, 195, 310, 3, "Exam 溫書效率 3 倍！用 Gemini 把課堂講義一秒變重點閃卡與模擬測驗題", "3x Faster Exam Prep: Turn Lecture Slides into Quizzes & Flashcards with Gemini"),
+    "manus-market-research-deck-end-to-end": (1890, 330, 515, 4, "一次落單交齊報告＋簡報＋網頁！Manus 全自動深度競品調研指令法", "One Prompt -> Full Report, Deck & Site: End-to-End Market Research with Manus"),
+    "manus-excel-financial-audit-dashboard": (1640, 275, 455, 4, "亂表丟入去自動變互動 Dashboard！Manus 財務／營運數據清理與圖表全流程", "Messy Spreadsheets -> Interactive Dashboard: Automated Data Analytics in Manus"),
+    "manus-travel-event-itinerary-comparison": (1080, 168, 255, 3, "3 分鐘自動格價＋排路線＋算預算！Manus 商務出差與活動統籌實戰指南", "3-Min Auto Price Compare & Itinerary: Business Travel & Event Ops with Manus"),
+    "manus-academic-literature-web-app-builder": (1190, 185, 290, 4, "論文資料整理兼一鍵出互動展示網頁！學生與工程師必學 Manus 任務拆解法", "Literature Review to Live Interactive Web App: Manus Multi-Step Blueprint"),
 }
 
 # Preserve full detailed lessons content
@@ -1007,6 +1011,204 @@ Please generate:
         "youtube_search_query": "Google Gemini study guide exam prep flashcards quiz students tutorial",
         "merged_count": 2,
         "view_count": 178,
+    },
+    {
+        "days_ago": 0,
+        "topic_key": "manus-market-research-deck-end-to-end",
+        "ai_tool": "manus",
+        "professions": ["mkt_sales", "mgmt_consult", "accounting_fin"],
+        "difficulty": "beginner",
+        "summary_zh": "一般聊天 AI 只會給文字回答，而 Manus 能自己上網查資料、整理競品定價表，再一次交付 PDF 報告、簡報大綱及互動摘要網頁！關鍵在於先定好「最終交付物清單」。",
+        "summary_en": "Unlike standard chat AIs, Manus browses live sources, builds pricing matrices, and delivers finished PDFs, slide decks, and interactive web briefs in one run—once you define exact deliverables upfront.",
+        "steps_zh": [
+            "第 1 步：在任務開頭寫明「最終交付物清單」（例如：1 份 Excel 競品對比表 + 1 份 8 頁簡報大綱 + 1 個互動摘要網頁）。",
+            "第 2 步：限定調查範圍與地區（例如：只限香港及台灣市場、最近 12 個月的公開定價與方案），避免 Manus 抓到過時海外資訊。",
+            "第 3 步：要求 Manus 先輸出「執行計劃（Todo 清單）」並確認每一步資料來源，中途若發現方向偏離可即時暫停微調。",
+            "第 4 步：成品生成後，檢查所有關鍵數字的引用連結，再請它把結論壓縮成 3 點管理層一分鐘決策摘要。"
+        ],
+        "steps_en": [
+            "Step 1: List your exact deliverables upfront (e.g., 1 Excel competitor table + 1 8-slide deck outline + 1 interactive summary page).",
+            "Step 2: Constrain geography and recency (e.g., HK/TW market only, public pricing from the last 12 months) to avoid stale data.",
+            "Step 3: Review Manus's initial task plan and intervene early if any research angle drifts off target.",
+            "Step 4: Spot-check source links on key pricing figures, then ask Manus to distill a 3-bullet executive decision brief."
+        ],
+        "prompt_zh": """請擔任資深市場策略顧問，利用 Manus 自主研究能力完成以下競品分析任務：
+- 目標產品／行業：[填入你的行業，例如：香港健身室月費市場 / B2B SaaS 工具]
+- 調查地區與時間：香港與亞洲區，最近 12 個月公開資料
+- 請自動完成並交付 3 份檔案：
+  1. 競品比較表（CSV/Excel）：比較 5 個主要對手的收費模式、核心賣點、用戶常見負評與目標客群
+  2. 管理層報告（Markdown/PDF）：總結 3 個明顯市場缺口與我們的差異化定位建議
+  3. 互動摘要網頁：用清晰卡片與圖表呈現上述發現，方便直接發給團隊查閱。
+請先列出執行步驟清單，每個數據必須標註公開參考時間。""",
+        "prompt_en": """Act as a senior market strategist and execute this end-to-end competitor analysis in Manus:
+- Target industry/product: [Insert your niche]
+- Scope: Asia / Hong Kong market, public data from the past 12 months
+- Produce 3 finished deliverables:
+  1. Competitor matrix (CSV/Excel): pricing tiers, core differentiators, top customer pain points, and target audience for 5 rivals
+  2. Executive brief (Markdown/PDF): 3 clear market gaps + recommended positioning
+  3. Interactive summary webpage with clean KPI cards and comparison charts ready to share with stakeholders.
+Show your execution checklist first and date-stamp all pricing metrics.""",
+        "tips_zh": [
+            "給 Manus 下指令不要像聊天一樣逐句問，把「目標 + 邊界條件 + 檔案格式」一次寫清最能發揮它的全自動交付優勢。",
+            "遇到大型任務可先要求產出精簡版驗證結構，滿意後再擴充深度，大幅節省 Credits 消耗。"
+        ],
+        "tips_en": [
+            "Give Manus a complete brief (goal + boundaries + output file formats) in one message rather than chatting turn-by-turn.",
+            "Validate a compact draft structure first on large tasks to save agent credits before expanding."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "Manus AI 全自動市場調研與多檔案交付實戰教學",
+        "youtube_title_en": "Manus AI Full Tutorial: Automated Market Research, Decks & Reports",
+        "youtube_channel": "Manus AI Workflows",
+        "youtube_search_query": "Manus AI tutorial market research report presentation workflow",
+        "merged_count": 3,
+        "view_count": 310,
+    },
+    {
+        "days_ago": 0,
+        "topic_key": "manus-excel-financial-audit-dashboard",
+        "ai_tool": "manus",
+        "professions": ["accounting_fin", "ops_property", "admin_hr"],
+        "difficulty": "beginner",
+        "summary_zh": "把多張格式不統一的銷售、庫存或開支報表直接打包上傳給 Manus，它會在沙盒自動寫 Python 清數、抓出重複與異常單據，再直接輸出乾淨 Excel＋可點選篩選的互動視覺化 Dashboard！",
+        "summary_en": "Upload messy multi-sheet sales, inventory, or expense files to Manus. It automatically cleans anomalies in its Python sandbox and delivers a clean Excel workbook plus a clickable interactive KPI dashboard.",
+        "steps_zh": [
+            "第 1 步：先把敏感客戶姓名或銀行帳號脫敏（改成編號），將多份 CSV / Excel 檔一次拖入 Manus 對話框。",
+            "第 2 步：明確指定資料清洗規則：例如「統一日期為 YYYY-MM-DD、移除完全重複列、標出金額超過平均 3 倍的異常交易」。",
+            "第 3 步：要求 Manus 交付「乾淨合併版 Excel（分頁含明細＋樞紐彙總）」以及「單頁互動 HTML Dashboard（可按月份與分店篩選）」。",
+            "第 4 步：核對總金額與原始檔筆數是否 100% 吻合，確認無誤後即可直接向主管匯報。"
+        ],
+        "steps_en": [
+            "Step 1: Anonymize sensitive client names or bank numbers, then drop all CSV/Excel files into Manus at once.",
+            "Step 2: Specify cleaning rules clearly: normalize dates to YYYY-MM-DD, drop exact duplicates, and flag outliers >3x average.",
+            "Step 3: Request two outputs: a clean multi-tab Excel workbook (Raw Cleaned + Summary Pivot) and a clickable interactive HTML dashboard.",
+            "Step 4: Reconcile total row count and grand sums against your source files before sharing with leadership."
+        ],
+        "prompt_zh": """我上傳了多份營運／財務原始報表，請在你的沙盒環境自動完成資料清理與分析：
+1. 清理規則：統一欄位名稱與日期格式（YYYY-MM-DD）、去除完全重複紀錄、將空白數值補 0 並列出所有被修正的紀錄清單。
+2. 異常核查：找出金額異常偏高、負數或分類缺失的單據，單獨放進「異常檢查」分頁。
+3. 交付檔案：
+   - cleaned_report.xlsx（包含：總覽 KPI、月度趨勢表、異常檢查清單、清理後明細）
+   - dashboard.html（可按月份與部門篩選的專業互動視覺化圖表）
+完成後請列出原始總金額與清理後總金額的核對結果。""",
+        "prompt_en": """I have attached multiple raw operations/finance spreadsheets. Please clean and analyze them inside your sandbox:
+1. Cleaning rules: standardize headers and dates (YYYY-MM-DD), remove exact duplicates, fill missing amounts with 0, and log all edits.
+2. Audit check: isolate outliers, negative anomalies, or uncategorized entries in an 'Audit_Flags' tab.
+3. Deliverables:
+   - cleaned_report.xlsx (KPI Summary, Monthly Trend, Audit_Flags, Cleaned_Data)
+   - dashboard.html (interactive visual dashboard with month & department filters)
+Print a reconciliation check comparing raw totals vs. cleaned totals at the end.""",
+        "tips_zh": [
+            "一定要在最後加上「輸出原始總額 vs 清理後總額核對表」，養成這習慣就永遠不怕 AI 漏算任何一筆數。"
+        ],
+        "tips_en": [
+            "Always request a 'raw total vs. cleaned total' reconciliation check at the end so zero transactions are silently dropped."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "免寫程式！用 Manus AI 把雜亂 Excel 變成互動財務 Dashboard",
+        "youtube_title_en": "Manus AI Data Analysis: Turn Raw Excel Files into Interactive Dashboards",
+        "youtube_channel": "AI Office Automation",
+        "youtube_search_query": "Manus AI Excel data analysis interactive dashboard tutorial",
+        "merged_count": 2,
+        "view_count": 265,
+    },
+    {
+        "days_ago": 1,
+        "topic_key": "manus-travel-event-itinerary-comparison",
+        "ai_tool": "manus",
+        "professions": ["admin_hr", "ops_property", "student"],
+        "difficulty": "beginner",
+        "summary_zh": "幫老闆安排商務出差、籌辦公司 Offsite 或計劃畢業旅行？把人數、預算與偏好交給 Manus，自動上網比對航班、酒店位置、交通時間與備案，3 分鐘輸出可直接發給團隊的行程手冊！",
+        "summary_en": "Planning an executive business trip, company offsite, or group itinerary? Give Manus your dates, budget, and constraints to auto-compare flights, hotel proximity, transit times, and export a shareable itinerary handbook.",
+        "steps_zh": [
+            "第 1 步：寫清 5 個硬條件：出發地／目的地、日期、人數、人均預算上限、必去地點或會議地址。",
+            "第 2 步：要求 Manus 以「距離會場 15 分鐘內交通」為優先篩選 3 間酒店與 2 組航班方案，並列出各自優缺點。",
+            "第 3 步：請它順手加入雨天備案、緊急聯絡／機場交通方式，並匯出成手機好讀的 PDF 或網頁行程卡。"
+        ],
+        "steps_en": [
+            "Step 1: Provide 5 hard constraints: origin/destination, dates, headcount, budget cap per person, and key venue addresses.",
+            "Step 2: Ask Manus to shortlist 3 hotels within 15 minutes of the main venue plus 2 flight options with pros/cons.",
+            "Step 3: Include rain backups, airport transfer steps, and export a mobile-friendly PDF or web itinerary card."
+        ],
+        "prompt_zh": """請擔任專業行政與活動統籌，幫我規劃以下行程並交付完整比較表：
+- 目的地與日期：[例如：東京 4 日 3 夜商務出差，下月 10–13 日]
+- 人數與預算：[例如：3 人，人均機票＋酒店上限 HK$10,000]
+- 核心會場／必到地點：[填入地址或區域]
+請自動完成：
+1. 比較 3 間鄰近會場的酒店（含參考每晚價格、步行／地鐵時間、優缺點）
+2. 逐日時間表（含早午晚餐鄰近高評分餐廳建議＋雨天備案）
+3. 總預算明細表（CSV/表格）及一頁式手機閱讀行程網頁。""",
+        "prompt_en": """Act as an executive operations planner and build a complete travel & comparison pack:
+- Destination & dates: [e.g., Tokyo 4D3N business trip]
+- Headcount & budget cap: [e.g., 3 travelers, max US$1,300/person]
+- Key venue/office address: [Insert area]
+Please deliver:
+1. Comparison table of 3 nearby hotels (est. nightly rate, transit time to venue, pros/cons)
+2. Day-by-day schedule with nearby dining options and rainy-day backups
+3. Budget breakdown table + a clean mobile-ready itinerary page.""",
+        "tips_zh": [
+            "預訂機票酒店前務必點擊 Manus 提供的官方連結複核即時價格與取消條款，把它當作超強初篩助理最安全。"
+        ],
+        "tips_en": [
+            "Always click through the official booking links to confirm live pricing and cancellation policies before paying."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "Manus AI 自動規劃商務出差與旅遊行程格價實測",
+        "youtube_title_en": "Manus AI Travel & Event Planning Automation Walkthrough",
+        "youtube_channel": "Practical AI Guides",
+        "youtube_search_query": "Manus AI travel itinerary planning comparison tutorial",
+        "merged_count": 2,
+        "view_count": 190,
+    },
+    {
+        "days_ago": 1,
+        "topic_key": "manus-academic-literature-web-app-builder",
+        "ai_tool": "manus",
+        "professions": ["student", "edu_train", "it_eng"],
+        "difficulty": "intermediate",
+        "summary_zh": "寫大學專題、做課堂 Demo 或快速驗證產品點子？學會 Manus「先拆階段 → 檢查檔案結構 → 一鍵部署公開預覽連結」工作流，半小時內把文獻資料變成可互動展示網頁！",
+        "summary_en": "Building a capstone project, class demo, or quick MVP? Master Manus's staged build workflow—scope milestones, verify file structure, and deploy a live shareable interactive web demo in under 30 minutes.",
+        "steps_zh": [
+            "第 1 步：把你的題目、參考論文 PDF 或課程評分準則（Rubric）一次上傳，請 Manus 先歸納核心論點與數據。",
+            "第 2 步：下達「兩階段建置指令」：階段一先產出結構化文獻對照表；確認內容無誤後，階段二再打包成可互動篩選的展示網頁或小工具。",
+            "第 3 步：要求 Manus 在沙盒自動測試所有按鈕、手機版排版與圖表載入，最後生成可分享給教授或團隊的預覽連結及原始碼壓縮檔。"
+        ],
+        "steps_en": [
+            "Step 1: Upload your project brief, reference PDFs, or grading rubric so Manus extracts verified claims and datasets first.",
+            "Step 2: Use a 2-phase command: Phase 1 builds the structured literature matrix; once approved, Phase 2 packages it into an interactive web showcase.",
+            "Step 3: Have Manus self-test every filter button and mobile layout in its sandbox before exporting the live preview URL and source zip."
+        ],
+        "prompt_zh": """請用兩階段方式幫我完成這個專題研究與互動展示網頁：
+【階段一：文獻與數據整理】
+根據我上傳的資料，整理成表格比較各來源的研究方法、關鍵發現、數據樣本與局限性（所有引用必須標明出處標題，不可虛構）。完成後先停下來讓我確認。
+
+【階段二：互動展示網頁建置】
+我確認後，請製作一個支援手機與電腦瀏覽的互動展示網頁：
+- 頂部 KPI 摘要卡＋可按主題篩選的比較表
+- 1 個清晰互動圖表呈現核心趨勢
+- 完成後請在沙盒測試無錯誤，並提供原始碼下載與預覽。""",
+        "prompt_en": """Build this research showcase in two strict phases:
+[Phase 1: Literature & Data Matrix]
+Using only my uploaded references, compare each source's methodology, key findings, sample size, and limitations (cite exact titles—no fabricated references). Pause for my review before coding.
+
+[Phase 2: Interactive Web Showcase]
+Once approved, build a responsive mobile + desktop interactive web page featuring:
+- Top KPI summary cards + filterable comparison table
+- 1 clean interactive chart highlighting the core trend
+- Self-test in sandbox for zero console errors, then provide preview + downloadable source.""",
+        "tips_zh": [
+            "加上「階段一完成後先停下來讓我確認」能避免 Manus 根據未核對的內容直接寫網頁，質素穩定得多！"
+        ],
+        "tips_en": [
+            "Pausing after Phase 1 prevents Manus from coding an entire web app around unverified summaries."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "學生與工程師必學：用 Manus AI 打造互動研究網頁與專題原型",
+        "youtube_title_en": "Build & Deploy Interactive Research Web Apps with Manus AI",
+        "youtube_channel": "AI Builder Lab",
+        "youtube_search_query": "Manus AI build interactive web app research project tutorial",
+        "merged_count": 2,
+        "view_count": 215,
     },
 ]
 

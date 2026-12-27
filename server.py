@@ -1069,7 +1069,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             rows = conn.execute(f"SELECT * FROM lessons {order_sql}").fetchall()
 
             dates = sorted({r["published_date"] for r in rows}, reverse=True)
-            tool_counts = {"all": len(rows), "hot": 0, "chatgpt": 0, "gemini": 0, "antigravity": 0, "claude": 0}
+            tool_counts = {"all": len(rows), "hot": 0, "chatgpt": 0, "gemini": 0, "antigravity": 0, "claude": 0, "manus": 0}
             prof_counts = {}
             for r in rows:
                 if r["is_hot"] == 1:
@@ -1455,7 +1455,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             title_zh = (body.get("title_zh") or "").strip()
             title_en = (body.get("title_en") or "").strip()
             ai_tool = (body.get("ai_tool") or "chatgpt").strip().lower()
-            if ai_tool not in ("chatgpt", "gemini", "antigravity", "claude"):
+            if ai_tool not in ("chatgpt", "gemini", "antigravity", "claude", "manus"):
                 ai_tool = "chatgpt"
             if not title_zh or not title_en:
                 self._send_json(400, {"error": "中英文標題必填 / Both ZH & EN titles are required."})
@@ -1725,7 +1725,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             }
         else:
             page_title = "Learn AI Asia — learnaiasia.com | 每日實用 AI 技巧、Prompt 指令與熱門精選"
-            page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity 及 Claude 職場實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 行業與學生分類。"
+            page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity、Claude 及 Manus 職場實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 行業與學生分類。"
             canonical = f"{site_url}/"
             og_image = f"{site_url}/static/learnaiasia-logo.png"
             ld_json = {
@@ -1740,7 +1740,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         seo_block = (
             f'<title>{html_esc(page_title)}</title>\n'
             f'  <meta name="description" content="{html_esc(page_desc)}" />\n'
-            f'  <meta name="keywords" content="Learn AI Asia, ChatGPT教學, Claude教學, Gemini教學, Google Antigravity, AI Prompt指令, 香港AI工具, 職場AI效率" />\n'
+            f'  <meta name="keywords" content="Learn AI Asia, ChatGPT教學, Claude教學, Gemini教學, Google Antigravity, Manus AI教學, AI Prompt指令, 香港AI工具, 職場AI效率" />\n'
             f'  <link rel="canonical" href="{html_esc(canonical)}" />\n'
             f'  <meta property="og:site_name" content="Learn AI Asia" />\n'
             f'  <meta property="og:type" content="{"article" if lesson_row else "website"}" />\n'
@@ -1976,7 +1976,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             if len(raw_text) < 10:
                 self._send_json(400, {"error": "請貼上至少 10 字的來源貼文或靈感內容"})
                 return
-            ai_tool = body.get("ai_tool") if body.get("ai_tool") in ("chatgpt", "gemini", "antigravity", "claude") else "chatgpt"
+            ai_tool = body.get("ai_tool") if body.get("ai_tool") in ("chatgpt", "gemini", "antigravity", "claude", "manus") else "chatgpt"
             profs = body.get("professions") or ["admin_hr"]
             likes = int(body.get("source_likes") or 900)
             comments = int(body.get("source_comments") or 150)

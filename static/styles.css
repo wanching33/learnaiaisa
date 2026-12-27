@@ -749,6 +749,7 @@ button, input, select, textarea { font-family: inherit; }
 .tool-gemini { background: #eff6ff; color: #1d4ed8; }
 .tool-antigravity { background: #eef2ff; color: #4338ca; }
 .tool-claude { background: #fff7ed; color: #c2410c; }
+.tool-manus { background: #ecfeff; color: #0e7490; }
 
 .prof-tag {
   font-size: 11px;

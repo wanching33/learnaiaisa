@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg_manus_excel_financial_audit_dashboard_en" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#082F49"/>
+      <stop offset="100%" stop-color="#0E4A6F"/>
+    </linearGradient>
+    <radialGradient id="glow_manus_excel_financial_audit_dashboard_en" cx="78%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#67E8F9" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid_manus_excel_financial_audit_dashboard_en" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.09"/>
+    </pattern>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg_manus_excel_financial_audit_dashboard_en)"/>
+  <rect width="640" height="360" fill="url(#grid_manus_excel_financial_audit_dashboard_en)"/>
+  <rect width="640" height="360" fill="url(#glow_manus_excel_financial_audit_dashboard_en)"/>
+
+  <!-- Top AI Tool Pill -->
+  <g transform="translate(36, 34)">
+    <rect width="108" height="28" rx="14" fill="#22D3EE"/>
+    <text x="54" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#083344">Manus</text>
+  </g>
+  
+
+  <!-- Editorial Headline -->
+  <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="27" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">Raw CSV -&gt; Dashboard</text>
+  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="20" font-weight="700" fill="#67E8F9">Manus Auto Data Cleanup</text>
+
+  <!-- Glassmorphic Benefit Chip -->
+  <g transform="translate(36, 210)">
+    <rect width="332" height="40" rx="12" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
+    <text x="16" y="25" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, sans-serif" font-size="12.5" font-weight="700" fill="#F8FAFC">✦ Interactive KPI Charts Ready</text>
+  </g>
+
+  <!-- Brand Watermark -->
+  <text x="36" y="324" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" fill-opacity="0.62" letter-spacing="0.03em">Learn AI Asia  ·  learnaiasia.com</text>
+
+  <!-- Right Editorial Vector Illustration -->
+  
+      <rect x="414" y="64" width="190" height="202" rx="20" fill="#FFFFFF" fill-opacity="0.96"/>
+      <rect x="434" y="88" width="150" height="24" rx="7" fill="#ECFEFF"/>
+      <rect x="434" y="124" width="66" height="20" rx="5" fill="#E2E8F0"/>
+      <rect x="510" y="124" width="74" height="20" rx="5" fill="#06B6D4" fill-opacity="0.25"/>
+      <rect x="434" y="154" width="66" height="20" rx="5" fill="#E2E8F0"/>
+      <rect x="510" y="154" width="74" height="20" rx="5" fill="#06B6D4" fill-opacity="0.45"/>
+      <rect x="434" y="184" width="66" height="20" rx="5" fill="#E2E8F0"/>
+      <rect x="510" y="184" width="74" height="20" rx="5" fill="#06B6D4"/>
+      <rect x="434" y="218" width="110" height="12" rx="6" fill="#CBD5E1"/>
+      <circle cx="584" cy="244" r="24" fill="#06B6D4"/>
+      <path d="M574 244l7 7 13-14" stroke="#FFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    
+</svg>

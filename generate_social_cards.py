@@ -52,6 +52,14 @@ TOOL_THEMES = {
         "accent_soft": "#ddd6fe",
         "pill_bg": "#5b21b6",
     },
+    "manus": {
+        "name": "Manus",
+        "bg1": "#082f49",
+        "bg2": "#0e4a6f",
+        "accent": "#06b6d4",
+        "accent_soft": "#a5f3fc",
+        "pill_bg": "#0e7490",
+    },
 }
 
 

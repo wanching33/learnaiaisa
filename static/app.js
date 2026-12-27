@@ -15,7 +15,7 @@
       hero_eyebrow: "每日香港時間 08:00 自動更新 · 亞洲雙語 AI 實戰誌",
       hero_title: "每日 3 分鐘，把最實用的 AI 技巧直接變成職場生產力",
       hero_sub:
-        "精選全球最新 ChatGPT、Gemini、Antigravity 與 Claude 高互動實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 職場範疇清晰分類，舊文永久保存。",
+        "精選全球最新 ChatGPT、Gemini、Antigravity、Claude 與 Manus 高互動實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 職場範疇清晰分類，舊文永久保存。",
       next_update_label: "下次更新",
       tiers_chip: "訪客 1條/日 · 免費 3條+熱門 · Pro US$1/月",
       hero_cta_read: "開始閱讀今日筆記",
@@ -115,7 +115,7 @@
       hero_eyebrow: "Updated Daily 08:00 HKT · Asia's Bilingual AI Playbook",
       hero_title: "3-Minute AI Playbooks That Save Hours Every Workday",
       hero_sub:
-        "Curated ChatGPT, Gemini, Antigravity & Claude tips, copy-paste prompts, and YouTube guides organized by JobsDB career sectors. Full archive preserved forever.",
+        "Curated ChatGPT, Gemini, Antigravity, Claude & Manus tips, copy-paste prompts, and YouTube guides organized by JobsDB career sectors. Full archive preserved forever.",
       next_update_label: "Next Sync",
       tiers_chip: "Guest 1/day · Free 3/day + Hot · Pro US$1/mo",
       hero_cta_read: "Browse Today's Notes",
@@ -204,7 +204,7 @@
     },
   };
 
-  const TOOL_LABELS = { chatgpt: "ChatGPT", gemini: "Gemini", antigravity: "Antigravity", claude: "Claude" };
+  const TOOL_LABELS = { chatgpt: "ChatGPT", gemini: "Gemini", antigravity: "Antigravity", claude: "Claude", manus: "Manus" };
 
   const state = {
     lang: localStorage.getItem("learnai_lang") || "zh",
@@ -962,7 +962,7 @@
       state.dates = res.data.dates || [];
       state.todayHkt = res.data.today_hkt || "";
       const tc = res.data.tool_counts || {};
-      ["all", "hot", "chatgpt", "gemini", "antigravity", "claude"].forEach((k) => {
+      ["all", "hot", "chatgpt", "gemini", "antigravity", "claude", "manus"].forEach((k) => {
         const el = $("count-" + k);
         if (el) el.textContent = tc[k] ?? 0;
       });
