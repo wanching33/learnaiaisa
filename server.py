@@ -360,6 +360,28 @@ class LearnAIHandler(BaseHTTPRequestHandler):
 
     # ---- Routing ----
     def do_HEAD(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
+        if path.startswith("/static/"):
+            rel = os.path.normpath(path[len("/static/"):]).lstrip("/")
+            if ".." in rel:
+                self.send_response(403)
+                self.end_headers()
+                return
+            full_path = os.path.join(STATIC_DIR, rel)
+            if not os.path.isfile(full_path):
+                self.send_response(404)
+                self.end_headers()
+                return
+            content_type, _ = mimetypes.guess_type(full_path)
+            content_type = content_type or "application/octet-stream"
+            size = os.path.getsize(full_path)
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(size))
+            self.send_header("Cache-Control", "public, max-age=300")
+            self.end_headers()
+            return
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()

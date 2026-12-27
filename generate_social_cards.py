@@ -315,6 +315,32 @@ def _render_slide3_svg(lesson: dict, theme: dict) -> str:
 </svg>"""
 
 
+def _png_to_jpg(png_path: str, jpg_path: str) -> bool:
+    """Convert 1080x1350 PNG to baseline sRGB JPEG (Instagram Graph API strictly requires image/jpeg)."""
+    if not os.path.isfile(png_path):
+        return False
+    try:
+        from PIL import Image  # type: ignore
+
+        with Image.open(png_path) as im:
+            im.convert("RGB").save(jpg_path, "JPEG", quality=92, optimize=True)
+        return os.path.isfile(jpg_path)
+    except Exception:
+        pass
+    for cmd in (
+        ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "92", png_path, "--out", jpg_path],
+        ["convert", png_path, "-background", "#0f172a", "-flatten", "-quality", "92", jpg_path],
+    ):
+        if shutil.which(cmd[0]):
+            try:
+                subprocess.run(cmd, check=True, timeout=20, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if os.path.isfile(jpg_path):
+                    return True
+            except Exception:
+                pass
+    return False
+
+
 def _svg_to_png(svg_path: str, png_path: str) -> bool:
     """Convert SVG to crisp 1080x1350 PNG using rsvg-convert (Linux/Docker) or cairosvg if installed."""
     rsvg = shutil.which("rsvg-convert")
@@ -335,8 +361,8 @@ def _svg_to_png(svg_path: str, png_path: str) -> bool:
 
 def generate_ig_carousel_for_lesson(lesson_row) -> list:
     """
-    Generate 3-slide 1080x1350 carousel assets for a lesson.
-    Returns list of dicts: [{"slide": 1, "svg": "/static/social/...", "png": "/static/social/..." or ""}, ...]
+    Generate 3-slide 1080x1350 carousel assets (SVG + PNG + Meta-compliant JPEG) for a lesson.
+    Returns list of dicts: [{"slide": 1, "svg": "...", "png": "...", "jpg": "..."}, ...]
     """
     os.makedirs(SOCIAL_DIR, exist_ok=True)
     lesson = dict(lesson_row)
@@ -353,14 +379,17 @@ def generate_ig_carousel_for_lesson(lesson_row) -> list:
         base = f"lesson-{lid}-ig-slide{idx}"
         svg_file = os.path.join(SOCIAL_DIR, f"{base}.svg")
         png_file = os.path.join(SOCIAL_DIR, f"{base}.png")
+        jpg_file = os.path.join(SOCIAL_DIR, f"{base}.jpg")
         with open(svg_file, "w", encoding="utf-8") as f:
             f.write(svg_content)
         has_png = _svg_to_png(svg_file, png_file)
+        has_jpg = _png_to_jpg(png_file, jpg_file) if has_png else False
         slides.append(
             {
                 "slide": idx,
                 "svg": f"/static/social/{base}.svg",
                 "png": f"/static/social/{base}.png" if has_png else "",
+                "jpg": f"/static/social/{base}.jpg" if has_jpg else "",
             }
         )
     return slides

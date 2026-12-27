@@ -10,6 +10,7 @@ Daily 08:00 HKT AI Knowledge Updater, Email Digest Sender & Threads Promo Genera
 """
 
 import json
+import os
 import re
 import sys
 import time
@@ -696,18 +697,44 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
     now_iso = now_hkt_iso()
 
     slides = json.loads(post["ig_slides_json"] or "[]")
-    png_urls = [f"{site_url}{s['png']}" for s in slides if s.get("png")]
+
+    # Ensure 1080x1350 JPEG files actually exist on this container (Meta IG Graph API requires JPEG, and Render container disk resets on redeploy!)
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    def _slide_jpg_exists(sl_list):
+        if len(sl_list) < 2:
+            return False
+        for s in sl_list:
+            j = s.get("jpg") or ""
+            if not j or not os.path.isfile(os.path.join(base_dir, j.lstrip("/"))):
+                return False
+        return True
+
+    if not _slide_jpg_exists(slides):
+        lesson_row = None
+        if post["lesson_id"]:
+            lesson_row = conn.execute("SELECT * FROM lessons WHERE id = ?", (post["lesson_id"],)).fetchone()
+        if not lesson_row:
+            lesson_row = conn.execute("SELECT * FROM lessons ORDER BY hot_score DESC LIMIT 1").fetchone()
+        if lesson_row:
+            slides = generate_ig_carousel_for_lesson(lesson_row)
+            conn.execute(
+                "UPDATE threads_posts SET ig_slides_json = ? WHERE id = ?",
+                (json.dumps(slides, ensure_ascii=False), post_id),
+            )
+            conn.commit()
+
+    img_urls = [f"{site_url}{s['jpg']}" for s in slides if s.get("jpg")]
 
     if ig_user_id and ig_token:
-        if len(png_urls) < 2:
+        if len(img_urls) < 2:
             return {
                 "ok": False,
-                "error": "IG Graph API 需要公開 HTTPS PNG 輪播圖（部署至 Render Docker 後會自動輸出 1080×1350 PNG）。",
+                "error": "IG Graph API 需要公開 HTTPS JPEG (.jpg) 輪播圖（請確認 Docker 已安裝 librsvg2-bin 與 python3-pil）。",
             }
         try:
             child_ids = []
             alt_text = (post["ig_alt_text_zh"] or "")[:950]
-            for idx, img_url in enumerate(png_urls[:10], start=1):
+            for idx, img_url in enumerate(img_urls[:10], start=1):
                 c_params = {
                     "image_url": img_url,
                     "is_carousel_item": "true",
