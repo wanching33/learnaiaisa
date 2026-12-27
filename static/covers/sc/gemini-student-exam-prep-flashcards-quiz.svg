@@ -26,7 +26,7 @@
 
   <!-- Editorial Headline -->
   <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">Exam 温书效率 3 倍</text>
-  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="24" font-weight="700" fill="#93C5FD">说义一秒变模拟题与解析</text>
+  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="24" font-weight="700" fill="#93C5FD">讲义一秒变模拟题与解析</text>
 
   <!-- Glassmorphic Benefit Chip -->
   <g transform="translate(36, 210)">

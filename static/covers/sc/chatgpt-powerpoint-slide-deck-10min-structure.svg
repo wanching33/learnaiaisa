@@ -26,7 +26,7 @@
 
   <!-- Editorial Headline -->
   <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">10 分钟出主管级简报</text>
-  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="24" font-weight="700" fill="#6EE7B7">页页分镜＋口语演说稿</text>
+  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="24" font-weight="700" fill="#6EE7B7">页页分镜＋口语演讲稿</text>
 
   <!-- Glassmorphic Benefit Chip -->
   <g transform="translate(36, 210)">
