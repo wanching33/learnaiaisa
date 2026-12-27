@@ -1,27 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" fill="none" role="img" aria-label="AI learner logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 48" fill="none" role="img" aria-label="Learn AI Asia logo">
   <defs>
-    <linearGradient id="aiLearnerGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4F46E5"/>
-      <stop offset="55%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#06B6D4"/>
-    </linearGradient>
-    <linearGradient id="sparkGrad" x1="16" y1="10" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#E0F2FE"/>
+    <linearGradient id="laaGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#10B981"/>
     </linearGradient>
   </defs>
-  <!-- Rounded Emblem -->
-  <rect x="2" y="4" width="40" height="40" rx="12" fill="url(#aiLearnerGrad)"/>
-  <!-- Open Book / Neural Spark Icon -->
-  <path d="M12.5 29.5C15.5 28 19 28.2 22 30.2C25 28.2 28.5 28 31.5 29.5V19.5C28.5 18 25 18.2 22 20.2C19 18.2 15.5 18 12.5 19.5V29.5Z" stroke="url(#sparkGrad)" stroke-width="2" stroke-linejoin="round" fill="none"/>
-  <path d="M22 20.2V30.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-  <!-- AI Four-Point Star above Book -->
-  <path d="M22 9.5L23.4 13.6L27.5 15L23.4 16.4L22 20.5L20.6 16.4L16.5 15L20.6 13.6L22 9.5Z" fill="#FFFFFF"/>
-  <!-- Wordmark -->
-  <text x="54" y="29" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="22" font-weight="800" letter-spacing="-0.03em" fill="#0F172A">
-    AI <tspan fill="#2563EB">learner</tspan>
+  <!-- Squircle App Icon matching uploaded Learn AI Asia emblem -->
+  <rect x="2" y="4" width="40" height="40" rx="12" fill="url(#laaGrad)"/>
+  <!-- 4-Point AI Spark Star -->
+  <path d="M22 10.5L23.7 15.1L28.3 16.8L23.7 18.5L22 23.1L20.3 18.5L15.7 16.8L20.3 15.1L22 10.5Z" fill="#FFFFFF"/>
+  <!-- Filled Open Book Inner Pages -->
+  <path d="M13.5 21.8C16.8 22.1 19.6 23.2 21.3 25.4V35.2C19.3 33.4 16.6 32.6 13.5 32.4V21.8Z" fill="#FFFFFF"/>
+  <path d="M30.5 21.8C27.2 22.1 24.4 23.2 22.7 25.4V35.2C24.7 33.4 27.4 32.6 30.5 32.4V21.8Z" fill="#FFFFFF"/>
+  <!-- Outer Book Cover Trim -->
+  <path d="M11.3 23.6V33.6C14.7 33.7 17.8 34.4 20.6 36.2" stroke="#E0F2FE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32.7 23.6V33.6C29.3 33.7 26.2 34.4 23.4 36.2" stroke="#E0F2FE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Crisp Wordmark -->
+  <text x="53" y="29" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif" font-size="21.5" font-weight="800" letter-spacing="-0.03em" fill="#111827">
+    Learn <tspan fill="#2563EB">AI</tspan> Asia
   </text>
-  <text x="55" y="41" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans TC', sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.08em" fill="#64748B">
+  <text x="54" y="41" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif" font-size="9.2" font-weight="700" letter-spacing="0.09em" fill="#6B7280">
     LEARNAIASIA.COM
   </text>
 </svg>

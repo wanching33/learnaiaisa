@@ -202,7 +202,7 @@ def build_cover_svg(
   </g>
 
   <!-- Brand Watermark -->
-  <text x="36" y="324" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" fill-opacity="0.62" letter-spacing="0.03em">AI learner  ·  learnaiasia.com</text>
+  <text x="36" y="324" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" fill-opacity="0.62" letter-spacing="0.03em">Learn AI Asia  ·  learnaiasia.com</text>
 
   <!-- Right Editorial Vector Illustration -->
   {icon_svg}
