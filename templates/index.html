@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261227" />
   <link rel="icon" type="image/png" sizes="180x180" href="/static/apple-touch-icon.png?v=20261227" />
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=20261227" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261227e" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261227f" />
 </head>
 <body>
   <!-- Frosted Glass Editorial Header -->
@@ -28,6 +28,7 @@
 
         <div class="lang-toggle" role="group" aria-label="Language switch">
           <button type="button" class="lang-btn active" data-lang="zh">繁體</button>
+          <button type="button" class="lang-btn" data-lang="sc">简体</button>
           <button type="button" class="lang-btn" data-lang="en">ENG</button>
         </div>
 
@@ -137,6 +138,8 @@
     <div class="container subfilter-inner">
       <div class="prof-filter-group" id="profFilterGroup">
         <button type="button" class="pill-btn active" id="profAllBtn" data-prof="all" data-i18n="prof_all">全部職業</button>
+        <button type="button" class="pill-btn" id="profWorkerBtn" data-prof="worker" data-i18n="prof_worker">打工仔</button>
+        <button type="button" class="pill-btn" id="profStudentBtn" data-prof="student" data-i18n="prof_student">學生</button>
 
         <div class="prof-dropdown-wrap" id="profDropdownWrap">
           <button type="button" class="pill-btn prof-dropdown-trigger" id="profSpecificBtn" aria-haspopup="listbox" aria-expanded="false">
@@ -155,7 +158,6 @@
             <button type="button" class="prof-option" role="option" data-prof="edu_train"><span data-i18n="prof_edu_train">教育及培訓</span><span class="prof-check">✓</span></button>
             <button type="button" class="prof-option" role="option" data-prof="healthcare"><span data-i18n="prof_healthcare">醫療及保健</span><span class="prof-check">✓</span></button>
             <button type="button" class="prof-option" role="option" data-prof="ops_property"><span data-i18n="prof_ops_property">地產·建造及物流</span><span class="prof-check">✓</span></button>
-            <button type="button" class="prof-option" role="option" data-prof="student"><span data-i18n="prof_student">學生</span><span class="prof-check">✓</span></button>
           </div>
         </div>
       </div>
@@ -406,6 +408,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/app.js?v=20261227e"></script>
+  <script src="/static/app.js?v=20261227f"></script>
 </body>
 </html>

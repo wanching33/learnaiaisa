@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg_gemini_meeting_transcript_minutes_action_items_zh" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0C1E42"/>
+      <stop offset="100%" stop-color="#173775"/>
+    </linearGradient>
+    <radialGradient id="glow_gemini_meeting_transcript_minutes_action_items_zh" cx="78%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid_gemini_meeting_transcript_minutes_action_items_zh" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.09"/>
+    </pattern>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg_gemini_meeting_transcript_minutes_action_items_zh)"/>
+  <rect width="640" height="360" fill="url(#grid_gemini_meeting_transcript_minutes_action_items_zh)"/>
+  <rect width="640" height="360" fill="url(#glow_gemini_meeting_transcript_minutes_action_items_zh)"/>
+
+  <!-- Top AI Tool Pill -->
+  <g transform="translate(36, 34)">
+    <rect width="108" height="28" rx="14" fill="#38BDF8"/>
+    <text x="54" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#082F49">Gemini</text>
+  </g>
+  
+
+  <!-- Editorial Headline -->
+  <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">30 秒出专业会议纪录</text>
+  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="24" font-weight="700" fill="#93C5FD">逐字稿变决议＋死线表</text>
+
+  <!-- Glassmorphic Benefit Chip -->
+  <g transform="translate(36, 210)">
+    <rect width="332" height="40" rx="12" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
+    <text x="16" y="25" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#F8FAFC">✦ 中英夹杂会议一样精准</text>
+  </g>
+
+  <!-- Brand Watermark -->
+  <text x="36" y="324" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" fill-opacity="0.62" letter-spacing="0.03em">Learn AI Asia  ·  learnaiasia.com</text>
+
+  <!-- Right Editorial Vector Illustration -->
+  
+      <rect x="426" y="56" width="166" height="214" rx="18" fill="#FFFFFF" fill-opacity="0.96"/>
+      <rect x="450" y="86" width="82" height="14" rx="7" fill="#3B82F6"/>
+      <rect x="450" y="114" width="116" height="10" rx="5" fill="#CBD5E1"/>
+      <rect x="450" y="134" width="106" height="10" rx="5" fill="#CBD5E1"/>
+      <rect x="450" y="154" width="88" height="10" rx="5" fill="#CBD5E1"/>
+      <rect x="450" y="182" width="116" height="54" rx="12" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+      <circle cx="576" cy="242" r="24" fill="#38BDF8"/>
+      <path d="M568 242h16M576 234v16" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
+    
+</svg>

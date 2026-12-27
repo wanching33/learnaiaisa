@@ -5,15 +5,17 @@ Learn AI Asia — AI 101問 (101 Complete Bilingual Beginner Guides)
 Organized into 8 beginner-friendly chapters (Q01–Q101).
 """
 
+from zh_convert import to_simplified
+
 AI101_CHAPTERS = [
-    {"id": "basics", "zh": "一、AI 基礎觀念", "en": "1. AI Basics", "icon": "🧠"},
-    {"id": "compare", "zh": "二、五大 AI 比較與選擇", "en": "2. Choosing an AI", "icon": "⚖️"},
-    {"id": "prompting", "zh": "三、新手提問與 Prompt", "en": "3. Prompting 101", "icon": "✍️"},
-    {"id": "multimodal", "zh": "四、圖片·PDF·語音·表格", "en": "4. Multimodal AI", "icon": "🎨"},
-    {"id": "agents", "zh": "五、AI Agent 與自動化", "en": "5. Agents & Automation", "icon": "🤖"},
-    {"id": "workplace", "zh": "六、各行業職場應用", "en": "6. AI at Work", "icon": "💼"},
-    {"id": "student", "zh": "七、學生與進修自學", "en": "7. Study & Learning", "icon": "🎓"},
-    {"id": "safety", "zh": "八、私隱安全與避坑", "en": "8. Privacy & Safety", "icon": "🛡️"},
+    {"id": "basics", "zh": "一、AI 基礎觀念", "sc": "一、AI 基础观念", "en": "1. AI Basics", "icon": "🧠"},
+    {"id": "compare", "zh": "二、五大 AI 比較與選擇", "sc": "二、五大 AI 比较与选择", "en": "2. Choosing an AI", "icon": "⚖️"},
+    {"id": "prompting", "zh": "三、新手提問與 Prompt", "sc": "三、新手提问与 Prompt", "en": "3. Prompting 101", "icon": "✍️"},
+    {"id": "multimodal", "zh": "四、圖片·PDF·語音·表格", "sc": "四、图片·PDF·语音·表格", "en": "4. Multimodal AI", "icon": "🎨"},
+    {"id": "agents", "zh": "五、AI Agent 與自動化", "sc": "五、AI Agent 与自动化", "en": "5. Agents & Automation", "icon": "🤖"},
+    {"id": "workplace", "zh": "六、各行業職場應用", "sc": "六、各行业职场应用", "en": "6. AI at Work", "icon": "💼"},
+    {"id": "student", "zh": "七、學生與進修自學", "sc": "七、学生与进修自学", "en": "7. Study & Learning", "icon": "🎓"},
+    {"id": "safety", "zh": "八、私隱安全與避坑", "sc": "八、隐私安全与避坑", "en": "8. Privacy & Safety", "icon": "🛡️"},
 ]
 
 # Helper tuple format:
@@ -1269,18 +1271,24 @@ def _build_items():
                 "code": f"Q{iid:02d}" if iid < 100 else f"Q{iid}",
                 "chapter": chapter,
                 "chapter_zh": ch["zh"],
+                "chapter_sc": ch["sc"],
                 "chapter_en": ch["en"],
                 "chapter_icon": ch["icon"],
                 "recommended_tool": tool,
                 "title_zh": title_zh,
+                "title_sc": to_simplified(title_zh),
                 "title_en": title_en,
                 "tldr_zh": tldr_zh,
+                "tldr_sc": to_simplified(tldr_zh),
                 "tldr_en": tldr_en,
                 "body_zh": body_zh,
+                "body_sc": to_simplified(body_zh),
                 "body_en": body_en,
                 "example_zh": example_zh,
+                "example_sc": to_simplified(example_zh),
                 "example_en": example_en,
                 "takeaway_zh": takeaway_zh,
+                "takeaway_sc": to_simplified(takeaway_zh),
                 "takeaway_en": takeaway_en,
             }
         )
@@ -1310,12 +1318,16 @@ def get_ai101_payload(chapter: str = "all", q: str = "") -> dict:
                 [
                     it["code"],
                     it["title_zh"],
+                    it["title_sc"],
                     it["title_en"],
                     it["tldr_zh"],
+                    it["tldr_sc"],
                     it["tldr_en"],
                     it["body_zh"],
+                    it["body_sc"],
                     it["body_en"],
                     it["example_zh"],
+                    it["example_sc"],
                     it["example_en"],
                 ]
             ).lower()

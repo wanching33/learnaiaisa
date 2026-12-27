@@ -9,10 +9,12 @@ depth shadows, and crisp vector scenes.
 
 import html
 import os
+from zh_convert import to_simplified
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 COVERS_DIR = os.path.join(BASE_DIR, "static", "covers")
 ZH_DIR = os.path.join(COVERS_DIR, "zh")
+SC_DIR = os.path.join(COVERS_DIR, "sc")
 EN_DIR = os.path.join(COVERS_DIR, "en")
 
 PALETTES = {
@@ -321,19 +323,23 @@ COVER_SPECS = [
 
 def generate_all_covers():
     os.makedirs(ZH_DIR, exist_ok=True)
+    os.makedirs(SC_DIR, exist_ok=True)
     os.makedirs(EN_DIR, exist_ok=True)
     for spec in COVER_SPECS:
         tk, tool, zh1, zh2, zhb, en1, en2, enb, icon_type, is_hot = spec
         zh_svg = build_cover_svg(tk, tool, zh1, zh2, zhb, icon_type, is_hot, "zh")
+        sc_svg = build_cover_svg(tk, tool, to_simplified(zh1), to_simplified(zh2), to_simplified(zhb), icon_type, is_hot, "zh")
         en_svg = build_cover_svg(tk, tool, en1, en2, enb, icon_type, is_hot, "en")
         with open(os.path.join(ZH_DIR, f"{tk}.svg"), "w", encoding="utf-8") as f:
             f.write(zh_svg)
+        with open(os.path.join(SC_DIR, f"{tk}.svg"), "w", encoding="utf-8") as f:
+            f.write(sc_svg)
         with open(os.path.join(EN_DIR, f"{tk}.svg"), "w", encoding="utf-8") as f:
             f.write(en_svg)
         # Keep backwards-compatible flat path pointing to ZH cover
         with open(os.path.join(COVERS_DIR, f"{tk}.svg"), "w", encoding="utf-8") as f:
             f.write(zh_svg)
-    return len(COVER_SPECS) * 2
+    return len(COVER_SPECS) * 3
 
 
 if __name__ == "__main__":

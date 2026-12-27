@@ -29,6 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from ai101_data import AI101_BY_ID, AI101_ITEMS, get_ai101_payload
+from zh_convert import to_simplified
 from daily_updater import (
     approve_draft_lesson,
     enqueue_draft_lesson,
@@ -811,7 +812,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             reminder = (1 if body.get("daily_reminder", bool(user["daily_reminder"])) else 0) if is_pro else 0
             web_push = (1 if body.get("web_push_enabled", bool(user["web_push_enabled"])) else 0) if is_pro else 0
             lang = body.get("preferred_lang", user["preferred_lang"])
-            if lang not in ("zh", "en"):
+            if lang not in ("zh", "sc", "en"):
                 lang = user["preferred_lang"]
             prof = body.get("profession", user["profession"])
             conn.execute(
@@ -1099,12 +1100,19 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     if ai_tool and ai_tool not in ("all", "hot") and r["ai_tool"] != ai_tool:
                         continue
                     profs = json.loads(r["professions"] or "[]")
-                    if profession and profession != "all" and profession not in profs:
-                        continue
+                    if profession and profession != "all":
+                        if profession == "worker":
+                            if not any(p != "student" for p in profs):
+                                continue
+                        elif profession not in profs:
+                            continue
                     if date_filter and date_filter != "all" and r["published_date"] != date_filter:
                         continue
                 if search_q:
-                    haystack = f"{r['title_zh']} {r['title_en']} {r['summary_zh']} {r['summary_en']} {r['ai_tool']}".lower()
+                    haystack = (
+                        f"{r['title_zh']} {to_simplified(r['title_zh'])} {r['title_en']} "
+                        f"{r['summary_zh']} {to_simplified(r['summary_zh'])} {r['summary_en']} {r['ai_tool']}"
+                    ).lower()
                     if search_q not in haystack:
                         continue
 

@@ -5,6 +5,7 @@ import os
 import secrets
 import sqlite3
 from datetime import datetime, timedelta, timezone
+from zh_convert import to_simplified, to_simplified_list
 
 HKT = timezone(timedelta(hours=8))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -473,13 +474,15 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
     """Serialize a lesson for public API. Never exposes any external forum/source URLs."""
     professions = json.loads(row["professions"]) if row["professions"] else []
     raw_cover = row["cover_image"] or f"/static/covers/zh/{row['topic_key']}.svg"
-    if raw_cover.startswith("/static/covers/") and not raw_cover.startswith(("/static/covers/zh/", "/static/covers/en/")):
+    if raw_cover.startswith("/static/covers/") and not raw_cover.startswith(("/static/covers/zh/", "/static/covers/sc/", "/static/covers/en/")):
         fname = raw_cover[len("/static/covers/"):]
         cover_zh = f"/static/covers/zh/{fname}"
+        cover_sc = f"/static/covers/sc/{fname}"
         cover_en = f"/static/covers/en/{fname}"
     else:
-        cover_zh = raw_cover.replace("/static/covers/en/", "/static/covers/zh/")
-        cover_en = raw_cover.replace("/static/covers/zh/", "/static/covers/en/")
+        cover_zh = raw_cover.replace("/static/covers/en/", "/static/covers/zh/").replace("/static/covers/sc/", "/static/covers/zh/")
+        cover_sc = cover_zh.replace("/static/covers/zh/", "/static/covers/sc/")
+        cover_en = cover_zh.replace("/static/covers/zh/", "/static/covers/en/")
 
     base = {
         "id": row["id"],
@@ -489,11 +492,14 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
         "difficulty": row["difficulty"],
         "published_date": row["published_date"],
         "title_zh": row["title_zh"],
+        "title_sc": to_simplified(row["title_zh"]),
         "title_en": row["title_en"],
         "summary_zh": row["summary_zh"],
+        "summary_sc": to_simplified(row["summary_zh"]),
         "summary_en": row["summary_en"],
         "cover_image": cover_zh,
         "cover_image_zh": cover_zh,
+        "cover_image_sc": cover_sc,
         "cover_image_en": cover_en,
         "source_likes": row["source_likes"],
         "source_comments": row["source_comments"],
@@ -509,16 +515,23 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
         "hot_locked": hot_locked,
     }
     if not locked and not hot_locked:
+        steps_zh = json.loads(row["steps_zh"]) if row["steps_zh"] else []
+        tips_zh = json.loads(row["tips_zh"]) if row["tips_zh"] else []
+        yt_zh = row["youtube_title_zh"] or ""
         base.update(
             {
-                "steps_zh": json.loads(row["steps_zh"]) if row["steps_zh"] else [],
+                "steps_zh": steps_zh,
+                "steps_sc": to_simplified_list(steps_zh),
                 "steps_en": json.loads(row["steps_en"]) if row["steps_en"] else [],
                 "prompt_zh": row["prompt_zh"],
+                "prompt_sc": to_simplified(row["prompt_zh"]),
                 "prompt_en": row["prompt_en"],
-                "tips_zh": json.loads(row["tips_zh"]) if row["tips_zh"] else [],
+                "tips_zh": tips_zh,
+                "tips_sc": to_simplified_list(tips_zh),
                 "tips_en": json.loads(row["tips_en"]) if row["tips_en"] else [],
                 "youtube_video_id": row["youtube_video_id"] or "",
-                "youtube_title_zh": row["youtube_title_zh"] or "",
+                "youtube_title_zh": yt_zh,
+                "youtube_title_sc": to_simplified(yt_zh),
                 "youtube_title_en": row["youtube_title_en"] or "",
                 "youtube_channel": row["youtube_channel"] or "",
                 "youtube_search_query": row["youtube_search_query"] or "",

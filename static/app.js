@@ -29,6 +29,7 @@
       spotlight_label: "★ 今日編輯首選",
       spotlight_go: "立即睇 →",
       prof_all: "全部職業",
+      prof_worker: "打工仔",
       prof_specific: "個別職業",
       prof_specific_prefix: "個別職業：",
       prof_accounting_fin: "會計·銀行及金融",
@@ -135,6 +136,7 @@
       spotlight_label: "★ EDITOR'S TOP PICK",
       spotlight_go: "Read Now →",
       prof_all: "All Professions",
+      prof_worker: "Working Pros",
       prof_specific: "By Profession",
       prof_specific_prefix: "Profession: ",
       prof_accounting_fin: "Accounting & Finance",
@@ -214,6 +216,113 @@
       yt_watch_btn: "Watch on YouTube ↗",
       empty_msg: "No tutorials match your current filter. Try clearing search or switching tabs.",
     },
+    sc: {
+      tab_all: "精选全部",
+      tab_hot: "🔥 热门",
+      tab_ai101: "📘 AI 101问",
+      ai101_free_badge: "✓ 100% 免费开放阅读 · 不扣每日额度",
+      ai101_heading: "📘 AI 101问：从零看懂 AI 的 101 篇白话百科",
+      ai101_sub:
+        "涵盖「AI 是什么？」、「五大 AI 怎么选？」、「Prompt 提问法」、「图片／PDF／Excel」、「AI Agent」到「职场隐私避坑」，8 大章节逐篇拆解，繁／简／英三语实时切换。",
+      ai101_search_ph: "搜索 101 问（例如：Claude、Token、泄密、Excel、Agent...）",
+      nav_pricing: "会员方案 (US$1/月)",
+      btn_login: "登录",
+      btn_register: "免费注册",
+      btn_upgrade_short: "升级 US$1/月",
+      btn_logout: "退出登录",
+      btn_mark_read: "知道了",
+      btn_enable_push: "🔔 开启浏览器 08:00 推送",
+      hero_eyebrow: "每日北京时间 08:00 自动更新 · 亚洲多语 AI 实战志",
+      hero_title: "每日 3 分钟，把最实用的 AI 技巧直接变成职场生产力",
+      hero_sub:
+        "精选全球最新 ChatGPT、Gemini、Antigravity、Claude 与 Manus 高互动实战教学、即抄 Prompt 与 YouTube 视频，按职场与学生清晰分类，旧文永久保存。",
+      next_update_label: "下次更新",
+      tiers_chip: "访客 1条/日 · 免费 3条+热门 · Pro US$1/月",
+      hero_cta_read: "开始阅读今日笔记",
+      hero_cta_pro: "查看 US$1/月方案",
+      spotlight_label: "★ 今日编辑首选",
+      spotlight_go: "立即看 →",
+      prof_all: "全部职业",
+      prof_worker: "上班族",
+      prof_specific: "个别职业",
+      prof_specific_prefix: "个别职业：",
+      prof_accounting_fin: "会计·银行及金融",
+      prof_admin_hr: "行政·HR及客服",
+      prof_mgmt_consult: "管理·顾问及创业",
+      prof_it_eng: "IT·工程及科研",
+      prof_mkt_sales: "营销·销售及零售",
+      prof_design_media: "设计·广告及媒体",
+      prof_legal_gov: "法律及公共服务",
+      prof_edu_train: "教育及培训",
+      prof_healthcare: "医疗及保健",
+      prof_ops_property: "地产·建造及物流",
+      prof_student: "学生",
+      prof_other: "其他行业",
+      filter_bookmarks: "★ 我的收藏",
+      search_placeholder: "搜索实用 AI 教学、Excel、合同、Prompt...",
+      date_all: "全部日期（含历史档案）",
+      today_badge: "今日最新",
+      hot_badge: "🔥 热门",
+      hot_gate_title: "🔥 「热门」专区为免费注册会员及以上专享",
+      hot_gate_sub:
+        "依据各渠道评论、点赞与转发综合热度排序。免费注册即可解锁全部热门帖＋每日 3 条阅读额度＋个人收藏清单！",
+      btn_register_unlock_hot: "免费注册立即解锁",
+      lessons_heading: "精选 AI 实战笔记",
+      hot_heading: "🔥 热门实用技巧",
+      pricing_title: "简单亲民的 3 级会员方案",
+      pricing_sub: "由 Stripe 安全加密收款，支持信用卡、Apple Pay 及 Google Pay，随时可自助取消。",
+      tier_guest_name: "访客 Guest",
+      per_forever: "/ 免注册",
+      per_month: "/ 月",
+      per_month_usd: "/ 月",
+      tier_guest_f1: "每日免费阅读 1 条常规 AI 知识",
+      tier_guest_f2: "浏览全部 AI 工具与行业分类目录",
+      tier_guest_f3: "繁体／简体／English 三语文章与封面图实时切换",
+      tier_guest_cta: "以访客浏览",
+      tier_free_name: "免费注册会员 Free",
+      tier_free_f1: "每日可阅读 3 条完整 AI 教学与指令",
+      tier_free_f2: "解锁「🔥 热门」高互动精选分类",
+      tier_free_f4: "个人收藏清单 + YouTube 视频教学",
+      tier_free_cta: "免费注册会员",
+      tier_popular: "超值推荐",
+      tier_pro_name: "订阅会员 Pro Member",
+      tier_pro_f1: "无限畅读全部教学、「🔥 热门」专区与所有历史档案",
+      tier_pro_f2: "每日 08:00 三合一提醒（邮件早报 + 浏览器推送 + 站内）",
+      tier_pro_f3: "解锁全行业职场与学生 Prompt 模板",
+      tier_pro_f4: "Stripe 自动每月续费（支持信用卡 / Apple Pay），随时可取消",
+      tier_pro_cta: "立即订阅（US$1/月）",
+      footer_desc: "每日 08:00 整理全球实战 AI 教学",
+      mob_home: "精选",
+      mob_hot: "热门",
+      mob_saved: "收藏",
+      mob_pro: "US$1",
+      mob_account: "登录",
+      label_email: "邮箱地址",
+      label_email_req: "邮箱地址 *",
+      label_password: "密码",
+      btn_login_submit: "登录账号",
+      label_name: "称呼 / 姓名 *",
+      label_dob: "出生年月日 (Date of Birth) *",
+      hint_dob: "用于会员统计分析与个性化学习体验",
+      label_password_8: "密码（必须 8 位以上）*",
+      hint_pw: "密码长度需达 8 位或以上",
+      label_profession: "职业范畴（参考行业分类）",
+      label_daily_reminder: "开启每日 08:00 网站更新提醒（邮件 + 浏览器通知 + 站内）",
+      btn_register_submit: "免费注册（每日 3 条＋解锁🔥热门帖）",
+      profile_title: "会员资料与每日 08:00 提醒设置",
+      unlocked_read: "已解锁",
+      click_unlock: "点击阅读",
+      pro_unlocked: "无限畅读",
+      hot_members_only: "🔒 注册会员专享",
+      steps_title: "简单上手步骤",
+      prompt_title: "可直接复制的实战指令（Prompt）",
+      copy_btn: "一键复制指令",
+      copied_toast: "已复制指令到剪贴板！",
+      tips_title: "重点提示与避坑指南",
+      yt_title: "相关 YouTube 教学视频",
+      yt_watch_btn: "在 YouTube 观看完整教学 ↗",
+      empty_msg: "没有符合当前筛选条件的教学，请尝试切换分类或清空搜索词。",
+    },
   };
 
   const TOOL_LABELS = { chatgpt: "ChatGPT", gemini: "Gemini", antigravity: "Antigravity", claude: "Claude", manus: "Manus" };
@@ -243,7 +352,14 @@
   };
 
   const $ = (id) => document.getElementById(id);
-  const t = (key) => I18N[state.lang][key] || key;
+  const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.zh[key] || key;
+  const L = (zh, sc, en) => (state.lang === "en" ? en : state.lang === "sc" ? sc : zh);
+  function pickLang(obj, base) {
+    if (!obj) return "";
+    if (state.lang === "en") return obj[base + "_en"] ?? obj[base + "_zh"] ?? "";
+    if (state.lang === "sc") return obj[base + "_sc"] ?? obj[base + "_zh"] ?? "";
+    return obj[base + "_zh"] ?? "";
+  }
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -256,10 +372,14 @@
 
   function coverForLang(lesson) {
     if (!lesson) return "/static/covers/zh/chatgpt-triro-5c-universal-prompt-formula.svg";
+    const baseCover = lesson.cover_image_zh || lesson.cover_image || "";
     if (state.lang === "en") {
-      return lesson.cover_image_en || (lesson.cover_image || "").replace("/static/covers/zh/", "/static/covers/en/");
+      return lesson.cover_image_en || baseCover.replace("/static/covers/zh/", "/static/covers/en/");
     }
-    return lesson.cover_image_zh || (lesson.cover_image || "").replace("/static/covers/en/", "/static/covers/zh/");
+    if (state.lang === "sc") {
+      return lesson.cover_image_sc || baseCover.replace("/static/covers/zh/", "/static/covers/sc/");
+    }
+    return baseCover.replace("/static/covers/en/", "/static/covers/zh/").replace("/static/covers/sc/", "/static/covers/zh/");
   }
 
   function showToast(msg) {
@@ -304,13 +424,12 @@
     $("mobHomeBtn").classList.toggle("active", !state.filters.bookmarked && state.filters.tab !== "hot");
     $("mobHotBtn").classList.toggle("active", !state.filters.bookmarked && state.filters.tab === "hot");
     $("mobSavedBtn").classList.toggle("active", state.filters.bookmarked);
-    $("mobAccountLabel").textContent = state.user
-      ? state.lang === "zh" ? "我的" : "Me"
-      : t("mob_account");
+    $("mobAccountLabel").textContent = state.user ? L("我的", "我的", "Me") : t("mob_account");
   }
 
   function applyLanguage() {
-    document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+    if (!I18N[state.lang]) state.lang = "zh";
+    document.documentElement.lang = state.lang === "en" ? "en" : state.lang === "sc" ? "zh-Hans" : "zh-Hant";
     document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const val = I18N[state.lang][el.dataset.i18n];
@@ -330,7 +449,7 @@
     }
     updateMobileBottomNav();
     const modalLangBtn = $("modalLangBtn");
-    if (modalLangBtn) modalLangBtn.textContent = state.lang === "zh" ? "ENG" : "繁體";
+    if (modalLangBtn) modalLangBtn.textContent = state.lang === "zh" ? "简体" : state.lang === "sc" ? "ENG" : "繁體";
     if ($("lessonModal").classList.contains("open")) {
       if (state.activeAi101) renderAi101Modal(state.activeAi101);
       else if (state.activeLesson) renderLessonModal(state.activeLesson);
@@ -344,7 +463,7 @@
     const sp = state.spotlightLesson || state.lessons[0];
     if (!sp) return;
     $("heroSpotlightImg").src = coverForLang(sp);
-    $("heroSpotlightTitle").textContent = state.lang === "zh" ? sp.title_zh : sp.title_en;
+    $("heroSpotlightTitle").textContent = pickLang(sp, "title");
     $("heroSpotlightCard").onclick = () => handleOpenLesson(sp.id);
   }
 
@@ -355,10 +474,10 @@
 
     if (q.tier === "subscribed") {
       badge.style.display = "inline-flex";
-      badge.textContent = state.lang === "zh" ? "👑 Pro 無限" : "👑 Pro";
+      badge.textContent = L("👑 Pro 無限", "👑 Pro 无限", "👑 Pro");
     } else if (q.tier === "free") {
       badge.style.display = "inline-flex";
-      badge.textContent = state.lang === "zh" ? `免費 ${q.used}/${q.limit}` : `Free ${q.used}/${q.limit}`;
+      badge.textContent = L(`免費 ${q.used}/${q.limit}`, `免费 ${q.used}/${q.limit}`, `Free ${q.used}/${q.limit}`);
     } else {
       badge.style.display = "none";
       badge.textContent = "";
@@ -374,12 +493,12 @@
       $("bellReminderBtn").style.display = state.user.tier === "subscribed" ? "inline-flex" : "none";
       $("bellReminderBtn").textContent = state.user.daily_reminder ? "🔔 08:00" : "🔕 OFF";
       $("planFreeBtn").textContent =
-        state.lang === "zh"
-          ? state.user.tier === "free" ? "目前方案" : "已包含於 Pro"
-          : state.user.tier === "free" ? "Current Plan" : "Included in Pro";
+        state.user.tier === "free"
+          ? L("目前方案", "当前方案", "Current Plan")
+          : L("已包含於 Pro", "已包含于 Pro", "Included in Pro");
       $("planProBtn").textContent =
         state.user.tier === "subscribed"
-          ? state.lang === "zh" ? "✓ 已是訂閱會員" : "✓ Active Pro"
+          ? L("✓ 已是訂閱會員", "✓ 已是订阅会员", "✓ Active Pro")
           : t("tier_pro_cta");
     } else {
       $("guestActions").style.display = "flex";
@@ -395,10 +514,11 @@
     const banner = $("reminderBanner");
     if (state.user && state.user.tier === "subscribed" && state.user.daily_reminder && state.unreadReminders.length > 0) {
       const latest = state.unreadReminders[0];
-      $("reminderText").innerHTML =
-        state.lang === "zh"
-          ? `☀️ <strong>每日 08:00 HKT 專屬提醒：</strong>今天（${escapeHtml(latest.reminder_date_hkt)}）已有 <strong>${latest.lesson_count}</strong> 條最新精選 AI 筆記與「🔥 熱門」內容上架！`
-          : `☀️ <strong>Daily 08:00 HKT Briefing:</strong> <strong>${latest.lesson_count}</strong> fresh AI notes & 🔥 Hot picks are live for ${escapeHtml(latest.reminder_date_hkt)}!`;
+      $("reminderText").innerHTML = L(
+        `☀️ <strong>每日 08:00 HKT 專屬提醒：</strong>今天（${escapeHtml(latest.reminder_date_hkt)}）已有 <strong>${latest.lesson_count}</strong> 條最新精選 AI 筆記與「🔥 熱門」內容上架！`,
+        `☀️ <strong>每日 08:00 专属提醒：</strong>今天（${escapeHtml(latest.reminder_date_hkt)}）已有 <strong>${latest.lesson_count}</strong> 条最新精选 AI 笔记与「🔥 热门」内容上架！`,
+        `☀️ <strong>Daily 08:00 HKT Briefing:</strong> <strong>${latest.lesson_count}</strong> fresh AI notes & 🔥 Hot picks are live for ${escapeHtml(latest.reminder_date_hkt)}!`
+      );
       const pushBtn = $("enableWebPushQuickBtn");
       pushBtn.style.display =
         "Notification" in window && Notification.permission !== "granted" ? "inline-flex" : "none";
@@ -415,7 +535,7 @@
     state.dates.forEach((d) => {
       const opt = document.createElement("option");
       opt.value = d;
-      opt.textContent = d === state.todayHkt ? `${d} (${state.lang === "zh" ? "今日最新" : "Today"})` : d;
+      opt.textContent = d === state.todayHkt ? `${d} (${L("今日最新", "今日最新", "Today")})` : d;
       sel.appendChild(opt);
     });
     sel.value = cur;
@@ -447,20 +567,24 @@
 
     $("hotGateBanner").style.display = isHotTab && isGuest ? "flex" : "none";
     $("lessonsHeading").textContent = isBmMode
-      ? state.lang === "zh" ? "★ 我的收藏" : "★ My Saved Notes"
+      ? L("★ 我的收藏", "★ 我的收藏", "★ My Saved Notes")
       : isHotTab ? t("hot_heading") : t("lessons_heading");
     $("lessonsMeta").textContent = isBmMode
-      ? state.lang === "zh" ? `已收藏 ${list.length} 篇筆記` : `${list.length} saved notes`
-      : state.lang === "zh"
-        ? `共 ${list.length} 篇筆記（舊文章永久保留）`
-        : `${list.length} notes (full archive preserved)`;
+      ? L(`已收藏 ${list.length} 篇筆記`, `已收藏 ${list.length} 篇笔记`, `${list.length} saved notes`)
+      : L(
+          `共 ${list.length} 篇筆記（舊文章永久保留）`,
+          `共 ${list.length} 篇笔记（旧文章永久保留）`,
+          `${list.length} notes (full archive preserved)`
+        );
 
     if (!list.length) {
       grid.innerHTML = "";
       empty.textContent = isBmMode
-        ? state.lang === "zh"
-          ? "你尚未收藏任何教學筆記，開啟教學後點擊右上角「☆ 收藏」即可加入！"
-          : "You haven't saved any notes yet. Open a lesson and click '☆ Save' to bookmark it!"
+        ? L(
+            "你尚未收藏任何教學筆記，開啟教學後點擊右上角「☆ 收藏」即可加入！",
+            "你尚未收藏任何教学笔记，打开教学后点击右上角「☆ 收藏」即可加入！",
+            "You haven't saved any notes yet. Open a lesson and click '☆ Save' to bookmark it!"
+          )
         : t("empty_msg");
       empty.style.display = "block";
       return;
@@ -469,8 +593,8 @@
 
     grid.innerHTML = list
       .map((lesson, idx) => {
-        const title = state.lang === "zh" ? lesson.title_zh : lesson.title_en;
-        const summary = state.lang === "zh" ? lesson.summary_zh : lesson.summary_en;
+        const title = pickLang(lesson, "title");
+        const summary = pickLang(lesson, "summary");
         const coverSrc = coverForLang(lesson);
         const isToday = lesson.published_date === state.todayHkt;
         const profHtml = (lesson.professions || [])
@@ -493,7 +617,7 @@
         const rankHtml = isHotTab && idx < 3 ? `<span class="cover-rank-badge">#${idx + 1} TOP</span>` : "";
         const coverOverlay = lesson.hot_locked
           ? `<div class="member-only-overlay">
-               <span>🔒 ${state.lang === "zh" ? "免費註冊會員及以上專享熱門帖" : "Registered Members+ Only"}</span>
+               <span>🔒 ${L("免費註冊會員及以上專享熱門帖", "免费注册会员及以上专享热门帖", "Registered Members+ Only")}</span>
                <span>🔥 ${lesson.hot_score.toLocaleString()}</span>
              </div>`
           : "";
@@ -560,31 +684,30 @@
   }
 
   function renderLessonModal(lesson) {
-    const isZh = state.lang === "zh";
-    const title = isZh ? lesson.title_zh : lesson.title_en;
-    const summary = isZh ? lesson.summary_zh : lesson.summary_en;
-    const steps = isZh ? lesson.steps_zh : lesson.steps_en;
-    const prompt = isZh ? lesson.prompt_zh : lesson.prompt_en;
-    const tips = isZh ? lesson.tips_zh : lesson.tips_en;
-    const ytTitle = isZh ? lesson.youtube_title_zh || lesson.title_zh : lesson.youtube_title_en || lesson.title_en;
+    const title = pickLang(lesson, "title");
+    const summary = pickLang(lesson, "summary");
+    const steps = pickLang(lesson, "steps") || [];
+    const prompt = pickLang(lesson, "prompt");
+    const tips = pickLang(lesson, "tips") || [];
+    const ytTitle = pickLang(lesson, "youtube_title") || title;
 
     $("lessonModalBadges").innerHTML = `
       <span class="tool-badge tool-${escapeHtml(lesson.ai_tool)}">${escapeHtml(TOOL_LABELS[lesson.ai_tool] || lesson.ai_tool)}</span>
-      ${lesson.is_hot ? `<span class="hot-float-pill">🔥 ${isZh ? "熱門" : "Hot"} ${lesson.hot_score.toLocaleString()}</span>` : ""}
+      ${lesson.is_hot ? `<span class="hot-float-pill">🔥 ${L("熱門", "热门", "Hot")} ${lesson.hot_score.toLocaleString()}</span>` : ""}
       <span style="font-size:12px; color:var(--text-muted); font-weight:600;">${escapeHtml(lesson.published_date)} · ${lesson.read_minutes || 3} min</span>
     `;
 
     const bmBtn = $("modalBookmarkBtn");
     if (state.user) {
       bmBtn.style.display = "inline-flex";
-      bmBtn.textContent = lesson.is_bookmarked ? (isZh ? "★ 已收藏" : "★ Saved") : isZh ? "☆ 收藏" : "☆ Save";
+      bmBtn.textContent = lesson.is_bookmarked ? L("★ 已收藏", "★ 已收藏", "★ Saved") : L("☆ 收藏", "☆ 收藏", "☆ Save");
       bmBtn.onclick = async () => {
         const r = await api(`/api/lessons/${lesson.id}/bookmark`, { method: "POST", body: "{}" });
         if (r.ok) {
           lesson.is_bookmarked = r.data.bookmarked;
           renderLessonModal(lesson);
           if (state.filters.bookmarked) loadLessons();
-          showToast(lesson.is_bookmarked ? (isZh ? "已收藏筆記" : "Saved") : isZh ? "已取消收藏" : "Removed");
+          showToast(lesson.is_bookmarked ? L("已收藏筆記", "已收藏笔记", "Saved") : L("已取消收藏", "已取消收藏", "Removed"));
         }
       };
     } else {
@@ -1012,21 +1135,31 @@
   }
 
   function renderProfFilterState() {
-    const isAll = state.filters.profession === "all";
+    const cur = state.filters.profession;
+    const isAll = cur === "all";
+    const isWorker = cur === "worker";
+    const isStudent = cur === "student";
+    const isSpecific = !isAll && !isWorker && !isStudent;
+
     const allBtn = $("profAllBtn");
+    const workerBtn = $("profWorkerBtn");
+    const studentBtn = $("profStudentBtn");
     const specBtn = $("profSpecificBtn");
     const specLabel = $("profSpecificLabel");
+
     if (allBtn) allBtn.classList.toggle("active", isAll);
-    if (specBtn) specBtn.classList.toggle("active", !isAll);
+    if (workerBtn) workerBtn.classList.toggle("active", isWorker);
+    if (studentBtn) studentBtn.classList.toggle("active", isStudent);
+    if (specBtn) specBtn.classList.toggle("active", isSpecific);
     if (specLabel) {
-      specLabel.textContent = isAll
-        ? t("prof_specific")
-        : `${t("prof_specific_prefix")}${profLabel(state.filters.profession)}`;
+      specLabel.textContent = isSpecific
+        ? `${t("prof_specific_prefix")}${profLabel(cur)}`
+        : t("prof_specific");
     }
     const menu = $("profDropdownMenu");
     if (menu) {
       menu.querySelectorAll(".prof-option").forEach((opt) => {
-        const selected = !isAll && opt.dataset.prof === state.filters.profession;
+        const selected = isSpecific && opt.dataset.prof === cur;
         opt.classList.toggle("selected", selected);
         opt.setAttribute("aria-selected", selected ? "true" : "false");
       });
@@ -1051,18 +1184,18 @@
   }
 
   function renderAi101() {
-    const isZh = state.lang === "zh";
     const bar = $("ai101ChapterBar");
     const grid = $("ai101Grid");
     const empty = $("ai101Empty");
     if (!bar || !grid) return;
 
-    const allLabel = isZh ? `全部 ${state.ai101.total} 問` : `All ${state.ai101.total} Guides`;
+    const chapLabel = (c) => (state.lang === "en" ? c.en : state.lang === "sc" ? (c.sc || c.zh) : c.zh);
+    const allLabel = L(`全部 ${state.ai101.total} 問`, `全部 ${state.ai101.total} 问`, `All ${state.ai101.total} Guides`);
     const chapBtns = [
       `<button type="button" class="pill-btn ${state.ai101.chapter === "all" ? "active" : ""}" data-chap="all">${escapeHtml(allLabel)}</button>`,
       ...state.ai101.chapters.map(
         (c) =>
-          `<button type="button" class="pill-btn ${state.ai101.chapter === c.id ? "active" : ""}" data-chap="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(isZh ? c.zh : c.en)} (${c.count})</button>`
+          `<button type="button" class="pill-btn ${state.ai101.chapter === c.id ? "active" : ""}" data-chap="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(chapLabel(c))} (${c.count})</button>`
       ),
     ];
     bar.innerHTML = chapBtns.join("");
@@ -1075,15 +1208,21 @@
 
     const activeChap = state.ai101.chapters.find((c) => c.id === state.ai101.chapter);
     $("ai101ListHeading").textContent = activeChap
-      ? `${activeChap.icon} ${isZh ? activeChap.zh : activeChap.en}`
+      ? `${activeChap.icon} ${chapLabel(activeChap)}`
       : allLabel;
-    $("ai101Meta").textContent = isZh
-      ? `顯示 ${state.ai101.items.length} / ${state.ai101.total} 篇 · 全部免費免扣額度`
-      : `Showing ${state.ai101.items.length} / ${state.ai101.total} guides · 100% Free`;
+    $("ai101Meta").textContent = L(
+      `顯示 ${state.ai101.items.length} / ${state.ai101.total} 篇 · 全部免費免扣額度`,
+      `显示 ${state.ai101.items.length} / ${state.ai101.total} 篇 · 全部免费免扣额度`,
+      `Showing ${state.ai101.items.length} / ${state.ai101.total} guides · 100% Free`
+    );
 
     if (!state.ai101.items.length) {
       grid.innerHTML = "";
-      empty.textContent = isZh ? "沒有符合的 AI 101 問答，請嘗試其他關鍵字或切換章節。" : "No matching AI 101 guides found. Try another keyword or chapter.";
+      empty.textContent = L(
+        "沒有符合的 AI 101 問答，請嘗試其他關鍵字或切換章節。",
+        "没有符合的 AI 101 问答，请尝试其他关键字或切换章节。",
+        "No matching AI 101 guides found. Try another keyword or chapter."
+      );
       empty.style.display = "block";
       return;
     }
@@ -1091,13 +1230,13 @@
 
     grid.innerHTML = state.ai101.items
       .map((item) => {
-        const title = isZh ? item.title_zh : item.title_en;
-        const tldr = isZh ? item.tldr_zh : item.tldr_en;
-        const chapName = isZh ? item.chapter_zh : item.chapter_en;
+        const title = pickLang(item, "title");
+        const tldr = pickLang(item, "tldr");
+        const chapName = pickLang(item, "chapter");
         const toolBadge =
           item.recommended_tool && item.recommended_tool !== "all"
             ? `<span class="tool-badge tool-${escapeHtml(item.recommended_tool)}">${escapeHtml(TOOL_LABELS[item.recommended_tool] || item.recommended_tool)}</span>`
-            : `<span style="color:#047857;">✓ ${isZh ? "免費開放" : "Free"}</span>`;
+            : `<span style="color:#047857;">✓ ${L("免費開放", "免费开放", "Free")}</span>`;
         return `
           <article class="ai101-card" data-qid="${item.id}">
             <div class="ai101-card-top">
@@ -1108,7 +1247,7 @@
             <p class="ai101-card-tldr">${escapeHtml(tldr)}</p>
             <div class="ai101-card-foot">
               ${toolBadge}
-              <span style="color:#4338ca;">${isZh ? "閱讀完整解說 →" : "Read Guide →"}</span>
+              <span style="color:#4338ca;">${L("閱讀完整解說 →", "阅读完整解说 →", "Read Guide →")}</span>
             </div>
           </article>
         `;
@@ -1132,19 +1271,18 @@
   }
 
   function renderAi101Modal(item) {
-    const isZh = state.lang === "zh";
-    const title = isZh ? item.title_zh : item.title_en;
-    const tldr = isZh ? item.tldr_zh : item.tldr_en;
-    const body = isZh ? item.body_zh : item.body_en;
-    const example = isZh ? item.example_zh : item.example_en;
-    const takeaway = isZh ? item.takeaway_zh : item.takeaway_en;
-    const chapName = isZh ? item.chapter_zh : item.chapter_en;
+    const title = pickLang(item, "title");
+    const tldr = pickLang(item, "tldr");
+    const body = pickLang(item, "body");
+    const example = pickLang(item, "example");
+    const takeaway = pickLang(item, "takeaway");
+    const chapName = pickLang(item, "chapter");
 
     $("modalBookmarkBtn").style.display = "none";
     $("lessonModalBadges").innerHTML = `
       <span class="ai101-q-code" style="font-size:13px;">📘 ${escapeHtml(item.code)}</span>
       <span class="prof-tag">${escapeHtml(item.chapter_icon)} ${escapeHtml(chapName)}</span>
-      <span class="lock-status unlocked">✓ ${isZh ? "100% 免費開放 · 不扣額度" : "100% Free · No Quota Used"}</span>
+      <span class="lock-status unlocked">✓ ${L("100% 免費開放 · 不扣額度", "100% 免费开放 · 不扣额度", "100% Free · No Quota Used")}</span>
     `;
 
     const bodyHtml = escapeHtml(body)
@@ -1159,20 +1297,20 @@
       <h2 style="margin:0 0 14px; font-size:21px; line-height:1.4;">${escapeHtml(item.code)}｜${escapeHtml(title)}</h2>
 
       <div class="ai101-tldr-box">
-        <div style="font-size:12px; font-weight:800; color:#4338ca; margin-bottom:4px;">⚡ ${isZh ? "一句話重點（TL;DR）" : "Quick Answer (TL;DR)"}</div>
+        <div style="font-size:12px; font-weight:800; color:#4338ca; margin-bottom:4px;">⚡ ${L("一句話重點（TL;DR）", "一句话重点（TL;DR）", "Quick Answer (TL;DR)")}</div>
         <strong>${escapeHtml(tldr)}</strong>
       </div>
 
-      <h3 style="margin:0 0 10px; font-size:16px;">📖 ${isZh ? "白話深入淺出解說" : "Plain-English Explanation"}</h3>
+      <h3 style="margin:0 0 10px; font-size:16px;">📖 ${L("白話深入淺出解說", "白话深入浅出解说", "Plain-English Explanation")}</h3>
       <div style="font-size:15px; line-height:1.8; color:var(--text); margin-bottom:16px;">${bodyHtml}</div>
 
       <div class="ai101-example-box">
-        <div style="font-size:12.5px; font-weight:800; color:#0f766e; margin-bottom:4px;">🎯 ${isZh ? "實際應用例子" : "Real-World Example"}</div>
+        <div style="font-size:12.5px; font-weight:800; color:#0f766e; margin-bottom:4px;">🎯 ${L("實際應用例子", "实际应用例子", "Real-World Example")}</div>
         <div>${escapeHtml(example)}</div>
       </div>
 
       <div class="tips-box">
-        <strong style="font-size:14px; color:#92400e;">💡 ${isZh ? "新手必記重點" : "Key Takeaway"}</strong>
+        <strong style="font-size:14px; color:#92400e;">💡 ${L("新手必記重點", "新手必记重点", "Key Takeaway")}</strong>
         <p style="margin:6px 0 0; font-size:14.2px; color:#78350f;">${escapeHtml(takeaway)}</p>
       </div>
 
@@ -1180,17 +1318,17 @@
         !state.user
           ? `<div style="background:var(--obsidian); color:#fff; border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
                <div style="font-size:13.5px;">
-                 <strong>${isZh ? "睇完概念想落手試實戰 Prompt？" : "Ready to try hands-on prompts?"}</strong>
-                 <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${isZh ? "免費註冊即享每日 3 條實戰筆記＋解鎖 🔥 熱門實用技巧！" : "Register free for 3 practical playbooks/day + 🔥 Trending tips!"}</div>
+                 <strong>${L("睇完概念想落手試實戰 Prompt？", "看完概念想动手试实战 Prompt？", "Ready to try hands-on prompts?")}</strong>
+                 <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${L("免費註冊即享每日 3 條實戰筆記＋解鎖 🔥 熱門實用技巧！", "免费注册即享每日 3 条实战笔记＋解锁 🔥 热门实用技巧！", "Register free for 3 practical playbooks/day + 🔥 Trending tips!")}</div>
                </div>
-               <button type="button" class="btn btn-primary btn-sm" id="ai101RegisterCta">${isZh ? "免費註冊" : "Register Free"}</button>
+               <button type="button" class="btn btn-primary btn-sm" id="ai101RegisterCta">${L("免費註冊", "免费注册", "Register Free")}</button>
              </div>`
           : ""
       }
 
       <div class="ai101-nav-row">
-        ${prevItem ? `<button type="button" class="btn btn-secondary btn-sm" id="ai101PrevBtn">← ${escapeHtml(prevItem.code)} ${isZh ? "上一問" : "Prev"}</button>` : `<span></span>`}
-        ${nextItem ? `<button type="button" class="btn btn-primary btn-sm" id="ai101NextBtn">${isZh ? "下一問" : "Next"} ${escapeHtml(nextItem.code)} →</button>` : `<span></span>`}
+        ${prevItem ? `<button type="button" class="btn btn-secondary btn-sm" id="ai101PrevBtn">← ${escapeHtml(prevItem.code)} ${L("上一問", "上一问", "Prev")}</button>` : `<span></span>`}
+        ${nextItem ? `<button type="button" class="btn btn-primary btn-sm" id="ai101NextBtn">${L("下一問", "下一问", "Next")} ${escapeHtml(nextItem.code)} →</button>` : `<span></span>`}
       </div>
     `;
 
@@ -1235,7 +1373,7 @@
     const modalLangBtn = $("modalLangBtn");
     if (modalLangBtn) {
       modalLangBtn.addEventListener("click", () => {
-        state.lang = state.lang === "zh" ? "en" : "zh";
+        state.lang = state.lang === "zh" ? "sc" : state.lang === "sc" ? "en" : "zh";
         localStorage.setItem("learnai_lang", state.lang);
         applyLanguage();
       });
@@ -1394,6 +1532,26 @@
       renderProfFilterState();
       loadLessons();
     });
+
+    const profWorkerBtn = $("profWorkerBtn");
+    if (profWorkerBtn) {
+      profWorkerBtn.addEventListener("click", () => {
+        state.filters.profession = "worker";
+        closeProfDropdown();
+        renderProfFilterState();
+        loadLessons();
+      });
+    }
+
+    const profStudentBtn = $("profStudentBtn");
+    if (profStudentBtn) {
+      profStudentBtn.addEventListener("click", () => {
+        state.filters.profession = "student";
+        closeProfDropdown();
+        renderProfFilterState();
+        loadLessons();
+      });
+    }
 
     $("profSpecificBtn").addEventListener("click", (e) => {
       e.stopPropagation();
