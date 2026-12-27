@@ -3,8 +3,9 @@ FROM python:3.11-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
     librsvg2-bin \
     fonts-noto-cjk \
-    python3-pil \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir Pillow \
+    && python3 -c "from PIL import Image; print('Pillow verified OK')"
 
 WORKDIR /app
 COPY . /app
