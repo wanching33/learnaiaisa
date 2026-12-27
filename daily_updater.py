@@ -307,7 +307,7 @@ Please provide:
     {
         "topic_key": "chatgpt-excel-master-formula-accounting",
         "ai_tool": "chatgpt",
-        "professions": ["accounting", "admin_clerk"],
+        "professions": ["accounting_fin", "admin_hr"],
         "difficulty": "beginner",
         "source_likes": 420,
         "source_comments": 68,
@@ -460,7 +460,7 @@ def upsert_or_merge_lesson(conn, item: dict, pub_date: str) -> str:
         (
             item["topic_key"],
             item["ai_tool"],
-            json.dumps(item.get("professions", ["admin_clerk"])),
+            json.dumps(item.get("professions", ["admin_hr"])),
             item.get("difficulty", "beginner"),
             pub_date,
             item["title_zh"],
@@ -838,7 +838,7 @@ def rewrite_raw_post_to_draft(raw_text: str, ai_tool: str, professions: list, li
                 slug = re.sub(r"[^a-z0-9]+", "-", (parsed.get("title_en") or "ai-tip").lower()).strip("-")[:45]
                 parsed["topic_key"] = f"{ai_tool}-{slug or 'guide'}"
                 parsed["ai_tool"] = ai_tool
-                parsed["professions"] = professions or ["admin_clerk"]
+                parsed["professions"] = professions or ["admin_hr"]
                 parsed["source_likes"] = likes
                 parsed["source_comments"] = comments
                 parsed["source_shares"] = shares
@@ -858,7 +858,7 @@ def rewrite_raw_post_to_draft(raw_text: str, ai_tool: str, professions: list, li
     return {
         "topic_key": f"{ai_tool}-{slug}",
         "ai_tool": ai_tool,
-        "professions": professions or ["admin_clerk"],
+        "professions": professions or ["admin_hr"],
         "difficulty": "beginner",
         "title_zh": f"實戰精選！{first_line}",
         "title_en": f"Practical {ai_tool.upper()} Guide: {first_line[:52]}",
@@ -953,7 +953,7 @@ def enqueue_draft_lesson(conn, item: dict) -> tuple[int, str]:
         (
             item["topic_key"],
             item["ai_tool"],
-            json.dumps(item.get("professions", ["admin_clerk"])),
+            json.dumps(item.get("professions", ["admin_hr"])),
             item.get("difficulty", "beginner"),
             item["title_zh"],
             item["title_en"],
@@ -996,7 +996,7 @@ def approve_draft_lesson(conn, draft_id: int) -> dict:
     item = {
         "topic_key": d["topic_key"],
         "ai_tool": d["ai_tool"],
-        "professions": json.loads(d["professions"] or '["admin_clerk"]'),
+        "professions": json.loads(d["professions"] or '["admin_hr"]'),
         "difficulty": d["difficulty"],
         "title_zh": d["title_zh"],
         "title_en": d["title_en"],

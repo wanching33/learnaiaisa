@@ -774,7 +774,7 @@
         source_comments: Number($("editComments").value || 0),
         source_shares: Number($("editShares").value || 0),
         cover_image: $("editCover").value.trim(),
-        professions: profs.length ? profs : ["admin_clerk"],
+        professions: profs.length ? profs : ["admin_hr"],
         title_zh: $("editTitleZh").value.trim(),
         title_en: $("editTitleEn").value.trim(),
         summary_zh: $("editSummaryZh").value.trim(),

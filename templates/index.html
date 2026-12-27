@@ -270,7 +270,8 @@
     <div class="modal">
       <div class="modal-header">
         <div id="lessonModalBadges" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"></div>
-        <div style="display:flex; gap:8px; align-items:center;">
+        <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+          <button type="button" class="btn btn-secondary btn-sm" id="modalLangBtn" title="Switch language">ENG</button>
           <button type="button" class="btn btn-secondary btn-sm" id="modalBookmarkBtn" style="display:none;"></button>
           <button type="button" class="modal-close" data-close="lessonModal" aria-label="Close">×</button>
         </div>
@@ -312,7 +313,7 @@
             <input type="text" id="regName" class="input" required minlength="2" placeholder="陳小明 / Alex Chan" />
           </div>
           <div class="form-group">
-            <label class="form-label" data-i18n="label_email">電郵地址 *</label>
+            <label class="form-label" data-i18n="label_email_req">電郵地址 *</label>
             <input type="email" id="regEmail" class="input" required placeholder="you@example.com" />
           </div>
           <div class="form-group">

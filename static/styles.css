@@ -896,17 +896,17 @@ button, input, select, textarea { font-family: inherit; }
 .modal-header {
   position: sticky;
   top: 0;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(10px);
+  background: #ffffff;
   padding: 15px 22px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  z-index: 2;
+  z-index: 20;
+  isolation: isolate;
 }
-.modal-body { padding: 22px 24px 30px; }
+.modal-body { position: relative; z-index: 1; padding: 22px 24px 30px; }
 
 .modal-close {
   border: 1px solid var(--border);
@@ -988,7 +988,16 @@ button, input, select, textarea { font-family: inherit; }
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
 }
-.select-inline { width: auto; min-width: 160px; border-radius: 999px; font-size: 13px; padding: 7px 13px; }
+.select-inline {
+  width: auto;
+  min-width: 195px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 30px 7px 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
 .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
 .form-label { font-size: 13px; font-weight: 700; color: var(--text); }
@@ -1108,11 +1117,32 @@ table.data-table tr:last-child td { border-bottom: none; }
 .mob-nav-btn .mob-icon { font-size: 18px; line-height: 1.1; }
 .mob-nav-btn.active { color: var(--note-green-dark); background: var(--note-green-soft); }
 
-/* Tablet Breakpoint */
+/* Tablet & Narrow Desktop Breakpoint */
+@media (max-width: 1120px) {
+  .header-inner { padding: 10px 18px; gap: 10px; flex-wrap: wrap; }
+  .mobile-search-toggle { display: inline-flex; }
+  .header-search-wrap {
+    display: none;
+    order: 4;
+    flex-basis: 100%;
+    max-width: 100%;
+    margin-top: 4px;
+  }
+  .header-search-wrap.open { display: block; }
+  .header-actions { gap: 6px; }
+  .header-actions .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .brand-logo { height: 32px; }
+}
+
 @media (max-width: 1060px) {
   .lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero-spotlight-card { grid-template-columns: 1fr; gap: 20px; }
+}
+
+@media (max-width: 880px) {
+  #bellReminderBtn { display: none; }
+  .quota-pill { font-size: 11px; padding: 4px 8px; }
 }
 
 /* First-Class Mobile Web App Breakpoint */

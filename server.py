@@ -621,7 +621,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         display_name = (body.get("display_name") or "").strip()
         dob = (body.get("date_of_birth") or "").strip()
         password = body.get("password") or ""
-        profession = (body.get("profession") or "admin_clerk").strip()
+        profession = (body.get("profession") or "admin_hr").strip()
         preferred_lang = body.get("preferred_lang") if body.get("preferred_lang") in ("zh", "en") else "zh"
         daily_reminder = 1 if body.get("daily_reminder", True) else 0
 
@@ -792,9 +792,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "ok": True,
-                    "title_zh": "☀️ 早上 8:00 AI learner 每日新知已更新！",
+                    "title_zh": "☀️ 早上 8:00 Learn AI Asia 每日新知已更新！",
                     "body_zh": f"今日最熱門：{top_hot['title_zh'] if top_hot else '最新 AI 技巧與 Prompt'} — 點擊立即查看！",
-                    "title_en": "☀️ 8:00 AM HKT AI learner Daily Briefing!",
+                    "title_en": "☀️ 8:00 AM HKT Learn AI Asia Daily Briefing!",
                     "body_en": f"Top Hot Post: {top_hot['title_en'] if top_hot else 'Fresh AI Workflows'} — Tap to read now!",
                 },
             )
@@ -1420,7 +1420,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             item = {
                 "topic_key": topic_key,
                 "ai_tool": ai_tool,
-                "professions": body.get("professions") or ["admin_clerk"],
+                "professions": body.get("professions") or ["admin_hr"],
                 "difficulty": body.get("difficulty") or "beginner",
                 "title_zh": title_zh,
                 "title_en": title_en,
@@ -1482,7 +1482,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 """,
                 (
                     body.get("ai_tool", "chatgpt"),
-                    json.dumps(body.get("professions") or ["admin_clerk"]),
+                    json.dumps(body.get("professions") or ["admin_hr"]),
                     body.get("difficulty", "beginner"),
                     body.get("title_zh", ""),
                     body.get("title_en", ""),
@@ -1755,7 +1755,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 self._send_json(400, {"error": "請貼上至少 10 字的來源貼文或靈感內容"})
                 return
             ai_tool = body.get("ai_tool") if body.get("ai_tool") in ("chatgpt", "gemini", "antigravity", "claude") else "chatgpt"
-            profs = body.get("professions") or ["admin_clerk"]
+            profs = body.get("professions") or ["admin_hr"]
             likes = int(body.get("source_likes") or 900)
             comments = int(body.get("source_comments") or 150)
             shares = int(body.get("source_shares") or 220)

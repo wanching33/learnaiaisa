@@ -78,6 +78,7 @@
       mob_pro: "US$1",
       mob_account: "登入",
       label_email: "電郵地址",
+      label_email_req: "電郵地址 *",
       label_password: "密碼",
       btn_login_submit: "登入帳號",
       label_name: "稱呼 / 姓名 *",
@@ -178,6 +179,7 @@
       mob_pro: "US$1",
       mob_account: "Sign In",
       label_email: "Email Address",
+      label_email_req: "Email Address *",
       label_password: "Password",
       btn_login_submit: "Sign In",
       label_name: "Display Name *",
@@ -310,6 +312,8 @@
     renderSpotlight();
     renderLessons();
     updateMobileBottomNav();
+    const modalLangBtn = $("modalLangBtn");
+    if (modalLangBtn) modalLangBtn.textContent = state.lang === "zh" ? "ENG" : "繁體";
     if (state.activeLesson && $("lessonModal").classList.contains("open")) {
       renderLessonModal(state.activeLesson);
     }
@@ -656,9 +660,6 @@
     const cfg = state.paymentConfig || {
       price_usd: 1,
       stripe_configured: false,
-      fps_id: "fps@learnaiasia.com",
-      payme_link: "https://payme.hsbc/learnaiasia",
-      fps_instructions: "請轉帳等值 US$1 至上述 FPS / PayMe，填寫參考編號由管理員批核即開通 30 日 Pro。",
     };
 
     $("upgradeModalTitle").textContent = isGuest
@@ -703,7 +704,7 @@
         ${reason ? `<div class="tips-box" style="margin-bottom:14px;"><strong>${escapeHtml(reason)}</strong></div>` : ""}
         <div style="background:var(--primary-soft); border:1px solid #99f6e4; border-radius:14px; padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <strong>AI learner Pro</strong>
+            <strong>Learn AI Asia Pro</strong>
             <div style="font-size:12.5px; color:var(--text-secondary);">${isZh ? "無限暢讀全站 + 歷史檔案 + 每日 08:00 提醒" : "Unlimited notes + archive + 8 AM reminders"}</div>
           </div>
           <div style="text-align:right;">
@@ -1006,6 +1007,15 @@
         applyLanguage();
       });
     });
+
+    const modalLangBtn = $("modalLangBtn");
+    if (modalLangBtn) {
+      modalLangBtn.addEventListener("click", () => {
+        state.lang = state.lang === "zh" ? "en" : "zh";
+        localStorage.setItem("learnai_lang", state.lang);
+        applyLanguage();
+      });
+    }
 
     $("mobileSearchBtn").addEventListener("click", () => {
       const wrap = $("headerSearchWrap");

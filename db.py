@@ -107,7 +107,7 @@ def init_db():
             password_hash TEXT NOT NULL,
             role TEXT NOT NULL DEFAULT 'member', -- 'member' | 'admin'
             tier TEXT NOT NULL DEFAULT 'free',   -- 'free' | 'subscribed'
-            profession TEXT NOT NULL DEFAULT 'admin_clerk',
+            profession TEXT NOT NULL DEFAULT 'admin_hr',
             preferred_lang TEXT NOT NULL DEFAULT 'zh',
             daily_reminder INTEGER NOT NULL DEFAULT 1,
             web_push_enabled INTEGER NOT NULL DEFAULT 0,
@@ -339,14 +339,14 @@ def init_db():
                 INSERT INTO users (
                     email, display_name, date_of_birth, password_hash,
                     role, tier, profession, preferred_lang, daily_reminder, created_at
-                ) VALUES (?, ?, ?, ?, 'admin', 'subscribed', 'engineer', 'zh', 1, ?)
+                ) VALUES (?, ?, ?, ?, 'admin', 'subscribed', 'it_eng', 'zh', 1, ?)
                 """,
                 (admin_id, admin_name, admin_dob, hash_password(admin_pw), now_hkt_iso()),
             )
 
     # Default site settings (editable in learnaiadmin)
     default_settings = {
-        "site_name": "AI learner",
+        "site_name": "Learn AI Asia",
         "site_domain": "https://learnaiasia.com",
         "price_hkd": "8",
         "price_usd": "1",
@@ -354,11 +354,8 @@ def init_db():
         "stripe_secret_key": os.environ.get("STRIPE_SECRET_KEY", ""),
         "stripe_price_id": os.environ.get("STRIPE_PRICE_ID", "price_1Uqzd6PGuaDcTDzYiDtvzlcO"),
         "stripe_webhook_secret": os.environ.get("STRIPE_WEBHOOK_SECRET", ""),
-        "fps_id": "fps@learnaiasia.com (或 FPS 轉數快電話)",
-        "payme_link": "https://payme.hsbc/learnaiasia",
-        "fps_instructions": "請轉帳等值 US$1 至上述 FPS 轉數快或 PayMe，並填寫參考編號／轉帳時間，管理員將於確認後立即開通 30 日訂閱會員！",
         "resend_api_key": os.environ.get("RESEND_API_KEY", ""),
-        "email_from": "AI learner Daily <daily@learnaiasia.com>",
+        "email_from": "Learn AI Asia Daily <daily@learnaiasia.com>",
         "threads_user_id": os.environ.get("THREADS_USER_ID", ""),
         "threads_access_token": os.environ.get("THREADS_ACCESS_TOKEN", ""),
         "threads_auto_publish": "0",
@@ -400,6 +397,37 @@ def init_db():
             """,
             (code, region, name, ftype, furl, fnote, now_iso),
         )
+
+    # Normalize any legacy profession slugs in lessons & users so filters always match JobsDB categories
+    legacy_prof_map = {
+        "accounting": "accounting_fin",
+        "banking_fin": "accounting_fin",
+        "admin_clerk": "admin_hr",
+        "business_hr": "mgmt_consult",
+        "engineer": "it_eng",
+        "marketing": "mkt_sales",
+        "sales_mkt": "mkt_sales",
+        "design": "design_media",
+        "ops_logistics": "ops_property",
+        "healthcare_pro": "healthcare",
+    }
+    for old_slug, new_slug in legacy_prof_map.items():
+        cur.execute("UPDATE users SET profession = ? WHERE profession = ?", (new_slug, old_slug))
+    for row in cur.execute("SELECT id, professions FROM lessons").fetchall():
+        try:
+            profs = json.loads(row[1] or "[]")
+        except Exception:
+            continue
+        mapped = []
+        changed = False
+        for p in profs:
+            np = legacy_prof_map.get(p, p)
+            if np != p:
+                changed = True
+            if np not in mapped:
+                mapped.append(np)
+        if changed:
+            cur.execute("UPDATE lessons SET professions = ? WHERE id = ?", (json.dumps(mapped), row[0]))
 
     conn.commit()
     conn.close()
