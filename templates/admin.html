@@ -4,15 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>learnaiasiaadmin — Learn AI Asia 全功能後台管理與資料分析</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261227" />
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=20261227" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261227j" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261228c" />
 </head>
-<body style="background:var(--bg-soft);">
+<body>
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-link">
-        <img src="/static/logo.svg?v=20261227" alt="Learn AI Asia" class="brand-logo" />
+        <img src="/static/logo-brutal.svg?v=20261228" alt="Learn AI Asia" class="brand-logo" />
         <span class="admin-badge-pill">learnaiasiaadmin · SUPER ADMIN</span>
       </div>
 
@@ -59,20 +62,20 @@
           <div id="adminClock" style="font-size:13px; color:var(--text-muted); font-weight:600; margin-top:2px;"></div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" id="syncNowBtn" data-i18n="btn_sync_now">⚡ 立即執行 08:00 更新＋Threads 生成</button>
+          <button type="button" class="btn btn-primary btn-sm" id="syncNowBtn" data-i18n="btn_sync_now">立即執行 08:00 更新＋Threads 生成</button>
           <a href="/api/admin/members/export.csv" class="btn btn-secondary btn-sm" data-i18n="btn_export_csv">匯出會員 CSV</a>
         </div>
       </div>
 
       <!-- Admin Tabs -->
       <div class="tabs-bar" id="adminTabs">
-        <button type="button" class="tab-btn active" data-tab="analytics" data-i18n="tab_analytics">📊 資料分析</button>
-        <button type="button" class="tab-btn" data-tab="queue" id="queueTabBtn">📥 待審批與來源管理</button>
-        <button type="button" class="tab-btn" data-tab="members" data-i18n="tab_members">👥 會員全權管理</button>
-        <button type="button" class="tab-btn" data-tab="lessons" data-i18n="tab_lessons">📚 教學·封面圖·熱門度</button>
-        <button type="button" class="tab-btn" data-tab="threads" data-i18n="tab_threads">🧵 Threads & IG 推廣</button>
-        <button type="button" class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ 金流·AI·API設定</button>
-        <button type="button" class="tab-btn" data-tab="scheduler" data-i18n="tab_scheduler">⏰ 08:00 排程紀錄</button>
+        <button type="button" class="tab-btn active" data-tab="analytics" ><span class="icon-slot" data-icon="data" data-size="13"></span><span data-i18n="tab_analytics">資料分析</span></button>
+        <button type="button" class="tab-btn" data-tab="queue" id="queueTabBtn"><span class="icon-slot" data-icon="inbox" data-size="13"></span><span>待審批與來源管理</span></button>
+        <button type="button" class="tab-btn" data-tab="members" ><span class="icon-slot" data-icon="users" data-size="13"></span><span data-i18n="tab_members">會員全權管理</span></button>
+        <button type="button" class="tab-btn" data-tab="lessons" ><span class="icon-slot" data-icon="book" data-size="13"></span><span data-i18n="tab_lessons">教學·封面圖·熱門度</span></button>
+        <button type="button" class="tab-btn" data-tab="threads" ><span class="icon-slot" data-icon="social" data-size="13"></span><span data-i18n="tab_threads">Threads & IG 推廣</span></button>
+        <button type="button" class="tab-btn" data-tab="settings" ><span class="icon-slot" data-icon="settings" data-size="13"></span><span data-i18n="tab_settings">金流·AI·API設定</span></button>
+        <button type="button" class="tab-btn" data-tab="scheduler" ><span class="icon-slot" data-icon="clock" data-size="13"></span><span data-i18n="tab_scheduler">08:00 排程紀錄</span></button>
       </div>
 
       <!-- TAB 1: ANALYTICS -->
@@ -80,29 +83,29 @@
         <div id="kpiGrid" class="kpi-grid"></div>
 
         <!-- Website Traffic & Click-Source Attribution Panel -->
-        <div class="panel-card" style="margin-bottom:18px; border:1px solid #99f6e4;">
+        <div class="panel-card" style="margin-bottom:18px; border:1px solid var(--accent-border);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
-              <h3 class="panel-title" style="margin:0;">🌐 網站瀏覽量與點擊來源追蹤（睇晒啲人從邊到 Click 入嚟）</h3>
+              <h3 class="panel-title" style="margin:0;">網站瀏覽量與點擊來源追蹤（睇晒啲人從邊到 Click 入嚟）</h3>
               <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">自動過濾機械人爬蟲，實時追蹤每個 UTM 連結與外部 Referrer 來源（IG Bio 建議貼 <code>https://learnaiasia.com/?utm_source=instagram&amp;utm_medium=bio</code>）</div>
             </div>
-            <span id="deviceRatioPill" class="quota-pill free">📱 手機 --% · 💻 電腦 --%</span>
+            <span id="deviceRatioPill" class="quota-pill free">手機 --% · 電腦 --%</span>
           </div>
 
           <div id="trafficKpiGrid" class="kpi-grid" style="margin-bottom:16px;"></div>
 
           <div class="charts-grid" style="margin-bottom:16px;">
             <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px;">
-              <h4 style="margin:0 0 10px; font-size:14.5px;">📍 點擊來源排行榜（邊個渠道最多人入嚟）</h4>
+              <h4 style="margin:0 0 10px; font-size:14.5px;">點擊來源排行榜（邊個渠道最多人入嚟）</h4>
               <div id="trafficSourceChart"></div>
             </div>
             <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px;">
-              <h4 style="margin:0 0 10px; font-size:14.5px;">📈 近 14 日網站瀏覽量趨勢（實線＝PV 瀏覽人次 / 淺柱＝UV 不重複訪客）</h4>
+              <h4 style="margin:0 0 10px; font-size:14.5px;">近 14 日網站瀏覽量趨勢（實線＝PV 瀏覽人次 / 淺柱＝UV 不重複訪客）</h4>
               <div id="trafficTrendChart"></div>
             </div>
           </div>
 
-          <h4 style="margin:0 0 8px; font-size:14px;">🔎 最近 20 筆訪客點擊來源明細</h4>
+          <h4 style="margin:0 0 8px; font-size:14px;">最近 20 筆訪客點擊來源明細</h4>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -139,14 +142,14 @@
         </div>
 
         <div class="panel-card">
-          <h3 class="panel-title" data-i18n="top_lessons">🔥 熱門熱度排行榜（讚好×1 + 留言×3 + 轉載×5）</h3>
+          <h3 class="panel-title" data-i18n="top_lessons">熱門熱度排行榜（讚好×1 + 留言×3 + 轉載×5）</h3>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>AI</th>
                   <th data-i18n="col_title">教學標題</th>
-                  <th>🔥 熱度</th>
+                  <th>熱度</th>
                   <th data-i18n="col_pub">發佈日期</th>
                   <th data-i18n="col_views">閱讀次數</th>
                 </tr>
@@ -161,19 +164,19 @@
       <section id="tab-queue" style="display:none;">
         <div class="panel-card" style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
-            <h3 class="panel-title" style="margin-bottom:4px;">📥 每日 08:00 精選待審批區（每日精選 2–3 篇最爆款）</h3>
+            <h3 class="panel-title" style="margin-bottom:4px;">每日 08:00 精選待審批區（每日精選 2–3 篇最爆款）</h3>
             <p style="margin:0; font-size:13px; color:var(--text-secondary);">
-              系統每日 08:00 HKT 從全區黃金來源自動篩選最高熱度 2–3 篇、完成繁英改寫與配圖後暫存於此。管理員按「✓ 批核上架」即自動隱藏來源並正式發佈（重複主題自動綜合）。
+              系統每日 08:00 HKT 從全區黃金來源自動篩選最高熱度 2–3 篇、完成繁英改寫與配圖後暫存於此。管理員按「批核上架」即自動隱藏來源並正式發佈（重複主題自動綜合）。
             </p>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="collectNowBtn">⚡ 立即收集 2–3 篇爆款草稿</button>
+          <button type="button" class="btn btn-primary btn-sm" id="collectNowBtn">立即收集 2–3 篇爆款草稿</button>
         </div>
 
         <div id="draftsGrid" class="threads-grid" style="margin-bottom:24px;"></div>
 
         <!-- Quick Manual Paste Converter for XHS / Dcard / LIHKG / Threads -->
         <div class="panel-card" style="margin-bottom:22px;">
-          <h3 class="panel-title">✨ 小紅書 / Dcard / LIHKG / Threads 原文一鍵隱藏來源轉化器</h3>
+          <h3 class="panel-title">小紅書 / Dcard / LIHKG / Threads 原文一鍵隱藏來源轉化器</h3>
           <form id="pasteDraftForm">
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;">
               <div class="form-group">
@@ -216,15 +219,15 @@
               <label class="form-label">貼上原帖內容或筆記重點（系統會自動去除網址與來源字眼，整理為雙語易明教學草稿）</label>
               <textarea id="pasteRawText" class="textarea" rows="3" required placeholder="貼上你在小紅書、Dcard、LIHKG、note.com 或 Threads 見到的實用 AI 技巧內容..."></textarea>
             </div>
-            <button type="submit" class="btn btn-pro btn-sm">✨ 轉化為隱藏來源雙語草稿並送入待審批區</button>
+            <button type="submit" class="btn btn-pro btn-sm">轉化為隱藏來源雙語草稿並送入待審批區</button>
           </form>
         </div>
 
         <!-- Member Custom Q&A Inspiration Vault (Anonymized text only, no private images stored) -->
         <div class="panel-card" style="margin-bottom:22px;">
-          <h3 class="panel-title">💬 會員客製提問靈感庫（僅顯示文字 · 不保存會員私密截圖）</h3>
+          <h3 class="panel-title">會員客製提問靈感庫（僅顯示文字 · 不保存會員私密截圖）</h3>
           <p style="margin:-6px 0 14px; font-size:13px; color:var(--text-secondary);">
-            查看 Pro 會員在「✨ 客製解答」提出的真實職場難題，遇到優質通用問題可按「✨ 轉成公開教學草稿」送入上方待審批區！
+            查看 Pro 會員在「客製解答」提出的真實職場難題，遇到優質通用問題可按「轉成公開教學草稿」送入上方待審批區！
           </p>
           <div id="adminCustomQaList" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
@@ -232,7 +235,7 @@
         <!-- 12 Golden Multi-Region Sources Table -->
         <div class="panel-card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-            <h3 class="panel-title" style="margin:0;">🌐 全區黃金收集來源清單（僅管理員可見，公開網站完全隱藏）</h3>
+            <h3 class="panel-title" style="margin:0;">全區黃金收集來源清單（僅管理員可見，公開網站完全隱藏）</h3>
           </div>
           <div class="table-wrap" style="margin-bottom:16px;">
             <table class="data-table">
@@ -321,7 +324,7 @@
       <section id="tab-lessons" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
           <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">
-            管理員可任意編輯封面圖、實戰標題、熱度數據（讚好／留言／轉載）、手動標記「🔥 熱門」及嵌入 YouTube 影片。
+            管理員可任意編輯封面圖、實戰標題、熱度數據（讚好／留言／轉載）、手動標記「熱門」及嵌入 YouTube 影片。
           </p>
           <button type="button" class="btn btn-primary btn-sm" id="addLessonBtn">+ 新增 AI 教學筆記</button>
         </div>
@@ -333,8 +336,8 @@
                 <th>封面</th>
                 <th>AI</th>
                 <th>實用標題（繁體 / ENG）</th>
-                <th>熱度（👍/💬/🔁）</th>
-                <th>🔥 熱門</th>
+                <th>熱度（//）</th>
+                <th>熱門</th>
                 <th>日期</th>
                 <th>管理操作</th>
               </tr>
@@ -348,14 +351,14 @@
       <section id="tab-threads" style="display:none;">
         <div class="panel-card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
-            <h3 class="panel-title" style="margin-bottom:4px;">🧵📸 每日 08:00 HKT Threads & Instagram 雙平台智能推廣工作室</h3>
+            <h3 class="panel-title" style="margin-bottom:4px;">每日 08:00 HKT Threads & Instagram 雙平台智能推廣工作室</h3>
             <p style="margin:0; font-size:13.5px; color:var(--text-secondary);">
               每日 08:00 HKT 自動輪選 30 日不重複熱門教學，同步生成 <strong>Threads 防降權兩段串文（主帖 0 連結＋自動第 1 樓直達連結）</strong> 與 <strong>IG 4:5 3 頁懶人包輪播 PNG（1080×1350）＋ Social SEO 文案與 Alt Text</strong>。填入 Meta Token 即每日 08:00 全自動直發，未填則存為草稿一鍵複製／下載 PNG！
             </p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input type="text" id="scheduleSocialAtInput" class="input" style="width:170px; padding:7px 10px; font-size:13px;" value="2026-12-27 10:00" placeholder="YYYY-MM-DD HH:MM" />
-            <button type="button" class="btn btn-primary btn-sm" id="scheduleSocialBtn">⏰ 預約此時間試發 Threads＋IG</button>
+            <button type="button" class="btn btn-primary btn-sm" id="scheduleSocialBtn">預約此時間試發 Threads＋IG</button>
             <button type="button" class="btn btn-pro btn-sm" id="genThreadsBtn">+ 立即生成新 Threads＋IG 推廣包</button>
           </div>
           <div id="scheduleSocialStatus" style="width:100%; font-size:12.5px; color:var(--note-green-dark); font-weight:700;"></div>
@@ -368,7 +371,7 @@
       <section id="tab-settings" style="display:none;">
         <form id="settingsForm" class="charts-grid">
           <div class="panel-card">
-            <h3 class="panel-title">💳 Stripe 自動月費設定（US$1 / 月）</h3>
+            <h3 class="panel-title">Stripe 自動月費設定（US$1 / 月）</h3>
             <div class="form-group">
               <label class="form-label">網站公開網域 (Site Domain)</label>
               <input type="text" id="set_site_domain" class="input" placeholder="https://learnaiasia.com" />
@@ -388,7 +391,7 @@
           </div>
 
           <div class="panel-card">
-            <h3 class="panel-title">📧 每日 08:00 HKT 早報電郵與 AI 設定</h3>
+            <h3 class="panel-title">每日 08:00 HKT 早報電郵與 AI 設定</h3>
             <div class="form-group">
               <label class="form-label">Resend API Key (re_...)</label>
               <input type="text" id="set_resend_api_key" class="input" placeholder="re_..." />
@@ -401,18 +404,18 @@
             </div>
             <div style="display:flex; gap:8px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
               <input type="email" id="testEmailTo" class="input" style="flex:1; min-width:190px;" placeholder="輸入測試收件電郵（例如 wanching33@gmail.com）" />
-              <button type="button" class="btn btn-secondary btn-sm" id="sendTest8amEmailBtn">📧 立即試寄 08:00 早報電郵</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="sendTest8amEmailBtn">立即試寄 08:00 早報電郵</button>
             </div>
             <div class="form-group">
-              <label class="form-label">🔥 熱門分類門檻分數（讚×1 + 留言×3 + 轉載×5）</label>
+              <label class="form-label">熱門分類門檻分數（讚×1 + 留言×3 + 轉載×5）</label>
               <input type="number" id="set_hot_threshold" class="input" min="100" />
             </div>
             <div class="form-group">
-              <label class="form-label">🤖 Gemini API Key（自動翻譯改寫與隱藏來源引擎）</label>
+              <label class="form-label">Gemini API Key（自動翻譯改寫與隱藏來源引擎）</label>
               <input type="text" id="set_gemini_api_key" class="input" placeholder="AIza..." />
             </div>
             <div class="form-group">
-              <label class="form-label">📥 每日 08:00 自動收集篇數上限（建議 2–3 篇）</label>
+              <label class="form-label">每日 08:00 自動收集篇數上限（建議 2–3 篇）</label>
               <input type="number" id="set_daily_draft_limit" class="input" min="1" max="10" value="3" />
             </div>
             <label class="checkbox-row" style="margin-bottom:12px;">
@@ -420,7 +423,7 @@
               <span><strong>每日 08:00 HKT 收集後直接自動發佈到網站</strong>（勾選後免人手審批，自動上載新 AI 教學到主頁）</span>
             </label>
             <div class="form-group">
-              <label class="form-label">✨ Pro 會員「客製化 AI 解答」每日上限（次／日）</label>
+              <label class="form-label">Pro 會員「客製化 AI 解答」每日上限（次／日）</label>
               <input type="number" id="set_qa_pro_daily_limit" class="input" min="1" max="100" value="10" />
             </div>
             <label class="checkbox-row">
@@ -430,7 +433,7 @@
           </div>
 
           <div class="panel-card">
-            <h3 class="panel-title">🧵 Meta Threads Graph API 自動推廣設定</h3>
+            <h3 class="panel-title">Meta Threads Graph API 自動推廣設定</h3>
             <div class="form-group">
               <label class="form-label">Threads User ID</label>
               <input type="text" id="set_threads_user_id" class="input" placeholder="例如：17841400..." />
@@ -446,7 +449,7 @@
           </div>
 
           <div class="panel-card">
-            <h3 class="panel-title">📸 Meta Instagram Graph API v27.0（3 頁輪播 PNG）</h3>
+            <h3 class="panel-title">Meta Instagram Graph API v27.0（3 頁輪播 PNG）</h3>
             <div class="form-group">
               <label class="form-label">Instagram Business / Creator Account ID（Render 環境變數：<code>IG_USER_ID</code>）</label>
               <input type="text" id="set_ig_user_id" class="input" placeholder="例如：17841403749586307" />
@@ -460,7 +463,7 @@
               <input type="checkbox" id="set_ig_auto_publish" style="margin-top:3px;" />
               <span>每日 08:00 HKT 自動發佈 <strong>IG 9:16 豎屏 Reels 短片（1080×1920 含音效）＋SEO 文案</strong>（無影片時自動降級 3 頁輪播）</span>
             </label>
-            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">💾 儲存全部系統、金流與社群 API 設定</button>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">儲存全部系統、金流與社群 API 設定</button>
           </div>
         </form>
       </section>
@@ -468,7 +471,7 @@
       <!-- TAB 7: SCHEDULER LOGS -->
       <section id="tab-scheduler" style="display:none;">
         <div class="panel-card" style="margin-bottom:16px;">
-          <h3 class="panel-title">⏰ 每日香港時間 08:00 (HKT) 自動更新與提醒排程</h3>
+          <h3 class="panel-title">每日香港時間 08:00 (HKT) 自動更新與提醒排程</h3>
           <div id="schedulerSummary" style="font-size:14px; color:var(--text-secondary); line-height:1.8;"></div>
         </div>
         <div class="table-wrap">
@@ -520,10 +523,10 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">🔥 熱門專區顯示</label>
+              <label class="form-label">熱門專區顯示</label>
               <select id="editIsHot" class="select">
                 <option value="auto">自動依熱度計算</option>
-                <option value="true">強制列為 🔥 熱門</option>
+                <option value="true">強制列為 熱門</option>
                 <option value="false">一般貼文（不列熱門）</option>
               </select>
             </div>
@@ -531,15 +534,15 @@
 
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
             <div class="form-group">
-              <label class="form-label">👍 渠道讚好數</label>
+              <label class="form-label">渠道讚好數</label>
               <input type="number" id="editLikes" class="input" min="0" value="800" />
             </div>
             <div class="form-group">
-              <label class="form-label">💬 渠道留言數</label>
+              <label class="form-label">渠道留言數</label>
               <input type="number" id="editComments" class="input" min="0" value="120" />
             </div>
             <div class="form-group">
-              <label class="form-label">🔁 渠道轉載數</label>
+              <label class="form-label">渠道轉載數</label>
               <input type="number" id="editShares" class="input" min="0" value="200" />
             </div>
           </div>
@@ -609,7 +612,7 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary" style="width:100%;">💾 儲存修改（即時更新至 learnaiasia.com）</button>
+          <button type="submit" class="btn btn-primary" style="width:100%;">儲存修改（即時更新至 learnaiasia.com）</button>
         </form>
       </div>
     </div>
@@ -684,6 +687,7 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/admin.js?v=20261228a"></script>
+  <script src="/static/icons.js?v=20261228b"></script>
+  <script src="/static/admin.js?v=20261228b"></script>
 </body>
 </html>

@@ -4,37 +4,37 @@
   const I18N = {
     zh: {
       tab_all: "精選全部",
-      tab_hot: "🔥 熱門",
-      tab_ai101: "📘 AI 101問",
+      tab_hot: "熱門",
+      tab_ai101: "AI 101問",
       tab_ai_tools: "AI 工具",
       tab_ai_tools_prefix: "AI：",
-      tab_custom_qa: "✨ 客製解答",
-      qa_pro_badge: "👑 PRO 訂閱會員專享 · 內置 Gemini 讀圖＋全網搜尋原創改寫",
-      qa_heading: "✨ 客製化 AI 實戰解答：貼問題或截圖，即時為你寫一篇專屬教學",
+      tab_custom_qa: "客製解答",
+      qa_pro_badge: "PRO 訂閱會員專享 · 內置 Gemini 讀圖＋全網搜尋原創改寫",
+      qa_heading: "客製化 AI 實戰解答：貼問題或截圖，即時為你寫一篇專屬教學",
       qa_sub:
         "遇到 Excel 報錯、難搞電郵、合約截圖或 AI 工具難題？直接輸入問題並上傳截圖，系統會自動搜尋站內與全網解法、吸收理解後改寫成 Learn AI Asia 原創實操步驟與即抄 Prompt！",
       qa_gate_title: "升級 Pro 會員（US$1/月），即時解鎖你的專屬內置 AI 教練",
-      qa_gate_f1: "📸 支援上傳或 Ctrl/Cmd+V 貼上截圖（Excel 錯誤、表格、UI 設計、文件皆可讀）",
-      qa_gate_f2: "🌐 自動檢索站內 127 篇實戰與百科＋全網最新解法，原創改寫隱藏雜亂來源",
-      qa_gate_f3: "📋 每次提問直接交付「核心結論＋實操步驟＋一鍵複製專屬 Prompt＋避坑貼士」",
-      qa_gate_f4: "💾 自動保存個人過往提問紀錄，支援繁體／简体／ENG 三語切換，每日高達 10 次！",
-      qa_gate_cta: "👑 立即升級 Pro（US$1/月）解鎖",
+      qa_gate_f1: "支援上傳或 Ctrl/Cmd+V 貼上截圖（Excel 錯誤、表格、UI 設計、文件皆可讀）",
+      qa_gate_f2: "自動檢索站內 127 篇實戰與百科＋全網最新解法，原創改寫隱藏雜亂來源",
+      qa_gate_f3: "每次提問直接交付「核心結論＋實操步驟＋一鍵複製專屬 Prompt＋避坑貼士」",
+      qa_gate_f4: "自動保存個人過往提問紀錄，支援繁體／简体／ENG 三語切換，每日高達 10 次！",
+      qa_gate_cta: "立即升級 Pro（US$1/月）解鎖",
       qa_gate_login: "已有 Pro 帳號？立即登入",
       qa_mock_q: "「我呢張 Excel XLOOKUP 出 #N/A（附截圖），點先可以忽略前後空格配對？」",
       qa_mock_a:
         "→ AI 自動睇懂截圖欄位 → 綜合實戰解法 → 輸出完整 3 步修正指南 ＋ 可直接複製公式與 Prompt ＋ 推薦站內相關教學！",
       qa_input_label: "輸入你想解決的工作／學習問題（愈具體愈精準）",
-      qa_tool_auto: "✨ 自動推薦最適合 AI",
+      qa_tool_auto: "自動推薦最適合 AI",
       qa_input_ph: "例如：我係香港會計，呢份 Excel 報表用 XLOOKUP 成日出 #N/A（見附圖），點樣用 AI 一鍵清理兼寫準確公式？",
-      qa_upload_hint: "📎 點擊上傳圖片／拖放到此／或直接 Cmd+V 貼上截圖（選填，自動壓縮）",
+      qa_upload_hint: "點擊上傳圖片／拖放到此／或直接 Cmd+V 貼上截圖（選填，自動壓縮）",
       qa_remove_img: "移除圖片",
-      qa_privacy_note: "🛡️ 私隱提醒：上傳截圖前請先遮蔽密碼、身份證或銀行帳號；圖片僅作即時分析，不會永久儲存於伺服器。",
-      qa_submit_btn: "✨ 生成專屬原創解答",
+      qa_privacy_note: "私隱提醒：上傳截圖前請先遮蔽密碼、身份證或銀行帳號；圖片僅作即時分析，不會永久儲存於伺服器。",
+      qa_submit_btn: "生成專屬原創解答",
       qa_loading_title: "正在為你客製化撰寫專屬原創教學...",
       qa_loading_sub: "同步分析你的問題與截圖 → 搜尋站內外實戰解法 → 整理成步驟與可複製 Prompt（約需 5–12 秒）",
-      qa_history_title: "🗂️ 我的客製解答紀錄",
-      ai101_free_badge: "✓ 100% 免費開放閱讀 · 不扣每日額度",
-      ai101_heading: "📘 AI 101問：從零看懂 AI 的 101 篇白話百科",
+      qa_history_title: "我的客製解答紀錄",
+      ai101_free_badge: "100% 免費開放閱讀 · 不扣每日額度",
+      ai101_heading: "AI 101問：從零看懂 AI 的 101 篇白話百科",
       ai101_sub:
         "涵蓋「AI 係咩？」、「五大 AI 點揀？」、「Prompt 提問法」、「圖片／PDF／Excel」、「AI Agent」到「職場私隱避坑」，8 大章節逐篇拆解，中英雙語即時切換。",
       ai101_search_ph: "搜尋 101 問（例如：Claude、Token、洩密、Excel、Agent...）",
@@ -44,7 +44,7 @@
       btn_upgrade_short: "升級 US$1/月",
       btn_logout: "登出",
       btn_mark_read: "知道了",
-      btn_enable_push: "🔔 開啟瀏覽器 08:00 推送",
+      btn_enable_push: "開啟瀏覽器 08:00 推送",
       hero_eyebrow: "每日香港時間 08:00 自動更新 · 亞洲雙語 AI 實戰誌",
       hero_title: "每日 3 分鐘，把最實用的 AI 技巧直接變成職場生產力",
       hero_sub:
@@ -53,8 +53,8 @@
       tiers_chip: "訪客 1條/日 · 免費 3條+熱門 · Pro US$1/月",
       hero_cta_read: "開始閱讀今日筆記",
       hero_cta_pro: "查看 US$1/月方案",
-      spotlight_label: "★ 今日編輯首選",
-      spotlight_go: "立即睇 →",
+      spotlight_label: "今日編輯首選",
+      spotlight_go: "立即睇",
       prof_all: "全部職業",
       prof_worker: "打工仔",
       prof_specific: "個別職業",
@@ -71,17 +71,17 @@
       prof_ops_property: "地產·建造及物流",
       prof_student: "學生",
       prof_other: "其他行業",
-      filter_bookmarks: "★ 我的收藏",
+      filter_bookmarks: "我的收藏",
       search_placeholder: "搜尋實用 AI 教學、Excel、合約、Prompt...",
       date_all: "全部日期（含歷史檔案）",
       today_badge: "今日最新",
-      hot_badge: "🔥 熱門",
-      hot_gate_title: "🔥 「熱門」專區為免費註冊會員及以上專享",
+      hot_badge: "熱門",
+      hot_gate_title: "「熱門」專區為免費註冊會員及以上專享",
       hot_gate_sub:
         "依據各渠道留言、讚好與轉載綜合熱度排序。免費註冊即可解鎖全部熱門帖＋每日 3 條閱讀額度＋個人收藏清單！",
       btn_register_unlock_hot: "免費註冊立即解鎖",
       lessons_heading: "精選 AI 實戰筆記",
-      hot_heading: "🔥 熱門實用技巧",
+      hot_heading: "熱門實用技巧",
       pricing_title: "簡單親民的 3 級會員方案",
       pricing_sub: "由 Stripe 安全加密收款，支援信用卡、Apple Pay 及 Google Pay，隨時可自助取消。",
       tier_guest_name: "訪客 Guest",
@@ -94,16 +94,16 @@
       tier_guest_cta: "以訪客瀏覽",
       tier_free_name: "免費註冊會員 Free",
       tier_free_f1: "每日可閱讀 3 條完整 AI 教學與指令",
-      tier_free_f2: "解鎖「🔥 熱門」高互動精選分類",
+      tier_free_f2: "解鎖「熱門」高互動精選分類",
       tier_free_f4: "個人收藏清單 + YouTube 影片教學",
       tier_free_cta: "免費註冊會員",
       tier_popular: "超值推薦",
       tier_pro_name: "訂閱會員 Pro Member",
-      tier_pro_f1: "無限暢讀全部教學、「🔥 熱門」專區與所有歷史檔案",
+      tier_pro_f1: "無限暢讀全部教學、「熱門」專區與所有歷史檔案",
       tier_pro_f2: "每日香港時間 08:00 三合一提醒（Email 早報 + 瀏覽器推送 + 站內）",
       tier_pro_f3: "解鎖全行業 JobsDB 職場與學生 Prompt 範本",
       tier_pro_f4: "Stripe 自動每月續費（支援信用卡 / Apple Pay），隨時可取消",
-      tier_pro_f5: "✨ 專享「客製化 AI 解答」（支援貼圖讀圖＋全網搜尋改寫，每日 10 次）",
+      tier_pro_f5: "專享「客製化 AI 解答」（支援貼圖讀圖＋全網搜尋改寫，每日 10 次）",
       tier_pro_cta: "立即訂閱（US$1/月）",
       footer_desc: "每日 08:00 HKT 整理全球實戰 AI 教學",
       mob_home: "精選",
@@ -122,16 +122,16 @@
       hint_pw: "密碼長度需達 8 位或以上",
       label_profession: "職業範疇（參考 JobsDB 分類）",
       label_daily_reminder: "開啟每日香港時間 08:00 網站更新提醒（Email + 瀏覽器通知 + 站內）",
-      btn_register_submit: "免費註冊（每日 3 條＋解鎖🔥熱門帖）",
+      btn_register_submit: "免費註冊（每日 3 條＋解鎖熱門帖）",
       profile_title: "會員資料與每日 08:00 提醒設定",
       unlocked_read: "已解鎖",
       click_unlock: "點擊閱讀",
       pro_unlocked: "無限暢讀",
-      hot_members_only: "🔒 註冊會員專享",
+      hot_members_only: "註冊會員專享",
       steps_title: "簡單上手步驟",
       prompt_title: "可直接複製的實戰指令（Prompt）",
       copy_btn: "一鍵複製指令",
-      copied_toast: "已複製指令到剪貼簿！",
+      copied_toast: "COPIED [OK]",
       tips_title: "重點提示與避坑指南",
       yt_title: "相關 YouTube 教學影片",
       yt_watch_btn: "在 YouTube 觀看完整教學 ↗",
@@ -139,37 +139,37 @@
     },
     en: {
       tab_all: "All Notes",
-      tab_hot: "🔥 Trending",
-      tab_ai101: "📘 AI 101",
+      tab_hot: "Trending",
+      tab_ai101: "AI 101",
       tab_ai_tools: "AI Tools",
       tab_ai_tools_prefix: "AI: ",
-      tab_custom_qa: "✨ Custom Q&A",
-      qa_pro_badge: "👑 PRO EXCLUSIVE · Built-in Gemini Vision + Live Web Search Rewrite",
-      qa_heading: "✨ Custom AI Playbook Studio: Ask Any Question or Paste a Screenshot",
+      tab_custom_qa: "Custom Q&A",
+      qa_pro_badge: "PRO EXCLUSIVE · Built-in Gemini Vision + Live Web Search Rewrite",
+      qa_heading: "Custom AI Playbook Studio: Ask Any Question or Paste a Screenshot",
       qa_sub:
         "Stuck on an Excel error, tricky email, screenshot, or AI workflow? Ask with an optional image and get an original Learn AI Asia step-by-step tutorial + copy-paste Prompt.",
       qa_gate_title: "Upgrade to Pro (US$1/mo) to Unlock Your Built-in AI Tutor",
-      qa_gate_f1: "📸 Upload or paste screenshots (Excel errors, UI mockups, tables & documents)",
-      qa_gate_f2: "🌐 Searches all 127 internal guides + live web solutions, rewritten cleanly with sources hidden",
-      qa_gate_f3: "📋 Every answer delivers a TL;DR, step-by-step playbook, copyable Prompt & watch-out tips",
-      qa_gate_f4: "💾 Saves your personal Q&A archive in Traditional / Simplified / English — up to 10/day!",
-      qa_gate_cta: "👑 Upgrade to Pro (US$1/mo) to Unlock",
+      qa_gate_f1: "Upload or paste screenshots (Excel errors, UI mockups, tables & documents)",
+      qa_gate_f2: "Searches all 127 internal guides + live web solutions, rewritten cleanly with sources hidden",
+      qa_gate_f3: "Every answer delivers a TL;DR, step-by-step playbook, copyable Prompt & watch-out tips",
+      qa_gate_f4: "Saves your personal Q&A archive in Traditional / Simplified / English — up to 10/day!",
+      qa_gate_cta: "Upgrade to Pro (US$1/mo) to Unlock",
       qa_gate_login: "Already Pro? Sign In",
       qa_mock_q: "“My Excel XLOOKUP returns #N/A (screenshot attached)—how do I ignore extra spaces?”",
       qa_mock_a:
         "→ Vision reads your columns → Synthesizes best workflow → Outputs a 3-step fix + copyable formula/prompt + related internal guides!",
       qa_input_label: "Describe the work or study problem you want to solve",
-      qa_tool_auto: "✨ Auto-Pick Best AI Tool",
+      qa_tool_auto: "Auto-Pick Best AI Tool",
       qa_input_ph: "e.g., My Excel report XLOOKUP keeps throwing #N/A (see screenshot). How can I clean it up and generate a reliable formula?",
-      qa_upload_hint: "📎 Click to upload, drag & drop, or Cmd/Ctrl+V paste a screenshot (optional, auto-compressed)",
+      qa_upload_hint: "Click to upload, drag & drop, or Cmd/Ctrl+V paste a screenshot (optional, auto-compressed)",
       qa_remove_img: "Remove Image",
-      qa_privacy_note: "🛡️ Privacy tip: blur passwords, IDs or bank numbers before uploading. Images are analyzed in-memory and never saved on disk.",
-      qa_submit_btn: "✨ Generate Custom Playbook",
+      qa_privacy_note: "Privacy tip: blur passwords, IDs or bank numbers before uploading. Images are analyzed in-memory and never saved on disk.",
+      qa_submit_btn: "Generate Custom Playbook",
       qa_loading_title: "Writing your custom original playbook...",
       qa_loading_sub: "Analyzing your question & screenshot → Searching internal & web solutions → Crafting steps & Prompt (5–12 sec)",
-      qa_history_title: "🗂️ My Custom Q&A History",
-      ai101_free_badge: "✓ 100% Free to Read · Zero Daily Quota Used",
-      ai101_heading: "📘 AI 101: 101 Plain-English Beginner Guides to AI",
+      qa_history_title: "My Custom Q&A History",
+      ai101_free_badge: "100% Free to Read · Zero Daily Quota Used",
+      ai101_heading: "AI 101: 101 Plain-English Beginner Guides to AI",
       ai101_sub:
         "From 'What is AI?' and comparing the Big 5 tools to prompting, multimodal workflows, AI Agents, and workplace privacy—8 structured chapters in Traditional Chinese & English.",
       ai101_search_ph: "Search all 101 guides (e.g. Claude, Token, Excel, Agent, privacy...)",
@@ -179,7 +179,7 @@
       btn_upgrade_short: "Go Pro US$1/mo",
       btn_logout: "Log Out",
       btn_mark_read: "Got it",
-      btn_enable_push: "🔔 Enable 8 AM Push",
+      btn_enable_push: "Enable 8 AM Push",
       hero_eyebrow: "Updated Daily 08:00 HKT · Asia's Bilingual AI Playbook",
       hero_title: "3-Minute AI Playbooks That Save Hours Every Workday",
       hero_sub:
@@ -188,8 +188,8 @@
       tiers_chip: "Guest 1/day · Free 3/day + Hot · Pro US$1/mo",
       hero_cta_read: "Browse Today's Notes",
       hero_cta_pro: "See US$1/mo Plan",
-      spotlight_label: "★ EDITOR'S TOP PICK",
-      spotlight_go: "Read Now →",
+      spotlight_label: "EDITOR'S TOP PICK",
+      spotlight_go: "Read Now",
       prof_all: "All Professions",
       prof_worker: "Working Pros",
       prof_specific: "By Profession",
@@ -206,17 +206,17 @@
       prof_ops_property: "Property, Build & Ops",
       prof_student: "Student",
       prof_other: "Other Industries",
-      filter_bookmarks: "★ Saved",
+      filter_bookmarks: "Saved",
       search_placeholder: "Search Excel, prompts, contracts, workflows...",
       date_all: "All Dates (Archive)",
       today_badge: "New Today",
-      hot_badge: "🔥 HOT",
-      hot_gate_title: "🔥 Trending Hot Posts Are Exclusive to Registered Members+",
+      hot_badge: "HOT",
+      hot_gate_title: "Trending Hot Posts Are Exclusive to Registered Members+",
       hot_gate_sub:
         "Ranked by engagement (likes, comments & shares). Register free to unlock all Hot posts, 3 reads/day, and personal bookmarks!",
       btn_register_unlock_hot: "Register Free to Unlock",
       lessons_heading: "Featured AI Notes",
-      hot_heading: "🔥 Trending Practical Tips",
+      hot_heading: "Trending Practical Tips",
       pricing_title: "Ultra-Affordable 3-Tier Membership",
       pricing_sub: "Secure Stripe billing via Credit Card, Apple Pay & Google Pay — cancel anytime.",
       tier_guest_name: "Guest",
@@ -229,16 +229,16 @@
       tier_guest_cta: "Browse as Guest",
       tier_free_name: "Free Member",
       tier_free_f1: "3 full AI tutorials & prompts per day",
-      tier_free_f2: "Unlock the 🔥 Trending Hot category",
+      tier_free_f2: "Unlock the Trending Hot category",
       tier_free_f4: "Bookmarks + YouTube video tutorials",
       tier_free_cta: "Register Free",
       tier_popular: "Best Value",
       tier_pro_name: "Pro Subscribed Member",
-      tier_pro_f1: "Unlimited access to all notes, 🔥 Hot picks & full archive",
+      tier_pro_f1: "Unlimited access to all notes, Hot picks & full archive",
       tier_pro_f2: "Daily 08:00 HKT 3-in-1 Reminder (Email Digest + Browser Push + In-App)",
       tier_pro_f3: "Every JobsDB workplace & student prompt template included",
       tier_pro_f4: "Auto-renews via Stripe (Card / Apple Pay), cancel anytime",
-      tier_pro_f5: "✨ Pro-only Custom AI Q&A Studio (Screenshot Vision + Live Search, 10/day)",
+      tier_pro_f5: "Pro-only Custom AI Q&A Studio (Screenshot Vision + Live Search, 10/day)",
       tier_pro_cta: "Subscribe (US$1/mo)",
       footer_desc: "Daily 08:00 HKT bilingual AI tips & practical workflows",
       mob_home: "Home",
@@ -257,16 +257,16 @@
       hint_pw: "Must be at least 8 characters long",
       label_profession: "Career Sector (JobsDB Categories)",
       label_daily_reminder: "Enable daily 08:00 HKT reminders (Email + Browser Push + In-App)",
-      btn_register_submit: "Register Free (3/day + 🔥 Hot Access)",
+      btn_register_submit: "Register Free (3/day + Hot Access)",
       profile_title: "Profile & Daily 08:00 HKT Reminder",
       unlocked_read: "Unlocked",
       click_unlock: "Read Note",
       pro_unlocked: "Pro Unlimited",
-      hot_members_only: "🔒 Members Only",
+      hot_members_only: "Members Only",
       steps_title: "Simple Step-by-Step Guide",
       prompt_title: "Copy-and-Paste Prompt Template",
       copy_btn: "Copy Prompt",
-      copied_toast: "Prompt copied to clipboard!",
+      copied_toast: "COPIED [OK]",
       tips_title: "Key Tips & Watch-Outs",
       yt_title: "Matching YouTube Tutorial",
       yt_watch_btn: "Watch on YouTube ↗",
@@ -274,37 +274,37 @@
     },
     sc: {
       tab_all: "精选全部",
-      tab_hot: "🔥 热门",
-      tab_ai101: "📘 AI 101问",
+      tab_hot: "热门",
+      tab_ai101: "AI 101问",
       tab_ai_tools: "AI 工具",
       tab_ai_tools_prefix: "AI：",
-      tab_custom_qa: "✨ 定制解答",
-      qa_pro_badge: "👑 PRO 订阅会员专享 · 内置 Gemini 读图＋全网搜索原创改写",
-      qa_heading: "✨ 定制化 AI 实战解答：贴问题或截图，即时为你写一篇专属教学",
+      tab_custom_qa: "定制解答",
+      qa_pro_badge: "PRO 订阅会员专享 · 内置 Gemini 读图＋全网搜索原创改写",
+      qa_heading: "定制化 AI 实战解答：贴问题或截图，即时为你写一篇专属教学",
       qa_sub:
         "遇到 Excel 报错、棘手邮件、合同截图或 AI 工具难题？直接输入问题并上传截图，系统会自动搜索站内与全网解法、吸收理解后改写成 Learn AI Asia 原创实操步骤与即抄 Prompt！",
       qa_gate_title: "升级 Pro 会员（US$1/月），即时解锁你的专属内置 AI 教练",
-      qa_gate_f1: "📸 支持上传或 Ctrl/Cmd+V 粘贴截图（Excel 错误、表格、UI 设计、文档皆可读）",
-      qa_gate_f2: "🌐 自动检索站内 127 篇实战与百科＋全网最新解法，原创改写隐藏杂乱来源",
-      qa_gate_f3: "📋 每次提问直接交付「核心结论＋实操步骤＋一键复制专属 Prompt＋避坑贴士」",
-      qa_gate_f4: "💾 自动保存个人过往提问记录，支持繁体／简体／ENG 三语切换，每日高达 10 次！",
-      qa_gate_cta: "👑 立即升级 Pro（US$1/月）解锁",
+      qa_gate_f1: "支持上传或 Ctrl/Cmd+V 粘贴截图（Excel 错误、表格、UI 设计、文档皆可读）",
+      qa_gate_f2: "自动检索站内 127 篇实战与百科＋全网最新解法，原创改写隐藏杂乱来源",
+      qa_gate_f3: "每次提问直接交付「核心结论＋实操步骤＋一键复制专属 Prompt＋避坑贴士」",
+      qa_gate_f4: "自动保存个人过往提问记录，支持繁体／简体／ENG 三语切换，每日高达 10 次！",
+      qa_gate_cta: "立即升级 Pro（US$1/月）解锁",
       qa_gate_login: "已有 Pro 账号？立即登录",
       qa_mock_q: "「我这张 Excel XLOOKUP 出 #N/A（附截图），怎么才能忽略前后空格匹配？」",
       qa_mock_a:
         "→ AI 自动读懂截图字段 → 综合实战解法 → 输出完整 3 步修正指南 ＋ 可直接复制公式与 Prompt ＋ 推荐站内相关教学！",
       qa_input_label: "输入你想解决的工作／学习问题（越具体越精准）",
-      qa_tool_auto: "✨ 自动推荐最适合 AI",
+      qa_tool_auto: "自动推荐最适合 AI",
       qa_input_ph: "例如：我是会计，这份 Excel 报表用 XLOOKUP 总是出 #N/A（见附图），怎么用 AI 一键清理并写出准确公式？",
-      qa_upload_hint: "📎 点击上传图片／拖放到此／或直接 Cmd+V 粘贴截图（选填，自动压缩）",
+      qa_upload_hint: "点击上传图片／拖放到此／或直接 Cmd+V 粘贴截图（选填，自动压缩）",
       qa_remove_img: "移除图片",
-      qa_privacy_note: "🛡️ 隐私提醒：上传截图前请先遮蔽密码、身份证或银行账号；图片仅作即时分析，不会永久保存于服务器。",
-      qa_submit_btn: "✨ 生成专属原创解答",
+      qa_privacy_note: "隐私提醒：上传截图前请先遮蔽密码、身份证或银行账号；图片仅作即时分析，不会永久保存于服务器。",
+      qa_submit_btn: "生成专属原创解答",
       qa_loading_title: "正在为你定制化撰写专属原创教学...",
       qa_loading_sub: "同步分析你的问题与截图 → 搜索站内外实战解法 → 整理成步骤与可复制 Prompt（约需 5–12 秒）",
-      qa_history_title: "🗂️ 我的定制解答记录",
-      ai101_free_badge: "✓ 100% 免费开放阅读 · 不扣每日额度",
-      ai101_heading: "📘 AI 101问：从零看懂 AI 的 101 篇白话百科",
+      qa_history_title: "我的定制解答记录",
+      ai101_free_badge: "100% 免费开放阅读 · 不扣每日额度",
+      ai101_heading: "AI 101问：从零看懂 AI 的 101 篇白话百科",
       ai101_sub:
         "涵盖「AI 是什么？」、「五大 AI 怎么选？」、「Prompt 提问法」、「图片／PDF／Excel」、「AI Agent」到「职场隐私避坑」，8 大章节逐篇拆解，繁／简／英三语实时切换。",
       ai101_search_ph: "搜索 101 问（例如：Claude、Token、泄密、Excel、Agent...）",
@@ -314,7 +314,7 @@
       btn_upgrade_short: "升级 US$1/月",
       btn_logout: "退出登录",
       btn_mark_read: "知道了",
-      btn_enable_push: "🔔 开启浏览器 08:00 推送",
+      btn_enable_push: "开启浏览器 08:00 推送",
       hero_eyebrow: "每日北京时间 08:00 自动更新 · 亚洲多语 AI 实战志",
       hero_title: "每日 3 分钟，把最实用的 AI 技巧直接变成职场生产力",
       hero_sub:
@@ -323,8 +323,8 @@
       tiers_chip: "访客 1条/日 · 免费 3条+热门 · Pro US$1/月",
       hero_cta_read: "开始阅读今日笔记",
       hero_cta_pro: "查看 US$1/月方案",
-      spotlight_label: "★ 今日编辑首选",
-      spotlight_go: "立即看 →",
+      spotlight_label: "今日编辑首选",
+      spotlight_go: "立即看",
       prof_all: "全部职业",
       prof_worker: "上班族",
       prof_specific: "个别职业",
@@ -341,17 +341,17 @@
       prof_ops_property: "地产·建造及物流",
       prof_student: "学生",
       prof_other: "其他行业",
-      filter_bookmarks: "★ 我的收藏",
+      filter_bookmarks: "我的收藏",
       search_placeholder: "搜索实用 AI 教学、Excel、合同、Prompt...",
       date_all: "全部日期（含历史档案）",
       today_badge: "今日最新",
-      hot_badge: "🔥 热门",
-      hot_gate_title: "🔥 「热门」专区为免费注册会员及以上专享",
+      hot_badge: "热门",
+      hot_gate_title: "「热门」专区为免费注册会员及以上专享",
       hot_gate_sub:
         "依据各渠道评论、点赞与转发综合热度排序。免费注册即可解锁全部热门帖＋每日 3 条阅读额度＋个人收藏清单！",
       btn_register_unlock_hot: "免费注册立即解锁",
       lessons_heading: "精选 AI 实战笔记",
-      hot_heading: "🔥 热门实用技巧",
+      hot_heading: "热门实用技巧",
       pricing_title: "简单亲民的 3 级会员方案",
       pricing_sub: "由 Stripe 安全加密收款，支持信用卡、Apple Pay 及 Google Pay，随时可自助取消。",
       tier_guest_name: "访客 Guest",
@@ -364,16 +364,16 @@
       tier_guest_cta: "以访客浏览",
       tier_free_name: "免费注册会员 Free",
       tier_free_f1: "每日可阅读 3 条完整 AI 教学与指令",
-      tier_free_f2: "解锁「🔥 热门」高互动精选分类",
+      tier_free_f2: "解锁「热门」高互动精选分类",
       tier_free_f4: "个人收藏清单 + YouTube 视频教学",
       tier_free_cta: "免费注册会员",
       tier_popular: "超值推荐",
       tier_pro_name: "订阅会员 Pro Member",
-      tier_pro_f1: "无限畅读全部教学、「🔥 热门」专区与所有历史档案",
+      tier_pro_f1: "无限畅读全部教学、「热门」专区与所有历史档案",
       tier_pro_f2: "每日 08:00 三合一提醒（邮件早报 + 浏览器推送 + 站内）",
       tier_pro_f3: "解锁全行业职场与学生 Prompt 模板",
       tier_pro_f4: "Stripe 自动每月续费（支持信用卡 / Apple Pay），随时可取消",
-      tier_pro_f5: "✨ 专享「定制化 AI 解答」（支持贴图读图＋全网搜索改写，每日 10 次）",
+      tier_pro_f5: "专享「定制化 AI 解答」（支持贴图读图＋全网搜索改写，每日 10 次）",
       tier_pro_cta: "立即订阅（US$1/月）",
       footer_desc: "每日 08:00 整理全球实战 AI 教学",
       mob_home: "精选",
@@ -392,16 +392,16 @@
       hint_pw: "密码长度需达 8 位或以上",
       label_profession: "职业范畴（参考行业分类）",
       label_daily_reminder: "开启每日 08:00 网站更新提醒（邮件 + 浏览器通知 + 站内）",
-      btn_register_submit: "免费注册（每日 3 条＋解锁🔥热门帖）",
+      btn_register_submit: "免费注册（每日 3 条＋解锁热门帖）",
       profile_title: "会员资料与每日 08:00 提醒设置",
       unlocked_read: "已解锁",
       click_unlock: "点击阅读",
       pro_unlocked: "无限畅读",
-      hot_members_only: "🔒 注册会员专享",
+      hot_members_only: "注册会员专享",
       steps_title: "简单上手步骤",
       prompt_title: "可直接复制的实战指令（Prompt）",
       copy_btn: "一键复制指令",
-      copied_toast: "已复制指令到剪贴板！",
+      copied_toast: "COPIED [OK]",
       tips_title: "重点提示与避坑指南",
       yt_title: "相关 YouTube 教学视频",
       yt_watch_btn: "在 YouTube 观看完整教学 ↗",
@@ -455,6 +455,48 @@
     if (state.lang === "en") return obj[base + "_en"] ?? obj[base + "_zh"] ?? "";
     if (state.lang === "sc") return obj[base + "_sc"] ?? obj[base + "_zh"] ?? "";
     return obj[base + "_zh"] ?? "";
+  }
+
+  const icon = (name, sz = 14) => (window.techIcon ? window.techIcon(name, sz) : "");
+
+  function lessonSpecMeta(lesson) {
+    const blob = ((lesson.title_zh || "") + " " + (lesson.title_en || "") + " " + (lesson.topic_key || "")).toLowerCase();
+    if (/excel|csv|sql|數據|報表|財報|對帳|會計|budget|finance/.test(blob)) return { icon: "data", tag: "DATA" };
+    if (/ig|threads|fb|小紅書|行銷|貼文|social|copy|簡報|slide|deck/.test(blob)) return { icon: "social", tag: "SOCIAL" };
+    if (/prompt|指令|公式|煞車|寫作|writing|triro/.test(blob)) return { icon: "prompt", tag: "PROMPT" };
+    if (/agent|代理|自動|workflow|antigravity|muse|vm|沙盒|skills/.test(blob)) return { icon: "automation", tag: "AUTOMATION" };
+    return { icon: "fast", tag: "WORKFLOW" };
+  }
+
+  function ai101ChapIcon(chapId) {
+    const map = {
+      basics: "book",
+      tools: "automation",
+      prompting: "prompt",
+      multimodal: "image",
+      workplace: "data",
+      agents: "spark",
+      safety: "shield",
+      future: "globe",
+    };
+    return map[chapId] || "book";
+  }
+
+  function bindCopyButton(btnEl, promptText) {
+    if (!btnEl) return;
+    btnEl.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(promptText);
+      } catch {}
+      const origHtml = btnEl.innerHTML;
+      btnEl.classList.add("btn-copied");
+      btnEl.textContent = "COPIED [OK]";
+      showToast("COPIED [OK]");
+      setTimeout(() => {
+        btnEl.classList.remove("btn-copied");
+        btnEl.innerHTML = origHtml;
+      }, 1800);
+    });
   }
 
   function escapeHtml(str) {
@@ -580,7 +622,7 @@
 
     if (q.tier === "subscribed") {
       badge.style.display = "inline-flex";
-      badge.textContent = L("👑 Pro 無限", "👑 Pro 无限", "👑 Pro");
+      badge.innerHTML = `${icon("pro", 12)} <span>PRO // UNLIMITED</span>`;
     } else if (q.tier === "free") {
       badge.style.display = "inline-flex";
       badge.textContent = L(`免費 ${q.used}/${q.limit}`, `免费 ${q.used}/${q.limit}`, `Free ${q.used}/${q.limit}`);
@@ -597,14 +639,14 @@
       $("openProfileBtn").textContent = `${state.user.display_name} (${tierTag})`;
       $("headerUpgradeBtn").style.display = state.user.tier === "subscribed" ? "none" : "inline-flex";
       $("bellReminderBtn").style.display = state.user.tier === "subscribed" ? "inline-flex" : "none";
-      $("bellReminderBtn").textContent = state.user.daily_reminder ? "🔔 08:00" : "🔕 OFF";
+      $("bellReminderBtn").innerHTML = `${icon("bell", 13)} <span>${state.user.daily_reminder ? "08:00 ON" : "08:00 OFF"}</span>`;
       $("planFreeBtn").textContent =
         state.user.tier === "free"
           ? L("目前方案", "当前方案", "Current Plan")
           : L("已包含於 Pro", "已包含于 Pro", "Included in Pro");
       $("planProBtn").textContent =
         state.user.tier === "subscribed"
-          ? L("✓ 已是訂閱會員", "✓ 已是订阅会员", "✓ Active Pro")
+          ? L("已是訂閱會員", "已是订阅会员", "Active Pro")
           : t("tier_pro_cta");
     } else {
       $("guestActions").style.display = "flex";
@@ -620,11 +662,11 @@
     const banner = $("reminderBanner");
     if (state.user && state.user.tier === "subscribed" && state.user.daily_reminder && state.unreadReminders.length > 0) {
       const latest = state.unreadReminders[0];
-      $("reminderText").innerHTML = L(
-        `☀️ <strong>每日 08:00 HKT 專屬提醒：</strong>今天（${escapeHtml(latest.reminder_date_hkt)}）已有 <strong>${latest.lesson_count}</strong> 條最新精選 AI 筆記與「🔥 熱門」內容上架！`,
-        `☀️ <strong>每日 08:00 专属提醒：</strong>今天（${escapeHtml(latest.reminder_date_hkt)}）已有 <strong>${latest.lesson_count}</strong> 条最新精选 AI 笔记与「🔥 热门」内容上架！`,
-        `☀️ <strong>Daily 08:00 HKT Briefing:</strong> <strong>${latest.lesson_count}</strong> fresh AI notes & 🔥 Hot picks are live for ${escapeHtml(latest.reminder_date_hkt)}!`
-      );
+      $("reminderText").innerHTML = `<span class="status-square"></span><span>` + L(
+        `<strong>08:00 HKT 每日簡報 //</strong> 今日（${escapeHtml(latest.reminder_date_hkt)}）已更新 <strong>${latest.lesson_count}</strong> 條實戰 AI 工作流與熱門精選。`,
+        `<strong>08:00 每日简报 //</strong> 今日（${escapeHtml(latest.reminder_date_hkt)}）已更新 <strong>${latest.lesson_count}</strong> 条实战 AI 工作流与热门精选。`,
+        `<strong>08:00 HKT BRIEFING //</strong> <strong>${latest.lesson_count}</strong> new AI workflows live for ${escapeHtml(latest.reminder_date_hkt)}.`
+      ) + `</span>`;
       const pushBtn = $("enableWebPushQuickBtn");
       pushBtn.style.display =
         "Notification" in window && Notification.permission !== "granted" ? "inline-flex" : "none";
@@ -681,7 +723,7 @@
 
     $("hotGateBanner").style.display = isHotTab && isGuest ? "flex" : "none";
     $("lessonsHeading").textContent = isBmMode
-      ? L("★ 我的收藏", "★ 我的收藏", "★ My Saved Notes")
+      ? L("我的收藏", "我的收藏", "My Saved Notes")
       : isHotTab ? t("hot_heading") : t("lessons_heading");
     $("lessonsMeta").textContent = isBmMode
       ? L(`已收藏 ${list.length} 篇筆記`, `已收藏 ${list.length} 篇笔记`, `${list.length} saved notes`)
@@ -695,9 +737,9 @@
       grid.innerHTML = "";
       empty.textContent = isBmMode
         ? L(
-            "你尚未收藏任何教學筆記，開啟教學後點擊右上角「☆ 收藏」即可加入！",
-            "你尚未收藏任何教学笔记，打开教学后点击右上角「☆ 收藏」即可加入！",
-            "You haven't saved any notes yet. Open a lesson and click '☆ Save' to bookmark it!"
+            "你尚未收藏任何教學筆記，開啟教學後點擊右上角「收藏」即可加入！",
+            "你尚未收藏任何教学笔记，打开教学后点击右上角「收藏」即可加入！",
+            "You haven't saved any notes yet. Open a lesson and click 'Save' to bookmark it!"
           )
         : t("empty_msg");
       empty.style.display = "block";
@@ -715,35 +757,48 @@
           .slice(0, 2)
           .map((p) => `<span class="prof-tag">${escapeHtml(profLabel(p))}</span>`)
           .join("");
-        const ytHtml = lesson.has_youtube ? `<span class="yt-mini-tag">▶ YT</span>` : "";
-        const demoHtml = lesson.has_demo_video ? `<span class="demo-mini-tag">🎬 ${L("13s 短片", "13s 短片", "13s Demo")}</span>` : "";
+        const spec = lessonSpecMeta(lesson);
+        const idxNum = String(idx + 1).padStart(2, "0");
+        const bentoCls = idx === 0 ? " bento-lead" : idx === 1 ? " bento-side" : (idx === 5 || idx === 6) ? " bento-half" : "";
+        const ytHtml = lesson.has_youtube ? `<span class="yt-mini-tag">${icon("video", 11)} YT</span>` : "";
+        const demoHtml = lesson.has_demo_video ? `<span class="demo-mini-tag">${icon("video", 11)} 13S DEMO</span>` : "";
 
         let lockHtml = "";
         if (lesson.hot_locked) {
-          lockHtml = `<span class="lock-status hot-lock">${escapeHtml(t("hot_members_only"))}</span>`;
+          lockHtml = `<span class="lock-status hot-lock">${icon("lock", 12)} ${escapeHtml(t("hot_members_only"))}</span>`;
         } else if (isPro) {
-          lockHtml = `<span class="lock-status unlocked">✓ ${escapeHtml(t("pro_unlocked"))}</span>`;
+          lockHtml = `<span class="lock-status unlocked">${icon("check", 12)} ${escapeHtml(t("pro_unlocked"))}</span>`;
         } else if (!lesson.locked) {
-          lockHtml = `<span class="lock-status unlocked">🔓 ${escapeHtml(t("unlocked_read"))}</span>`;
+          lockHtml = `<span class="lock-status unlocked">${icon("unlock", 12)} ${escapeHtml(t("unlocked_read"))}</span>`;
         } else {
-          lockHtml = `<span class="lock-status locked">${escapeHtml(t("click_unlock"))} →</span>`;
+          lockHtml = `<span class="lock-status locked">${escapeHtml(t("click_unlock"))} ${icon("arrowRight", 12)}</span>`;
         }
 
-        const rankHtml = isHotTab && idx < 3 ? `<span class="cover-rank-badge">#${idx + 1} TOP</span>` : "";
+        const rankHtml = isHotTab && idx < 3 ? `<span class="cover-rank-badge">TOP 0${idx + 1}</span>` : "";
         const coverOverlay = lesson.hot_locked
           ? `<div class="member-only-overlay">
-               <span>🔒 ${L("免費註冊會員及以上專享熱門帖", "免费注册会员及以上专享热门帖", "Registered Members+ Only")}</span>
-               <span>🔥 ${lesson.hot_score.toLocaleString()}</span>
+               <span style="display:inline-flex; align-items:center; gap:6px;">${icon("lock", 14)} ${L("MEMBERS+ ONLY // 註冊會員專享", "MEMBERS+ ONLY // 注册会员专享", "MEMBERS+ ONLY")}</span>
+               <span style="color:var(--accent);">SCORE ${lesson.hot_score.toLocaleString()}</span>
              </div>`
           : "";
 
         return `
-          <article class="note-card" data-lesson-id="${lesson.id}">
+          <article class="note-card${bentoCls}" data-lesson-id="${lesson.id}">
+            <div class="card-spec-bar">
+              <span class="card-spec-left">
+                ${icon(spec.icon, 14)}
+                <span class="card-spec-index">${idxNum}</span>
+                <span>/ ${spec.tag}</span>
+              </span>
+              <span class="card-spec-right">
+                <span>${lesson.read_minutes || 3} MIN</span>
+              </span>
+            </div>
             <div class="note-cover-wrap">
               <img class="note-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(title)}" loading="lazy" />
               ${rankHtml}
               <div class="cover-top-right">
-                ${lesson.is_hot ? `<span class="hot-float-pill">${escapeHtml(t("hot_badge"))}</span>` : ""}
+                ${lesson.is_hot ? `<span class="hot-float-pill">${icon("fast", 11)} ${escapeHtml(t("hot_badge"))}</span>` : ""}
                 ${isToday ? `<span class="today-float-pill">${escapeHtml(t("today_badge"))}</span>` : ""}
               </div>
               ${coverOverlay}
@@ -759,9 +814,9 @@
               </div>
               <div class="note-card-meta">
                 <span class="hot-metrics" title="${state.lang === "zh" ? "熱度指標：讚好 / 留言 / 轉載" : "Engagement: Likes / Comments / Shares"}">
-                  <span>👍 ${lesson.source_likes}</span>
-                  <span>💬 ${lesson.source_comments}</span>
-                  <span>🔁 ${lesson.source_shares}</span>
+                  <span>${icon("up", 11)} ${lesson.source_likes}</span>
+                  <span>${icon("comment", 11)} ${lesson.source_comments}</span>
+                  <span>${icon("share", 11)} ${lesson.source_shares}</span>
                 </span>
                 ${lockHtml}
               </div>
@@ -809,14 +864,14 @@
 
     $("lessonModalBadges").innerHTML = `
       <span class="tool-badge tool-${escapeHtml(lesson.ai_tool)}">${escapeHtml(TOOL_LABELS[lesson.ai_tool] || lesson.ai_tool)}</span>
-      ${lesson.is_hot ? `<span class="hot-float-pill">🔥 ${L("熱門", "热门", "Hot")} ${lesson.hot_score.toLocaleString()}</span>` : ""}
+      ${lesson.is_hot ? `<span class="hot-float-pill">${icon("fast", 11)} HOT ${lesson.hot_score.toLocaleString()}</span>` : ""}
       <span style="font-size:12px; color:var(--text-muted); font-weight:600;">${escapeHtml(lesson.published_date)} · ${lesson.read_minutes || 3} min</span>
     `;
 
     const bmBtn = $("modalBookmarkBtn");
     if (state.user) {
       bmBtn.style.display = "inline-flex";
-      bmBtn.textContent = lesson.is_bookmarked ? L("★ 已收藏", "★ 已收藏", "★ Saved") : L("☆ 收藏", "☆ 收藏", "☆ Save");
+      bmBtn.innerHTML = lesson.is_bookmarked ? `${icon("bookmarkFilled", 13)} ${L("已收藏", "已收藏", "SAVED")}` : `${icon("bookmark", 13)} ${L("收藏", "收藏", "SAVE")}`;
       bmBtn.onclick = async () => {
         const r = await api(`/api/lessons/${lesson.id}/bookmark`, { method: "POST", body: "{}" });
         if (r.ok) {
@@ -852,8 +907,8 @@
     const mediaHeroHtml = lesson.demo_video
       ? `<div class="reader-demo-wrap">
            <div class="reader-demo-head">
-             <span>🎬 ${L("13 秒 Prompt 實戰效果短片（終端機指令 → 即時成果）", "13 秒 Prompt 实战效果短片（终端机指令 → 即时成果）", "13s Live Prompt-to-Result Demo")}</span>
-             <button type="button" class="btn btn-secondary btn-sm" id="toggleDemoCoverBtn" style="padding:3px 10px; font-size:11.5px;">${L("🖼 睇封面圖", "🖼 看封面图", "🖼 View Cover")}</button>
+             <span style="display:inline-flex; align-items:center; gap:7px;">${icon("video", 14)} ${L("13S DEMO // 終端機指令 → 即時成果", "13S DEMO // 终端机指令 → 即时成果", "13S DEMO // PROMPT TO RESULT")}</span>
+             <button type="button" class="btn btn-secondary btn-sm" id="toggleDemoCoverBtn" style="padding:3px 10px; font-size:11.5px;">${L("COVER VIEW", "切换封面", "VIEW COVER")}</button>
            </div>
            <video id="lessonDemoVideo" class="reader-demo-video" controls autoplay muted loop playsinline preload="metadata" poster="${escapeHtml(coverForLang(lesson))}">
              <source src="${escapeHtml(lesson.demo_video)}" type="video/mp4" />
@@ -869,18 +924,18 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:20px;">
         <div class="tag-row" style="margin:0; padding:0;">${profTags}</div>
         <span class="hot-metrics" style="font-size:12.5px; color:var(--text-muted);">
-          👍 ${lesson.source_likes} · 💬 ${lesson.source_comments} · 🔁 ${lesson.source_shares}
+          ${icon("up", 12)} ${lesson.source_likes} &nbsp; ${icon("comment", 12)} ${lesson.source_comments} &nbsp; ${icon("share", 12)} ${lesson.source_shares}
         </span>
       </div>
 
-      <h3 style="margin:0 0 10px; font-size:16px;">🧭 ${escapeHtml(t("steps_title"))}</h3>
+      <h3 style="margin:0 0 10px; font-size:15.5px; display:flex; align-items:center; gap:8px;">${icon("automation", 15)} ${escapeHtml(t("steps_title"))}</h3>
       <ol class="step-list">${stepsHtml}</ol>
 
       ${
         prompt
           ? `<div class="prompt-box">
                <div class="prompt-box-head">
-                 <span>📋 ${escapeHtml(t("prompt_title"))}</span>
+                 <span style="display:inline-flex; align-items:center; gap:7px;">${icon("prompt", 14)} PROMPT // ${escapeHtml(t("prompt_title"))}</span>
                  <button type="button" class="btn btn-secondary btn-sm" id="copyPromptBtn">${escapeHtml(t("copy_btn"))}</button>
                </div>
                <pre class="prompt-pre" id="promptPre"></pre>
@@ -891,7 +946,7 @@
       ${
         tipsHtml
           ? `<div class="tips-box">
-               <strong style="font-size:14px; color:#92400e;">💡 ${escapeHtml(t("tips_title"))}</strong>
+               <strong class="mono" style="font-size:12.5px; color:var(--accent); display:inline-flex; align-items:center; gap:7px;">${icon("warning", 14)} ${escapeHtml(t("tips_title"))}</strong>
                <ul>${tipsHtml}</ul>
              </div>`
           : ""
@@ -899,12 +954,12 @@
 
       ${
         lesson.has_youtube
-          ? `<h3 style="margin:0 0 10px; font-size:16px;">🎬 ${escapeHtml(t("yt_title"))}</h3>
+          ? `<h3 style="margin:0 0 10px; font-size:15.5px; display:flex; align-items:center; gap:8px;">${icon("video", 15)} ${escapeHtml(t("yt_title"))}</h3>
              <div class="youtube-box">
                ${ytEmbedHtml}
                <div class="youtube-card-body">
                  <div style="display:flex; align-items:center; gap:12px;">
-                   <span class="yt-play-badge">▶</span>
+                   <span class="yt-play-badge">${icon("video", 16)}</span>
                    <div>
                      <div style="font-weight:700; font-size:14px;">${escapeHtml(ytTitle)}</div>
                      <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(lesson.youtube_channel || "YouTube Tutorial")}</div>
@@ -930,21 +985,14 @@
         }
         if (img) img.style.display = showingCover ? "block" : "none";
         toggleDemoBtn.textContent = showingCover
-          ? L("🎬 播 13s 短片", "🎬 播 13s 短片", "🎬 Play 13s Demo")
-          : L("🖼 睇封面圖", "🖼 看封面图", "🖼 View Cover");
+          ? L("PLAY 13S DEMO", "播放 13S 短片", "PLAY 13S DEMO")
+          : L("COVER VIEW", "切换封面", "VIEW COVER");
       });
     }
 
     if (prompt) {
       $("promptPre").textContent = prompt;
-      $("copyPromptBtn").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(prompt);
-          showToast(t("copied_toast"));
-        } catch {
-          showToast("Copied");
-        }
-      });
+      bindCopyButton($("copyPromptBtn"), prompt);
     }
   }
 
@@ -963,7 +1011,7 @@
     };
 
     $("upgradeModalTitle").textContent = isGuest
-      ? isZh ? "免費註冊解鎖「🔥 熱門」與更多教學" : "Register Free to Unlock 🔥 Hot & More"
+      ? isZh ? "免費註冊解鎖「熱門」與更多教學" : "Register Free to Unlock Hot & More"
       : isZh ? "升級訂閱會員 Pro（US$1 / 月）" : "Upgrade to Pro (US$1 / month)";
 
     if (isGuest) {
@@ -973,7 +1021,7 @@
           <div class="panel-card" style="padding:16px;">
             <strong>${isZh ? "選項 1：免費註冊會員（US$0）" : "Option 1: Register Free (US$0)"}</strong>
             <p style="margin:6px 0 12px; font-size:13.5px; color:var(--text-secondary);">
-              ${isZh ? "立即解鎖全部「🔥 熱門」帖 + 每日 3 條教學 + 個人收藏清單！" : "Unlock all 🔥 Hot posts + 3 lessons/day + personal bookmarks!"}
+              ${isZh ? "立即解鎖全部「熱門」帖 + 每日 3 條教學 + 個人收藏清單！" : "Unlock all Hot posts + 3 lessons/day + personal bookmarks!"}
             </p>
             <button type="button" class="btn btn-primary" style="width:100%;" id="modalGoRegisterBtn">
               ${isZh ? "免費註冊（20 秒完成）" : "Register Free (20 sec)"}
@@ -1002,7 +1050,7 @@
     } else {
       $("upgradeModalBody").innerHTML = `
         ${reason ? `<div class="tips-box" style="margin-bottom:14px;"><strong>${escapeHtml(reason)}</strong></div>` : ""}
-        <div style="background:var(--primary-soft); border:1px solid #99f6e4; border-radius:14px; padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:var(--primary-soft); border:1px solid var(--accent-border); border-radius:14px; padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
           <div>
             <strong>Learn AI Asia Pro</strong>
             <div style="font-size:12.5px; color:var(--text-secondary);">${isZh ? "無限暢讀全站 + 歷史檔案 + 每日 08:00 提醒" : "Unlimited notes + archive + 8 AM reminders"}</div>
@@ -1055,7 +1103,7 @@
         state.user = r.data.user;
         state.quota = r.data.quota;
         closeModal("upgradeModal");
-        showToast(isZh ? "🎉 訂閱成功！已解鎖全站無限 AI 筆記！" : "🎉 Welcome to Pro! All notes unlocked!");
+        showToast(isZh ? "訂閱成功！已解鎖全站無限 AI 筆記！" : "Welcome to Pro! All notes unlocked!");
         await loadLessons();
         renderHeaderAuth();
         if (state.filters.tab === "custom_qa") await loadCustomQa();
@@ -1073,7 +1121,7 @@
     $("loginForm").style.display = isReg ? "none" : "block";
     $("registerForm").style.display = isReg ? "block" : "none";
     $("authModalTitle").textContent = isReg
-      ? state.lang === "zh" ? "免費註冊（解鎖🔥熱門＋每日 3 條教學）" : "Create Free Account"
+      ? state.lang === "zh" ? "免費註冊（解鎖熱門＋每日 3 條教學）" : "Create Free Account"
       : state.lang === "zh" ? "會員登入" : "Member Sign In";
     openModal("authModal");
   }
@@ -1090,7 +1138,7 @@
         body: JSON.stringify({ web_push_enabled: true, daily_reminder: true }),
       });
       await loadMe();
-      showToast(state.lang === "zh" ? "✅ 已開啟每日香港時間 08:00 瀏覽器通知！" : "✅ Daily 08:00 HKT browser push enabled!");
+      showToast(state.lang === "zh" ? "已開啟每日香港時間 08:00 瀏覽器通知！" : "Daily 08:00 HKT browser push enabled!");
       return true;
     }
     showToast(state.lang === "zh" ? "未授予瀏覽器通知權限，系統仍會透過 Email 與站內橫幅提醒你" : "Permission declined; Email & in-app reminders stay active");
@@ -1106,7 +1154,7 @@
     if ("Notification" in window && Notification.permission === "granted") {
       new Notification(title, { body, icon: "/static/favicon.svg" });
     }
-    showToast(`🔔 ${title} ${body}`);
+    showToast(`${title} ${body}`);
   }
 
   function showProfileModal() {
@@ -1118,21 +1166,21 @@
 
     const isProUser = u.tier === "subscribed";
     const reminderBlockHtml = isProUser
-      ? `<div style="margin-top:14px; padding:14px; background:var(--primary-soft); border:1px solid #99f6e4; border-radius:14px;">
-          <strong style="font-size:13.5px; color:var(--note-green-dark);">⏰ ${isZh ? "每日香港時間 08:00 三合一提醒（Pro 專享）" : "Daily 08:00 HKT 3-in-1 Reminder (Pro)"}</strong>
+      ? `<div style="margin-top:14px; padding:14px; background:var(--primary-soft); border:1px solid var(--accent-border); border-radius:14px;">
+          <strong style="font-size:13.5px; color:var(--note-green-dark);">${isZh ? "每日香港時間 08:00 三合一提醒（Pro 專享）" : "Daily 08:00 HKT 3-in-1 Reminder (Pro)"}</strong>
           <label class="checkbox-row" style="margin:8px 0;">
             <input type="checkbox" id="profileReminderCheck" ${u.daily_reminder ? "checked" : ""} style="margin-top:3px;" />
             <span>${isZh ? "每日 08:00 發送 Email 早報及站內提示" : "Daily 08:00 HKT Email & in-app briefing"}</span>
           </label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary btn-sm" id="modalEnablePushBtn">
-              ${pushPerm === "granted" ? (isZh ? "✓ 瀏覽器通知已啟用" : "✓ Push Enabled") : isZh ? "🔔 開啟瀏覽器推送" : "🔔 Enable Push"}
+              ${pushPerm === "granted" ? (isZh ? "瀏覽器通知已啟用" : "Push Enabled") : isZh ? "開啟瀏覽器推送" : "Enable Push"}
             </button>
             <button type="button" class="btn btn-ghost btn-sm" id="modalTest8amBtn">${isZh ? "發送 08:00 測試提醒" : "Test 8 AM Alert"}</button>
           </div>
         </div>`
       : `<div style="margin-top:14px; padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:14px;">
-          <strong style="font-size:13.5px; color:var(--text);">🔒 ${isZh ? "每日香港時間 08:00 三合一提醒為 Pro 會員專享" : "Daily 08:00 HKT 3-in-1 Reminders Are Pro-Only"}</strong>
+          <strong style="font-size:13.5px; color:var(--text);">${isZh ? "每日香港時間 08:00 三合一提醒為 Pro 會員專享" : "Daily 08:00 HKT 3-in-1 Reminders Are Pro-Only"}</strong>
           <p style="margin:6px 0 0; font-size:12.5px; color:var(--text-secondary);">
             ${isZh ? "升級訂閱會員（US$1/月）即可解鎖每日 08:00 Email 早報、瀏覽器推送與站內更新提醒，兼享全站無限暢讀。" : "Upgrade to Pro (US$1/mo) for daily 08:00 HKT Email digests, browser push, in-app reminders & unlimited reading."}
           </p>
@@ -1143,7 +1191,7 @@
       <div class="status-row"><span class="status-label">${isZh ? "電郵" : "Email"}</span><span class="status-val">${escapeHtml(u.email)}</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "出生年月日" : "DOB"}</span><span class="status-val">${escapeHtml(u.date_of_birth)} (${u.age}${isZh ? "歲" : "y"})</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "職業範疇" : "Sector"}</span><span class="status-val">${escapeHtml(profLabel(u.profession))}</span></div>
-      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${isProUser ? "👑 Pro (US$1/mo)" : isZh ? "免費會員 (每日 3 條 + 🔥熱門)" : "Free (3/day + 🔥Hot)"}</span></div>
+      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${isProUser ? "Pro (US$1/mo)" : isZh ? "免費會員 (每日 3 條 + 熱門)" : "Free (3/day + Hot)"}</span></div>
       ${u.subscription_expires_at ? `<div class="status-row"><span class="status-label">${isZh ? "訂閱有效至" : "Valid Until"}</span><span class="status-val">${escapeHtml(u.subscription_expires_at)}</span></div>` : ""}
       ${reminderBlockHtml}
 
@@ -1179,7 +1227,7 @@
           renderHeaderAuth();
           renderReminderBanner();
           closeModal("profileModal");
-          showToast(isZh ? "✅ 已儲存每日 08:00 提醒設定！" : "✅ Reminder settings saved!");
+          showToast(isZh ? "已儲存每日 08:00 提醒設定！" : "Reminder settings saved!");
         }
       };
     }
@@ -1344,7 +1392,7 @@
       `<button type="button" class="pill-btn ${state.ai101.chapter === "all" ? "active" : ""}" data-chap="all">${escapeHtml(allLabel)}</button>`,
       ...state.ai101.chapters.map(
         (c) =>
-          `<button type="button" class="pill-btn ${state.ai101.chapter === c.id ? "active" : ""}" data-chap="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(chapLabel(c))} (${c.count})</button>`
+          `<button type="button" class="pill-btn ${state.ai101.chapter === c.id ? "active" : ""}" data-chap="${escapeHtml(c.id)}">${icon(ai101ChapIcon(c.id), 13)} ${escapeHtml(chapLabel(c))} [${c.count}]</button>`
       ),
     ];
     bar.innerHTML = chapBtns.join("");
@@ -1357,7 +1405,7 @@
 
     const activeChap = state.ai101.chapters.find((c) => c.id === state.ai101.chapter);
     $("ai101ListHeading").textContent = activeChap
-      ? `${activeChap.icon} ${chapLabel(activeChap)}`
+      ? chapLabel(activeChap)
       : allLabel;
     $("ai101Meta").textContent = L(
       `顯示 ${state.ai101.items.length} / ${state.ai101.total} 篇 · 全部免費免扣額度`,
@@ -1385,18 +1433,18 @@
         const toolBadge =
           item.recommended_tool && item.recommended_tool !== "all"
             ? `<span class="tool-badge tool-${escapeHtml(item.recommended_tool)}">${escapeHtml(TOOL_LABELS[item.recommended_tool] || item.recommended_tool)}</span>`
-            : `<span style="color:#047857;">✓ ${L("免費開放", "免费开放", "Free")}</span>`;
+            : `<span style="color:var(--status-ok);">${L("免費開放", "免费开放", "Free")}</span>`;
         return `
           <article class="ai101-card" data-qid="${item.id}">
             <div class="ai101-card-top">
               <span class="ai101-q-code">${escapeHtml(item.code)}</span>
-              <span class="ai101-chap-tag">${escapeHtml(item.chapter_icon)} ${escapeHtml(chapName)}</span>
+              <span class="ai101-chap-tag">${icon(ai101ChapIcon(item.chapter_id), 12)} ${escapeHtml(chapName)}</span>
             </div>
             <h4 class="ai101-card-title">${escapeHtml(title)}</h4>
             <p class="ai101-card-tldr">${escapeHtml(tldr)}</p>
             <div class="ai101-card-foot">
               ${toolBadge}
-              <span style="color:#4338ca;">${L("閱讀完整解說 →", "阅读完整解说 →", "Read Guide →")}</span>
+              <span style="color:var(--accent);">${L("閱讀完整解說 →", "阅读完整解说 →", "Read Guide →")}</span>
             </div>
           </article>
         `;
@@ -1429,9 +1477,9 @@
 
     $("modalBookmarkBtn").style.display = "none";
     $("lessonModalBadges").innerHTML = `
-      <span class="ai101-q-code" style="font-size:13px;">📘 ${escapeHtml(item.code)}</span>
-      <span class="prof-tag">${escapeHtml(item.chapter_icon)} ${escapeHtml(chapName)}</span>
-      <span class="lock-status unlocked">✓ ${L("100% 免費開放 · 不扣額度", "100% 免费开放 · 不扣额度", "100% Free · No Quota Used")}</span>
+      <span class="ai101-q-code" style="font-size:13px;">${escapeHtml(item.code)}</span>
+      <span class="prof-tag">${icon(ai101ChapIcon(item.chapter_id), 12)} ${escapeHtml(chapName)}</span>
+      <span class="lock-status unlocked">${L("100% 免費開放 · 不扣額度", "100% 免费开放 · 不扣额度", "100% Free · No Quota Used")}</span>
     `;
 
     const bodyHtml = escapeHtml(body)
@@ -1446,29 +1494,29 @@
       <h2 style="margin:0 0 14px; font-size:21px; line-height:1.4;">${escapeHtml(item.code)}｜${escapeHtml(title)}</h2>
 
       <div class="ai101-tldr-box">
-        <div style="font-size:12px; font-weight:800; color:#4338ca; margin-bottom:4px;">⚡ ${L("一句話重點（TL;DR）", "一句话重点（TL;DR）", "Quick Answer (TL;DR)")}</div>
+        <div style="font-size:12px; font-weight:800; color:var(--accent); margin-bottom:4px;">${L("一句話重點（TL;DR）", "一句话重点（TL;DR）", "Quick Answer (TL;DR)")}</div>
         <strong>${escapeHtml(tldr)}</strong>
       </div>
 
-      <h3 style="margin:0 0 10px; font-size:16px;">📖 ${L("白話深入淺出解說", "白话深入浅出解说", "Plain-English Explanation")}</h3>
+      <h3 style="margin:0 0 10px; font-size:16px;">${L("白話深入淺出解說", "白话深入浅出解说", "Plain-English Explanation")}</h3>
       <div style="font-size:15px; line-height:1.8; color:var(--text); margin-bottom:16px;">${bodyHtml}</div>
 
       <div class="ai101-example-box">
-        <div style="font-size:12.5px; font-weight:800; color:#0f766e; margin-bottom:4px;">🎯 ${L("實際應用例子", "实际应用例子", "Real-World Example")}</div>
+        <div style="font-size:12.5px; font-weight:800; color:var(--status-ok); margin-bottom:4px;">${L("實際應用例子", "实际应用例子", "Real-World Example")}</div>
         <div>${escapeHtml(example)}</div>
       </div>
 
       <div class="tips-box">
-        <strong style="font-size:14px; color:#92400e;">💡 ${L("新手必記重點", "新手必记重点", "Key Takeaway")}</strong>
-        <p style="margin:6px 0 0; font-size:14.2px; color:#78350f;">${escapeHtml(takeaway)}</p>
+        <strong style="font-size:14px; color:var(--accent);">${L("新手必記重點", "新手必记重点", "Key Takeaway")}</strong>
+        <p style="margin:6px 0 0; font-size:14.2px; color:var(--text-secondary);">${escapeHtml(takeaway)}</p>
       </div>
 
       ${
         !state.user
-          ? `<div style="background:var(--obsidian); color:#fff; border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          ? `<div style="background:var(--bg-inset); color:var(--text); border:1px solid var(--border-strong); border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
                <div style="font-size:13.5px;">
                  <strong>${L("睇完概念想落手試實戰 Prompt？", "看完概念想动手试实战 Prompt？", "Ready to try hands-on prompts?")}</strong>
-                 <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${L("免費註冊即享每日 3 條實戰筆記＋解鎖 🔥 熱門實用技巧！", "免费注册即享每日 3 条实战笔记＋解锁 🔥 热门实用技巧！", "Register free for 3 practical playbooks/day + 🔥 Trending tips!")}</div>
+                 <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${L("免費註冊即享每日 3 條實戰筆記＋解鎖 熱門實用技巧！", "免费注册即享每日 3 条实战笔记＋解锁 热门实用技巧！", "Register free for 3 practical playbooks/day + Trending tips!")}</div>
                </div>
                <button type="button" class="btn btn-primary btn-sm" id="ai101RegisterCta">${L("免費註冊", "免费注册", "Register Free")}</button>
              </div>`
@@ -1550,7 +1598,7 @@
     const cq = state.customQa;
     if (!cq.allowed) {
       quotaBox.innerHTML = `
-        <div class="qa-quota-num">🔒 PRO</div>
+        <div class="qa-quota-num" style="display:inline-flex; align-items:center; gap:6px;">${icon("lock", 18)} PRO</div>
         <div class="qa-quota-label">${L("US$1 / 月解鎖 · 每日 10 次", "US$1 / 月解锁 · 每日 10 次", "US$1/mo · 10 Questions/day")}</div>
       `;
       gateCard.style.display = "block";
@@ -1560,13 +1608,13 @@
     }
 
     const modeBadge = cq.geminiConfigured
-      ? L("⚡ Gemini 讀圖＋全網搜尋已就緒", "⚡ Gemini 读图＋全网搜索已就绪", "⚡ Gemini Vision + Web Search Live")
-      : L("📚 站內原創引擎模式（填入 Gemini Key 升級讀圖）", "📚 站内原创引擎模式（填入 Gemini Key 升级读图）", "📚 Built-in RAG Mode (Add Gemini Key for Vision)");
+      ? L("Gemini 讀圖＋全網搜尋已就緒", "Gemini 读图＋全网搜索已就绪", "Gemini Vision + Web Search Live")
+      : L("站內原創引擎模式（填入 Gemini Key 升級讀圖）", "站内原创引擎模式（填入 Gemini Key 升级读图）", "Built-in RAG Mode (Add Gemini Key for Vision)");
 
     quotaBox.innerHTML = `
       <div class="qa-quota-num">${cq.remainingToday} / ${cq.dailyLimit}</div>
       <div class="qa-quota-label">${L("今日剩餘客製提問額度", "今日剩余定制提问额度", "Custom Q&A Left Today")}</div>
-      <div style="font-size:11px; color:#a5b4fc; margin-top:4px;">${escapeHtml(modeBadge)}</div>
+      <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${escapeHtml(modeBadge)}</div>
     `;
     gateCard.style.display = "none";
     workspace.style.display = "block";
@@ -1598,8 +1646,8 @@
       .map(
         (rel) => `
           <div class="qa-rel-card" data-rel-kind="${escapeHtml(rel.kind || "lesson")}" data-rel-id="${Number(rel.id || 0)}">
-            <div style="font-size:11.5px; font-weight:800; color:#4338ca; margin-bottom:4px;">
-              ${rel.kind === "ai101" ? "📘 AI 101" : escapeHtml(TOOL_LABELS[rel.ai_tool] || rel.ai_tool || "Playbook")}
+            <div style="font-size:11.5px; font-weight:800; color:var(--accent); margin-bottom:4px;">
+              ${rel.kind === "ai101" ? "AI 101" : escapeHtml(TOOL_LABELS[rel.ai_tool] || rel.ai_tool || "Playbook")}
             </div>
             <div style="font-weight:800; font-size:13.5px; line-height:1.4; margin-bottom:4px;">${escapeHtml(rel.title)}</div>
             <div style="font-size:12px; color:var(--text-secondary); line-height:1.45;">${escapeHtml(rel.summary || "")}</div>
@@ -1609,15 +1657,15 @@
       .join("");
 
     const modeTag = ans.used_web_search
-      ? L("🌐 已結合全網最新解法＋站內原創改寫", "🌐 已结合全网最新解法＋站内原创改写", "🌐 Synthesized from Live Web + Internal Playbooks")
-      : L("📚 Learn AI Asia 原創知識庫即時合成", "📚 Learn AI Asia 原创知识库即时合成", "📚 Learn AI Asia Original Knowledge Synthesis");
+      ? L("已結合全網最新解法＋站內原創改寫", "已结合全网最新解法＋站内原创改写", "Synthesized from Live Web + Internal Playbooks")
+      : L("Learn AI Asia 原創知識庫即時合成", "Learn AI Asia 原创知识库即时合成", "Learn AI Asia Original Knowledge Synthesis");
 
     wrap.innerHTML = `
       <article class="qa-result-article">
         <div class="qa-result-head">
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span class="tool-badge tool-${escapeHtml(ans.target_tool || "chatgpt")}">${escapeHtml(toolLabel)}</span>
-            ${ans.has_image ? `<span class="prof-tag">📸 ${L("已分析截圖", "已分析截图", "Screenshot Analyzed")}</span>` : ""}
+            ${ans.has_image ? `<span class="prof-tag">${L("已分析截圖", "已分析截图", "Screenshot Analyzed")}</span>` : ""}
             <span style="font-size:12px; color:var(--text-muted); font-weight:700;">${escapeHtml(modeTag)}</span>
           </div>
           <span style="font-size:12px; color:var(--text-muted);">${escapeHtml((ans.created_at || "").slice(0, 16).replace("T", " "))}</span>
@@ -1625,18 +1673,18 @@
 
         <h3 style="margin:0 0 10px; font-size:21px; line-height:1.38;">${escapeHtml(ans.title)}</h3>
         <div class="ai101-tldr-box" style="margin-bottom:18px;">
-          <div style="font-size:12px; font-weight:800; color:#4338ca; margin-bottom:4px;">💡 ${L("專屬核心解法", "专属核心解法", "Tailored Solution Summary")}</div>
+          <div style="font-size:12px; font-weight:800; color:var(--accent); margin-bottom:4px;">${L("專屬核心解法", "专属核心解法", "Tailored Solution Summary")}</div>
           <strong>${escapeHtml(ans.summary)}</strong>
         </div>
 
-        <h4 style="margin:0 0 10px; font-size:15.5px;">🧭 ${escapeHtml(t("steps_title"))}</h4>
+        <h4 style="margin:0 0 10px; font-size:15.5px; display:flex; align-items:center; gap:8px;">${icon("automation", 15)} ${escapeHtml(t("steps_title"))}</h4>
         <ol class="step-list">${stepsHtml}</ol>
 
         ${
           ans.prompt
             ? `<div class="prompt-box">
                  <div class="prompt-box-head">
-                   <span>📋 ${escapeHtml(t("prompt_title"))}</span>
+                   <span style="display:inline-flex; align-items:center; gap:7px;">${icon("prompt", 14)} PROMPT // ${escapeHtml(t("prompt_title"))}</span>
                    <button type="button" class="btn btn-secondary btn-sm" id="qaCopyPromptBtn">${escapeHtml(t("copy_btn"))}</button>
                  </div>
                  <pre class="prompt-pre" id="qaPromptPre"></pre>
@@ -1647,7 +1695,7 @@
         ${
           tipsHtml
             ? `<div class="tips-box">
-                 <strong style="font-size:14px; color:#92400e;">💡 ${escapeHtml(t("tips_title"))}</strong>
+                 <strong class="mono" style="font-size:12.5px; color:var(--accent); display:inline-flex; align-items:center; gap:7px;">${icon("warning", 14)} ${escapeHtml(t("tips_title"))}</strong>
                  <ul>${tipsHtml}</ul>
                </div>`
             : ""
@@ -1656,7 +1704,7 @@
         ${
           relatedHtml
             ? `<div style="margin-top:18px;">
-                 <strong style="font-size:14px; display:block; margin-bottom:8px;">📖 ${L("站內延伸閱讀推薦", "站内延伸阅读推荐", "Related Learn AI Asia Guides")}</strong>
+                 <strong class="mono" style="font-size:12.5px; display:flex; align-items:center; gap:7px; margin-bottom:8px; color:var(--text-secondary);">${icon("book", 14)} ${L("RELATED // 站內延伸閱讀推薦", "RELATED // 站内延伸阅读推荐", "RELATED // INTERNAL PLAYBOOKS")}</strong>
                  <div class="qa-related-grid">${relatedHtml}</div>
                </div>`
             : ""
@@ -1666,14 +1714,7 @@
 
     if (ans.prompt) {
       $("qaPromptPre").textContent = ans.prompt;
-      $("qaCopyPromptBtn").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(ans.prompt);
-          showToast(t("copied_toast"));
-        } catch {
-          showToast("Copied");
-        }
-      });
+      bindCopyButton($("qaCopyPromptBtn"), ans.prompt);
     }
 
     wrap.querySelectorAll(".qa-rel-card").forEach((card) => {
@@ -1710,7 +1751,7 @@
           <div class="qa-hist-card" data-qa-id="${it.id}">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
               <span class="tool-badge tool-${escapeHtml(it.target_tool || "chatgpt")}">${escapeHtml(TOOL_LABELS[it.target_tool] || it.target_tool || "AI")}</span>
-              <span style="font-size:11.5px; color:var(--text-muted);">${it.has_image ? "📸 · " : ""}${escapeHtml(it.ask_date_hkt || "")}</span>
+              <span style="font-size:11.5px; color:var(--text-muted);">${it.has_image ? "· " : ""}${escapeHtml(it.ask_date_hkt || "")}</span>
             </div>
             <div style="font-weight:800; font-size:14px; line-height:1.4; margin-bottom:4px;">${escapeHtml(it.title)}</div>
             <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(it.question_text)}</div>
@@ -1777,7 +1818,7 @@
         if (preview) preview.src = dataUrl;
         const wrap = $("qaImagePreviewWrap");
         if (wrap) wrap.style.display = "flex";
-        showToast(L("✅ 已附加並自動壓縮圖片！", "✅ 已附加并自动压缩图片！", "✅ Screenshot attached & compressed!"));
+        showToast(L("已附加並自動壓縮圖片！", "已附加并自动压缩图片！", "Screenshot attached & compressed!"));
       };
       img.src = ev.target.result;
     };
@@ -1885,7 +1926,7 @@
         meter.textContent = state.lang === "zh" ? `目前 ${len} 位，仍需至少 ${8 - len} 位` : `${len}/8 chars — need ${8 - len} more`;
       } else {
         meter.className = "pw-meter ok";
-        meter.textContent = state.lang === "zh" ? `✓ 密碼長度合格（${len} 位）` : `✓ Valid length (${len} chars)`;
+        meter.textContent = state.lang === "zh" ? `密碼長度合格（${len} 位）` : `Valid length (${len} chars)`;
       }
     });
 
@@ -1922,8 +1963,8 @@
       $("registerForm").reset();
       showToast(
         state.lang === "zh"
-          ? "🎉 註冊成功！已解鎖「🔥 熱門」專區＋每日 3 條教學！"
-          : "🎉 Account created! 🔥 Hot posts & 3 reads/day unlocked!"
+          ? "註冊成功！已解鎖「熱門」專區＋每日 3 條教學！"
+          : "Account created! Hot posts & 3 reads/day unlocked!"
       );
       await loadMe();
       await loadLessons();
@@ -2167,7 +2208,7 @@
           $("qaQuestionInput").value = "";
           clearQaImage();
           renderCustomQa();
-          showToast(L("✨ 已生成你的專屬原創教學！", "✨ 已生成你的专属原创教学！", "✨ Your custom playbook is ready!"));
+          showToast(L("已生成你的專屬原創教學！", "已生成你的专属原创教学！", "Your custom playbook is ready!"));
           $("qaResultContainer").scrollIntoView({ behavior: "smooth", block: "start" });
         } finally {
           loadingCard.style.display = "none";
@@ -2178,13 +2219,14 @@
   }
 
   async function init() {
+    if (window.hydrateStaticIcons) window.hydrateStaticIcons();
     bindEvents();
     applyLanguage();
     await loadMe();
     await loadLessons();
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("stripe") === "success") {
-      showToast(state.lang === "zh" ? "🎉 Stripe 付款成功！已為你解鎖全站 Pro 無限閱讀！" : "🎉 Stripe payment succeeded! Pro unlimited access unlocked!");
+      showToast(state.lang === "zh" ? "Stripe 付款成功！已為你解鎖全站 Pro 無限閱讀！" : "Stripe payment succeeded! Pro unlimited access unlocked!");
       window.history.replaceState({}, "", "/");
     } else if (urlParams.get("stripe") === "cancel") {
       showToast(state.lang === "zh" ? "已取消 Stripe 結帳，隨時可再次升級。" : "Stripe checkout cancelled.");

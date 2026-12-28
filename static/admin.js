@@ -94,7 +94,7 @@
     return { ok: res.ok, status: res.status, data };
   }
 
-  function renderBars(containerId, items, labelFn, valueKey, color = "linear-gradient(90deg,#2cb696,#0f766e)") {
+  function renderBars(containerId, items, labelFn, valueKey, color = "#FF4F00") {
     const maxVal = Math.max(1, ...items.map((x) => x[valueKey] || 0));
     $(containerId).innerHTML = items
       .map((item) => {
@@ -125,7 +125,7 @@
       .map((d, i) => {
         const x = padL + i * stepX - 6;
         const bh = (d.signups / maxSignups) * (innerH * 0.62);
-        return `<rect x="${x.toFixed(1)}" y="${(padT + innerH - bh).toFixed(1)}" width="12" height="${bh.toFixed(1)}" rx="3" fill="#99f6e4" />`;
+        return `<rect x="${x.toFixed(1)}" y="${(padT + innerH - bh).toFixed(1)}" width="12" height="${bh.toFixed(1)}" rx="3" fill="#27272A" />`;
       })
       .join("");
 
@@ -135,10 +135,10 @@
 
     $("trendChart").innerHTML = `
       <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">
-        <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="#e6ebeb" />
+        <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="#27272A" />
         ${bars}
-        <polyline fill="none" stroke="#0f766e" stroke-width="2.5" points="${readPts}" />
-        ${trend.map((d, i) => `<circle cx="${(padL + i * stepX).toFixed(1)}" cy="${(padT + innerH - (d.reads / maxReads) * innerH).toFixed(1)}" r="3.2" fill="#0f766e" />`).join("")}
+        <polyline fill="none" stroke="#FF4F00" stroke-width="2.5" points="${readPts}" />
+        ${trend.map((d, i) => `<circle cx="${(padL + i * stepX).toFixed(1)}" cy="${(padT + innerH - (d.reads / maxReads) * innerH).toFixed(1)}" r="3.2" fill="#FF4F00" />`).join("")}
         ${labels}
       </svg>
     `;
@@ -158,7 +158,7 @@
       { label: isZh ? "註冊會員總數" : "Total Members", val: k.total_members, sub: `Free ${k.free_members} · Pro ${k.subscribed_members}` },
       { label: isZh ? "月費收入 (US$1/月)" : "Monthly MRR (US$1/mo)", val: `US$${k.mrr_usd}`, sub: isZh ? `付費轉化率 ${k.conversion_rate}%` : `Conversion ${k.conversion_rate}%` },
       { label: isZh ? "今日 / 累計閱讀" : "Today / Total Reads", val: `${k.reads_today} / ${k.total_views}`, sub: isZh ? "全站教學互動量" : "Lesson engagement" },
-      { label: isZh ? "🔥 熱門精選 / 總篇數" : "🔥 Hot / Total Notes", val: `${k.hot_lessons} / ${k.total_lessons}`, sub: isZh ? "每日 08:00 持續累積" : "Daily archive" },
+      { label: isZh ? "熱門精選 / 總篇數" : "Hot / Total Notes", val: `${k.hot_lessons} / ${k.total_lessons}`, sub: isZh ? "每日 08:00 持續累積" : "Daily archive" },
       { label: isZh ? "會員平均年齡" : "Avg Member Age", val: `${k.avg_age}${isZh ? " 歲" : "y"}`, sub: isZh ? "依出生年月日計算" : "From DOB" },
       { label: isZh ? "08:00 提醒開啟率" : "8 AM Reminder Rate", val: `${k.reminder_rate}%`, sub: `${k.reminder_opt_in} ${isZh ? "位會員啟用" : "opted in"}` },
     ];
@@ -174,39 +174,39 @@
       )
       .join("");
 
-    renderBars("ageChart", a.age_distribution, (x) => x.bucket, "count", "linear-gradient(90deg,#6366f1,#2563eb)");
-    renderBars("profChart", a.profession_distribution, (x) => PROF_LABELS[state.lang][x.profession] || x.profession, "count", "linear-gradient(90deg,#2cb696,#0f766e)");
+    renderBars("ageChart", a.age_distribution, (x) => x.bucket, "count", "#FF4F00");
+    renderBars("profChart", a.profession_distribution, (x) => PROF_LABELS[state.lang][x.profession] || x.profession, "count", "#A1A1AA");
     renderTrendSvg(a.daily_trend);
-    renderBars("toolChart", a.tool_stats, (x) => `${x.ai_tool.toUpperCase()} (${x.lesson_count})`, "views", "linear-gradient(90deg,#f59e0b,#ef4444)");
+    renderBars("toolChart", a.tool_stats, (x) => `${x.ai_tool.toUpperCase()} (${x.lesson_count})`, "views", "#FF4F00");
 
     // Website Traffic & Click-Source Attribution
     const tr = a.traffic || { pv_today: 0, uv_today: 0, pv_7d: 0, uv_7d: 0, pv_total: 0, uv_total: 0, mobile_pct: 0, desktop_pct: 0, sources: [], recent_referrals: [], daily_traffic: [] };
     const SOURCE_LABELS = {
-      threads: "🧵 Threads",
-      instagram: "📸 Instagram",
-      google: "🔍 Google 搜尋",
-      email: "📧 08:00 Email 早報",
-      facebook: "📘 Facebook",
-      youtube: "🎬 YouTube",
-      whatsapp: "💬 WhatsApp",
-      xiaohongshu: "📕 小紅書",
+      threads: "Threads",
+      instagram: "Instagram",
+      google: "Google 搜尋",
+      email: "08:00 Email 早報",
+      facebook: "Facebook",
+      youtube: "YouTube",
+      whatsapp: "WhatsApp",
+      xiaohongshu: "小紅書",
       x_twitter: "𝕏 X / Twitter",
-      lihkg: "💬 LIHKG 連登",
-      dcard: "🎓 Dcard",
-      linkedin: "💼 LinkedIn",
-      search_other: "🔎 其他搜尋引擎",
-      messaging: "💬 即時通訊轉發",
-      other_web: "🌐 其他外部網站",
-      direct: "🔗 直接輸入網址 / 書籤",
+      lihkg: "LIHKG 連登",
+      dcard: "Dcard",
+      linkedin: "LinkedIn",
+      search_other: "其他搜尋引擎",
+      messaging: "即時通訊轉發",
+      other_web: "其他外部網站",
+      direct: "直接輸入網址 / 書籤",
     };
     const fmtSource = (ch) => {
       if (SOURCE_LABELS[ch]) return SOURCE_LABELS[ch];
-      if (ch && ch.startsWith("utm:")) return `🏷️ UTM: ${ch.slice(4)}`;
-      return ch || "🔗 直接訪問";
+      if (ch && ch.startsWith("utm:")) return `UTM: ${ch.slice(4)}`;
+      return ch || "直接訪問";
     };
 
     const devPill = $("deviceRatioPill");
-    if (devPill) devPill.textContent = `📱 手機 ${tr.mobile_pct}% · 💻 電腦 ${tr.desktop_pct}%`;
+    if (devPill) devPill.textContent = `手機 ${tr.mobile_pct}% · 電腦 ${tr.desktop_pct}%`;
 
     const trKpiEl = $("trafficKpiGrid");
     if (trKpiEl) {
@@ -236,7 +236,7 @@
           tr.sources,
           (x) => `${fmtSource(x.channel)}${x.channel === "other_web" && x.sample_host ? ` (${x.sample_host})` : ""} · ${x.pct}%`,
           "visits",
-          "linear-gradient(90deg,#0ea5e9,#2563eb)"
+          "#FF4F00"
         );
       } else {
         srcChart.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">暫未有訪客瀏覽紀錄，打開主頁 <code>learnaiasia.com</code> 後即時開始統計！</div>`;
@@ -256,7 +256,7 @@
         .map((d, i) => {
           const x = padL + i * stepX - 6;
           const bh = (d.uv / maxPv) * innerH;
-          return `<rect x="${x.toFixed(1)}" y="${(padT + innerH - bh).toFixed(1)}" width="12" height="${bh.toFixed(1)}" rx="3" fill="#bae6fd" />`;
+          return `<rect x="${x.toFixed(1)}" y="${(padT + innerH - bh).toFixed(1)}" width="12" height="${bh.toFixed(1)}" rx="3" fill="#27272A" />`;
         })
         .join("");
       const lbls = tr.daily_traffic
@@ -264,10 +264,10 @@
         .join("");
       trTrendEl.innerHTML = `
         <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">
-          <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="#e6ebeb" />
+          <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="#27272A" />
           ${uvBars}
-          <polyline fill="none" stroke="#0284c7" stroke-width="2.5" points="${pvPts}" />
-          ${tr.daily_traffic.map((d, i) => `<circle cx="${(padL + i * stepX).toFixed(1)}" cy="${(padT + innerH - (d.pv / maxPv) * innerH).toFixed(1)}" r="3.2" fill="#0284c7" />`).join("")}
+          <polyline fill="none" stroke="#FF4F00" stroke-width="2.5" points="${pvPts}" />
+          ${tr.daily_traffic.map((d, i) => `<circle cx="${(padL + i * stepX).toFixed(1)}" cy="${(padT + innerH - (d.pv / maxPv) * innerH).toFixed(1)}" r="3.2" fill="#FF4F00" />`).join("")}
           ${lbls}
         </svg>`;
     }
@@ -289,7 +289,7 @@
                 <td><span class="prof-tag">${escapeHtml(fmtSource(r.source_channel))}</span></td>
                 <td style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(detail)}</td>
                 <td style="font-size:12px;"><code>${escapeHtml(r.path || "/")}</code></td>
-                <td style="font-size:12px;">${r.device_type === "mobile" ? "📱 手機" : "💻 電腦"}</td>
+                <td style="font-size:12px;">${r.device_type === "mobile" ? "手機" : "電腦"}</td>
               </tr>`;
           })
           .join("");
@@ -304,7 +304,7 @@
         <tr>
           <td><span class="tool-badge tool-${escapeHtml(l.ai_tool)}">${escapeHtml(l.ai_tool.toUpperCase())}</span></td>
           <td><strong>${escapeHtml(isZh ? l.title_zh : l.title_en)}</strong></td>
-          <td><strong style="color:#dc2626;">🔥 ${l.hot_score.toLocaleString()}</strong></td>
+          <td><strong style="color:#dc2626;">${l.hot_score.toLocaleString()}</strong></td>
           <td>${escapeHtml(l.published_date)}</td>
           <td>${l.view_count}</td>
         </tr>`
@@ -349,7 +349,7 @@
             <td><span class="quota-pill ${isPro ? "subscribed" : "free"}">${isPro ? "Pro US$1/月" : "免費會員"}</span></td>
             <td style="font-size:12px;">${escapeHtml(m.subscription_expires_at || "—")}</td>
             <td><strong>${m.reads_today}</strong> / ${m.total_reads}</td>
-            <td>${m.daily_reminder ? "🔔 ON" : "OFF"}</td>
+            <td>${m.daily_reminder ? "ON" : "OFF"}</td>
             <td style="white-space:nowrap;">
               <button type="button" class="btn btn-secondary btn-sm edit-member-btn" data-id="${m.id}">編輯</button>
               <button type="button" class="btn btn-danger btn-sm del-member-btn" data-id="${m.id}">刪除</button>
@@ -400,9 +400,9 @@
           </td>
           <td style="font-size:12px; white-space:nowrap;">
             <strong>${l.hot_score.toLocaleString()}</strong>
-            <div style="color:var(--text-muted);">👍${l.source_likes} 💬${l.source_comments} 🔁${l.source_shares}</div>
+            <div style="color:var(--text-muted);">${l.source_likes} ${l.source_comments} ${l.source_shares}</div>
           </td>
-          <td>${l.is_hot ? '<span class="hot-float-pill">🔥 熱門</span>' : "一般"}</td>
+          <td>${l.is_hot ? '<span class="hot-float-pill">熱門</span>' : "一般"}</td>
           <td style="font-size:12px;">${escapeHtml(l.published_date)}</td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn btn-secondary btn-sm edit-lesson-btn" data-id="${l.id}">編輯</button>
@@ -449,7 +449,7 @@
           <td style="white-space:nowrap;">
             ${
               p.status === "pending"
-                ? `<button type="button" class="btn btn-primary btn-sm pay-rev-btn" data-id="${p.id}" data-act="approve">✓ 批核開通 30日</button>
+                ? `<button type="button" class="btn btn-primary btn-sm pay-rev-btn" data-id="${p.id}" data-act="approve">批核開通 30日</button>
                    <button type="button" class="btn btn-danger btn-sm pay-rev-btn" data-id="${p.id}" data-act="reject">拒絕</button>`
                 : `<span style="font-size:12px; color:var(--text-muted);">已處理</span>`
             }
@@ -465,7 +465,7 @@
           body: JSON.stringify({ action: btn.dataset.act }),
         });
         if (r.ok) {
-          showToast(btn.dataset.act === "approve" ? "✅ 已批核並開通 30 日 Pro 會員！" : "已拒絕該付款請求");
+          showToast(btn.dataset.act === "approve" ? "已批核並開通 30 日 Pro 會員！" : "已拒絕該付款請求");
           await refreshAll();
         }
       });
@@ -540,17 +540,17 @@
         <div class="panel-card threads-card" data-tid="${tp.id}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <strong>📅 ${escapeHtml(tp.scheduled_date_hkt)}</strong>
+              <strong>${escapeHtml(tp.scheduled_date_hkt)}</strong>
               <span class="quota-pill ${tp.status === "published" ? "subscribed" : "free"}">
-                🧵 Threads：${tp.status === "published" ? "✅ 已發佈" : "📝 草稿"}
+                Threads：${tp.status === "published" ? "已發佈" : "草稿"}
               </span>
               <span class="quota-pill ${tp.ig_status === "published" ? "subscribed" : "free"}">
-                🎬 IG Reels：${tp.ig_status === "published" ? "✅ 已發佈" : "📝 草稿"}
+                IG Reels：${tp.ig_status === "published" ? "已發佈" : "草稿"}
               </span>
               ${tp.threads_topic_tag ? `<span class="prof-tag">#${escapeHtml(tp.threads_topic_tag)}</span>` : ""}
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
-              <button type="button" class="btn btn-secondary btn-sm save-thread-btn" data-id="${tp.id}">💾 儲存全部修改</button>
+              <button type="button" class="btn btn-secondary btn-sm save-thread-btn" data-id="${tp.id}">儲存全部修改</button>
               <button type="button" class="btn btn-ghost btn-sm del-thread-btn" data-id="${tp.id}">刪除</button>
             </div>
           </div>
@@ -558,7 +558,7 @@
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px; margin-top:6px;">
             <!-- LEFT: THREADS 2-PART ANTI-THROTTLING THREAD -->
             <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
-              <strong style="font-size:14.5px;">🧵 Threads 雙軌防降權串文（一三五日純文字引留言 · 二四六配 13s 豎屏短片吸收藏）</strong>
+              <strong style="font-size:14.5px;">Threads 雙軌防降權串文（一三五日純文字引留言 · 二四六配 13s 豎屏短片吸收藏）</strong>
               <div class="form-group" style="margin:0;">
                 <label class="form-label">① 主帖正文（0 外部連結 · 痛點鉤子＋3 點乾貨＋互動提問）</label>
                 <textarea class="textarea thread-caption-zh" rows="7">${escapeHtml(tp.caption_zh)}</textarea>
@@ -568,24 +568,24 @@
                 <textarea class="textarea thread-reply-zh" rows="4">${escapeHtml(tp.threads_reply_zh || "")}</textarea>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
-                <button type="button" class="btn btn-secondary btn-sm copy-thread-btn" data-id="${tp.id}">📋 複製主帖</button>
-                <button type="button" class="btn btn-secondary btn-sm copy-reply-btn" data-id="${tp.id}">📋 複製第 1 樓</button>
-                <button type="button" class="btn btn-pro btn-sm pub-thread-btn" data-id="${tp.id}">🚀 經 Threads API 發佈兩段</button>
+                <button type="button" class="btn btn-secondary btn-sm copy-thread-btn" data-id="${tp.id}">複製主帖</button>
+                <button type="button" class="btn btn-secondary btn-sm copy-reply-btn" data-id="${tp.id}">複製第 1 樓</button>
+                <button type="button" class="btn btn-pro btn-sm pub-thread-btn" data-id="${tp.id}">經 Threads API 發佈兩段</button>
               </div>
               ${tp.threads_permalink ? `<div style="font-size:12px; color:var(--text-muted);">Threads 連結：<a href="${escapeHtml(tp.threads_permalink)}" target="_blank" rel="noopener">${escapeHtml(tp.threads_permalink)}</a></div>` : ""}
             </div>
 
             <!-- RIGHT: INSTAGRAM 9:16 REELS VIDEO + 4:5 CAROUSEL FALLBACK + SOCIAL SEO -->
             <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
-              <strong style="font-size:14.5px;">🎬 Instagram 9:16 豎屏 Reels 短片（1080×1920 含音效）＋ Social SEO</strong>
+              <strong style="font-size:14.5px;">Instagram 9:16 豎屏 Reels 短片（1080×1920 含音效）＋ Social SEO</strong>
               ${
                 tp.lesson_id
                   ? `<div style="display:flex; gap:12px; align-items:center; background:#070b14; border-radius:12px; padding:10px;">
                        <video src="/static/social/reels/lesson-${tp.lesson_id}-reel.mp4" controls muted loop playsinline preload="metadata" style="width:92px; height:164px; border-radius:8px; background:#000; flex-shrink:0;"></video>
                        <div style="color:#e2e8f0; font-size:12.5px; line-height:1.55;">
-                         <div style="font-weight:800; color:#6ee7b7; margin-bottom:4px;">✅ 每日 08:00 優先發佈 9:16 Reels 短片</div>
+                         <div style="font-weight:800; color:#6ee7b7; margin-bottom:4px;">每日 08:00 優先發佈 9:16 Reels 短片</div>
                          <div>符合 IG Reels 安全區（1080×1920・13秒・含打字與完成音效），並同步分享至主頁 Feed＋附完整 SEO 文案。</div>
-                         <a href="/static/social/reels/lesson-${tp.lesson_id}-reel.mp4" download="learnaiasia-reel-${tp.lesson_id}.mp4" class="btn btn-secondary btn-sm" style="margin-top:8px;">⬇ 下載 9:16 Reel MP4</a>
+                         <a href="/static/social/reels/lesson-${tp.lesson_id}-reel.mp4" download="learnaiasia-reel-${tp.lesson_id}.mp4" class="btn btn-secondary btn-sm" style="margin-top:8px;">下載 9:16 Reel MP4</a>
                        </div>
                      </div>`
                   : ""
@@ -600,10 +600,10 @@
                 <input type="text" class="input ig-alt-zh" value="${escapeHtml(tp.ig_alt_text_zh || "")}" />
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
-                <button type="button" class="btn btn-secondary btn-sm copy-ig-btn" data-id="${tp.id}">📋 複製 IG 文案</button>
-                <button type="button" class="btn btn-secondary btn-sm copy-alt-btn" data-id="${tp.id}">📋 複製 Alt Text</button>
-                ${slides.length ? `<button type="button" class="btn btn-secondary btn-sm dl-ig-png-btn" data-id="${tp.id}">⬇ 下載 3 張 PNG</button>` : ""}
-                <button type="button" class="btn btn-primary btn-sm pub-ig-btn" data-id="${tp.id}">🎬 經 IG API 發佈 9:16 Reels</button>
+                <button type="button" class="btn btn-secondary btn-sm copy-ig-btn" data-id="${tp.id}">複製 IG 文案</button>
+                <button type="button" class="btn btn-secondary btn-sm copy-alt-btn" data-id="${tp.id}">複製 Alt Text</button>
+                ${slides.length ? `<button type="button" class="btn btn-secondary btn-sm dl-ig-png-btn" data-id="${tp.id}">下載 3 張 PNG</button>` : ""}
+                <button type="button" class="btn btn-primary btn-sm pub-ig-btn" data-id="${tp.id}">經 IG API 發佈 9:16 Reels</button>
               </div>
             </div>
           </div>
@@ -615,7 +615,7 @@
       b.addEventListener("click", async () => {
         const txt = b.closest(".threads-card").querySelector(".thread-caption-zh").value;
         await navigator.clipboard.writeText(txt).catch(() => {});
-        showToast("📋 已複製 Threads 主帖（0 連結防降權版）！");
+        showToast("已複製 Threads 主帖（0 連結防降權版）！");
       });
     });
 
@@ -623,7 +623,7 @@
       b.addEventListener("click", async () => {
         const txt = b.closest(".threads-card").querySelector(".thread-reply-zh").value;
         await navigator.clipboard.writeText(txt).catch(() => {});
-        showToast("📋 已複製 Threads 第 1 樓導流留言！");
+        showToast("已複製 Threads 第 1 樓導流留言！");
       });
     });
 
@@ -631,7 +631,7 @@
       b.addEventListener("click", async () => {
         const txt = b.closest(".threads-card").querySelector(".ig-caption-zh").value;
         await navigator.clipboard.writeText(txt).catch(() => {});
-        showToast("📋 已複製 Instagram Social SEO 文案！");
+        showToast("已複製 Instagram Social SEO 文案！");
       });
     });
 
@@ -639,7 +639,7 @@
       b.addEventListener("click", async () => {
         const txt = b.closest(".threads-card").querySelector(".ig-alt-zh").value;
         await navigator.clipboard.writeText(txt).catch(() => {});
-        showToast("📋 已複製 Instagram Alt Text！");
+        showToast("已複製 Instagram Alt Text！");
       });
     });
 
@@ -649,7 +649,7 @@
         if (!tp) return;
         let slides = [];
         try { slides = JSON.parse(tp.ig_slides_json || "[]"); } catch { slides = []; }
-        showToast("⬇ 正在匯出 3 張 1080×1350 PNG 輪播圖...");
+        showToast("正在匯出 3 張 1080×1350 PNG 輪播圖...");
         for (const s of slides) {
           await downloadSlideAsPng(s, `learnaiasia-${tp.scheduled_date_hkt}-slide${s.slide}.png`);
         }
@@ -675,7 +675,7 @@
             cover_image: tp ? tp.cover_image : "",
           }),
         });
-        if (r.ok) showToast("✅ 已儲存 Threads 與 IG 文案修改！");
+        if (r.ok) showToast("已儲存 Threads 與 IG 文案修改！");
       });
     });
 
@@ -683,7 +683,7 @@
       b.addEventListener("click", async () => {
         const r = await api(`/api/admin/threads/${b.dataset.id}/publish`, { method: "POST", body: "{}" });
         if (r.ok) {
-          showToast(r.data.message || "🚀 已成功發佈兩段串文至 Threads！");
+          showToast(r.data.message || "已成功發佈兩段串文至 Threads！");
           await refreshAll();
         } else {
           showToast(r.data.error || "Threads 發佈失敗");
@@ -695,7 +695,7 @@
       b.addEventListener("click", async () => {
         const r = await api(`/api/admin/threads/${b.dataset.id}/publish-ig`, { method: "POST", body: "{}" });
         if (r.ok) {
-          showToast(r.data.message || "📸 已成功發佈 3 頁輪播至 Instagram！");
+          showToast(r.data.message || "已成功發佈 3 頁輪播至 Instagram！");
           await refreshAll();
         } else {
           const errDetail = r.data.error || "Instagram 發佈失敗";
@@ -720,10 +720,10 @@
   function renderDraftsQueue() {
     const pendingCount = state.drafts.filter((d) => d.status === "pending").length;
     const qBtn = $("queueTabBtn");
-    if (qBtn) qBtn.textContent = pendingCount > 0 ? `📥 待審批 (${pendingCount}) 與來源管理` : "📥 待審批與來源管理";
+    if (qBtn) qBtn.textContent = pendingCount > 0 ? `待審批 (${pendingCount}) 與來源管理` : "待審批與來源管理";
 
     if (!state.drafts.length) {
-      $("draftsGrid").innerHTML = `<div class="panel-card" style="grid-column:1/-1; color:var(--text-secondary);">目前沒有待審批草稿。點擊右上角「⚡ 立即收集 2–3 篇爆款草稿」或於下方貼入原文即可生成！</div>`;
+      $("draftsGrid").innerHTML = `<div class="panel-card" style="grid-column:1/-1; color:var(--text-secondary);">目前沒有待審批草稿。點擊右上角「立即收集 2–3 篇爆款草稿」或於下方貼入原文即可生成！</div>`;
       return;
     }
 
@@ -731,17 +731,17 @@
       .map((d) => {
         const isPending = d.status === "pending";
         const mergeBadge = d.will_merge_with
-          ? `<div style="font-size:12px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:6px 10px; border-radius:8px;">🔁 偵測到相似主題，批核後將<strong>自動綜合至現有教學</strong>：《${escapeHtml(d.will_merge_with)}》</div>`
+          ? `<div style="font-size:12px; background:var(--bg-inset); border:1px solid #fde68a; color:var(--accent); padding:6px 10px; border-radius:8px;">偵測到相似主題，批核後將<strong>自動綜合至現有教學</strong>：《${escapeHtml(d.will_merge_with)}》</div>`
           : "";
         return `
           <div class="threads-card">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div style="display:flex; gap:6px; align-items:center;">
                 <span class="tool-badge tool-${escapeHtml(d.ai_tool)}">${escapeHtml(d.ai_tool.toUpperCase())}</span>
-                ${d.is_hot ? `<span class="hot-float-pill">🔥 熱門 ${d.hot_score.toLocaleString()}</span>` : `<span class="prof-tag">熱度 ${d.hot_score.toLocaleString()}</span>`}
+                ${d.is_hot ? `<span class="hot-float-pill">熱門 ${d.hot_score.toLocaleString()}</span>` : `<span class="prof-tag">熱度 ${d.hot_score.toLocaleString()}</span>`}
               </div>
               <span class="quota-pill ${isPending ? "free" : d.status === "approved" ? "subscribed" : "guest"}">
-                ${isPending ? "⏳ 待審批" : d.status === "approved" ? "✅ 已上架" : "已略過"}
+                ${isPending ? "待審批" : d.status === "approved" ? "已上架" : "已略過"}
               </span>
             </div>
             <img src="${escapeHtml(d.cover_image)}" alt="" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; border:1px solid var(--border);" />
@@ -751,14 +751,14 @@
               <p style="margin:0; font-size:13px; color:var(--text-secondary);">${escapeHtml(d.summary_zh)}</p>
             </div>
             <div style="font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-              <span>🔒 內部來源（上架隱藏）：<strong>${escapeHtml(d.internal_origin || "Curated")}</strong></span>
-              <span>👍 ${d.source_likes} · 💬 ${d.source_comments} · 🔁 ${d.source_shares}</span>
+              <span>內部來源（上架隱藏）：<strong>${escapeHtml(d.internal_origin || "Curated")}</strong></span>
+              <span>${d.source_likes} · ${d.source_comments} · ${d.source_shares}</span>
             </div>
             ${mergeBadge}
             ${
               isPending
                 ? `<div style="display:flex; gap:8px; margin-top:auto;">
-                     <button type="button" class="btn btn-primary btn-sm draft-rev-btn" data-id="${d.id}" data-act="approve" style="flex:1;">✓ 批核上架（隱藏來源＋發提醒）</button>
+                     <button type="button" class="btn btn-primary btn-sm draft-rev-btn" data-id="${d.id}" data-act="approve" style="flex:1;">批核上架（隱藏來源＋發提醒）</button>
                      <button type="button" class="btn btn-danger btn-sm draft-rev-btn" data-id="${d.id}" data-act="reject">略過</button>
                    </div>`
                 : `<div style="font-size:12px; color:var(--text-muted);">已審核於 ${escapeHtml((d.reviewed_at || "").slice(0, 16))}</div>`
@@ -777,7 +777,7 @@
         if (r.ok) {
           showToast(
             btn.dataset.act === "approve"
-              ? `✅ 已批核上架（${r.data.outcome === "merged" ? "已自動綜合進現有教學" : "全新筆記發佈"}，已隱藏來源並生成 Threads 草稿）！`
+              ? `已批核上架（${r.data.outcome === "merged" ? "已自動綜合進現有教學" : "全新筆記發佈"}，已隱藏來源並生成 Threads 草稿）！`
               : "已略過該草稿"
           );
           await refreshAll();
@@ -789,7 +789,7 @@
   }
 
   function renderSourcesTable() {
-    const regionMap = { global: "🌍 海外", japan: "🇯🇵 日本", hk_tw: "🇭🇰🇹🇼 港台", cn: "🇨🇳 內地" };
+    const regionMap = { global: "海外", japan: "日本", hk_tw: "港台", cn: "內地" };
     $("sourcesTableBody").innerHTML = state.sources
       .map(
         (s) => `
@@ -812,7 +812,7 @@
       b.addEventListener("click", async () => {
         const r = await api(`/api/admin/sources/${b.dataset.id}/toggle`, { method: "POST", body: "{}" });
         if (r.ok) {
-          showToast(r.data.enabled ? "✅ 已啟用收集來源" : "已停用該收集來源");
+          showToast(r.data.enabled ? "已啟用收集來源" : "已停用該收集來源");
           await refreshAll();
         }
       });
@@ -833,7 +833,7 @@
           <div style="flex:1; min-width:240px;">
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
               <span class="tool-badge tool-${escapeHtml(q.target_tool)}">${escapeHtml((q.target_tool || "chatgpt").toUpperCase())}</span>
-              <span style="font-size:12px; color:var(--text-muted);">${escapeHtml(q.ask_date_hkt)} · ${q.has_image ? "📸 附圖分析（未存原圖）" : "📝 純文字"} · ${escapeHtml(q.model_used)}</span>
+              <span style="font-size:12px; color:var(--text-muted);">${escapeHtml(q.ask_date_hkt)} · ${q.has_image ? "附圖分析（未存原圖）" : "純文字"} · ${escapeHtml(q.model_used)}</span>
             </div>
             <strong style="font-size:14px; display:block; margin-bottom:3px;">${escapeHtml(q.title)}</strong>
             <div style="font-size:12.5px; color:var(--text-secondary);">提問：${escapeHtml(q.question_text.slice(0, 140))}${q.question_text.length > 140 ? "…" : ""}</div>
@@ -841,8 +841,8 @@
           <div>
             ${
               q.promoted_draft_id
-                ? `<span class="quota-pill free">✅ 已轉草稿 #${q.promoted_draft_id}</span>`
-                : `<button type="button" class="btn btn-pro btn-sm promote-qa-btn" data-id="${q.id}">✨ 轉成公開教學草稿</button>`
+                ? `<span class="quota-pill free">已轉草稿 #${q.promoted_draft_id}</span>`
+                : `<button type="button" class="btn btn-pro btn-sm promote-qa-btn" data-id="${q.id}">轉成公開教學草稿</button>`
             }
           </div>
         </div>`
@@ -854,7 +854,7 @@
         btn.disabled = true;
         const r = await api(`/api/admin/custom-qa/${btn.dataset.id}/to-draft`, { method: "POST", body: "{}" });
         if (r.ok) {
-          showToast("✅ 已匿名轉成公開教學草稿並送入上方待審批區！");
+          showToast("已匿名轉成公開教學草稿並送入上方待審批區！");
           await refreshAll();
         } else {
           btn.disabled = false;
@@ -896,8 +896,8 @@
     const schedSt = $("scheduleSocialStatus");
     if (schedSt) {
       schedSt.textContent = s.social_test_publish_at_hkt
-        ? `✅ 已預約於 ${s.social_test_publish_at_hkt} HKT 自動經 API 雙發 Threads＋IG（觸發後會記錄於「⏰ 08:00 排程紀錄」）`
-        : "💡 提示：於「⚙️ 設定」填入 Threads 與 IG Token 後，可點上方「⏰ 預約此時間試發」定時自動直發。";
+        ? `已預約於 ${s.social_test_publish_at_hkt} HKT 自動經 API 雙發 Threads＋IG（觸發後會記錄於「08:00 排程紀錄」）`
+        : "提示：於「設定」填入 Threads 與 IG Token 後，可點上方「預約此時間試發」定時自動直發。";
     }
   }
 
@@ -1023,7 +1023,7 @@
         err.classList.add("show");
         return;
       }
-      showToast("✅ 已登入 learnaiasiaadmin Super Admin！");
+      showToast("已登入 learnaiasiaadmin Super Admin！");
       await checkAuth();
     });
 
@@ -1055,8 +1055,8 @@
         const d = res.data;
         showToast(
           d.auto_published
-            ? `✅ 08:00 更新完成：已自動發佈 ${d.lessons_added} 篇新教學（合併 ${d.lessons_merged || 0} 篇）上網站，並生成社群推廣！`
-            : `✅ 08:00 收集完成：已將 ${d.drafts_queued ?? d.lessons_added} 篇爆款草稿送入「📥 待審批區」，並生成社群推廣！`
+            ? `08:00 更新完成：已自動發佈 ${d.lessons_added} 篇新教學（合併 ${d.lessons_merged || 0} 篇）上網站，並生成社群推廣！`
+            : `08:00 收集完成：已將 ${d.drafts_queued ?? d.lessons_added} 篇爆款草稿送入「待審批區」，並生成社群推廣！`
         );
         await refreshAll();
       }
@@ -1078,7 +1078,7 @@
       });
       if (r.ok) {
         $("pasteRawText").value = "";
-        showToast("✨ 已去除來源並轉化為雙語草稿，送入上方待審批區！");
+        showToast("已去除來源並轉化為雙語草稿，送入上方待審批區！");
         await refreshAll();
       } else {
         showToast(r.data.error || "轉化失敗");
@@ -1098,7 +1098,7 @@
       });
       if (r.ok) {
         $("addSourceForm").reset();
-        showToast("✅ 已新增收集來源網站！");
+        showToast("已新增收集來源網站！");
         await refreshAll();
       }
     });
@@ -1116,7 +1116,7 @@
           body: JSON.stringify({ social_test_publish_at_hkt: val }),
         });
         if (r.ok) {
-          showToast(`⏰ 已預約於 ${val} HKT 自動雙發 Threads＋IG！`);
+          showToast(`已預約於 ${val} HKT 自動雙發 Threads＋IG！`);
           await refreshAll();
         }
       });
@@ -1125,7 +1125,7 @@
     $("genThreadsBtn").addEventListener("click", async () => {
       const r = await api("/api/admin/threads/generate", { method: "POST", body: "{}" });
       if (r.ok) {
-        showToast("🧵 已生成最新熱門 Threads 推廣貼文！");
+        showToast("已生成最新熱門 Threads 推廣貼文！");
         await refreshAll();
       }
     });
@@ -1164,7 +1164,7 @@
         : await api("/api/admin/lessons", { method: "POST", body: JSON.stringify(payload) });
       if (res.ok) {
         $("lessonEditModal").classList.remove("open");
-        showToast("✅ 教學已儲存並同步至前台！");
+        showToast("教學已儲存並同步至前台！");
         await refreshAll();
       }
     });
@@ -1185,7 +1185,7 @@
       const r = await api(`/api/admin/members/${id}`, { method: "PUT", body: JSON.stringify(payload) });
       if (r.ok) {
         $("memberEditModal").classList.remove("open");
-        showToast("✅ 會員資料已更新！");
+        showToast("會員資料已更新！");
         await refreshAll();
       }
     });
@@ -1205,7 +1205,7 @@
         });
         testEmailBtn.disabled = false;
         if (r.ok) {
-          showToast(`✅ 已成功將 08:00 早報測試電郵寄至 ${to}！`);
+          showToast(`已成功將 08:00 早報測試電郵寄至 ${to}！`);
         } else {
           showToast(r.data.error || "寄送失敗");
         }
@@ -1236,7 +1236,7 @@
       };
       const r = await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(payload) });
       if (r.ok) {
-        showToast("✅ 全部金流、Email、Threads 與 Instagram API 設定已儲存！");
+        showToast("全部金流、Email、Threads 與 Instagram API 設定已儲存！");
         await refreshAll();
       }
     });
@@ -1247,6 +1247,7 @@
     backLink.href = "/";
   }
 
+  if (window.hydrateStaticIcons) window.hydrateStaticIcons();
   bindEvents();
   checkAuth();
 })();
