@@ -208,10 +208,11 @@ def build_cover_svg(
   <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="{h1_size}" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">{html.escape(headline_top)}</text>
   <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="{h2_size}" font-weight="700" fill="{pal['glow']}">{html.escape(headline_sub)}</text>
 
-  <!-- Glassmorphic Benefit Chip -->
+    <!-- Technical Benefit Chip -->
   <g transform="translate(36, 210)">
-    <rect width="332" height="40" rx="12" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
-    <text x="16" y="25" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, sans-serif" font-size="{badge_size}" font-weight="700" fill="#F8FAFC">✦ {html.escape(badge_text)}</text>
+    <rect width="332" height="40" rx="2" fill="#0D0D0F" fill-opacity="0.72" stroke="#FF4F00" stroke-opacity="0.65" stroke-width="1.2"/>
+    <rect x="12" y="16" width="7" height="7" fill="#FF4F00"/>
+    <text x="28" y="25" font-family="'Noto Sans TC', 'Space Grotesk', -apple-system, sans-serif" font-size="{badge_size}" font-weight="700" fill="#F5F5F7">{html.escape(badge_text)}</text>
   </g>
 
   <!-- Brand Watermark -->
@@ -319,6 +320,71 @@ COVER_SPECS = [
      "安全沙盒自動造工具", "Muse Secure VM ＋ Spaces", "隔離環境執行兼團隊協作",
      "Secure VM & Spaces", "Auto-Build Custom Tools Safely", "Isolated Sandbox + Team Collab", "code", False),
 ]
+
+
+def pick_icon_type_for_lesson(topic_key: str, title_zh: str = "", title_en: str = "") -> str:
+    blob = f"{topic_key} {title_zh} {title_en}".lower()
+    if any(k in blob for k in ("excel", "csv", "sheet", "receipt", "收據", "對帳", "報銷", "財務")):
+        return "spreadsheet"
+    if any(k in blob for k in ("sql", "chart", "data", "analytics", "competitor", "exam", "數據", "競品", "溫書", "圖表")):
+        return "chart"
+    if any(k in blob for k in ("agent", "autopilot", "skills", "multi-agent", "contemplating", "代理", "自動化", "排程")):
+        return "agents"
+    if any(k in blob for k in ("code", "bug", "claude.md", "vm", "sandbox", "refactor", "程式", "沙盒", "瀏覽器")):
+        return "code"
+    if any(k in blob for k in ("design", "artifact", "ui", "token", "visual", "設計", "原型", "讀圖", "視覺")):
+        return "design"
+    if any(k in blob for k in ("slide", "deck", "ig", "threads", "fb", "marketing", "voice", "簡報", "文案", "語音", "whatsapp")):
+        return "megaphone"
+    if any(k in blob for k in ("gmail", "workspace", "email", "催款", "電郵", "辦公")):
+        return "workspace"
+    return "document"
+
+
+def _split_cover_lines(text: str, lang: str) -> tuple[str, str]:
+    s = " ".join((text or "").replace("！", "｜").replace("!", "｜").split()).strip()
+    if lang == "en":
+        if len(s) <= 22:
+            return s, "Step-by-Step Practical Playbook"
+        words = s.split(" ")
+        line1, line2 = [], []
+        for w in words:
+            if len(" ".join(line1 + [w])) <= 22 and not line2:
+                line1.append(w)
+            elif len(" ".join(line2 + [w])) <= 28:
+                line2.append(w)
+        return (" ".join(line1) or s[:22]), (" ".join(line2) or "Practical AI Workflow")
+    # CJK splitting
+    parts = [p.strip("｜：: ") for p in s.split("｜") if p.strip("｜：: ")]
+    if len(parts) >= 2:
+        return parts[0][:14], parts[1][:16]
+    if len(s) <= 13:
+        return s, "實戰步驟與即抄指令"
+    return s[:12], s[12:26]
+
+
+def render_dynamic_cover_for_lesson(lesson_row, lang: str = "zh") -> str:
+    """Dynamically render a unique, topic-matched, language-matched SVG cover for ANY lesson."""
+    lesson = dict(lesson_row)
+    tk = lesson.get("topic_key") or f"lesson-{lesson.get('id', 0)}"
+    tool = (lesson.get("ai_tool") or "chatgpt").lower()
+    is_hot = bool(lesson.get("is_hot"))
+    icon_type = pick_icon_type_for_lesson(tk, lesson.get("title_zh", ""), lesson.get("title_en", ""))
+
+    if lang == "en":
+        h1, h2 = _split_cover_lines(lesson.get("title_en") or "Practical AI Workflow", "en")
+        badge = (lesson.get("summary_en") or "Actionable Prompt & Guide")[:34]
+        return build_cover_svg(tk, tool, h1, h2, badge, icon_type, is_hot, "en")
+
+    raw_title = lesson.get("title_zh") or "實戰 AI 技巧教學"
+    raw_summary = lesson.get("summary_zh") or "即抄實戰指令與步驟"
+    h1, h2 = _split_cover_lines(raw_title, "zh")
+    badge = raw_summary.replace("\n", " ")[:18]
+    if lang == "sc":
+        h1 = to_simplified(h1)
+        h2 = to_simplified(h2)
+        badge = to_simplified(badge)
+    return build_cover_svg(tk, tool, h1, h2, badge, icon_type, is_hot, "zh")
 
 
 def generate_all_covers():

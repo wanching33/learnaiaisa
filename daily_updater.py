@@ -1385,6 +1385,30 @@ def _fetch_live_candidates_from_open_feeds(conn) -> list:
     return raw_items
 
 
+def _is_valid_zh_content(title_zh: str, summary_zh: str = "") -> bool:
+    """Strictly verify Traditional Chinese content has real CJK characters and ZERO Japanese/Korean or untranslated raw English stubs."""
+    t = (title_zh or "").strip()
+    s = (summary_zh or "").strip()
+    combined = f"{t} {s}"
+    # Reject Japanese Hiragana/Katakana or Korean Hangul contamination
+    if re.search(r"[\u3040-\u30ff\uac00-\ud7af]", combined):
+        return False
+    # Reject known broken offline stub prefix wrapping untranslated English
+    t_body = re.sub(r"^實戰精選[！!：:\s]*", "", t)
+    t_cjk = len(re.findall(r"[\u4e00-\u9fff]", t_body))
+    t_ascii = len(re.findall(r"[A-Za-z]", t_body))
+    if t_cjk < 4:
+        return False
+    if t_ascii > 16 and t_cjk < (t_ascii * 0.25):
+        return False
+    if s:
+        s_cjk = len(re.findall(r"[\u4e00-\u9fff]", s))
+        s_ascii = len(re.findall(r"[A-Za-z]", s))
+        if s_cjk < 6 or (s_ascii > 30 and s_cjk < (s_ascii * 0.22)):
+            return False
+    return True
+
+
 def rewrite_raw_post_to_draft(raw_text: str, ai_tool: str, professions: list, likes: int, comments: int, shares: int, origin_label: str, gemini_key: str = "") -> dict:
     """
     Convert pasted or fetched social post text into a clean, source-hidden,
@@ -1504,19 +1528,10 @@ def enqueue_draft_lesson(conn, item: dict) -> tuple[int, str]:
     hot_score = compute_hot_score(likes, comments, shares)
     is_hot = 1 if hot_score >= hot_threshold else 0
 
-    # Pick bilingual cover path (default zh path, frontend switches /zh/ <-> /en/ dynamically!)
+    # Always give every lesson its OWN unique topic-key cover path (server.py renders bespoke topic-matched SVG dynamically if not pre-baked!)
     cover_candidate = item.get("cover_image") or f"/static/covers/zh/{item['topic_key']}.svg"
-    import os
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    if cover_candidate.startswith("/static/") and not os.path.isfile(os.path.join(base_dir, cover_candidate.lstrip("/"))):
-        fallback_map = {
-            "chatgpt": "/static/covers/zh/chatgpt-triro-5c-universal-prompt-formula.svg",
-            "gemini": "/static/covers/zh/gemini-workspace-gmail-docs-sheets-pipeline.svg",
-            "antigravity": "/static/covers/zh/antigravity-spec-plan-multi-agent-workflow.svg",
-            "claude": "/static/covers/zh/claude-analyze-wait-coding-writing-guardrails.svg",
-            "muse": "/static/covers/zh/muse-spark-instant-thinking-contemplating-guide.svg",
-        }
-        cover_candidate = fallback_map.get(item["ai_tool"], fallback_map["chatgpt"])
+    if not cover_candidate.startswith("/static/covers/"):
+        cover_candidate = f"/static/covers/zh/{item['topic_key']}.svg"
 
     cur = conn.execute(
         """
@@ -1614,14 +1629,62 @@ def approve_draft_lesson(conn, draft_id: int, trigger_side_effects: bool = True)
     return {"ok": True, "outcome": outcome, "reminders_queued": reminders_queued, "threads_id": threads_id}
 
 
+def repair_untranslated_and_duplicate_lessons(conn) -> dict:
+    """
+    Automatic self-healing migration on boot:
+    1) Detects and removes any untranslated English/Japanese RSS auto-stub lessons (e.g., 2026-12-28 broken stubs)
+       and replaces them with authentic, 100% pure Traditional Chinese + English curated lessons.
+    2) Fixes any duplicate/shared fallback cover_image so EVERY lesson uses its own unique topic-matched cover path.
+    """
+    removed_bad = 0
+    replaced_dates = []
+    rows = conn.execute("SELECT id, topic_key, title_zh, summary_zh, cover_image, published_date FROM lessons").fetchall()
+    for r in rows:
+        if not _is_valid_zh_content(r["title_zh"], r["summary_zh"]):
+            replaced_dates.append(r["published_date"] or today_hkt_str())
+            conn.execute("DELETE FROM lessons WHERE id = ?", (r["id"],))
+            conn.execute("DELETE FROM draft_lessons WHERE topic_key = ?", (r["topic_key"],))
+            removed_bad += 1
+
+    # Also purge any untranslated pending drafts
+    for dr in conn.execute("SELECT id, title_zh, summary_zh FROM draft_lessons WHERE status = 'pending'").fetchall():
+        if not _is_valid_zh_content(dr["title_zh"], dr["summary_zh"]):
+            conn.execute("DELETE FROM draft_lessons WHERE id = ?", (dr["id"],))
+
+    # Ensure every remaining lesson points to its OWN unique topic cover (zero shared generic covers!)
+    fixed_covers = 0
+    for r in conn.execute("SELECT id, topic_key, cover_image FROM lessons").fetchall():
+        expected = f"/static/covers/zh/{r['topic_key']}.svg"
+        if r["cover_image"] != expected:
+            conn.execute("UPDATE lessons SET cover_image = ? WHERE id = ?", (expected, r["id"]))
+            fixed_covers += 1
+
+    # Replace any removed bad lessons with authentic pure-ZH/EN lessons from DAILY_INCOMING_QUEUE
+    restored = 0
+    if removed_bad > 0:
+        target_date = replaced_dates[0] if replaced_dates else today_hkt_str()
+        for item in DAILY_INCOMING_QUEUE:
+            if restored >= max(removed_bad, 3):
+                break
+            exists = conn.execute("SELECT id FROM lessons WHERE topic_key = ?", (item["topic_key"],)).fetchone()
+            if exists:
+                continue
+            item_copy = dict(item)
+            item_copy["cover_image"] = f"/static/covers/zh/{item['topic_key']}.svg"
+            upsert_or_merge_lesson(conn, item_copy, target_date)
+            restored += 1
+
+    conn.commit()
+    return {"removed_bad": removed_bad, "restored": restored, "fixed_covers": fixed_covers}
+
+
 def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: int = 3) -> dict:
     """
     Daily 08:00 HKT Auto-Collector & Auto-Publisher:
-    - Pulls live top posts from enabled open feeds & curated multi-region pool
-    - Ranks by Hotness Score (likes*1 + comments*3 + shares*5) and queues top 2-3 into `draft_lessons`
-    - When `auto_publish_daily_lessons == '1'` (DEFAULT ON), automatically publishes today's drafts
-      (and any leftover pending drafts) straight onto the live website (`lessons`) at 08:00 HKT!
-    - Dispatches daily 08:00 HKT reminders to Pro members & generates/auto-publishes Threads & IG Reels
+    - Live foreign-language RSS feeds are ONLY used when GEMINI_API_KEY is configured AND pass strict
+      Traditional Chinese translation validation (`_is_valid_zh_content`) — NEVER publishing raw English/Japanese!
+    - Remaining daily slots pull from our 100% hand-crafted pure ZH + EN curated pool with unique topic covers.
+    - When `auto_publish_daily_lessons == '1'` (DEFAULT ON), automatically publishes straight onto learnaiasia.com.
     """
     init_db()
     conn = get_conn()
@@ -1635,29 +1698,33 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
     queued_draft_ids = []
     merge_candidates = 0
 
-    # 1. Fetch live open RSS/Atom & JSON feeds (Substack, Simon Willison, OpenAI, note.com, Zenn, HN, Reddit)
-    live_raw = _fetch_live_candidates_from_open_feeds(conn)
-    if live_raw:
-        live_raw.sort(key=lambda x: compute_hot_score(x["likes"], x["comments"], x["shares"]), reverse=True)
-        for r in live_raw:
-            if queued_count >= draft_limit:
-                break
-            low = r["raw_title"].lower()
-            ai_guess = "muse" if "muse" in low else "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
-            prof_guess = ["it_eng"] if any(w in low for w in ("code", "sql", "agent", "mcp", "cli", "github", "python")) else ["student", "admin_hr"]
-            draft_item = rewrite_raw_post_to_draft(
-                r.get("raw_text") or r["raw_title"], ai_guess, prof_guess, r["likes"], r["comments"], r["shares"], r["origin"], gemini_key
-            )
-            already_handled = conn.execute(
-                "SELECT id FROM draft_lessons WHERE topic_key = ? AND status IN ('pending', 'approved')",
-                (draft_item["topic_key"],),
-            ).fetchone()
-            if already_handled:
-                continue
-            did, st = enqueue_draft_lesson(conn, draft_item)
-            if st == "queued":
-                queued_count += 1
-                queued_draft_ids.append(did)
+    # 1. Fetch live open RSS/Atom & JSON feeds ONLY when Gemini API key can genuinely translate into pure ZH + EN!
+    if gemini_key:
+        live_raw = _fetch_live_candidates_from_open_feeds(conn)
+        if live_raw:
+            live_raw.sort(key=lambda x: compute_hot_score(x["likes"], x["comments"], x["shares"]), reverse=True)
+            for r in live_raw:
+                if queued_count >= draft_limit:
+                    break
+                low = r["raw_title"].lower()
+                ai_guess = "muse" if "muse" in low else "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
+                prof_guess = ["it_eng"] if any(w in low for w in ("code", "sql", "agent", "mcp", "cli", "github", "python")) else ["student", "admin_hr"]
+                draft_item = rewrite_raw_post_to_draft(
+                    r.get("raw_text") or r["raw_title"], ai_guess, prof_guess, r["likes"], r["comments"], r["shares"], r["origin"], gemini_key
+                )
+                # Strict translation purity gate: NEVER accept untranslated English/Japanese into ZH!
+                if not _is_valid_zh_content(draft_item.get("title_zh", ""), draft_item.get("summary_zh", "")):
+                    continue
+                already_handled = conn.execute(
+                    "SELECT id FROM draft_lessons WHERE topic_key = ? AND status IN ('pending', 'approved')",
+                    (draft_item["topic_key"],),
+                ).fetchone()
+                if already_handled:
+                    continue
+                did, st = enqueue_draft_lesson(conn, draft_item)
+                if st == "queued":
+                    queued_count += 1
+                    queued_draft_ids.append(did)
 
     # 2. Fill remaining slots up to top 2-3 hottest picks from curated multi-region pool
     ranked_pool = sorted(

@@ -28,10 +28,11 @@
   <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">高情商催款与催件</text>
   <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="24" font-weight="700" fill="#6EE7B7">三段阶梯邮箱不伤客情</text>
 
-  <!-- Glassmorphic Benefit Chip -->
+    <!-- Technical Benefit Chip -->
   <g transform="translate(36, 210)">
-    <rect width="332" height="40" rx="12" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2"/>
-    <text x="16" y="25" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#F8FAFC">✦ 会计行政即抄即用模板</text>
+    <rect width="332" height="40" rx="2" fill="#0D0D0F" fill-opacity="0.72" stroke="#FF4F00" stroke-opacity="0.65" stroke-width="1.2"/>
+    <rect x="12" y="16" width="7" height="7" fill="#FF4F00"/>
+    <text x="28" y="25" font-family="'Noto Sans TC', 'Space Grotesk', -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#F5F5F7">会计行政即抄即用模板</text>
   </g>
 
   <!-- Brand Watermark -->

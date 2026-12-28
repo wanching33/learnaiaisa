@@ -30,6 +30,7 @@ from urllib.parse import parse_qs, urlparse
 
 from ai101_data import AI101_BY_ID, AI101_ITEMS, get_ai101_payload
 from ai_tutor import answer_custom_question
+from generate_covers import render_dynamic_cover_for_lesson
 from zh_convert import to_simplified
 from daily_updater import (
     approve_draft_lesson,
@@ -37,6 +38,7 @@ from daily_updater import (
     generate_daily_threads_draft,
     publish_ig_carousel_via_api,
     publish_threads_post_via_api,
+    repair_untranslated_and_duplicate_lessons,
     rewrite_raw_post_to_draft,
     run_daily_update,
     send_test_8am_email,
@@ -107,6 +109,9 @@ def start_daily_hkt_scheduler():
         today = today_hkt_str()
         conn = get_conn()
         try:
+            rep = repair_untranslated_and_duplicate_lessons(conn)
+            if rep.get("removed_bad") or rep.get("fixed_covers"):
+                print(f"[scheduler] Auto-repaired DB -> {rep}", flush=True)
             settings = get_settings(conn)
             auto_pub = (settings.get("auto_publish_daily_lessons") or "1") == "1"
             if auto_pub:
@@ -466,7 +471,28 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             if ".." in rel:
                 self._send_json(403, {"error": "Forbidden"})
                 return
-            self._send_file(os.path.join(STATIC_DIR, rel))
+            full_path = os.path.join(STATIC_DIR, rel)
+            # Dynamically render unique topic-matched cover SVG if a newly auto-published lesson cover isn't pre-baked yet!
+            if not os.path.isfile(full_path) and rel.startswith("covers/") and rel.endswith(".svg"):
+                m_cov = re.match(r"^covers/(zh|sc|en)/([A-Za-z0-9_-]+)\.svg$", rel)
+                if m_cov:
+                    c_lang, c_tk = m_cov.group(1), m_cov.group(2)
+                    conn = get_conn()
+                    try:
+                        lrow = conn.execute("SELECT * FROM lessons WHERE topic_key = ? LIMIT 1", (c_tk,)).fetchone()
+                    finally:
+                        conn.close()
+                    if lrow:
+                        svg_text = render_dynamic_cover_for_lesson(lrow, c_lang)
+                        try:
+                            os.makedirs(os.path.dirname(full_path), exist_ok=True)
+                            with open(full_path, "w", encoding="utf-8") as cf:
+                                cf.write(svg_text)
+                        except Exception:
+                            pass
+                        self._send_bytes(200, svg_text.encode("utf-8"), "image/svg+xml; charset=utf-8", [("Cache-Control", "no-cache")])
+                        return
+            self._send_file(full_path)
             return
 
         if path == "/healthz":
@@ -1051,6 +1077,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         raw_body = self._drain_body()
         conn = get_conn()
         try:
+            rep = repair_untranslated_and_duplicate_lessons(conn)
+            if rep.get("removed_bad") or rep.get("fixed_covers"):
+                print(f"[scheduler] Auto-repaired DB -> {rep}", flush=True)
             settings = get_settings(conn)
             wh_secret = (settings.get("stripe_webhook_secret") or "").strip()
             sig_header = self.headers.get("Stripe-Signature", "")

@@ -23,7 +23,7 @@
         </a>
         <span class="sys-status-chip">
           <span class="status-square online"></span>
-          <span>SYSTEM ONLINE</span>
+          <span data-i18n="sys_online">系統運作中</span>
         </span>
       </div>
 
@@ -145,7 +145,7 @@
           <div>
             <div class="hero-eyebrow" style="margin-bottom:12px;">
               <span class="status-square"></span>
-              <span data-i18n="hero_eyebrow">LIVE WORKFLOW // 每日香港時間 08:00 自動更新</span>
+              <span data-i18n="hero_eyebrow">每日香港時間 08:00 自動更新 · 亞洲三語 AI 實戰誌</span>
             </div>
             <h1 class="hero-h1" style="margin-bottom:12px;" data-i18n="hero_title">每日 3 分鐘，把最實用的 AI 技巧直接變成職場生產力</h1>
             <p class="hero-desc" data-i18n="hero_sub">
@@ -157,12 +157,12 @@
             <div class="hero-meta-strip">
               <span class="hero-chip">
                 <span class="icon-slot" data-icon="clock" data-size="13"></span>
-                <span data-i18n="next_update_label">NEXT SYNC</span>:
+                <span data-i18n="next_update_label">下次更新</span>：
                 <strong id="nextSyncVal">--</strong>
               </span>
               <span class="hero-chip">
                 <span class="icon-slot" data-icon="pro" data-size="13"></span>
-                <span data-i18n="tiers_chip">GUEST 1/DAY · FREE 3/DAY · PRO US$1/MO</span>
+                <span data-i18n="tiers_chip">訪客 1條/日 · 免費 3條+熱門 · Pro US$1/月</span>
               </span>
             </div>
             <div class="hero-actions-row">
@@ -176,15 +176,15 @@
           <div class="spotlight-header-bar">
             <span style="display:inline-flex; align-items:center; gap:7px;">
               <span class="status-square"></span>
-              <span data-i18n="spotlight_label">00 / FEATURED PLAYBOOK</span>
+              <span data-i18n="spotlight_label">00 / 今日編輯首選</span>
             </span>
-            <span class="mono" style="color:var(--text-muted);">3 MIN</span>
+            <span class="mono" style="color:var(--text-muted);" data-i18n="read_3min">3 分鐘</span>
           </div>
           <img id="heroSpotlightImg" class="spotlight-img" src="/static/covers/zh/chatgpt-triro-5c-universal-prompt-formula.svg" alt="Featured AI Playbook" />
           <div class="spotlight-caption">
             <div id="heroSpotlightTitle" class="spotlight-caption-title">...</div>
             <span class="mono" style="font-size:11.5px; font-weight:700; color:var(--accent); white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">
-              <span data-i18n="spotlight_go">READ</span>
+              <span data-i18n="spotlight_go">立即睇</span>
               <span class="icon-slot" data-icon="arrowRight" data-size="13"></span>
             </span>
           </div>
@@ -267,7 +267,7 @@
         <div>
           <span class="ai101-free-pill">
             <span class="status-square online"></span>
-            <span data-i18n="ai101_free_badge">100% FREE ACCESS // ZERO DAILY QUOTA USED</span>
+            <span data-i18n="ai101_free_badge">100% 免費開放閱讀 · 不扣每日額度</span>
           </span>
           <h2 class="ai101-title" data-i18n="ai101_heading">AI 101問：從零看懂 AI 的 101 篇白話百科</h2>
           <p class="ai101-sub" data-i18n="ai101_sub">
@@ -299,7 +299,7 @@
         <div>
           <span class="qa-pro-pill">
             <span class="status-square"></span>
-            <span data-i18n="qa_pro_badge">PRO MODULE // GEMINI VISION + LIVE WEB SEARCH</span>
+            <span data-i18n="qa_pro_badge">Pro 訂閱會員專享 · 讀圖＋全網搜尋原創改寫</span>
           </span>
           <h2 class="qa-hero-title" data-i18n="qa_heading">客製化 AI 實戰解答：貼問題或截圖，即時生成專屬教學</h2>
           <p class="qa-hero-sub" data-i18n="qa_sub">
@@ -326,10 +326,10 @@
             </div>
           </div>
           <div class="qa-preview-mock">
-            <div class="mono" style="font-size:11px; font-weight:800; color:var(--accent); margin-bottom:8px; letter-spacing:0.06em;">OUTPUT // SAMPLE EXECUTION</div>
+            <div class="mono" style="font-size:11px; font-weight:800; color:var(--accent); margin-bottom:8px; letter-spacing:0.06em;" data-i18n="qa_sample_label">範例輸出預覽</div>
             <div style="font-weight:700; font-size:15px; margin-bottom:10px;" data-i18n="qa_mock_q">「我呢張 Excel XLOOKUP 出 #N/A（附截圖），點先可以忽略前後空格配對？」</div>
             <div class="mono" style="font-size:12px; color:var(--text-secondary); line-height:1.7;" data-i18n="qa_mock_a">
-              [01] VISION PARSE COLUMNS -> [02] SYNTHESIZE WORKFLOW -> [03] DELIVER 3-STEP FIX + COPYABLE PROMPT + INTERNAL DOCS
+              [01] 讀懂截圖欄位 → [02] 綜合最佳解法 → [03] 交付 3 步修正步驟 ＋ 即抄公式與 Prompt ＋ 推薦站內教學
             </div>
           </div>
         </div>
@@ -342,7 +342,7 @@
             <div class="qa-composer-top">
               <label class="form-label" for="qaQuestionInput" style="margin:0;" data-i18n="qa_input_label">輸入你想解決的工作／學習問題（愈具體愈精準）</label>
               <select id="qaToolSelect" class="select select-inline" style="min-width:185px;" aria-label="Preferred AI Tool">
-                <option value="auto" data-i18n="qa_tool_auto">AUTO // 自動推薦最適合 AI</option>
+                <option value="auto" data-i18n="qa_tool_auto">自動推薦最適合 AI</option>
                 <option value="chatgpt">ChatGPT</option>
                 <option value="claude">Claude</option>
                 <option value="gemini">Gemini</option>
@@ -379,7 +379,7 @@
         <div id="qaLoadingCard" class="qa-loading-card" style="display:none;">
           <div class="qa-spinner"></div>
           <div>
-            <strong class="mono" style="font-size:13px;" data-i18n="qa_loading_title">EXECUTING // 正在為你客製化撰寫專屬原創教學...</strong>
+            <strong class="mono" style="font-size:13px;" data-i18n="qa_loading_title">正在為你客製化撰寫專屬原創教學...</strong>
             <div style="font-size:12.5px; color:var(--text-secondary); margin-top:3px;" data-i18n="qa_loading_sub">
               分析問題與截圖 → 搜尋站內外實戰解法 → 整理步驟與可複製 Prompt（約 5–12 秒）
             </div>
@@ -407,7 +407,7 @@
     <div class="container">
       <div class="section-header">
         <div>
-          <div class="mono" style="font-size:11px; color:var(--accent); font-weight:700; letter-spacing:0.06em; margin-bottom:4px;">ACCESS // MEMBERSHIP TIERS</div>
+          <div class="mono" style="font-size:11px; color:var(--accent); font-weight:700; letter-spacing:0.06em; margin-bottom:4px;" data-i18n="pricing_eyebrow">會員權限分級</div>
           <h2 class="section-title" style="font-size:24px;" data-i18n="pricing_title">簡單親民的 3 級會員方案</h2>
         </div>
         <p style="margin:0; font-size:13.5px; color:var(--text-secondary);" data-i18n="pricing_sub">由 Stripe 安全加密收款，支援信用卡、Apple Pay 及 Google Pay，隨時可自助取消。</p>
@@ -415,7 +415,7 @@
 
       <div class="pricing-grid">
         <div class="tier-card">
-          <h3 class="tier-name" data-i18n="tier_guest_name">01 // GUEST 訪客</h3>
+          <h3 class="tier-name" data-i18n="tier_guest_name">01 / 訪客</h3>
           <div class="tier-price">US$0 <span data-i18n="per_forever">/ 免註冊</span></div>
           <ul class="tier-features">
             <li data-i18n="tier_guest_f1">每日免費閱讀 1 條常規 AI 知識</li>
@@ -426,7 +426,7 @@
         </div>
 
         <div class="tier-card">
-          <h3 class="tier-name" data-i18n="tier_free_name">02 // FREE 免費會員</h3>
+          <h3 class="tier-name" data-i18n="tier_free_name">02 / 免費註冊會員</h3>
           <div class="tier-price">US$0 <span data-i18n="per_month">/ 月</span></div>
           <ul class="tier-features">
             <li data-i18n="tier_free_f1">每日可閱讀 3 條完整 AI 教學與指令</li>
@@ -437,8 +437,8 @@
         </div>
 
         <div class="tier-card featured">
-          <span class="tier-badge" data-i18n="tier_popular">RECOMMENDED</span>
-          <h3 class="tier-name" data-i18n="tier_pro_name">03 // PRO 訂閱會員</h3>
+          <span class="tier-badge" data-i18n="tier_popular">超值推薦</span>
+          <h3 class="tier-name" data-i18n="tier_pro_name">03 / 訂閱會員 Pro</h3>
           <div class="tier-price">US$1 <span data-i18n="per_month_usd">/ 月</span></div>
           <ul class="tier-features">
             <li data-i18n="tier_pro_f1">無限暢讀全部教學、「熱門」專區與所有歷史檔案</li>
@@ -509,7 +509,7 @@
   <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal modal-sm">
       <div class="modal-header">
-        <strong id="authModalTitle" class="mono" style="font-size:14px;">AUTH // 會員登入與註冊</strong>
+        <strong id="authModalTitle" class="mono" style="font-size:14px;">會員登入與註冊</strong>
         <button type="button" class="modal-close" data-close="authModal" aria-label="Close">
           <span class="icon-slot" data-icon="close" data-size="15"></span>
         </button>
@@ -580,7 +580,7 @@
   <div id="upgradeModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal modal-sm">
       <div class="modal-header">
-        <strong id="upgradeModalTitle" class="mono" style="font-size:14px;">UPGRADE // PRO US$1/MO</strong>
+        <strong id="upgradeModalTitle" class="mono" style="font-size:14px;">升級訂閱會員（US$1/月）</strong>
         <button type="button" class="modal-close" data-close="upgradeModal" aria-label="Close">
           <span class="icon-slot" data-icon="close" data-size="15"></span>
         </button>
@@ -593,7 +593,7 @@
   <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal modal-sm">
       <div class="modal-header">
-        <strong data-i18n="profile_title" class="mono" style="font-size:14px;">PROFILE // 會員資料與提醒設定</strong>
+        <strong data-i18n="profile_title" class="mono" style="font-size:14px;">會員資料與每日 08:00 提醒設定</strong>
         <button type="button" class="modal-close" data-close="profileModal" aria-label="Close">
           <span class="icon-slot" data-icon="close" data-size="15"></span>
         </button>
@@ -603,7 +603,7 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/icons.js?v=20261228b"></script>
-  <script src="/static/app.js?v=20261228b"></script>
+  <script src="/static/icons.js?v=20261228d"></script>
+  <script src="/static/app.js?v=20261228d"></script>
 </body>
 </html>

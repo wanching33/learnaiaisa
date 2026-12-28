@@ -3,6 +3,10 @@
 
   const I18N = {
     zh: {
+      sys_online: "系統運作中",
+      read_3min: "3 分鐘",
+      qa_sample_label: "範例輸出預覽",
+      pricing_eyebrow: "會員權限分級",
       tab_all: "精選全部",
       tab_hot: "熱門",
       tab_ai101: "AI 101問",
@@ -84,21 +88,21 @@
       hot_heading: "熱門實用技巧",
       pricing_title: "簡單親民的 3 級會員方案",
       pricing_sub: "由 Stripe 安全加密收款，支援信用卡、Apple Pay 及 Google Pay，隨時可自助取消。",
-      tier_guest_name: "訪客 Guest",
+      tier_guest_name: "01 / 訪客",
       per_forever: "/ 免註冊",
       per_month: "/ 月",
       per_month_usd: "/ 月",
       tier_guest_f1: "每日免費閱讀 1 條常規 AI 知識",
       tier_guest_f2: "瀏覽全部 AI 工具與 JobsDB 行業分類目錄",
-      tier_guest_f3: "繁體中文 / English 雙語文章與圖片即時切換",
+      tier_guest_f3: "繁體／简体／英文三語文章與封面圖即時切換",
       tier_guest_cta: "以訪客瀏覽",
-      tier_free_name: "免費註冊會員 Free",
+      tier_free_name: "02 / 免費註冊會員",
       tier_free_f1: "每日可閱讀 3 條完整 AI 教學與指令",
       tier_free_f2: "解鎖「熱門」高互動精選分類",
       tier_free_f4: "個人收藏清單 + YouTube 影片教學",
       tier_free_cta: "免費註冊會員",
       tier_popular: "超值推薦",
-      tier_pro_name: "訂閱會員 Pro Member",
+      tier_pro_name: "03 / 訂閱會員 Pro",
       tier_pro_f1: "無限暢讀全部教學、「熱門」專區與所有歷史檔案",
       tier_pro_f2: "每日香港時間 08:00 三合一提醒（Email 早報 + 瀏覽器推送 + 站內）",
       tier_pro_f3: "解鎖全行業 JobsDB 職場與學生 Prompt 範本",
@@ -116,7 +120,7 @@
       label_password: "密碼",
       btn_login_submit: "登入帳號",
       label_name: "稱呼 / 姓名 *",
-      label_dob: "出生年月日 (Date of Birth) *",
+      label_dob: "出生年月日 *",
       hint_dob: "用於會員統計分析與個人化學習體驗",
       label_password_8: "密碼（必須 8 位以上）*",
       hint_pw: "密碼長度需達 8 位或以上",
@@ -138,6 +142,10 @@
       empty_msg: "沒有符合目前篩選條件的教學，請嘗試切換分類或清空搜尋字詞。",
     },
     en: {
+      sys_online: "SYSTEM ONLINE",
+      read_3min: "3 MIN",
+      qa_sample_label: "SAMPLE OUTPUT",
+      pricing_eyebrow: "MEMBERSHIP TIERS",
       tab_all: "All Notes",
       tab_hot: "Trending",
       tab_ai101: "AI 101",
@@ -273,6 +281,10 @@
       empty_msg: "No tutorials match your current filter. Try clearing search or switching tabs.",
     },
     sc: {
+      sys_online: "系统运行中",
+      read_3min: "3 分钟",
+      qa_sample_label: "示例输出预览",
+      pricing_eyebrow: "会员权限分级",
       tab_all: "精选全部",
       tab_hot: "热门",
       tab_ai101: "AI 101问",
@@ -354,21 +366,21 @@
       hot_heading: "热门实用技巧",
       pricing_title: "简单亲民的 3 级会员方案",
       pricing_sub: "由 Stripe 安全加密收款，支持信用卡、Apple Pay 及 Google Pay，随时可自助取消。",
-      tier_guest_name: "访客 Guest",
+      tier_guest_name: "01 / 访客",
       per_forever: "/ 免注册",
       per_month: "/ 月",
       per_month_usd: "/ 月",
       tier_guest_f1: "每日免费阅读 1 条常规 AI 知识",
       tier_guest_f2: "浏览全部 AI 工具与行业分类目录",
-      tier_guest_f3: "繁体／简体／English 三语文章与封面图实时切换",
+      tier_guest_f3: "繁体／简体／英文三语文章与封面图实时切换",
       tier_guest_cta: "以访客浏览",
-      tier_free_name: "免费注册会员 Free",
+      tier_free_name: "02 / 免费注册会员",
       tier_free_f1: "每日可阅读 3 条完整 AI 教学与指令",
       tier_free_f2: "解锁「热门」高互动精选分类",
       tier_free_f4: "个人收藏清单 + YouTube 视频教学",
       tier_free_cta: "免费注册会员",
       tier_popular: "超值推荐",
-      tier_pro_name: "订阅会员 Pro Member",
+      tier_pro_name: "03 / 订阅会员 Pro",
       tier_pro_f1: "无限畅读全部教学、「热门」专区与所有历史档案",
       tier_pro_f2: "每日 08:00 三合一提醒（邮件早报 + 浏览器推送 + 站内）",
       tier_pro_f3: "解锁全行业职场与学生 Prompt 模板",
@@ -386,7 +398,7 @@
       label_password: "密码",
       btn_login_submit: "登录账号",
       label_name: "称呼 / 姓名 *",
-      label_dob: "出生年月日 (Date of Birth) *",
+      label_dob: "出生年月日 *",
       hint_dob: "用于会员统计分析与个性化学习体验",
       label_password_8: "密码（必须 8 位以上）*",
       hint_pw: "密码长度需达 8 位或以上",
@@ -461,11 +473,19 @@
 
   function lessonSpecMeta(lesson) {
     const blob = ((lesson.title_zh || "") + " " + (lesson.title_en || "") + " " + (lesson.topic_key || "")).toLowerCase();
-    if (/excel|csv|sql|數據|報表|財報|對帳|會計|budget|finance/.test(blob)) return { icon: "data", tag: "DATA" };
-    if (/ig|threads|fb|小紅書|行銷|貼文|social|copy|簡報|slide|deck/.test(blob)) return { icon: "social", tag: "SOCIAL" };
-    if (/prompt|指令|公式|煞車|寫作|writing|triro/.test(blob)) return { icon: "prompt", tag: "PROMPT" };
-    if (/agent|代理|自動|workflow|antigravity|muse|vm|沙盒|skills/.test(blob)) return { icon: "automation", tag: "AUTOMATION" };
-    return { icon: "fast", tag: "WORKFLOW" };
+    if (/excel|csv|sql|數據|報表|財報|對帳|會計|budget|finance/.test(blob)) {
+      return { icon: "data", tag: L("數據", "数据", "DATA") };
+    }
+    if (/ig|threads|fb|小紅書|行銷|貼文|social|copy|簡報|slide|deck/.test(blob)) {
+      return { icon: "social", tag: L("社群", "社群", "SOCIAL") };
+    }
+    if (/prompt|指令|公式|煞車|寫作|writing|triro/.test(blob)) {
+      return { icon: "prompt", tag: L("指令", "指令", "PROMPT") };
+    }
+    if (/agent|代理|自動|workflow|antigravity|muse|vm|沙盒|skills/.test(blob)) {
+      return { icon: "automation", tag: L("自動化", "自动化", "AUTOMATION") };
+    }
+    return { icon: "fast", tag: L("工作流", "工作流", "WORKFLOW") };
   }
 
   function ai101ChapIcon(chapId) {
@@ -489,9 +509,10 @@
         await navigator.clipboard.writeText(promptText);
       } catch {}
       const origHtml = btnEl.innerHTML;
+      const okTxt = L("已複製 [完成]", "已复制 [完成]", "COPIED [OK]");
       btnEl.classList.add("btn-copied");
-      btnEl.textContent = "COPIED [OK]";
-      showToast("COPIED [OK]");
+      btnEl.textContent = okTxt;
+      showToast(okTxt);
       setTimeout(() => {
         btnEl.classList.remove("btn-copied");
         btnEl.innerHTML = origHtml;
@@ -622,7 +643,7 @@
 
     if (q.tier === "subscribed") {
       badge.style.display = "inline-flex";
-      badge.innerHTML = `${icon("pro", 12)} <span>PRO // UNLIMITED</span>`;
+      badge.innerHTML = `${icon("pro", 12)} <span>${L("Pro 無限", "Pro 无限", "PRO UNLIMITED")}</span>`;
     } else if (q.tier === "free") {
       badge.style.display = "inline-flex";
       badge.textContent = L(`免費 ${q.used}/${q.limit}`, `免费 ${q.used}/${q.limit}`, `Free ${q.used}/${q.limit}`);
@@ -760,8 +781,8 @@
         const spec = lessonSpecMeta(lesson);
         const idxNum = String(idx + 1).padStart(2, "0");
         const bentoCls = idx === 0 ? " bento-lead" : idx === 1 ? " bento-side" : (idx === 5 || idx === 6) ? " bento-half" : "";
-        const ytHtml = lesson.has_youtube ? `<span class="yt-mini-tag">${icon("video", 11)} YT</span>` : "";
-        const demoHtml = lesson.has_demo_video ? `<span class="demo-mini-tag">${icon("video", 11)} 13S DEMO</span>` : "";
+        const ytHtml = lesson.has_youtube ? `<span class="yt-mini-tag">${icon("video", 11)} ${L("影片", "视频", "YT")}</span>` : "";
+        const demoHtml = lesson.has_demo_video ? `<span class="demo-mini-tag">${icon("video", 11)} ${L("13秒短片", "13秒短片", "13S DEMO")}</span>` : "";
 
         let lockHtml = "";
         if (lesson.hot_locked) {
@@ -774,11 +795,11 @@
           lockHtml = `<span class="lock-status locked">${escapeHtml(t("click_unlock"))} ${icon("arrowRight", 12)}</span>`;
         }
 
-        const rankHtml = isHotTab && idx < 3 ? `<span class="cover-rank-badge">TOP 0${idx + 1}</span>` : "";
+        const rankHtml = isHotTab && idx < 3 ? `<span class="cover-rank-badge">${L(`熱門 #${idx + 1}`, `热门 #${idx + 1}`, `TOP 0${idx + 1}`)}</span>` : "";
         const coverOverlay = lesson.hot_locked
           ? `<div class="member-only-overlay">
-               <span style="display:inline-flex; align-items:center; gap:6px;">${icon("lock", 14)} ${L("MEMBERS+ ONLY // 註冊會員專享", "MEMBERS+ ONLY // 注册会员专享", "MEMBERS+ ONLY")}</span>
-               <span style="color:var(--accent);">SCORE ${lesson.hot_score.toLocaleString()}</span>
+               <span style="display:inline-flex; align-items:center; gap:6px;">${icon("lock", 14)} ${L("免費註冊會員及以上專享", "免费注册会员及以上专享", "MEMBERS+ ONLY")}</span>
+               <span style="color:var(--accent);">${L("熱度", "热度", "SCORE")} ${lesson.hot_score.toLocaleString()}</span>
              </div>`
           : "";
 
@@ -791,7 +812,7 @@
                 <span>/ ${spec.tag}</span>
               </span>
               <span class="card-spec-right">
-                <span>${lesson.read_minutes || 3} MIN</span>
+                <span>${lesson.read_minutes || 3} ${L("分鐘", "分钟", "MIN")}</span>
               </span>
             </div>
             <div class="note-cover-wrap">
@@ -864,8 +885,8 @@
 
     $("lessonModalBadges").innerHTML = `
       <span class="tool-badge tool-${escapeHtml(lesson.ai_tool)}">${escapeHtml(TOOL_LABELS[lesson.ai_tool] || lesson.ai_tool)}</span>
-      ${lesson.is_hot ? `<span class="hot-float-pill">${icon("fast", 11)} HOT ${lesson.hot_score.toLocaleString()}</span>` : ""}
-      <span style="font-size:12px; color:var(--text-muted); font-weight:600;">${escapeHtml(lesson.published_date)} · ${lesson.read_minutes || 3} min</span>
+      ${lesson.is_hot ? `<span class="hot-float-pill">${icon("fast", 11)} ${L("熱門", "热门", "HOT")} ${lesson.hot_score.toLocaleString()}</span>` : ""}
+      <span style="font-size:12px; color:var(--text-muted); font-weight:600;">${escapeHtml(lesson.published_date)} · ${lesson.read_minutes || 3} ${L("分鐘", "分钟", "MIN")}</span>
     `;
 
     const bmBtn = $("modalBookmarkBtn");
@@ -907,8 +928,8 @@
     const mediaHeroHtml = lesson.demo_video
       ? `<div class="reader-demo-wrap">
            <div class="reader-demo-head">
-             <span style="display:inline-flex; align-items:center; gap:7px;">${icon("video", 14)} ${L("13S DEMO // 終端機指令 → 即時成果", "13S DEMO // 终端机指令 → 即时成果", "13S DEMO // PROMPT TO RESULT")}</span>
-             <button type="button" class="btn btn-secondary btn-sm" id="toggleDemoCoverBtn" style="padding:3px 10px; font-size:11.5px;">${L("COVER VIEW", "切换封面", "VIEW COVER")}</button>
+             <span style="display:inline-flex; align-items:center; gap:7px;">${icon("video", 14)} ${L("13 秒實戰短片 · 終端機指令 → 即時成果", "13 秒实战短片 · 终端机指令 → 即时成果", "13S DEMO // PROMPT TO RESULT")}</span>
+             <button type="button" class="btn btn-secondary btn-sm" id="toggleDemoCoverBtn" style="padding:3px 10px; font-size:11.5px;">${L("睇封面圖", "看封面图", "VIEW COVER")}</button>
            </div>
            <video id="lessonDemoVideo" class="reader-demo-video" controls autoplay muted loop playsinline preload="metadata" poster="${escapeHtml(coverForLang(lesson))}">
              <source src="${escapeHtml(lesson.demo_video)}" type="video/mp4" />
@@ -935,7 +956,7 @@
         prompt
           ? `<div class="prompt-box">
                <div class="prompt-box-head">
-                 <span style="display:inline-flex; align-items:center; gap:7px;">${icon("prompt", 14)} PROMPT // ${escapeHtml(t("prompt_title"))}</span>
+                 <span style="display:inline-flex; align-items:center; gap:7px;">${icon("prompt", 14)} ${escapeHtml(t("prompt_title"))}</span>
                  <button type="button" class="btn btn-secondary btn-sm" id="copyPromptBtn">${escapeHtml(t("copy_btn"))}</button>
                </div>
                <pre class="prompt-pre" id="promptPre"></pre>
@@ -985,8 +1006,8 @@
         }
         if (img) img.style.display = showingCover ? "block" : "none";
         toggleDemoBtn.textContent = showingCover
-          ? L("PLAY 13S DEMO", "播放 13S 短片", "PLAY 13S DEMO")
-          : L("COVER VIEW", "切换封面", "VIEW COVER");
+          ? L("播 13 秒短片", "播 13 秒短片", "PLAY 13S DEMO")
+          : L("睇封面圖", "看封面图", "VIEW COVER");
       });
     }
 
@@ -1684,7 +1705,7 @@
           ans.prompt
             ? `<div class="prompt-box">
                  <div class="prompt-box-head">
-                   <span style="display:inline-flex; align-items:center; gap:7px;">${icon("prompt", 14)} PROMPT // ${escapeHtml(t("prompt_title"))}</span>
+                   <span style="display:inline-flex; align-items:center; gap:7px;">${icon("prompt", 14)} ${escapeHtml(t("prompt_title"))}</span>
                    <button type="button" class="btn btn-secondary btn-sm" id="qaCopyPromptBtn">${escapeHtml(t("copy_btn"))}</button>
                  </div>
                  <pre class="prompt-pre" id="qaPromptPre"></pre>
@@ -1704,7 +1725,7 @@
         ${
           relatedHtml
             ? `<div style="margin-top:18px;">
-                 <strong class="mono" style="font-size:12.5px; display:flex; align-items:center; gap:7px; margin-bottom:8px; color:var(--text-secondary);">${icon("book", 14)} ${L("RELATED // 站內延伸閱讀推薦", "RELATED // 站内延伸阅读推荐", "RELATED // INTERNAL PLAYBOOKS")}</strong>
+                 <strong class="mono" style="font-size:12.5px; display:flex; align-items:center; gap:7px; margin-bottom:8px; color:var(--text-secondary);">${icon("book", 14)} ${L("站內延伸閱讀推薦", "站内延伸阅读推荐", "RELATED PLAYBOOKS")}</strong>
                  <div class="qa-related-grid">${relatedHtml}</div>
                </div>`
             : ""
