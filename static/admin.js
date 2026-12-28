@@ -864,6 +864,39 @@
     });
   }
 
+  function renderThreadsHarvestList() {
+    const box = $("threadsHarvestList");
+    if (!box) return;
+    const items = state.threadsHarvest || [];
+    if (!items.length) {
+      box.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); padding:10px 0;">暫未有收集紀錄。點擊右上角「立即收集 Threads 生活提問並發佈」即可即時生成並上架純生活 AI 教學！</div>`;
+      return;
+    }
+    const chLabel = {
+      gemini_search: "GEMINI SEARCH (THREADS)",
+      threads_keyword_api: "THREADS KEYWORD API",
+      threads_replies: "THREADS REPLIES/MENTIONS",
+      curated_life_pool: "HK/TW 生活提問庫",
+    };
+    box.innerHTML = items
+      .map(
+        (it) => `
+        <div style="background:var(--bg-inset); border:1px solid var(--border); padding:11px 13px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:260px;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:5px;">
+              <span class="tool-badge tool-${escapeHtml(it.detected_tool || "chatgpt")}">${escapeHtml((it.detected_tool || "chatgpt").toUpperCase())}</span>
+              <span class="prof-tag">${escapeHtml(chLabel[it.source_channel] || it.source_channel)}</span>
+              <span class="mono" style="font-size:11px; color:var(--text-muted);">${escapeHtml(it.harvested_date_hkt || "")}</span>
+            </div>
+            <div style="font-size:13px; color:var(--text-secondary); margin-bottom:4px;">匿名提問：${escapeHtml(it.raw_question_anonymized)}</div>
+            <div style="font-size:13.5px; font-weight:700; color:var(--text);">已發佈文章：${escapeHtml(it.lesson_title_zh || ("#" + it.lesson_id))}</div>
+          </div>
+          <span class="quota-pill subscribed">已自動發佈</span>
+        </div>`
+      )
+      .join("");
+  }
+
   function renderSettingsForm() {
     const s = state.settings || {};
     const keys = [
@@ -876,6 +909,8 @@
       "hot_threshold",
       "gemini_api_key",
       "daily_draft_limit",
+      "threads_harvest_keywords",
+      "threads_harvest_daily_limit",
       "qa_pro_daily_limit",
       "threads_user_id",
       "threads_access_token",
@@ -888,6 +923,8 @@
     });
     const autoPubEl = $("set_auto_publish_daily_lessons");
     if (autoPubEl) autoPubEl.checked = (s.auto_publish_daily_lessons || "1") === "1";
+    const thHarvEl = $("set_threads_harvest_enabled");
+    if (thHarvEl) thHarvEl.checked = (s.threads_harvest_enabled || "1") === "1";
     const qaSearchEl = $("set_qa_enable_google_search");
     if (qaSearchEl) qaSearchEl.checked = (s.qa_enable_google_search || "1") === "1";
     $("set_threads_auto_publish").checked = s.threads_auto_publish === "1";
@@ -959,7 +996,7 @@
   }
 
   async function refreshAll() {
-    const [aRes, lRes, tRes, sRes, dRes, srcRes, qaRes] = await Promise.all([
+    const [aRes, lRes, tRes, sRes, dRes, srcRes, qaRes, thHarvRes] = await Promise.all([
       api("/api/admin/analytics"),
       api("/api/admin/lessons"),
       api("/api/admin/threads"),
@@ -967,6 +1004,7 @@
       api("/api/admin/drafts"),
       api("/api/admin/sources"),
       api("/api/admin/custom-qa"),
+      api("/api/admin/threads-harvest"),
     ]);
     if (aRes.ok) { state.analytics = aRes.data; renderAnalytics(); }
     if (lRes.ok) { state.lessons = lRes.data.lessons || []; renderLessonsTable(); }
@@ -975,6 +1013,7 @@
     if (dRes.ok) { state.drafts = dRes.data.drafts || []; renderDraftsQueue(); }
     if (srcRes.ok) { state.sources = srcRes.data.sources || []; renderSourcesTable(); }
     if (qaRes.ok) { state.customQa = qaRes.data.items || []; renderAdminCustomQa(); }
+    if (thHarvRes.ok) { state.threadsHarvest = thHarvRes.data.items || []; renderThreadsHarvestList(); }
     await loadMembers();
   }
 
@@ -1212,6 +1251,21 @@
       });
     }
 
+    const runThHarvBtn = $("runThreadsHarvestBtn");
+    if (runThHarvBtn) {
+      runThHarvBtn.addEventListener("click", async () => {
+        runThHarvBtn.disabled = true;
+        const r = await api("/api/admin/threads-harvest/run", { method: "POST", body: JSON.stringify({ limit: 2 }) });
+        runThHarvBtn.disabled = false;
+        if (r.ok) {
+          showToast(`已收集並直接發佈 ${r.data.published || 0} 篇 Threads 生活提問教學上網站！`);
+          await refreshAll();
+        } else {
+          showToast(r.data.error || "收集失敗");
+        }
+      });
+    }
+
     $("settingsForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = {
@@ -1225,6 +1279,9 @@
         gemini_api_key: $("set_gemini_api_key").value.trim(),
         daily_draft_limit: $("set_daily_draft_limit").value.trim(),
         auto_publish_daily_lessons: $("set_auto_publish_daily_lessons") && $("set_auto_publish_daily_lessons").checked ? "1" : "0",
+        threads_harvest_enabled: $("set_threads_harvest_enabled") && $("set_threads_harvest_enabled").checked ? "1" : "0",
+        threads_harvest_keywords: $("set_threads_harvest_keywords") ? $("set_threads_harvest_keywords").value.trim() : "",
+        threads_harvest_daily_limit: $("set_threads_harvest_daily_limit") ? $("set_threads_harvest_daily_limit").value.trim() : "2",
         qa_pro_daily_limit: $("set_qa_pro_daily_limit") ? $("set_qa_pro_daily_limit").value.trim() : "10",
         qa_enable_google_search: $("set_qa_enable_google_search") && $("set_qa_enable_google_search").checked ? "1" : "0",
         threads_user_id: $("set_threads_user_id").value.trim(),

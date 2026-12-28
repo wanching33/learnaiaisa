@@ -31,6 +31,7 @@ from urllib.parse import parse_qs, urlparse
 from ai101_data import AI101_BY_ID, AI101_ITEMS, get_ai101_payload
 from ai_tutor import answer_custom_question
 from generate_covers import render_dynamic_cover_for_lesson
+from threads_harvester import run_threads_question_harvest
 from zh_convert import to_simplified
 from daily_updater import (
     approve_draft_lesson,
@@ -570,6 +571,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         if path == "/api/admin/custom-qa":
             self._handle_admin_custom_qa()
             return
+        if path == "/api/admin/threads-harvest":
+            self._handle_admin_threads_harvest_list()
+            return
 
         self._send_json(404, {"error": "Endpoint not found"})
 
@@ -677,6 +681,10 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         m_ig_pub = re.fullmatch(r"/api/admin/threads/(\d+)/publish-ig", path)
         if m_ig_pub:
             self._handle_admin_publish_ig(int(m_ig_pub.group(1)))
+            return
+
+        if path == "/api/admin/threads-harvest/run":
+            self._handle_admin_threads_harvest_run()
             return
 
         m_qa_prom = re.fullmatch(r"/api/admin/custom-qa/(\d+)/to-draft", path)
@@ -1372,6 +1380,36 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     "remaining_today": max(0, pro_limit - new_used),
                 },
             )
+        finally:
+            conn.close()
+
+    def _handle_admin_threads_harvest_list(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            rows = conn.execute(
+                """
+                SELECT q.*, l.title_zh AS lesson_title_zh
+                FROM threads_harvested_questions q
+                LEFT JOIN lessons l ON l.id = q.lesson_id
+                ORDER BY q.id DESC
+                LIMIT 30
+                """
+            ).fetchall()
+            self._send_json(200, {"items": [dict(r) for r in rows]})
+        finally:
+            conn.close()
+
+    def _handle_admin_threads_harvest_run(self):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            body = self._read_json()
+            max_n = int(body.get("limit") or 2)
+            res = run_threads_question_harvest(conn, max_items=max_n, force_publish=True)
+            self._send_json(200, res)
         finally:
             conn.close()
 
@@ -2390,6 +2428,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "gemini_api_key",
                 "daily_draft_limit",
                 "auto_publish_daily_lessons",
+                "threads_harvest_enabled",
+                "threads_harvest_keywords",
+                "threads_harvest_daily_limit",
                 "qa_pro_daily_limit",
                 "qa_enable_google_search",
             }

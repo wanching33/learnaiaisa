@@ -223,6 +223,23 @@
           </form>
         </div>
 
+        <!-- Threads Everyday-Life Real-User Q&A Auto-Harvester Panel -->
+        <div class="panel-card" style="margin-bottom:22px; border-color:var(--accent-border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div>
+              <h3 class="panel-title" style="margin:0;">
+                <span class="icon-slot" data-icon="social" data-size="16"></span>
+                <span>Threads 真人日常提問自動收集 → AI 解答成文發佈（旅遊／理財／生活大小事）</span>
+              </h3>
+              <p style="margin:4px 0 0; font-size:12.5px; color:var(--text-secondary);">
+                每日 08:00 自動透過 Gemini 搜尋 Threads 公開生活提問 ＋ 官方關鍵字／留言 API，嚴格移除原作者帳號與網址，原創改寫成三語教學與專屬封面並直接發佈上網站！
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="runThreadsHarvestBtn">立即收集 Threads 生活提問並發佈</button>
+          </div>
+          <div id="threadsHarvestList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
         <!-- Member Custom Q&A Inspiration Vault (Anonymized text only, no private images stored) -->
         <div class="panel-card" style="margin-bottom:22px;">
           <h3 class="panel-title">會員客製提問靈感庫（僅顯示文字 · 不保存會員私密截圖）</h3>
@@ -422,6 +439,18 @@
               <input type="checkbox" id="set_auto_publish_daily_lessons" style="margin-top:3px;" />
               <span><strong>每日 08:00 HKT 收集後直接自動發佈到網站</strong>（勾選後免人手審批，自動上載新 AI 教學到主頁）</span>
             </label>
+            <label class="checkbox-row" style="margin-bottom:10px;">
+              <input type="checkbox" id="set_threads_harvest_enabled" style="margin-top:3px;" />
+              <span><strong>啟用 Threads 真人日常提問自動收集成文</strong>（旅遊、理財、租屋、煮食、格價等純生活提問）</span>
+            </label>
+            <div class="form-group">
+              <label class="form-label">Threads 生活提問收集關鍵字（以逗號分隔）</label>
+              <input type="text" id="set_threads_harvest_keywords" class="input" placeholder="日本自由行 行程,理財 儲錢,信用卡 回贈,租屋 合約,減脂 餐單" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">每日 08:00 Threads 生活提問自動發佈篇數（建議 1–2 篇）</label>
+              <input type="number" id="set_threads_harvest_daily_limit" class="input" min="1" max="5" value="2" />
+            </div>
             <div class="form-group">
               <label class="form-label">Pro 會員「客製化 AI 解答」每日上限（次／日）</label>
               <input type="number" id="set_qa_pro_daily_limit" class="input" min="1" max="100" value="10" />
@@ -688,6 +717,6 @@
 
   <div id="toast" class="toast"></div>
   <script src="/static/icons.js?v=20261228b"></script>
-  <script src="/static/admin.js?v=20261228b"></script>
+  <script src="/static/admin.js?v=20261228g"></script>
 </body>
 </html>

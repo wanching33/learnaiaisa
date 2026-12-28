@@ -347,6 +347,22 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_page_visits_date ON page_visits(visit_date_hkt);
         CREATE INDEX IF NOT EXISTS idx_page_visits_channel ON page_visits(source_channel);
+
+        CREATE TABLE IF NOT EXISTS threads_harvested_questions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            source_channel TEXT NOT NULL,
+            external_hash TEXT UNIQUE NOT NULL,
+            raw_question_anonymized TEXT NOT NULL,
+            detected_tool TEXT NOT NULL DEFAULT 'chatgpt',
+            detected_professions TEXT NOT NULL DEFAULT '["other"]',
+            engagement_score INTEGER NOT NULL DEFAULT 1100,
+            status TEXT NOT NULL DEFAULT 'published',
+            lesson_id INTEGER DEFAULT 0,
+            draft_id INTEGER DEFAULT 0,
+            harvested_date_hkt TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_thq_date ON threads_harvested_questions(harvested_date_hkt);
         """
     )
 
@@ -417,6 +433,9 @@ def init_db():
         "gemini_api_key": os.environ.get("GEMINI_API_KEY", ""),
         "daily_draft_limit": "3",
         "auto_publish_daily_lessons": "1",
+        "threads_harvest_enabled": "1",
+        "threads_harvest_keywords": "日本自由行 行程 求救,理財 儲錢 記帳 點做,信用卡 回贈 比較,租屋 合約 伏位,減脂 餐單 煮食,買機票 酒店 格價,生活 煩惱 AI 點幫",
+        "threads_harvest_daily_limit": "2",
         "qa_pro_daily_limit": "10",
         "qa_enable_google_search": "1",
     }

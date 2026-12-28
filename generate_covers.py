@@ -324,15 +324,15 @@ COVER_SPECS = [
 
 def pick_icon_type_for_lesson(topic_key: str, title_zh: str = "", title_en: str = "") -> str:
     blob = f"{topic_key} {title_zh} {title_en}".lower()
-    if any(k in blob for k in ("excel", "csv", "sheet", "receipt", "收據", "對帳", "報銷", "財務")):
+    if any(k in blob for k in ("excel", "csv", "sheet", "receipt", "budget", "finance", "收據", "對帳", "報銷", "財務", "理財", "儲錢", "開支")):
         return "spreadsheet"
-    if any(k in blob for k in ("sql", "chart", "data", "analytics", "competitor", "exam", "數據", "競品", "溫書", "圖表")):
+    if any(k in blob for k in ("sql", "chart", "data", "analytics", "competitor", "exam", "shopping", "comparison", "數據", "競品", "溫書", "圖表", "格價", "家電")):
         return "chart"
-    if any(k in blob for k in ("agent", "autopilot", "skills", "multi-agent", "contemplating", "代理", "自動化", "排程")):
+    if any(k in blob for k in ("agent", "autopilot", "skills", "multi-agent", "contemplating", "trip", "travel", "japan", "代理", "自動化", "排程", "自由行", "行程", "旅遊")):
         return "agents"
     if any(k in blob for k in ("code", "bug", "claude.md", "vm", "sandbox", "refactor", "程式", "沙盒", "瀏覽器")):
         return "code"
-    if any(k in blob for k in ("design", "artifact", "ui", "token", "visual", "設計", "原型", "讀圖", "視覺")):
+    if any(k in blob for k in ("design", "artifact", "ui", "token", "visual", "fridge", "meal", "recipe", "設計", "原型", "讀圖", "視覺", "雪櫃", "食譜", "煮食", "減脂")):
         return "design"
     if any(k in blob for k in ("slide", "deck", "ig", "threads", "fb", "marketing", "voice", "簡報", "文案", "語音", "whatsapp")):
         return "megaphone"

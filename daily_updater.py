@@ -1698,6 +1698,16 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
     queued_draft_ids = []
     merge_candidates = 0
 
+    # 0. Harvest real everyday-life Threads questions -> synthesize & publish directly onto learnaiasia.com!
+    threads_harvest_published = 0
+    try:
+        from threads_harvester import run_threads_question_harvest
+
+        th_res = run_threads_question_harvest(conn, force_publish=False)
+        threads_harvest_published = int(th_res.get("published") or 0)
+    except Exception as th_exc:
+        print(f"[daily_updater] threads_harvester warning: {th_exc}", flush=True)
+
     # 1. Fetch live open RSS/Atom & JSON feeds ONLY when Gemini API key can genuinely translate into pure ZH + EN!
     if gemini_key:
         live_raw = _fetch_live_candidates_from_open_feeds(conn)
@@ -1769,17 +1779,18 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
                 else:
                     published_added += 1
 
-    reminders_queued = dispatch_daily_reminders(conn, max(published_added + published_merged, queued_count, 1))
+    reminders_queued = dispatch_daily_reminders(conn, max(published_added + published_merged + threads_harvest_published, queued_count, 1))
     threads_draft_id = generate_daily_threads_draft(conn)
 
+    total_new_pub = published_added + threads_harvest_published
     if auto_publish:
         notes = (
-            f"08:00 HKT auto-published {published_added} new + {published_merged} merged lesson(s) directly to learnaiasia.com "
-            f"(queued {queued_count}), dispatched {reminders_queued} Pro reminders, and generated social promo #{threads_draft_id}."
+            f"08:00 HKT auto-published {total_new_pub} new ({threads_harvest_published} Threads everyday-life Q&A) + {published_merged} merged lesson(s) "
+            f"directly to learnaiasia.com, dispatched {reminders_queued} Pro reminders, and generated social promo #{threads_draft_id}."
         )
     else:
         notes = (
-            f"08:00 HKT collector queued {queued_count} top hot draft(s) into Approval Queue "
+            f"08:00 HKT collector published {threads_harvest_published} Threads life Q&A + queued {queued_count} top hot draft(s) "
             f"({merge_candidates} merge candidate), dispatched {reminders_queued} Pro reminders, "
             f"and generated social promo #{threads_draft_id}."
         )
@@ -1788,7 +1799,7 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
         INSERT INTO sync_logs (run_date_hkt, triggered_by, lessons_added, lessons_merged, reminders_queued, status, notes, created_at)
         VALUES (?, ?, ?, ?, ?, 'success', ?, ?)
         """,
-        (today, triggered_by, published_added if auto_publish else queued_count, published_merged if auto_publish else merge_candidates, reminders_queued, notes, now_hkt_iso()),
+        (today, triggered_by, total_new_pub if auto_publish else queued_count, published_merged if auto_publish else merge_candidates, reminders_queued, notes, now_hkt_iso()),
     )
     conn.commit()
     conn.close()
@@ -1796,8 +1807,9 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
         "run_date_hkt": today,
         "triggered_by": triggered_by,
         "auto_published": auto_publish,
+        "threads_harvest_published": threads_harvest_published,
         "drafts_queued": queued_count,
-        "lessons_added": published_added if auto_publish else queued_count,
+        "lessons_added": total_new_pub if auto_publish else queued_count,
         "lessons_merged": published_merged if auto_publish else merge_candidates,
         "reminders_queued": reminders_queued,
         "threads_draft_id": threads_draft_id,
