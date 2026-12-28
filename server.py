@@ -101,20 +101,52 @@ def next_8am_hkt_info() -> dict:
 
 
 def start_daily_hkt_scheduler():
+    def _ensure_today_published():
+        """Catch up immediately on boot or after 08:00 HKT so today's posts NEVER stay stuck in pending!"""
+        now = now_hkt()
+        today = today_hkt_str()
+        conn = get_conn()
+        try:
+            settings = get_settings(conn)
+            auto_pub = (settings.get("auto_publish_daily_lessons") or "1") == "1"
+            if auto_pub:
+                pending_rows = conn.execute(
+                    "SELECT id FROM draft_lessons WHERE status = 'pending' ORDER BY id ASC"
+                ).fetchall()
+                if pending_rows:
+                    pub_cnt = 0
+                    for r in pending_rows:
+                        res = approve_draft_lesson(conn, r["id"], trigger_side_effects=False)
+                        if res.get("ok"):
+                            pub_cnt += 1
+                    if pub_cnt > 0:
+                        print(f"[scheduler] Auto-published {pub_cnt} pending draft(s) directly to learnaiasia.com", flush=True)
+            published_today = conn.execute(
+                "SELECT COUNT(*) AS c FROM lessons WHERE published_date = ?", (today,)
+            ).fetchone()["c"]
+            already_synced = conn.execute(
+                "SELECT id FROM sync_logs WHERE run_date_hkt = ? AND triggered_by IN ('scheduler_0800_hkt', 'scheduler_0800_catchup') LIMIT 1",
+                (today,),
+            ).fetchone()
+            already_catchup = conn.execute(
+                "SELECT id FROM sync_logs WHERE run_date_hkt = ? AND triggered_by = 'scheduler_0800_catchup' LIMIT 1",
+                (today,),
+            ).fetchone()
+        finally:
+            conn.close()
+
+        if now.hour >= 8 and (not already_synced or (auto_pub and published_today == 0 and not already_catchup)):
+            trigger = "scheduler_0800_hkt" if (now.hour == 8 and now.minute < 10 and not already_synced) else "scheduler_0800_catchup"
+            res = run_daily_update(triggered_by=trigger)
+            print(f"[scheduler] {trigger} complete -> {res.get('notes')}", flush=True)
+
     def _loop():
+        # Run immediate catch-up 2s after startup so pending drafts & today's posts go live right away
+        time.sleep(2)
         while True:
             try:
+                _ensure_today_published()
                 now = now_hkt()
-                if now.hour == 8 and now.minute < 5:
-                    today = today_hkt_str()
-                    conn = get_conn()
-                    already = conn.execute(
-                        "SELECT id FROM sync_logs WHERE run_date_hkt = ? AND triggered_by = 'scheduler_0800_hkt' LIMIT 1",
-                        (today,),
-                    ).fetchone()
-                    conn.close()
-                    if not already:
-                        run_daily_update(triggered_by="scheduler_0800_hkt")
 
                 # One-shot scheduled social test publish (e.g. "2026-12-27 10:00")
                 conn = get_conn()
