@@ -1252,9 +1252,10 @@ code, pre, .mono {
 
 .ac-step-node {
   display: flex;
-  align-items: center;
-  gap: clamp(4px, 1.3cqi, 8px);
-  padding: clamp(3px, 1cqi, 6px) clamp(4px, 1.3cqi, 7px);
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(2px, 0.7cqi, 4px);
+  padding: clamp(3px, 1cqi, 6px) clamp(5px, 1.4cqi, 8px);
   background: #0D0D0F;
   border: 1px solid #27272A;
   min-width: 0;
@@ -1264,9 +1265,16 @@ code, pre, .mono {
   border-color: var(--ac-accent, #FF4F00);
 }
 
+.ac-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
 .ac-step-icon {
-  width: clamp(13px, 3.6cqi, 20px);
-  height: clamp(13px, 3.6cqi, 20px);
+  width: clamp(11px, 2.9cqi, 16px);
+  height: clamp(11px, 2.9cqi, 16px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1284,29 +1292,24 @@ code, pre, .mono {
   display: block;
 }
 
-.ac-step-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.15;
-}
-
 .ac-step-num {
   font-family: var(--font-mono);
-  font-size: clamp(6.5px, 1.6cqi, 9px);
+  font-size: clamp(7px, 1.8cqi, 10px);
   font-weight: 700;
   color: var(--ac-accent, #FF4F00);
   letter-spacing: 0.05em;
+  line-height: 1;
 }
 
 .ac-step-label {
   font-family: var(--font-sans);
-  font-size: clamp(7.5px, 2cqi, 11px);
-  font-weight: 600;
+  font-size: clamp(8.5px, 2.35cqi, 12px);
+  font-weight: 700;
   color: #F5F5F7;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.2;
+  white-space: normal;
+  overflow: visible;
+  word-break: break-word;
 }
 
 .ac-step-arrow {

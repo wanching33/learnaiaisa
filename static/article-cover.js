@@ -105,32 +105,91 @@
     return trimmed + (addEllipsis && idx < s.length ? "…" : "");
   }
 
-  function shortenStepLabel(rawStep, lang, idx) {
-    const fallbackZh = ["輸入需求", "結構處理", "即時輸出"];
-    const fallbackSc = ["输入需求", "结构处理", "即时输出"];
-    const fallbackEn = ["INPUT SPEC", "AI PROCESS", "OUTPUT"];
-    let s = String(rawStep || "").trim();
-    if (!s) {
-      return lang === "en" ? fallbackEn[idx % 3] : lang === "sc" ? fallbackSc[idx % 3] : fallbackZh[idx % 3];
+  // Semantic 3-4 char action distiller for generic dynamic steps (zero awkward mid-sentence chopping)
+  const STEP_ACTION_RULES = [
+    { re: /截圖|截图|圖片|图片|拍照|相片|收據|收据|image|screenshot|photo|receipt/i, zh: "匯入圖片", sc: "导入图片", en: "LOAD IMAGE", icon: "image" },
+    { re: /excel|csv|表格|報表|报表|數據|数据|對帳|对账|開支|开支|預算|预算|記帳|记账|sheet|data|budget|ledger/i, zh: "整理數據", sc: "整理数据", en: "CLEAN DATA", icon: "chart" },
+    { re: /行程|路線|路线|旅遊|旅游|景點|景点|交通|trip|route|travel|itinerary/i, zh: "規劃路線", sc: "规划路线", en: "MAP ROUTE", icon: "api" },
+    { re: /合約|合约|條款|条款|風險|风险|法務|法务|違約|违约|contract|clause|risk|audit/i, zh: "審查風險", sc: "审查风险", en: "AUDIT RISK", icon: "text" },
+    { re: /sql|查詢|查询|資料庫|数据库|索引|schema|query/i, zh: "生成查詢", sc: "生成查询", en: "BUILD SQL", icon: "code" },
+    { re: /測試|测试|bug|除錯|除错|重構|重构|驗證|验证|驗收|验收|test|debug|refactor|verify/i, zh: "自動測試", sc: "自动测试", en: "AUTO TEST", icon: "code" },
+    { re: /原型|ui|設計|设计|介面|界面|版面|簡報|简报|投影片|slide|deck|prototype|layout/i, zh: "生成介面", sc: "生成界面", en: "BUILD UI", icon: "image" },
+    { re: /語音|语音|口述|逐字稿|會議|会议|錄音|录音|voice|transcript|meeting/i, zh: "整理重點", sc: "整理重点", en: "DISTILL", icon: "text" },
+    { re: /電郵|电邮|信件|催款|回覆|回复|語氣|语气|寫作|写作|批改|email|mail|tone|write|draft/i, zh: "優化文案", sc: "优化文案", en: "REFINE COPY", icon: "text" },
+    { re: /pdf|手冊|手册|文件|頁碼|页码|資料|资料|背景|規格|规格|doc|policy|context|spec/i, zh: "輸入資料", sc: "输入资料", en: "INPUT SPEC", icon: "text" },
+    { re: /指令|prompt|公式|角色|範本|范本|規則|规则|skill|rule|formula/i, zh: "套用指令", sc: "套用指令", en: "RUN PROMPT", icon: "code" },
+    { re: /自動|自动|排程|代理|串聯|串联|沙盒|api|agent|automate|sync|sandbox|workflow/i, zh: "自動執行", sc: "自动执行", en: "AUTO FLOW", icon: "api" },
+    { re: /圖表|图表|趨勢|趋势|對比|对比|分析|比較|比较|格價|格价|chart|insight|compare|swot/i, zh: "拆解分析", sc: "拆解分析", en: "ANALYZE", icon: "chart" },
+    { re: /測驗|测验|溫習|温习|複習|复习|記憶|记忆|錯題|错题|quiz|flashcard|study|recall/i, zh: "生成測驗", sc: "生成测验", en: "BUILD QUIZ", icon: "text" },
+    { re: /匯出|导出|輸出|输出|複製|复制|檢查|检查|完成|落地|清單|清单|export|output|checklist|deliver|ship/i, zh: "輸出成品", sc: "输出成品", en: "EXPORT", icon: "workflow" },
+  ];
+
+  function distillStepNode(rawStep, lang, idx, usedLabels) {
+    const fbZh = ["輸入需求", "結構處理", "輸出成品"];
+    const fbSc = ["输入需求", "结构处理", "输出成品"];
+    const fbEn = ["INPUT SPEC", "AI PROCESS", "OUTPUT"];
+    const s = String(rawStep || "").trim();
+
+    // If already a concise pre-distilled short label (<= 5 CJK chars or <= 11 EN chars without long sentence punctuation), keep verbatim!
+    const cleanDirect = s.replace(/^(?:第\s*[1-9一二三四五]\s*步|Step\s*\d+|\d+[\.\)])\s*[:：\-\s]*/i, "").trim();
+    if (cleanDirect && !/[，,。；;：:]/.test(cleanDirect)) {
+      if (lang === "en" && cleanDirect.length <= 12) {
+        return { label: cleanDirect.toUpperCase(), iconType: inferIconType(cleanDirect, idx) };
+      }
+      if (lang !== "en" && cleanDirect.length <= 5) {
+        return { label: cleanDirect, iconType: inferIconType(cleanDirect, idx) };
+      }
     }
-    // Strip leading step numbering ("第 1 步：", "Step 1:", "1. ")
-    s = s.replace(/^(?:第\s*[1-9一二三四五]\s*步|Step\s*\d+|\d+[\.\)])\s*[:：\-\s]*/i, "").trim();
-    // Take crisp core phrase before punctuation
-    const head = s.split(/[，,。；;（(：:]/)[0].trim() || s;
-    if (lang === "en") {
-      const words = head.split(/\s+/).slice(0, 3).join(" ");
-      return smartTrim(words, 16, true, true).toUpperCase();
+
+    // Match semantic concise 4-char action label without repeating an already used step label
+    for (let i = 0; i < STEP_ACTION_RULES.length; i++) {
+      const rule = STEP_ACTION_RULES[i];
+      if (rule.re.test(s)) {
+        const lbl = lang === "en" ? rule.en : lang === "sc" ? rule.sc : rule.zh;
+        if (!usedLabels.has(lbl)) {
+          usedLabels.add(lbl);
+          return { label: lbl, iconType: rule.icon };
+        }
+      }
     }
-    return smartTrim(head, 7, false, false);
+
+    const fallback = lang === "en" ? fbEn[idx % 3] : lang === "sc" ? fbSc[idx % 3] : fbZh[idx % 3];
+    usedLabels.add(fallback);
+    return { label: fallback, iconType: inferIconType(s, idx) };
+  }
+
+  function cleanCompleteClause(text, maxLen, isEn) {
+    const s = String(text || "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    if (s.length <= maxLen) return s;
+    // Prefer stopping cleanly at a natural clause boundary (no awkward mid-sentence ellipsis!)
+    const clauses = isEn
+      ? s.split(/(?:[.;!?]|\s+[—–-]\s+|\s*\|\s*|,\s+)/)
+      : s.split(/[。！？!?；;，,｜|]/);
+    let acc = "";
+    for (let i = 0; i < clauses.length; i++) {
+      const part = clauses[i].trim();
+      if (!part) continue;
+      const joined = acc ? (isEn ? acc + ", " + part : acc + "，" + part) : part;
+      if (joined.length <= maxLen) {
+        acc = joined;
+      } else if (!acc) {
+        return smartTrim(part, maxLen, isEn, false);
+      } else {
+        break;
+      }
+    }
+    return acc || smartTrim(s, maxLen, isEn, false);
   }
 
   function splitHeadlineAndSubtitle(rawTitle, rawSummary, lang) {
     const title = String(rawTitle || "").trim();
     const summary = String(rawSummary || "").trim();
+    const isEn = lang === "en";
     if (!title) {
       return {
-        headline: lang === "en" ? "AI Practical Playbook" : lang === "sc" ? "AI 实战工作流" : "AI 實戰工作流",
-        subtitle: smartTrim(summary, 26, lang === "en", true),
+        headline: isEn ? "AI Practical Playbook" : lang === "sc" ? "AI 实战工作流" : "AI 實戰工作流",
+        subtitle: cleanCompleteClause(summary, isEn ? 38 : 18, isEn),
       };
     }
 
@@ -141,51 +200,51 @@
       .filter(Boolean);
 
     if (parts.length >= 2) {
-      if (lang === "en") {
-        const h = smartTrim(parts[0], 28, true, false);
-        const sub = smartTrim(parts[1], 42, true, true);
-        return { headline: h, subtitle: sub };
+      if (isEn) {
+        return {
+          headline: smartTrim(parts[0], 26, true, false),
+          subtitle: cleanCompleteClause(parts[1], 38, true),
+        };
       }
-      const h = smartTrim(parts[0], 13, false, false);
-      const sub = smartTrim(parts[1], 22, false, true);
-      return { headline: h, subtitle: sub };
+      return {
+        headline: smartTrim(parts[0], 12, false, false),
+        subtitle: cleanCompleteClause(parts[1], 19, false),
+      };
     }
 
-    if (lang === "en") {
+    if (isEn) {
       const words = title.split(/\s+/);
       if (words.length <= 4) {
-        return { headline: title, subtitle: smartTrim(summary, 42, true, true) };
+        return { headline: title, subtitle: cleanCompleteClause(summary, 38, true) };
       }
       return {
         headline: words.slice(0, 4).join(" "),
-        subtitle: smartTrim(words.slice(4).join(" "), 42, true, true),
+        subtitle: cleanCompleteClause(words.slice(4).join(" "), 38, true),
       };
     }
 
     if (title.length <= 12) {
       return {
         headline: title,
-        subtitle: summary ? smartTrim(summary, 22, false, true) : "實戰步驟與即抄指令",
+        subtitle: cleanCompleteClause(summary, 19, false) || "實戰步驟與即抄指令",
       };
     }
     const h = smartTrim(title, 11, false, false);
     const rest = title.slice(h.length).replace(/^[\s，,：:！!｜|]+/, "");
     return {
       headline: h,
-      subtitle: smartTrim(rest || summary, 22, false, true),
+      subtitle: cleanCompleteClause(rest || summary, 19, false),
     };
   }
 
   function extractHighlight(rawSummary, tips, lang) {
+    const isEn = lang === "en";
     const firstTip = Array.isArray(tips) && tips[0] ? String(tips[0]).trim() : "";
     const base = String(rawSummary || firstTip || "").replace(/\s+/g, " ").trim();
     if (!base) {
-      return lang === "en" ? "Ready-to-copy prompt & 3-step workflow" : lang === "sc" ? "即抄指令与三步实操流程" : "即抄指令與三步實操流程";
+      return isEn ? "Ready-to-copy prompt & 3-step workflow" : lang === "sc" ? "即抄指令与三步实操流程" : "即抄指令與三步實操流程";
     }
-    const maxLen = lang === "en" ? 56 : 26;
-    const firstSentence = base.split(/[。！？!?\.](?:\s|$)/)[0].trim() || base;
-    if (firstSentence.length <= maxLen) return firstSentence;
-    return firstSentence.slice(0, maxLen - 1).trim() + "…";
+    return cleanCompleteClause(base, isEn ? 48 : 22, isEn);
   }
 
   /**
@@ -241,11 +300,11 @@
 
         return (
           '<div class="ac-step-node' + (isLast ? " ac-step-final" : "") + '">' +
-            '<div class="ac-step-icon">' + renderStepIcon(st.iconType) + "</div>" +
-            '<div class="ac-step-meta">' +
+            '<div class="ac-step-top">' +
               '<span class="ac-step-num">' + num + "</span>" +
-              '<span class="ac-step-label">' + esc(st.label || ("STEP " + num)) + "</span>" +
+              '<span class="ac-step-icon">' + renderStepIcon(st.iconType) + "</span>" +
             "</div>" +
+            '<div class="ac-step-label">' + esc(st.label || ("STEP " + num)) + "</div>" +
           "</div>" +
           connector
         );
@@ -329,12 +388,11 @@
         : [];
     const split = splitHeadlineAndSubtitle(rawTitle, rawSummary, activeLang);
 
-    // Build 3 dynamic steps from lesson steps (or contextual fallback from title/summary)
+    // Build 3 crisp, complete dynamic steps (zero awkward mid-sentence truncation!)
+    const usedLabels = new Set();
     const steps = [0, 1, 2].map((idx) => {
       const stepSource = stepsArr[idx] || "";
-      const label = shortenStepLabel(stepSource, activeLang, idx);
-      const iconType = inferIconType((stepSource || rawTitle || "") + " " + (l.topic_key || ""), idx);
-      return { label: label, iconType: iconType };
+      return distillStepNode(stepSource || rawTitle, activeLang, idx, usedLabels);
     });
 
     const theme = resolveToolTheme(l.ai_tool);

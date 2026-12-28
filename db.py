@@ -580,34 +580,44 @@ def update_settings(conn: sqlite3.Connection, updates: dict):
     conn.commit()
 
 
+_COVER_STEP_RULES = [
+    (re.compile(r"截圖|截图|圖片|图片|拍照|相片|收據|收据|image|screenshot|photo|receipt", re.I), "匯入圖片", "LOAD IMAGE"),
+    (re.compile(r"excel|csv|表格|報表|报表|數據|数据|對帳|对账|開支|开支|預算|预算|記帳|记账|sheet|data|budget|ledger", re.I), "整理數據", "CLEAN DATA"),
+    (re.compile(r"行程|路線|路线|旅遊|旅游|景點|景点|交通|trip|route|travel|itinerary", re.I), "規劃路線", "MAP ROUTE"),
+    (re.compile(r"合約|合约|條款|条款|風險|风险|法務|法务|違約|违约|contract|clause|risk|audit", re.I), "審查風險", "AUDIT RISK"),
+    (re.compile(r"sql|查詢|查询|資料庫|数据库|索引|schema|query", re.I), "生成查詢", "BUILD SQL"),
+    (re.compile(r"測試|测试|bug|除錯|除错|重構|重构|驗證|验证|驗收|验收|test|debug|refactor|verify", re.I), "自動測試", "AUTO TEST"),
+    (re.compile(r"原型|ui|設計|设计|介面|界面|版面|簡報|简报|投影片|slide|deck|prototype|layout", re.I), "生成介面", "BUILD UI"),
+    (re.compile(r"語音|语音|口述|逐字稿|會議|会议|錄音|录音|voice|transcript|meeting", re.I), "整理重點", "DISTILL"),
+    (re.compile(r"電郵|电邮|信件|催款|回覆|回复|語氣|语气|寫作|写作|批改|email|mail|tone|write|draft", re.I), "優化文案", "REFINE COPY"),
+    (re.compile(r"pdf|手冊|手册|文件|頁碼|页码|資料|资料|背景|規格|规格|doc|policy|context|spec", re.I), "輸入資料", "INPUT SPEC"),
+    (re.compile(r"指令|prompt|公式|角色|範本|范本|規則|规则|skill|rule|formula", re.I), "套用指令", "RUN PROMPT"),
+    (re.compile(r"自動|自动|排程|代理|串聯|串联|沙盒|api|agent|automate|sync|sandbox|workflow", re.I), "自動執行", "AUTO FLOW"),
+    (re.compile(r"圖表|图表|趨勢|趋势|對比|对比|分析|比較|比较|格價|格价|chart|insight|compare|swot", re.I), "拆解分析", "ANALYZE"),
+    (re.compile(r"測驗|测验|溫習|温习|複習|复习|記憶|记忆|錯題|错题|quiz|flashcard|study|recall", re.I), "生成測驗", "BUILD QUIZ"),
+    (re.compile(r"匯出|导出|輸出|输出|複製|复制|檢查|检查|完成|落地|清單|清单|export|output|checklist|deliver|ship", re.I), "輸出成品", "EXPORT"),
+]
+
+
 def _short_cover_steps(steps_list: list, is_en: bool = False) -> list:
-    """Extract ultra-brief 3-node schematic labels for ArticleCover without exposing full locked instructions."""
+    """Distill crisp 3-4 char complete action labels for ArticleCover right-side 01-03 schematic."""
+    fb_zh = ["輸入需求", "結構處理", "輸出成品"]
+    fb_en = ["INPUT SPEC", "AI PROCESS", "OUTPUT"]
     out = []
-    for raw in (steps_list or [])[:3]:
-        s = re.sub(r"^(?:第\s*[1-9一二三四五]\s*步|Step\s*\d+|\d+[\.\)])\s*[:：\-\s]*", "", str(raw or "").strip(), flags=re.IGNORECASE)
-        head = re.split(r"[，,。；;（(：:]", s)[0].strip() or s
-        if is_en:
-            words = " ".join(head.split()[:3])
-            if len(words) > 16:
-                cut = words[:16]
-                sp = cut.rfind(" ")
-                words = (cut[:sp] if sp >= 8 else cut).rstrip(" ,;-") + "…"
-            out.append(words.upper())
-        else:
-            if len(head) <= 7:
-                out.append(head)
-            else:
-                idx = 7
-                if re.match(r"[A-Za-z0-9]", head[idx - 1]) and re.match(r"[A-Za-z0-9]", head[idx]):
-                    w_end = idx
-                    while w_end < len(head) and re.match(r"[A-Za-z0-9]", head[w_end]):
-                        w_end += 1
-                    if w_end <= 10:
-                        idx = w_end
-                    else:
-                        while idx > 2 and re.match(r"[A-Za-z0-9]", head[idx - 1]):
-                            idx -= 1
-                out.append(head[:idx].rstrip("／/，,：:；;、 "))
+    used = set()
+    for idx in range(3):
+        raw = str(steps_list[idx] if (steps_list and idx < len(steps_list)) else "").strip()
+        picked = ""
+        for pat, zh_lbl, en_lbl in _COVER_STEP_RULES:
+            if pat.search(raw):
+                cand = en_lbl if is_en else zh_lbl
+                if cand not in used:
+                    picked = cand
+                    break
+        if not picked:
+            picked = fb_en[idx] if is_en else fb_zh[idx]
+        used.add(picked)
+        out.append(picked)
     return out
 
 

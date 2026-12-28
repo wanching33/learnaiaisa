@@ -72,20 +72,47 @@ def pick_icon_type_for_lesson(topic_key: str, title_zh: str = "", title_en: str 
     return "workflow"
 
 
-def _shorten_step(raw_step: str, lang: str, idx: int) -> str:
-    fb_zh = ["輸入需求", "結構處理", "即時輸出"]
-    fb_sc = ["输入需求", "结构处理", "即时输出"]
-    fb_en = ["INPUT SPEC", "AI PROCESS", "OUTPUT"]
-    s = (raw_step or "").strip()
-    if not s:
-        return fb_en[idx % 3] if lang == "en" else (fb_sc[idx % 3] if lang == "sc" else fb_zh[idx % 3])
-    s = re.sub(r"^(?:第\s*[1-9一二三四五]\s*步|Step\s*\d+|\d+[\.\)])\s*[:：\-\s]*", "", s, flags=re.IGNORECASE).strip()
-    head = re.split(r"[，,。；;（(：:]", s)[0].strip() or s
-    if lang == "en":
-        words = " ".join(head.split()[:3])
-        return (words[:14].strip() + "…").upper() if len(words) > 15 else words.upper()
-    out = head[:7]
-    return to_simplified(out) if lang == "sc" else out
+_SVG_STEP_RULES = [
+    (re.compile(r"截圖|截图|圖片|图片|拍照|相片|收據|收据|image|screenshot|photo|receipt", re.I), "匯入圖片", "LOAD IMAGE", "image"),
+    (re.compile(r"excel|csv|表格|報表|报表|數據|数据|對帳|对账|開支|开支|預算|预算|記帳|记账|sheet|data|budget|ledger", re.I), "整理數據", "CLEAN DATA", "chart"),
+    (re.compile(r"行程|路線|路线|旅遊|旅游|景點|景点|交通|trip|route|travel|itinerary", re.I), "規劃路線", "MAP ROUTE", "api"),
+    (re.compile(r"合約|合约|條款|条款|風險|风险|法務|法务|違約|违约|contract|clause|risk|audit", re.I), "審查風險", "AUDIT RISK", "text"),
+    (re.compile(r"sql|查詢|查询|資料庫|数据库|索引|schema|query", re.I), "生成查詢", "BUILD SQL", "code"),
+    (re.compile(r"測試|测试|bug|除錯|除错|重構|重构|驗證|验证|驗收|验收|test|debug|refactor|verify", re.I), "自動測試", "AUTO TEST", "code"),
+    (re.compile(r"原型|ui|設計|设计|介面|界面|版面|簡報|简报|投影片|slide|deck|prototype|layout", re.I), "生成介面", "BUILD UI", "image"),
+    (re.compile(r"語音|语音|口述|逐字稿|會議|会议|錄音|录音|voice|transcript|meeting", re.I), "整理重點", "DISTILL", "text"),
+    (re.compile(r"電郵|电邮|信件|催款|回覆|回复|語氣|语气|寫作|写作|批改|email|mail|tone|write|draft", re.I), "優化文案", "REFINE COPY", "text"),
+    (re.compile(r"pdf|手冊|手册|文件|頁碼|页码|資料|资料|背景|規格|规格|doc|policy|context|spec", re.I), "輸入資料", "INPUT SPEC", "text"),
+    (re.compile(r"指令|prompt|公式|角色|範本|范本|規則|规则|skill|rule|formula", re.I), "套用指令", "RUN PROMPT", "code"),
+    (re.compile(r"自動|自动|排程|代理|串聯|串联|沙盒|api|agent|automate|sync|sandbox|workflow", re.I), "自動執行", "AUTO FLOW", "api"),
+    (re.compile(r"圖表|图表|趨勢|趋势|對比|对比|分析|比較|比较|格價|格价|chart|insight|compare|swot", re.I), "拆解分析", "ANALYZE", "chart"),
+    (re.compile(r"測驗|测验|溫習|温习|複習|复习|記憶|记忆|錯題|错题|quiz|flashcard|study|recall", re.I), "生成測驗", "BUILD QUIZ", "text"),
+    (re.compile(r"匯出|导出|輸出|输出|複製|复制|檢查|检查|完成|落地|清單|清单|export|output|checklist|deliver|ship", re.I), "輸出成品", "EXPORT", "workflow"),
+]
+
+
+def _distill_svg_steps(steps_raw: list, lang: str, fallback_icon: str) -> list:
+    fb_zh = [("輸入需求", "text"), ("結構處理", "api"), ("輸出成品", "workflow")]
+    fb_en = [("INPUT SPEC", "text"), ("AI PROCESS", "api"), ("OUTPUT", "workflow")]
+    out = []
+    used = set()
+    for idx in range(3):
+        raw = str(steps_raw[idx] if idx < len(steps_raw) else "").strip()
+        picked = None
+        for pat, zh_lbl, en_lbl, ic in _SVG_STEP_RULES:
+            if pat.search(raw):
+                lbl = en_lbl if lang == "en" else (to_simplified(zh_lbl) if lang == "sc" else zh_lbl)
+                if lbl not in used:
+                    picked = {"label": lbl, "iconType": ic}
+                    used.add(lbl)
+                    break
+        if not picked:
+            base_lbl, base_ic = fb_en[idx] if lang == "en" else fb_zh[idx]
+            lbl = to_simplified(base_lbl) if lang == "sc" else base_lbl
+            used.add(lbl)
+            picked = {"label": lbl, "iconType": fallback_icon if idx == 1 else base_ic}
+        out.append(picked)
+    return out
 
 
 def _default_steps_for(icon_type: str, lang: str) -> list:
@@ -147,9 +174,9 @@ def build_cover_svg(
             f"""
     <g transform="translate(454, {ny})">
       <rect width="152" height="62" rx="1" fill="#0D0D0F" stroke="{border_col}" stroke-width="1"/>
-      <svg x="10" y="19" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{icon_col}" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">{ic_inner}</svg>
-      <text x="44" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="{accent}" letter-spacing="0.06em">0{idx + 1}</text>
-      <text x="44" y="45" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="13" font-weight="600" fill="#F5F5F7">{lbl}</text>
+      <text x="12" y="21" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="700" fill="{accent}" letter-spacing="0.06em">0{idx + 1}</text>
+      <svg x="124" y="8" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{icon_col}" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">{ic_inner}</svg>
+      <text x="12" y="48" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="14.5" font-weight="700" fill="#F5F5F7">{lbl}</text>
     </g>"""
         )
         if not is_final:
@@ -345,15 +372,7 @@ def render_dynamic_cover_for_lesson(lesson_row, lang: str = "zh") -> str:
         except Exception:
             steps_raw = []
 
-    steps = None
-    if steps_raw:
-        steps = [
-            {
-                "label": _shorten_step(steps_raw[i] if i < len(steps_raw) else "", lang, i),
-                "iconType": pick_icon_type_for_lesson(tk, str(steps_raw[i] if i < len(steps_raw) else ""), ""),
-            }
-            for i in range(3)
-        ]
+    steps = _distill_svg_steps(steps_raw, lang, icon_type) if steps_raw else None
 
     if lang == "en":
         h1, h2 = _split_cover_lines(lesson.get("title_en") or "Practical AI Workflow", "en")
