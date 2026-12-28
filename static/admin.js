@@ -593,7 +593,7 @@
                 <textarea class="textarea thread-caption-zh" rows="7">${escapeHtml(tp.caption_zh)}</textarea>
               </div>
               <div class="form-group" style="margin:0;">
-                <label class="form-label">② 自動第 1 樓留言（承接文章直達連結＋UTM＋免費／首月 US$1 試用轉化）</label>
+                <label class="form-label">② 自動第 1 樓留言（承接文章直達連結＋UTM · 平日純免費衝流量／週日透明試用）</label>
                 <textarea class="textarea thread-reply-zh" rows="4">${escapeHtml(tp.threads_reply_zh || "")}</textarea>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
