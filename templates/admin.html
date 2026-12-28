@@ -7,23 +7,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261227" />
-  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=20261227" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261228c" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261228" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261228i" />
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-link">
         <img src="/static/logo-dark.svg?v=20261228j" alt="Learn AI Asia" class="brand-logo" />
-        <span class="admin-badge-pill">learnaiasiaadmin · SUPER ADMIN</span>
+        <span class="admin-badge-pill">learnaiasiaadmin · 管理員後台</span>
       </div>
 
       <div class="header-actions">
-        <div class="lang-toggle" role="group">
-          <button type="button" class="lang-btn active" data-lang="zh">繁體</button>
-          <button type="button" class="lang-btn" data-lang="en">ENG</button>
-        </div>
+        <span class="quota-pill free" style="cursor:default;">繁體中文版</span>
         <a href="/static/ai-learner-logo.png" download="ai-learner-logo.png" class="btn btn-secondary btn-sm">下載 Logo PNG</a>
         <a href="https://learnaiasia.com/" id="backToSiteLink" class="btn btn-secondary btn-sm" data-i18n="back_to_site">返回 learnaiasia.com</a>
         <button type="button" class="btn btn-ghost btn-sm" id="adminLogoutBtn" style="display:none;" data-i18n="logout">登出</button>
@@ -352,8 +349,8 @@
               <tr>
                 <th>封面</th>
                 <th>AI</th>
-                <th>實用標題（繁體 / ENG）</th>
-                <th>熱度（//）</th>
+                <th>實用標題（繁體中文）</th>
+                <th>熱度（讚／留／轉）</th>
                 <th>熱門</th>
                 <th>日期</th>
                 <th>管理操作</th>
@@ -716,7 +713,7 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/icons.js?v=20261228b"></script>
-  <script src="/static/admin.js?v=20261228g"></script>
+  <script src="/static/icons.js?v=20261228i"></script>
+  <script src="/static/admin.js?v=20261228k"></script>
 </body>
 </html>

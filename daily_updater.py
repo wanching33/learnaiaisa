@@ -1417,48 +1417,82 @@ def _is_valid_zh_content(title_zh: str, summary_zh: str = "") -> bool:
     return True
 
 
+def _ensure_cover_files(item_row) -> str:
+    """Guarantee bespoke publish-ready ZH/SC/EN cover SVGs exist on disk for any draft or lesson."""
+    try:
+        from generate_covers import COVERS_DIR, render_dynamic_cover_for_lesson
+
+        item = dict(item_row)
+        tk = (item.get("topic_key") or "").strip()
+        if not tk:
+            return "/static/covers/zh/chatgpt-triro-5c-universal-prompt-formula.svg"
+        for lang in ("zh", "sc", "en"):
+            lang_dir = os.path.join(COVERS_DIR, lang)
+            os.makedirs(lang_dir, exist_ok=True)
+            out_path = os.path.join(lang_dir, f"{tk}.svg")
+            if not os.path.isfile(out_path):
+                svg_text = render_dynamic_cover_for_lesson(item, lang)
+                with open(out_path, "w", encoding="utf-8") as cf:
+                    cf.write(svg_text)
+        return f"/static/covers/zh/{tk}.svg"
+    except Exception:
+        tk = (dict(item_row).get("topic_key") or "chatgpt-triro-5c-universal-prompt-formula").strip()
+        return f"/static/covers/zh/{tk}.svg"
+
+
 def rewrite_raw_post_to_draft(raw_text: str, ai_tool: str, professions: list, likes: int, comments: int, shares: int, origin_label: str, gemini_key: str = "") -> dict:
     """
-    Convert pasted or fetched social post text into a clean, source-hidden,
-    bilingual beginner-friendly draft lesson. Uses Gemini API when key is configured,
-    or deterministic structured synthesizer offline.
+    Convert pasted or fetched social post text into a publish-ready, source-hidden,
+    100% translated Traditional Chinese (+ English) draft lesson.
+    Uses Gemini API when configured (with env GEMINI_API_KEY fallback).
     """
     raw_text = (raw_text or "").strip()
-    if gemini_key and raw_text:
-        try:
-            prompt = (
-                "You are an editor for AI learner (learnai.com). Understand the following raw AI tip/post, "
-                "COMPLETELY HIDE and remove any source name, author, forum, or URL, and rewrite it as a simple, "
-                "practical bilingual (Traditional Chinese + English) guide in strict JSON with keys: "
-                "title_zh, title_en, summary_zh, summary_en, steps_zh (array of 3-4 strings), steps_en (array of 3-4 strings), "
-                "prompt_zh, prompt_en, tips_zh (array of 1-2 strings), tips_en (array of 1-2 strings), youtube_search_query.\n\n"
-                f"Raw text:\n{raw_text[:3500]}"
-            )
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={urllib.parse.quote(gemini_key)}"
-            body = json.dumps(
-                {
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"responseMimeType": "application/json"},
-                }
-            ).encode("utf-8")
-            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                out = json.loads(resp.read().decode("utf-8"))
-                txt = out["candidates"][0]["content"]["parts"][0]["text"]
-                parsed = json.loads(txt)
-                slug = re.sub(r"[^a-z0-9]+", "-", (parsed.get("title_en") or "ai-tip").lower()).strip("-")[:45]
-                parsed["topic_key"] = f"{ai_tool}-{slug or 'guide'}"
-                parsed["ai_tool"] = ai_tool
-                parsed["professions"] = professions or ["admin_hr"]
-                parsed["source_likes"] = likes
-                parsed["source_comments"] = comments
-                parsed["source_shares"] = shares
-                parsed["internal_origin"] = origin_label
-                return parsed
-        except Exception:
-            pass
+    api_key = (gemini_key or os.environ.get("GEMINI_API_KEY") or "").strip()
+    if api_key and raw_text:
+        prompt = (
+            "You are the chief editor of Learn AI Asia (learnaiasia.com). "
+            "Read and understand the following raw AI tip/post (which may be in English, Japanese, Simplified Chinese, or any language). "
+            "COMPLETELY HIDE and remove any source name, author handle, forum name, or URL. "
+            "Translate and rewrite it into a publish-ready, beginner-friendly Hong Kong/Taiwan Traditional Chinese (繁體中文) "
+            "AND natural English tutorial in strict JSON with keys: "
+            "title_zh (pure Traditional Chinese, natural & practical, NO Japanese/Korean, NO raw English sentences), "
+            "title_en, summary_zh (pure Traditional Chinese, 60-120 chars), summary_en, "
+            "steps_zh (array of 3-4 clear Traditional Chinese action steps), steps_en (array of 3-4 strings), "
+            "prompt_zh (ready-to-copy Traditional Chinese prompt template), prompt_en, "
+            "tips_zh (array of 1-2 Traditional Chinese practical tips), tips_en (array of 1-2 strings), "
+            "youtube_search_query.\n\n"
+            f"Raw text:\n{raw_text[:3500]}"
+        )
+        body = json.dumps(
+            {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json"},
+            }
+        ).encode("utf-8")
+        for model_name in ("gemini-2.5-flash", "gemini-2.0-flash"):
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={urllib.parse.quote(api_key)}"
+                req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    out = json.loads(resp.read().decode("utf-8"))
+                    txt = out["candidates"][0]["content"]["parts"][0]["text"]
+                    parsed = json.loads(txt)
+                    if not _is_valid_zh_content(parsed.get("title_zh", ""), parsed.get("summary_zh", "")):
+                        continue
+                    slug = re.sub(r"[^a-z0-9]+", "-", (parsed.get("title_en") or "ai-tip").lower()).strip("-")[:45]
+                    parsed["topic_key"] = f"{ai_tool}-{slug or 'guide'}"
+                    parsed["ai_tool"] = ai_tool
+                    parsed["professions"] = professions or ["admin_hr"]
+                    parsed["source_likes"] = likes
+                    parsed["source_comments"] = comments
+                    parsed["source_shares"] = shares
+                    parsed["internal_origin"] = origin_label
+                    parsed["cover_image"] = f"/static/covers/zh/{parsed['topic_key']}.svg"
+                    return parsed
+            except Exception:
+                continue
 
-    # Clean offline / zero-API-key structured bilingual fallback (strips URLs & source tags)
+    # Clean offline / zero-API-key structured fallback (only valid if source text is ALREADY Traditional Chinese!)
     cleaned = re.sub(r"https?://\S+", "", raw_text)
     cleaned = re.sub(r"(?i)(reddit|lihkg|dcard|小紅書|知乎|ptt|threads|note\.com|來源|出處|轉載自)[:：]?\s*", "", cleaned).strip()
     lines = [ln.strip() for ln in cleaned.splitlines() if ln.strip()]
@@ -1466,12 +1500,15 @@ def rewrite_raw_post_to_draft(raw_text: str, ai_tool: str, professions: list, li
     summary_body = " ".join(lines[1:3])[:180] if len(lines) > 1 else first_line
     slug = re.sub(r"[^a-z0-9]+", "-", first_line.lower()).strip("-")[:32] or f"tip-{abs(hash(first_line)) % 100000}"
 
+    title_zh = first_line if len(first_line) >= 12 else f"實用 AI 技巧：{first_line}"
+    translation_failed = not _is_valid_zh_content(title_zh, summary_body)
+
     return {
         "topic_key": f"{ai_tool}-{slug}",
         "ai_tool": ai_tool,
         "professions": professions or ["admin_hr"],
         "difficulty": "beginner",
-        "title_zh": f"實戰精選！{first_line}",
+        "title_zh": title_zh,
         "title_en": f"Practical {ai_tool.upper()} Guide: {first_line[:52]}",
         "summary_zh": summary_body,
         "summary_en": f"Actionable step-by-step {ai_tool.upper()} workflow distilled for daily productivity.",
@@ -1497,6 +1534,7 @@ def rewrite_raw_post_to_draft(raw_text: str, ai_tool: str, professions: list, li
         "youtube_title_en": f"{ai_tool.upper()} Practical Workflow Tutorial",
         "youtube_channel": "YouTube Tutorial Picks",
         "internal_origin": origin_label,
+        "_translation_failed": translation_failed,
     }
 
 
@@ -1536,28 +1574,40 @@ def enqueue_draft_lesson(conn, item: dict) -> tuple[int, str]:
     hot_score = compute_hot_score(likes, comments, shares)
     is_hot = 1 if hot_score >= hot_threshold else 0
 
-    # Always give every lesson its OWN unique topic-key cover path (server.py renders bespoke topic-matched SVG dynamically if not pre-baked!)
-    cover_candidate = item.get("cover_image") or f"/static/covers/zh/{item['topic_key']}.svg"
-    if not cover_candidate.startswith("/static/covers/"):
-        cover_candidate = f"/static/covers/zh/{item['topic_key']}.svg"
+    # Always give every draft its OWN unique publish-ready Traditional Chinese cover SVG on disk!
+    content_track = item.get("content_track") or classify_content_track(
+        item["topic_key"], item.get("title_zh", ""), item.get("summary_zh", ""), item.get("professions", [])
+    )
+    cover_candidate = _ensure_cover_files(
+        {
+            "topic_key": item["topic_key"],
+            "ai_tool": item["ai_tool"],
+            "title_zh": item["title_zh"],
+            "title_en": item.get("title_en", ""),
+            "summary_zh": item.get("summary_zh", ""),
+            "summary_en": item.get("summary_en", ""),
+            "is_hot": is_hot,
+        }
+    )
 
     cur = conn.execute(
         """
         INSERT INTO draft_lessons (
-            topic_key, ai_tool, professions, difficulty,
+            topic_key, ai_tool, professions, difficulty, content_track,
             title_zh, title_en, summary_zh, summary_en,
             steps_zh, steps_en, prompt_zh, prompt_en,
             tips_zh, tips_en, cover_image,
             source_likes, source_comments, source_shares, hot_score, is_hot,
             youtube_video_id, youtube_title_zh, youtube_title_en, youtube_channel, youtube_search_query,
             internal_origin, will_merge_with, status, collected_date_hkt, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
         """,
         (
             item["topic_key"],
             item["ai_tool"],
             json.dumps(item.get("professions", ["admin_hr"])),
             item.get("difficulty", "beginner"),
+            content_track,
             item["title_zh"],
             item["title_en"],
             item.get("summary_zh", ""),
@@ -1579,7 +1629,7 @@ def enqueue_draft_lesson(conn, item: dict) -> tuple[int, str]:
             item.get("youtube_title_en", ""),
             item.get("youtube_channel", ""),
             item.get("youtube_search_query", ""),
-            item.get("internal_origin", "Global / JP / HK-TW Curated"),
+            item.get("internal_origin", "全區精選整理"),
             will_merge,
             today,
             now_iso,
@@ -1601,6 +1651,9 @@ def approve_draft_lesson(conn, draft_id: int, trigger_side_effects: bool = True)
         "ai_tool": d["ai_tool"],
         "professions": json.loads(d["professions"] or '["admin_hr"]'),
         "difficulty": d["difficulty"],
+        "content_track": (d["content_track"] if "content_track" in d.keys() else "") or classify_content_track(
+            d["topic_key"], d["title_zh"], d["summary_zh"], json.loads(d["professions"] or '["admin_hr"]')
+        ),
         "title_zh": d["title_zh"],
         "title_en": d["title_en"],
         "summary_zh": d["summary_zh"],
@@ -1654,15 +1707,21 @@ def repair_untranslated_and_duplicate_lessons(conn) -> dict:
             conn.execute("DELETE FROM draft_lessons WHERE topic_key = ?", (r["topic_key"],))
             removed_bad += 1
 
-    # Also purge any untranslated pending drafts
-    for dr in conn.execute("SELECT id, title_zh, summary_zh FROM draft_lessons WHERE status = 'pending'").fetchall():
+    # Also purge ANY untranslated drafts (pending, approved, or rejected) so Admin NEVER shows raw foreign-language drafts!
+    fixed_covers = 0
+    for dr in conn.execute("SELECT id, topic_key, ai_tool, title_zh, title_en, summary_zh, summary_en, is_hot, cover_image FROM draft_lessons").fetchall():
         if not _is_valid_zh_content(dr["title_zh"], dr["summary_zh"]):
             conn.execute("DELETE FROM draft_lessons WHERE id = ?", (dr["id"],))
+            removed_bad += 1
+        else:
+            expected_dr_cover = _ensure_cover_files(dr)
+            if dr["cover_image"] != expected_dr_cover:
+                conn.execute("UPDATE draft_lessons SET cover_image = ? WHERE id = ?", (expected_dr_cover, dr["id"]))
+                fixed_covers += 1
 
     # Ensure every remaining lesson points to its OWN unique topic cover (zero shared generic covers!)
-    fixed_covers = 0
-    for r in conn.execute("SELECT id, topic_key, cover_image FROM lessons").fetchall():
-        expected = f"/static/covers/zh/{r['topic_key']}.svg"
+    for r in conn.execute("SELECT id, topic_key, ai_tool, title_zh, title_en, summary_zh, summary_en, is_hot, cover_image FROM lessons").fetchall():
+        expected = _ensure_cover_files(r)
         if r["cover_image"] != expected:
             conn.execute("UPDATE lessons SET cover_image = ? WHERE id = ?", (expected, r["id"]))
             fixed_covers += 1
@@ -1700,7 +1759,7 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
     settings = get_settings(conn)
     draft_limit = int(settings.get("daily_draft_limit") or max_new_per_run or 3)
     auto_publish = (settings.get("auto_publish_daily_lessons") or "1") == "1"
-    gemini_key = (settings.get("gemini_api_key") or "").strip()
+    gemini_key = (settings.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY") or "").strip()
 
     queued_count = 0
     queued_draft_ids = []

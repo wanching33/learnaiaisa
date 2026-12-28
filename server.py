@@ -522,6 +522,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     conn = get_conn()
                     try:
                         lrow = conn.execute("SELECT * FROM lessons WHERE topic_key = ? LIMIT 1", (c_tk,)).fetchone()
+                        if not lrow:
+                            lrow = conn.execute("SELECT * FROM draft_lessons WHERE topic_key = ? LIMIT 1", (c_tk,)).fetchone()
                     finally:
                         conn.close()
                     if lrow:
@@ -2559,6 +2561,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 d["steps_en"] = json.loads(r["steps_en"] or "[]")
                 d["tips_zh"] = json.loads(r["tips_zh"] or "[]")
                 d["tips_en"] = json.loads(r["tips_en"] or "[]")
+                # Always serve the publish-ready Traditional Chinese cover path in Admin
+                if d.get("topic_key"):
+                    d["cover_image"] = f"/static/covers/zh/{d['topic_key']}.svg"
                 out.append(d)
             self._send_json(200, {"drafts": out})
         finally:
@@ -2581,9 +2586,18 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             shares = int(body.get("source_shares") or 220)
             origin_label = (body.get("internal_origin") or "手動貼入 (小紅書/Dcard/LIHKG/Threads)").strip()
             settings = get_settings(conn)
+            gemini_key = (settings.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY") or "").strip()
             draft_item = rewrite_raw_post_to_draft(
-                raw_text, ai_tool, profs, likes, comments, shares, origin_label, settings.get("gemini_api_key", "")
+                raw_text, ai_tool, profs, likes, comments, shares, origin_label, gemini_key
             )
+            if draft_item.get("_translation_failed"):
+                self._send_json(
+                    400,
+                    {
+                        "error": "偵測到原文為外語（英文／日文），需要於「系統設定」或 Render 環境變數填入有效的 GEMINI_API_KEY 才能自動翻譯成準備好發佈的繁體中文草稿。"
+                    },
+                )
+                return
             did, st = enqueue_draft_lesson(conn, draft_item)
             self._send_json(201, {"ok": True, "draft_id": did, "status": st})
         finally:

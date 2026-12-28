@@ -53,7 +53,7 @@
   };
 
   const state = {
-    lang: localStorage.getItem("learnai_lang") || "zh",
+    lang: "zh", // 後台一律固定顯示繁體中文版本
     analytics: null,
     members: [],
     lessons: [],
@@ -390,17 +390,23 @@
   function renderLessonsTable() {
     $("lessonsTableBody").innerHTML = state.lessons
       .map(
-        (l) => `
+        (l) => {
+          const zhCover = l.topic_key ? `/static/covers/zh/${l.topic_key}.svg` : l.cover_image;
+          const trackLabel = l.content_track === "life" ? "生活" : "返工";
+          return `
         <tr>
-          <td><img src="${escapeHtml(l.cover_image)}" alt="" style="width:76px; height:43px; object-fit:cover; border-radius:6px; border:1px solid var(--border); display:block;" /></td>
+          <td><img src="${escapeHtml(zhCover)}" alt="" style="width:76px; height:43px; object-fit:cover; border-radius:2px; border:1px solid var(--border); display:block;" /></td>
           <td><span class="tool-badge tool-${escapeHtml(l.ai_tool)}">${escapeHtml(l.ai_tool.toUpperCase())}</span></td>
           <td>
-            <strong>${escapeHtml(l.title_zh)}</strong>
-            <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(l.title_en)}</div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
+              <span class="prof-tag" style="font-size:10.5px;">${trackLabel}</span>
+              <strong>${escapeHtml(l.title_zh)}</strong>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml((l.summary_zh || "").slice(0, 68))}${(l.summary_zh || "").length > 68 ? "…" : ""}</div>
           </td>
           <td style="font-size:12px; white-space:nowrap;">
             <strong>${l.hot_score.toLocaleString()}</strong>
-            <div style="color:var(--text-muted);">${l.source_likes} ${l.source_comments} ${l.source_shares}</div>
+            <div style="color:var(--text-muted);">讚 ${l.source_likes} · 留 ${l.source_comments} · 轉 ${l.source_shares}</div>
           </td>
           <td>${l.is_hot ? '<span class="hot-float-pill">熱門</span>' : "一般"}</td>
           <td style="font-size:12px;">${escapeHtml(l.published_date)}</td>
@@ -408,7 +414,8 @@
             <button type="button" class="btn btn-secondary btn-sm edit-lesson-btn" data-id="${l.id}">編輯</button>
             <button type="button" class="btn btn-danger btn-sm del-lesson-btn" data-id="${l.id}">刪除</button>
           </td>
-        </tr>`
+        </tr>`;
+        }
       )
       .join("");
 
@@ -727,32 +734,56 @@
       return;
     }
 
+    const originZhMap = {
+      "Global / JP / HK-TW Curated": "全區精選整理（海外／日本／港台）",
+      "Curated": "全區精選整理",
+    };
+
     $("draftsGrid").innerHTML = state.drafts
       .map((d) => {
         const isPending = d.status === "pending";
-        const mergeBadge = d.will_merge_with
-          ? `<div style="font-size:12px; background:var(--bg-inset); border:1px solid #fde68a; color:var(--accent); padding:6px 10px; border-radius:8px;">偵測到相似主題，批核後將<strong>自動綜合至現有教學</strong>：《${escapeHtml(d.will_merge_with)}》</div>`
+        const zhCover = d.topic_key ? `/static/covers/zh/${d.topic_key}.svg` : (d.cover_image || "");
+        const trackLabel = d.content_track === "life" ? "生活" : "返工";
+        const stepsPreview = Array.isArray(d.steps_zh) && d.steps_zh.length
+          ? `<div style="background:var(--bg-inset); border:1px solid var(--border); padding:9px 11px; font-size:12px; color:var(--text-secondary);">
+               <div style="font-weight:700; color:var(--text); margin-bottom:4px;">繁體實操步驟預覽（已翻譯 · 準備就緒）</div>
+               <ol style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:3px;">
+                 ${d.steps_zh.slice(0, 3).map((st) => `<li>${escapeHtml(st)}</li>`).join("")}
+               </ol>
+             </div>`
           : "";
+        const promptPreview = d.prompt_zh
+          ? `<div style="background:var(--bg-inset); border:1px solid var(--border); border-left:2px solid var(--accent); padding:8px 10px; font-size:11.5px; color:var(--text-secondary); white-space:pre-wrap; max-height:84px; overflow:hidden;">
+               <div style="font-weight:700; color:var(--accent); margin-bottom:2px;">繁體實戰指令預覽</div>
+               ${escapeHtml(d.prompt_zh.slice(0, 150))}${d.prompt_zh.length > 150 ? "…" : ""}
+             </div>`
+          : "";
+        const mergeBadge = d.will_merge_with
+          ? `<div style="font-size:12px; background:var(--bg-inset); border:1px solid var(--accent-border); color:var(--accent); padding:6px 10px;">偵測到相似主題，批核後將<strong>自動綜合至現有教學</strong>：《${escapeHtml(d.will_merge_with)}》</div>`
+          : "";
+        const originLabel = originZhMap[d.internal_origin] || d.internal_origin || "全區精選整理";
         return `
           <div class="threads-card">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div style="display:flex; gap:6px; align-items:center;">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 <span class="tool-badge tool-${escapeHtml(d.ai_tool)}">${escapeHtml(d.ai_tool.toUpperCase())}</span>
+                <span class="prof-tag">${trackLabel}</span>
                 ${d.is_hot ? `<span class="hot-float-pill">熱門 ${d.hot_score.toLocaleString()}</span>` : `<span class="prof-tag">熱度 ${d.hot_score.toLocaleString()}</span>`}
               </div>
               <span class="quota-pill ${isPending ? "free" : d.status === "approved" ? "subscribed" : "guest"}">
-                ${isPending ? "待審批" : d.status === "approved" ? "已上架" : "已略過"}
+                ${isPending ? "繁體就緒 · 待審批" : d.status === "approved" ? "繁體就緒 · 已上架" : "已略過"}
               </span>
             </div>
-            <img src="${escapeHtml(d.cover_image)}" alt="" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; border:1px solid var(--border);" />
+            <img src="${escapeHtml(zhCover)}" alt="${escapeHtml(d.title_zh)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:2px; border:1px solid var(--border);" />
             <div>
-              <strong style="font-size:15.5px; display:block; margin-bottom:4px;">${escapeHtml(d.title_zh)}</strong>
-              <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:6px;">${escapeHtml(d.title_en)}</div>
-              <p style="margin:0; font-size:13px; color:var(--text-secondary);">${escapeHtml(d.summary_zh)}</p>
+              <strong style="font-size:15.5px; display:block; margin-bottom:6px; line-height:1.45;">${escapeHtml(d.title_zh)}</strong>
+              <p style="margin:0; font-size:13px; color:var(--text-secondary); line-height:1.6;">${escapeHtml(d.summary_zh)}</p>
             </div>
+            ${stepsPreview}
+            ${promptPreview}
             <div style="font-size:12px; color:var(--text-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-              <span>內部來源（上架隱藏）：<strong>${escapeHtml(d.internal_origin || "Curated")}</strong></span>
-              <span>${d.source_likes} · ${d.source_comments} · ${d.source_shares}</span>
+              <span>內部來源（上架自動隱藏）：<strong>${escapeHtml(originLabel)}</strong></span>
+              <span>讚好 ${d.source_likes} · 留言 ${d.source_comments} · 轉載 ${d.source_shares}</span>
             </div>
             ${mergeBadge}
             ${
@@ -761,7 +792,7 @@
                      <button type="button" class="btn btn-primary btn-sm draft-rev-btn" data-id="${d.id}" data-act="approve" style="flex:1;">批核上架（隱藏來源＋發提醒）</button>
                      <button type="button" class="btn btn-danger btn-sm draft-rev-btn" data-id="${d.id}" data-act="reject">略過</button>
                    </div>`
-                : `<div style="font-size:12px; color:var(--text-muted);">已審核於 ${escapeHtml((d.reviewed_at || "").slice(0, 16))}</div>`
+                : `<div style="font-size:12px; color:var(--text-muted);">已審核發佈於 ${escapeHtml((d.reviewed_at || "").slice(0, 16))}</div>`
             }
           </div>`;
       })
@@ -790,15 +821,16 @@
 
   function renderSourcesTable() {
     const regionMap = { global: "海外", japan: "日本", hk_tw: "港台", cn: "內地" };
+    const typeMap = { rss: "RSS 訂閱", json_api: "JSON 介面", search: "搜尋引擎", manual_paste: "手動貼入" };
     $("sourcesTableBody").innerHTML = state.sources
       .map(
         (s) => `
         <tr>
           <td style="white-space:nowrap;"><strong>${regionMap[s.region] || s.region}</strong></td>
           <td><strong>${escapeHtml(s.name)}</strong></td>
-          <td><code>${escapeHtml(s.feed_type)}</code></td>
+          <td><code>${escapeHtml(typeMap[s.feed_type] || s.feed_type)}</code></td>
           <td style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(s.focus_note || s.feed_url || "—")}</td>
-          <td><span class="quota-pill ${s.enabled ? "free" : "guest"}">${s.enabled ? "啟用中 ON" : "已停用 OFF"}</span></td>
+          <td><span class="quota-pill ${s.enabled ? "free" : "guest"}">${s.enabled ? "啟用中" : "已停用"}</span></td>
           <td>
             <button type="button" class="btn btn-secondary btn-sm toggle-src-btn" data-id="${s.id}">
               ${s.enabled ? "停用" : "啟用"}
@@ -873,10 +905,10 @@
       return;
     }
     const chLabel = {
-      gemini_search: "GEMINI SEARCH (THREADS)",
-      threads_keyword_api: "THREADS KEYWORD API",
-      threads_replies: "THREADS REPLIES/MENTIONS",
-      curated_life_pool: "HK/TW 生活提問庫",
+      gemini_search: "Gemini 搜尋 Threads",
+      threads_keyword_api: "Threads 關鍵字搜尋",
+      threads_replies: "Threads 留言與提及",
+      curated_life_pool: "港台生活提問庫",
     };
     box.innerHTML = items
       .map(
@@ -1032,16 +1064,6 @@
   }
 
   function bindEvents() {
-    document.querySelectorAll(".lang-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.lang = b.dataset.lang;
-        localStorage.setItem("learnai_lang", state.lang);
-        document.querySelectorAll(".lang-btn").forEach((x) => x.classList.toggle("active", x.dataset.lang === state.lang));
-        if (state.analytics) renderAnalytics();
-        if (state.members.length) renderMembersTable();
-      });
-    });
-
     document.querySelectorAll("[data-close]").forEach((b) => {
       b.addEventListener("click", () => $(b.dataset.close).classList.remove("open"));
     });
