@@ -1002,8 +1002,9 @@ code, pre, .mono {
 .article-cover {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
+  flex-shrink: 0;
   background-color: #0D0D0F;
   background-image: radial-gradient(#27272A 1px, transparent 1px);
   background-size: 16px 16px;
@@ -1016,10 +1017,23 @@ code, pre, .mono {
   display: flex;
 }
 
-.note-cover-wrap > .article-cover {
+.note-cover-wrap > .article-cover,
+.spotlight-cover-slot > .article-cover {
   border: none;
   border-radius: 0;
   height: 100%;
+}
+
+.ac-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 70%) minmax(0, 30%);
+  width: 100%;
+  height: 100%;
+  padding: clamp(10px, 3.6cqi, 22px);
+  gap: clamp(8px, 2.5cqi, 16px);
+  box-sizing: border-box;
 }
 
 .spotlight-cover-slot {
@@ -1041,16 +1055,6 @@ code, pre, .mono {
 .ac-ch-tr { top: 4px; right: 5px; }
 .ac-ch-bl { bottom: 3px; left: 5px; }
 .ac-ch-br { bottom: 3px; right: 5px; }
-
-.ac-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 70%) minmax(0, 30%);
-  width: 100%;
-  height: 100%;
-  padding: clamp(10px, 3.6cqi, 22px);
-  gap: clamp(8px, 2.5cqi, 16px);
-  box-sizing: border-box;
-}
 
 /* LEFT 70%: Typography-First Core */
 .ac-left {
@@ -2598,14 +2602,26 @@ code, pre, .mono {
 
 .threads-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
   gap: 16px;
+  align-items: start;
 }
 
 .threads-card {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  padding: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .threads-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Toast Notification */

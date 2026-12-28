@@ -753,9 +753,9 @@
              </div>`
           : "";
         const promptPreview = d.prompt_zh
-          ? `<div style="background:var(--bg-inset); border:1px solid var(--border); border-left:2px solid var(--accent); padding:8px 10px; font-size:11.5px; color:var(--text-secondary); white-space:pre-wrap; max-height:84px; overflow:hidden;">
-               <div style="font-weight:700; color:var(--accent); margin-bottom:2px;">繁體實戰指令預覽</div>
-               ${escapeHtml(d.prompt_zh.slice(0, 150))}${d.prompt_zh.length > 150 ? "…" : ""}
+          ? `<div style="background:var(--bg-inset); border:1px solid var(--border); border-left:2px solid var(--accent); padding:9px 11px; font-size:12px;">
+               <div style="font-weight:700; color:var(--accent); margin-bottom:4px;">繁體實戰指令預覽</div>
+               <div style="color:#D4D4D8; white-space:pre-wrap; line-height:1.5; max-height:76px; overflow:hidden;">${escapeHtml(d.prompt_zh.trim().slice(0, 160))}${d.prompt_zh.trim().length > 160 ? "…" : ""}</div>
              </div>`
           : "";
         const mergeBadge = d.will_merge_with
