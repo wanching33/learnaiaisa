@@ -6,7 +6,7 @@
    ============================================================================ */
 "use strict";
 
-const CACHE_VERSION = "v20261228a";
+const CACHE_VERSION = "v20261228b";
 const STATIC_CACHE = "learnai-static-" + CACHE_VERSION;
 const DYNAMIC_CACHE = "learnai-dynamic-" + CACHE_VERSION;
 const ALLOWED_CACHES = [STATIC_CACHE, DYNAMIC_CACHE];
@@ -14,7 +14,7 @@ const ALLOWED_CACHES = [STATIC_CACHE, DYNAMIC_CACHE];
 const PRECACHE_STATIC = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-  "/static/logo-dark.svg?v=20261228f",
+  "/static/logo-dark.svg?v=20261228j",
   "/static/favicon.svg?v=20261228",
 ];
 
