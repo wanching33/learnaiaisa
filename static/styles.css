@@ -1367,6 +1367,8 @@ code, pre, .mono {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .today-float-pill {
@@ -1378,6 +1380,8 @@ code, pre, .mono {
   font-weight: 700;
   padding: 2px 7px;
   letter-spacing: 0.05em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .member-only-overlay {
@@ -2310,13 +2314,16 @@ code, pre, .mono {
 
 .select-inline {
   width: auto;
-  min-width: 210px;
+  min-width: 225px;
+  max-width: 100%;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   appearance: none;
   -webkit-appearance: none;
   font-family: var(--font-mono);
   font-size: 12px;
-  padding: 7px 30px 7px 12px;
+  padding: 7px 32px 7px 12px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;

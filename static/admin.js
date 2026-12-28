@@ -303,9 +303,9 @@
         (l) => `
         <tr>
           <td><span class="tool-badge tool-${escapeHtml(l.ai_tool)}">${escapeHtml(l.ai_tool.toUpperCase())}</span></td>
-          <td><strong>${escapeHtml(isZh ? l.title_zh : l.title_en)}</strong></td>
+          <td><strong>${escapeHtml(l.title_zh)}</strong></td>
           <td><strong style="color:#dc2626;">${l.hot_score.toLocaleString()}</strong></td>
-          <td>${escapeHtml(l.published_date)}</td>
+          <td style="white-space:nowrap;">${escapeHtml(l.published_date)}</td>
           <td>${l.view_count}</td>
         </tr>`
       )
@@ -313,20 +313,42 @@
 
     $("schedulerSummary").innerHTML = `
       <div>• <strong>目前香港時間：</strong>${escapeHtml(a.schedule.hkt_now)}</div>
-      <div>• <strong>下次自動檢查：</strong>${escapeHtml(a.schedule.next_update_hkt)}（自動更新 AI 教學、計算熱門度、發送註冊會員 08:00 提醒、並自動生成 Threads 推廣草稿）</div>
+      <div>• <strong>下次自動檢查：</strong>${escapeHtml(a.schedule.next_update_hkt)}（自動更新 AI 教學、計算熱門度、發送 Pro 會員 08:00 提醒、並自動生成 Threads＋IG 推廣草稿）</div>
       <div>• <strong>目前 Threads 推廣貼文數：</strong>${k.threads_count} 篇</div>
     `;
+
+    const triggerZhMap = {
+      scheduler_0800_hkt: "每日 08:00 自動排程",
+      scheduler_0800_catchup: "開機補發 08:00 排程",
+      admin_manual: "管理員手動觸發",
+      scheduled_social_publish: "預約自動雙發 Threads＋IG",
+      cli: "命令列排程",
+    };
+    const localizeSyncNote = (raw, s) => {
+      const txt = String(raw || "").trim();
+      if (/[\u4e00-\u9fff]/.test(txt)) return txt;
+      if (/auto-published/i.test(txt)) {
+        return `08:00 HKT 自動發佈 ${s.lessons_added} 篇新教學（合併 ${s.lessons_merged} 篇）上網站，發送 ${s.reminders_queued} 則 Pro 提醒，並生成社群推廣草稿。`;
+      }
+      if (/collector|queued/i.test(txt)) {
+        return `08:00 HKT 收集完成：新增 ${s.lessons_added} 篇待審批草稿（合併候選 ${s.lessons_merged} 篇），發送 ${s.reminders_queued} 則 Pro 提醒，並生成社群推廣草稿。`;
+      }
+      if (/Scheduled social publish/i.test(txt)) {
+        return "已執行預約 Threads＋IG 自動雙發任務。";
+      }
+      return txt || "排程執行完成。";
+    };
 
     $("syncLogsBody").innerHTML = (a.sync_logs || [])
       .map(
         (s) => `
         <tr>
-          <td><strong>${escapeHtml(s.run_date_hkt)}</strong></td>
-          <td><code>${escapeHtml(s.triggered_by)}</code></td>
+          <td style="white-space:nowrap;"><strong>${escapeHtml(s.run_date_hkt)}</strong></td>
+          <td style="white-space:nowrap;"><code>${escapeHtml(triggerZhMap[s.triggered_by] || s.triggered_by)}</code></td>
           <td>+${s.lessons_added}</td>
           <td>${s.lessons_merged}</td>
           <td>${s.reminders_queued}</td>
-          <td style="font-size:12px; color:var(--text-secondary);">${escapeHtml(s.notes)}</td>
+          <td style="font-size:12px; color:var(--text-secondary);">${escapeHtml(localizeSyncNote(s.notes, s))}</td>
         </tr>`
       )
       .join("");
@@ -408,8 +430,8 @@
             <strong>${l.hot_score.toLocaleString()}</strong>
             <div style="color:var(--text-muted);">讚 ${l.source_likes} · 留 ${l.source_comments} · 轉 ${l.source_shares}</div>
           </td>
-          <td>${l.is_hot ? '<span class="hot-float-pill">熱門</span>' : "一般"}</td>
-          <td style="font-size:12px;">${escapeHtml(l.published_date)}</td>
+          <td style="white-space:nowrap;">${l.is_hot ? '<span class="hot-float-pill">熱門</span>' : "一般"}</td>
+          <td style="font-size:12px; white-space:nowrap;">${escapeHtml(l.published_date)}</td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn btn-secondary btn-sm edit-lesson-btn" data-id="${l.id}">編輯</button>
             <button type="button" class="btn btn-danger btn-sm del-lesson-btn" data-id="${l.id}">刪除</button>
@@ -962,6 +984,18 @@
     $("set_threads_auto_publish").checked = s.threads_auto_publish === "1";
     const igAuto = $("set_ig_auto_publish");
     if (igAuto) igAuto.checked = s.ig_auto_publish === "1";
+    const schedInput = $("scheduleSocialAtInput");
+    if (schedInput) {
+      if (s.social_test_publish_at_hkt) {
+        schedInput.value = s.social_test_publish_at_hkt;
+      } else if (!schedInput.value) {
+        const nextDt = new Date(Date.now() + 86400000 + 8 * 3600000);
+        const yyyy = nextDt.getUTCFullYear();
+        const mm = String(nextDt.getUTCMonth() + 1).padStart(2, "0");
+        const dd = String(nextDt.getUTCDate()).padStart(2, "0");
+        schedInput.value = `${yyyy}-${mm}-${dd} 08:00`;
+      }
+    }
     const schedSt = $("scheduleSocialStatus");
     if (schedSt) {
       schedSt.textContent = s.social_test_publish_at_hkt
@@ -1317,6 +1351,8 @@
       if (r.ok) {
         showToast("全部金流、Email、Threads 與 Instagram API 設定已儲存！");
         await refreshAll();
+      } else {
+        showToast(r.data.error || "設定儲存失敗，請檢查欄位內容");
       }
     });
   }

@@ -2522,6 +2522,13 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "qa_enable_google_search",
             }
             updates = {k: v for k, v in body.items() if k in allowed_keys}
+            sk_val = str(updates.get("stripe_secret_key") or "").strip()
+            if sk_val.startswith("pk_"):
+                self._send_json(
+                    400,
+                    {"error": "你貼入了 Stripe Publishable Key（pk_ 開頭），此欄必須填入 Secret Key（sk_live_ 或 sk_test_ 開頭）！"},
+                )
+                return
             update_settings(conn, updates)
             # Recompute is_hot if hot_threshold changed
             if "hot_threshold" in updates:

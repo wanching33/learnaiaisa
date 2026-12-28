@@ -1987,14 +1987,13 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
     total_new_pub = published_added + threads_harvest_published
     if auto_publish:
         notes = (
-            f"08:00 HKT auto-published {total_new_pub} new ({threads_harvest_published} Threads everyday-life Q&A) + {published_merged} merged lesson(s) "
-            f"directly to learnaiasia.com, dispatched {reminders_queued} Pro reminders, and generated social promo #{threads_draft_id}."
+            f"08:00 HKT 已自動發佈 {total_new_pub} 篇新教學（含 {threads_harvest_published} 篇 Threads 生活提問）＋ 合併 {published_merged} 篇至 learnaiasia.com，"
+            f"派發 {reminders_queued} 則 Pro 提醒，並生成社群推廣 #{threads_draft_id}。"
         )
     else:
         notes = (
-            f"08:00 HKT collector published {threads_harvest_published} Threads life Q&A + queued {queued_count} top hot draft(s) "
-            f"({merge_candidates} merge candidate), dispatched {reminders_queued} Pro reminders, "
-            f"and generated social promo #{threads_draft_id}."
+            f"08:00 HKT 已發佈 {threads_harvest_published} 篇 Threads 生活提問 ＋ 送入 {queued_count} 篇高熱度待審批草稿"
+            f"（合併候選 {merge_candidates} 篇），派發 {reminders_queued} 則 Pro 提醒，並生成社群推廣 #{threads_draft_id}。"
         )
     conn.execute(
         """
