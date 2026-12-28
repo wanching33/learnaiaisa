@@ -1,15 +1,16 @@
 /* ============================================================================
    Learn AI Asia — Reusable ArticleCover Component (Swiss Technical Brutalism)
-   7:3 Typography-First Layout · Dynamic Props · Auto AI Color Coding
-   Generic 01 -> 02 -> 03 Vertical Schematic · Zero Hardcoded Post Content
-   Zero Drop-Shadows · Zero Gradients · Zero System Emojis
+   60:40 Editorial Poster + Blueprint UI Micro-Scene Architecture
+   - Left 60%: Extreme Subtraction (AI Badge -> Giant Headline -> 1-Line Subtitle -> Brand)
+   - Right 40%: Dynamic Topic-Matched Swiss Blueprint UI Micro-Scene (10 Reusable Vector Scenes)
+   - Dynamic Props API · Auto AI Color Coding · Zero Gradients · Zero Drop-Shadows · Zero Emojis
    ============================================================================ */
 (function (global) {
   "use strict";
 
   const DEFAULT_ACCENT = "#FF4F00";
 
-  // 3. Dynamic AI Color Coding System
+  // Dynamic AI Color Coding System
   const AI_TOOL_THEMES = {
     "meta muse": { label: "Meta Muse", accent: "#00D2FF", defaultCategory: "VISION AI" },
     muse: { label: "Meta Muse", accent: "#00D2FF", defaultCategory: "VISION AI" },
@@ -22,20 +23,250 @@
     "google antigravity": { label: "Antigravity", accent: "#8B5CF6", defaultCategory: "AI IDE" },
   };
 
-  // 4. Unified Geometric SVG Technical Icons (viewBox 0 0 24 24, strokeWidth 1.5, sharp square/miter)
-  const STEP_ICONS = {
-    chart:
-      '<path d="M3 20h18M6 20v-6h3v6M11 20V8h3v12M16 20v-9h3v9"/><rect x="11" y="4" width="3" height="2" fill="var(--ac-accent)" stroke="none"/>',
-    code:
-      '<path d="M8 7L3 12l5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
-    image:
-      '<rect x="3" y="4" width="18" height="16"/><path d="M3 16l5-5 4 4 3-3 6 4"/><rect x="7" y="8" width="2.5" height="2.5" fill="var(--ac-accent)" stroke="none"/>',
-    text:
-      '<path d="M4 5h16M4 10h12M4 15h16M4 20h9"/><rect x="16" y="18" width="4" height="2" fill="var(--ac-accent)" stroke="none"/>',
-    api:
-      '<rect x="3" y="4" width="6" height="6"/><rect x="15" y="14" width="6" height="6"/><path d="M9 7h6v7M6 10v7h9"/><rect x="16.5" y="5.5" width="3" height="3" fill="var(--ac-accent)" stroke="none"/>',
-    workflow:
-      '<rect x="4" y="3" width="16" height="5"/><rect x="4" y="16" width="16" height="5"/><path d="M12 8v8M9 13l3 3 3-3"/><rect x="16.5" y="4.5" width="2" height="2" fill="var(--ac-accent)" stroke="none"/>',
+  // 10 Reusable Swiss Blueprint UI Micro-Scenes (viewBox="0 0 220 180", sharp engineering vectors)
+  const BLUEPRINT_SCENES = {
+    spreadsheet: {
+      tag: "DATA GRID",
+      svg:
+        // Outer sheet window
+        '<rect x="14" y="14" width="192" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        // Formula bar
+        '<rect x="14" y="14" width="192" height="24" fill="#18181B" stroke="#27272A" stroke-width="1.2"/>' +
+        '<rect x="24" y="22" width="18" height="8" fill="var(--ac-accent)"/>' +
+        '<line x1="50" y1="26" x2="152" y2="26" stroke="#A1A1AA" stroke-width="1.5"/>' +
+        '<rect x="186" y="22" width="10" height="8" fill="#FF4F00"/>' +
+        // Grid columns & rows
+        '<line x1="62" y1="38" x2="62" y2="166" stroke="#27272A" stroke-width="1"/>' +
+        '<line x1="118" y1="38" x2="118" y2="166" stroke="#27272A" stroke-width="1"/>' +
+        '<line x1="164" y1="38" x2="164" y2="166" stroke="#27272A" stroke-width="1"/>' +
+        '<line x1="14" y1="68" x2="206" y2="68" stroke="#27272A" stroke-width="1"/>' +
+        '<line x1="14" y1="98" x2="206" y2="98" stroke="#27272A" stroke-width="1"/>' +
+        '<line x1="14" y1="128" x2="206" y2="128" stroke="#27272A" stroke-width="1"/>' +
+        // Cell value bars
+        '<rect x="24" y="49" width="26" height="6" fill="#3F3F46"/>' +
+        '<rect x="72" y="49" width="34" height="6" fill="#52525B"/>' +
+        '<rect x="128" y="49" width="26" height="6" fill="#52525B"/>' +
+        '<rect x="24" y="79" width="24" height="6" fill="#3F3F46"/>' +
+        '<rect x="72" y="79" width="36" height="6" fill="#71717A"/>' +
+        '<rect x="24" y="109" width="28" height="6" fill="#3F3F46"/>' +
+        '<rect x="72" y="109" width="30" height="6" fill="#52525B"/>' +
+        '<rect x="24" y="141" width="26" height="6" fill="#52525B"/>' +
+        '<rect x="72" y="141" width="38" height="6" fill="#A1A1AA"/>' +
+        // Active formula highlight cell + checkmark
+        '<rect x="118" y="68" width="46" height="30" fill="var(--ac-accent)" fill-opacity="0.16" stroke="var(--ac-accent)" stroke-width="1.6"/>' +
+        '<rect x="126" y="79" width="30" height="7" fill="var(--ac-accent)"/>' +
+        '<rect x="164" y="128" width="42" height="38" fill="#18181B" stroke="#FF4F00" stroke-width="1.4"/>' +
+        '<path d="M177 147l5 5 11-12" stroke="#FF4F00" stroke-width="2" fill="none"/>',
+    },
+
+    travel: {
+      tag: "ROUTE MAP",
+      svg:
+        // Map grid lines
+        '<rect x="14" y="14" width="192" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        '<path d="M54 14v152M110 14v152M166 14v152M14 54h192M14 96h192M14 136h192" stroke="#1E1E24" stroke-width="1"/>' +
+        // Secondary transit line
+        '<path d="M28 134 L74 134 L110 96 L184 96" stroke="#52525B" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>' +
+        // Primary optimized route path
+        '<path d="M40 132 L40 76 L110 76 L110 46 L176 46" stroke="var(--ac-accent)" stroke-width="2.2" fill="none"/>' +
+        // Station nodes
+        '<rect x="34" y="126" width="12" height="12" fill="#0D0D0F" stroke="#F5F5F7" stroke-width="1.8"/>' +
+        '<rect x="35" y="71" width="10" height="10" fill="#0D0D0F" stroke="var(--ac-accent)" stroke-width="1.6"/>' +
+        '<rect x="104" y="70" width="12" height="12" fill="var(--ac-accent)"/>' +
+        '<rect x="105" y="41" width="10" height="10" fill="#0D0D0F" stroke="var(--ac-accent)" stroke-width="1.6"/>' +
+        // Destination target crosshair
+        '<rect x="166" y="36" width="20" height="20" fill="#FF4F00" fill-opacity="0.16" stroke="#FF4F00" stroke-width="1.5"/>' +
+        '<rect x="173" y="43" width="6" height="6" fill="#FF4F00"/>' +
+        // Mini route summary card inside map
+        '<rect x="122" y="114" width="74" height="42" fill="#141417" stroke="#27272A" stroke-width="1.2"/>' +
+        '<rect x="130" y="123" width="24" height="5" fill="var(--ac-accent)"/>' +
+        '<rect x="130" y="134" width="54" height="5" fill="#71717A"/>' +
+        '<rect x="130" y="144" width="40" height="5" fill="#52525B"/>',
+    },
+
+    finance: {
+      tag: "ANALYTICS",
+      svg:
+        '<rect x="14" y="14" width="192" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        // Subtle horizontal chart guides
+        '<line x1="26" y1="48" x2="194" y2="48" stroke="#1F1F24" stroke-width="1" stroke-dasharray="3 3"/>' +
+        '<line x1="26" y1="84" x2="194" y2="84" stroke="#1F1F24" stroke-width="1" stroke-dasharray="3 3"/>' +
+        '<line x1="26" y1="120" x2="194" y2="120" stroke="#1F1F24" stroke-width="1" stroke-dasharray="3 3"/>' +
+        '<line x1="26" y1="148" x2="194" y2="148" stroke="#3F3F46" stroke-width="1.4"/>' +
+        // Bars
+        '<rect x="34" y="106" width="22" height="42" fill="#27272A" stroke="#52525B" stroke-width="1"/>' +
+        '<rect x="66" y="88" width="22" height="60" fill="#27272A" stroke="#52525B" stroke-width="1"/>' +
+        '<rect x="98" y="96" width="22" height="52" fill="#27272A" stroke="#71717A" stroke-width="1"/>' +
+        '<rect x="130" y="64" width="22" height="84" fill="var(--ac-accent)" fill-opacity="0.28" stroke="var(--ac-accent)" stroke-width="1.4"/>' +
+        '<rect x="162" y="42" width="22" height="106" fill="var(--ac-accent)"/>' +
+        // Trend polyline
+        '<polyline points="45,94 77,74 109,80 141,50 173,28" stroke="#FF4F00" stroke-width="2" fill="none"/>' +
+        '<rect x="42" y="91" width="6" height="6" fill="#0D0D0F" stroke="#FF4F00" stroke-width="1.5"/>' +
+        '<rect x="138" y="47" width="6" height="6" fill="#0D0D0F" stroke="#FF4F00" stroke-width="1.5"/>' +
+        '<rect x="170" y="25" width="7" height="7" fill="#FF4F00"/>',
+    },
+
+    contract: {
+      tag: "DOC AUDIT",
+      svg:
+        // Stacked document sheet
+        '<rect x="34" y="14" width="136" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        '<rect x="48" y="28" width="54" height="8" fill="#F5F5F7"/>' +
+        '<rect x="48" y="44" width="104" height="5" fill="#3F3F46"/>' +
+        '<rect x="48" y="55" width="92" height="5" fill="#3F3F46"/>' +
+        // Flagged clause highlight box + laser scan line
+        '<rect x="44" y="70" width="116" height="32" fill="#FF4F00" fill-opacity="0.14" stroke="#FF4F00" stroke-width="1.4"/>' +
+        '<rect x="52" y="79" width="78" height="5" fill="#F5F5F7"/>' +
+        '<rect x="52" y="90" width="60" height="5" fill="#FF4F00"/>' +
+        '<line x1="20" y1="86" x2="200" y2="86" stroke="var(--ac-accent)" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+        // Lower normal clauses
+        '<rect x="48" y="114" width="102" height="5" fill="#52525B"/>' +
+        '<rect x="48" y="125" width="84" height="5" fill="#3F3F46"/>' +
+        '<rect x="48" y="136" width="94" height="5" fill="#3F3F46"/>' +
+        // Audit callout reticle badge
+        '<rect x="148" y="116" width="54" height="44" fill="#141417" stroke="var(--ac-accent)" stroke-width="1.5"/>' +
+        '<path d="M164 138l6 6 14-14" stroke="var(--ac-accent)" stroke-width="2" fill="none"/>',
+    },
+
+    code: {
+      tag: "TERMINAL IDE",
+      svg:
+        '<rect x="14" y="14" width="192" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        // IDE top bar
+        '<rect x="14" y="14" width="192" height="22" fill="#18181B" stroke="#27272A" stroke-width="1.2"/>' +
+        '<rect x="23" y="22" width="6" height="6" fill="#FF4F00"/>' +
+        '<rect x="34" y="22" width="6" height="6" fill="#52525B"/>' +
+        '<rect x="45" y="22" width="6" height="6" fill="#3F3F46"/>' +
+        '<rect x="150" y="22" width="46" height="6" fill="#27272A"/>' +
+        // Gutter line
+        '<line x1="40" y1="36" x2="40" y2="166" stroke="#27272A" stroke-width="1"/>' +
+        // Code lines
+        '<rect x="24" y="48" width="8" height="4" fill="#52525B"/>' +
+        '<rect x="50" y="47" width="42" height="6" fill="var(--ac-accent)"/>' +
+        '<rect x="98" y="47" width="64" height="6" fill="#71717A"/>' +
+        '<rect x="24" y="65" width="8" height="4" fill="#52525B"/>' +
+        '<rect x="60" y="64" width="86" height="6" fill="#E4E4E7"/>' +
+        '<rect x="24" y="82" width="8" height="4" fill="#52525B"/>' +
+        '<rect x="60" y="81" width="54" height="6" fill="#A1A1AA"/>' +
+        '<rect x="120" y="81" width="48" height="6" fill="var(--ac-accent)"/>' +
+        '<rect x="24" y="99" width="8" height="4" fill="#52525B"/>' +
+        '<rect x="50" y="98" width="76" height="6" fill="#52525B"/>' +
+        // Execution output panel
+        '<rect x="24" y="120" width="172" height="34" fill="#141417" stroke="var(--ac-accent)" stroke-width="1.3"/>' +
+        '<path d="M34 132l6 5-6 5" stroke="#FF4F00" stroke-width="1.8" fill="none"/>' +
+        '<rect x="48" y="134" width="74" height="6" fill="#F5F5F7"/>' +
+        '<rect x="164" y="132" width="22" height="10" fill="var(--ac-accent)"/>',
+    },
+
+    vision: {
+      tag: "VISION SCAN",
+      svg:
+        '<rect x="14" y="14" width="192" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        // Inner image composition
+        '<rect x="28" y="28" width="114" height="124" fill="#141417" stroke="#27272A" stroke-width="1"/>' +
+        '<path d="M28 124 L62 84 L92 110 L114 90 L142 124 Z" fill="#27272A" stroke="#52525B" stroke-width="1.2"/>' +
+        '<rect x="44" y="44" width="18" height="18" fill="var(--ac-accent)" fill-opacity="0.25" stroke="var(--ac-accent)" stroke-width="1.4"/>' +
+        // Target detection bounding box corners
+        '<path d="M68 62 H82 M68 62 V76 M132 62 H118 M132 62 V76 M68 134 H82 M68 134 V120 M132 134 H118 M132 134 V120" stroke="#FF4F00" stroke-width="2" fill="none"/>' +
+        // Center crosshair
+        '<line x1="94" y1="98" x2="106" y2="98" stroke="var(--ac-accent)" stroke-width="1.5"/>' +
+        '<line x1="100" y1="92" x2="100" y2="104" stroke="var(--ac-accent)" stroke-width="1.5"/>' +
+        // Extracted visual reasoning nodes on right
+        '<line x1="132" y1="74" x2="156" y2="52" stroke="var(--ac-accent)" stroke-width="1.2" stroke-dasharray="2 2"/>' +
+        '<line x1="132" y1="112" x2="156" y2="122" stroke="#FF4F00" stroke-width="1.2" stroke-dasharray="2 2"/>' +
+        '<rect x="156" y="36" width="38" height="32" fill="#141417" stroke="var(--ac-accent)" stroke-width="1.3"/>' +
+        '<rect x="163" y="46" width="24" height="5" fill="var(--ac-accent)"/>' +
+        '<rect x="163" y="55" width="16" height="4" fill="#71717A"/>' +
+        '<rect x="156" y="106" width="38" height="32" fill="#141417" stroke="#FF4F00" stroke-width="1.3"/>' +
+        '<rect x="163" y="116" width="24" height="5" fill="#FF4F00"/>' +
+        '<rect x="163" y="125" width="18" height="4" fill="#71717A"/>',
+    },
+
+    slides: {
+      tag: "SLIDE DECK",
+      svg:
+        // Main active slide canvas
+        '<rect x="14" y="14" width="192" height="104" fill="#0D0D0F" stroke="var(--ac-accent)" stroke-width="1.5"/>' +
+        '<rect x="26" y="28" width="64" height="10" fill="#F5F5F7"/>' +
+        '<rect x="26" y="45" width="84" height="6" fill="var(--ac-accent)"/>' +
+        '<rect x="26" y="62" width="72" height="5" fill="#52525B"/>' +
+        '<rect x="26" y="74" width="60" height="5" fill="#3F3F46"/>' +
+        '<rect x="26" y="86" width="68" height="5" fill="#3F3F46"/>' +
+        // Visual chart block inside slide
+        '<rect x="122" y="28" width="70" height="76" fill="#141417" stroke="#27272A" stroke-width="1.2"/>' +
+        '<rect x="134" y="68" width="12" height="24" fill="#3F3F46"/>' +
+        '<rect x="152" y="52" width="12" height="40" fill="var(--ac-accent)"/>' +
+        '<rect x="170" y="40" width="12" height="52" fill="#FF4F00"/>' +
+        // 3 Storyboard thumbnail slides below
+        '<rect x="14" y="128" width="58" height="38" fill="#141417" stroke="var(--ac-accent)" stroke-width="1.4"/>' +
+        '<rect x="22" y="138" width="24" height="5" fill="var(--ac-accent)"/>' +
+        '<rect x="22" y="148" width="36" height="4" fill="#52525B"/>' +
+        '<rect x="81" y="128" width="58" height="38" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        '<rect x="89" y="138" width="28" height="5" fill="#71717A"/>' +
+        '<rect x="89" y="148" width="38" height="4" fill="#3F3F46"/>' +
+        '<rect x="148" y="128" width="58" height="38" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        '<rect x="156" y="138" width="26" height="5" fill="#71717A"/>' +
+        '<rect x="156" y="148" width="34" height="4" fill="#3F3F46"/>',
+    },
+
+    email: {
+      tag: "COPY & MAIL",
+      svg:
+        // Message window
+        '<rect x="14" y="14" width="192" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        // Envelope header
+        '<rect x="26" y="26" width="168" height="42" fill="#141417" stroke="#27272A" stroke-width="1.2"/>' +
+        '<path d="M26 26 L110 56 L194 26" stroke="var(--ac-accent)" stroke-width="1.5" fill="none"/>' +
+        // Message draft body
+        '<rect x="26" y="80" width="94" height="7" fill="#F5F5F7"/>' +
+        '<rect x="26" y="96" width="156" height="5" fill="#52525B"/>' +
+        '<rect x="26" y="108" width="138" height="5" fill="#3F3F46"/>' +
+        '<rect x="26" y="120" width="112" height="5" fill="#3F3F46"/>' +
+        // Send CTA bar
+        '<rect x="26" y="138" width="56" height="16" fill="var(--ac-accent)" fill-opacity="0.2" stroke="var(--ac-accent)" stroke-width="1.2"/>' +
+        '<rect x="144" y="136" width="50" height="20" fill="#FF4F00"/>' +
+        '<path d="M161 146h16M171 141l6 5-6 5" stroke="#0D0D0F" stroke-width="1.8" fill="none"/>',
+    },
+
+    agent: {
+      tag: "AGENT FLOW",
+      svg:
+        '<rect x="14" y="14" width="192" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/>' +
+        // Circuit traces
+        '<path d="M110 66 V36 M110 114 V144 M82 90 H38 M138 90 H182" stroke="#3F3F46" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+        '<path d="M56 54 H86 V74 M164 54 H134 V74 M56 126 H86 V106 M164 126 H134 V106" stroke="var(--ac-accent)" stroke-width="1.3" fill="none"/>' +
+        // Central AI Orchestrator Hub
+        '<rect x="82" y="66" width="56" height="48" fill="#141417" stroke="var(--ac-accent)" stroke-width="1.8"/>' +
+        '<rect x="96" y="78" width="28" height="24" fill="var(--ac-accent)" fill-opacity="0.18" stroke="var(--ac-accent)" stroke-width="1.2"/>' +
+        '<rect x="106" y="86" width="8" height="8" fill="#FF4F00"/>' +
+        // 4 Satellite module nodes
+        '<rect x="26" y="38" width="32" height="32" fill="#141417" stroke="#52525B" stroke-width="1.3"/>' +
+        '<rect x="36" y="48" width="12" height="12" fill="var(--ac-accent)"/>' +
+        '<rect x="162" y="38" width="32" height="32" fill="#141417" stroke="#52525B" stroke-width="1.3"/>' +
+        '<rect x="172" y="48" width="12" height="12" fill="#F5F5F7"/>' +
+        '<rect x="26" y="110" width="32" height="32" fill="#141417" stroke="#52525B" stroke-width="1.3"/>' +
+        '<rect x="36" y="120" width="12" height="12" fill="#71717A"/>' +
+        '<rect x="162" y="110" width="32" height="32" fill="#141417" stroke="#FF4F00" stroke-width="1.4"/>' +
+        '<rect x="172" y="120" width="12" height="12" fill="#FF4F00"/>',
+    },
+
+    study: {
+      tag: "SMART CARDS",
+      svg:
+        // Stacked flashcard / study checklist cards
+        '<rect x="36" y="22" width="154" height="114" fill="#141417" stroke="#27272A" stroke-width="1.2"/>' +
+        '<rect x="24" y="34" width="154" height="114" fill="#0D0D0F" stroke="var(--ac-accent)" stroke-width="1.5"/>' +
+        // Top tag + checklist items
+        '<rect x="38" y="48" width="44" height="8" fill="var(--ac-accent)"/>' +
+        '<rect x="38" y="68" width="14" height="14" fill="#141417" stroke="var(--ac-accent)" stroke-width="1.4"/>' +
+        '<path d="M41 75l3 3 6-6" stroke="var(--ac-accent)" stroke-width="1.6" fill="none"/>' +
+        '<rect x="60" y="72" width="96" height="6" fill="#E4E4E7"/>' +
+        '<rect x="38" y="92" width="14" height="14" fill="#141417" stroke="var(--ac-accent)" stroke-width="1.4"/>' +
+        '<path d="M41 99l3 3 6-6" stroke="var(--ac-accent)" stroke-width="1.6" fill="none"/>' +
+        '<rect x="60" y="96" width="82" height="6" fill="#A1A1AA"/>' +
+        '<rect x="38" y="116" width="14" height="14" fill="#FF4F00"/>' +
+        '<rect x="60" y="120" width="68" height="6" fill="#FF4F00"/>',
+    },
   };
 
   function esc(str) {
@@ -60,109 +291,43 @@
     };
   }
 
-  function renderStepIcon(iconType) {
-    const key = String(iconType || "workflow").toLowerCase();
-    const body = STEP_ICONS[key] || STEP_ICONS.workflow;
-    return (
-      '<svg class="ac-step-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">' +
-      body +
-      "</svg>"
-    );
+  function inferSceneType(blob) {
+    const s = String(blob || "").toLowerCase();
+    if (/travel|trip|japan|route|itinerary|行程|路線|路线|日本|旅遊|旅游|自由行|機票|酒店/.test(s)) return "travel";
+    if (/vision|visual|screenshot|photo|diagram|fridge|recipe|meal|讀圖|读图|視覺|视觉|截圖|截图|雪櫃|雪柜|食譜|食谱|減脂|减脂/.test(s)) return "vision";
+    if (/excel|csv|sheet|receipt|invoice|ledger|vba|power-query|表格|收據|收据|對帳|对账|報銷|报销/.test(s)) return "spreadsheet";
+    if (/finance|budget|credit|savings|chart|competitor|swot|analytics|sql|數據|数据|理財|理财|儲錢|储钱|開支|开支|競品|竞品|月光族/.test(s)) return "finance";
+    if (/contract|policy|pdf|clause|rent|legal|audit|手冊|手册|合約|合约|租約|租约|違約|违约|條款|条款/.test(s)) return "contract";
+    if (/slide|deck|powerpoint|prototype|artifact|design|ui|簡報|简报|投影片|原型|設計|设计/.test(s)) return "slides";
+    if (/code|bug|refactor|sandbox|vm|claude\.md|browser|程式|程序|沙盒|重構|重构|測試|测试|除錯|除错/.test(s)) return "code";
+    if (/email|mail|collection|writing|ielts|copy|xhs|ig|fb|marketing|voice|meeting|電郵|电邮|催款|寫作|写作|文案|語音|语音|會議|会议/.test(s)) return "email";
+    if (/exam|student|flashcard|study|paper|溫習|温习|考前|記憶|记忆|測驗|测验|學生|学生/.test(s)) return "study";
+    return "agent";
   }
 
-  function inferIconType(text, idx) {
-    const s = String(text || "").toLowerCase();
-    if (/chart|excel|sql|csv|data|budget|finance|數據|数据|報表|报表|預算|预算|對帳|对账|儲錢|储钱|格價|格价|開支|开支/.test(s)) return "chart";
-    if (/code|debug|script|formula|prompt|sql|程式|程序|指令|公式|代碼|代码|沙盒|sandbox|claude\.md/.test(s)) return "code";
-    if (/image|vision|photo|slide|design|screenshot|圖|图|截圖|截图|視覺|视觉|照片|簡報|简报|海報|海报/.test(s)) return "image";
-    if (/api|agent|automate|sync|webhook|schedule|自動|自动|代理|串聯|串联|排程|行程|路線|路线/.test(s)) return "api";
-    if (/write|email|summary|translate|doc|pdf|contract|寫|写|電郵|电邮|合約|合约|摘要|翻譯|翻译|批改|文章/.test(s)) return "text";
-    const fallbacks = ["text", "api", "workflow"];
-    return fallbacks[idx % fallbacks.length];
-  }
-
-  function smartTrim(str, maxLen, isEn, addEllipsis) {
+  function smartTrim(str, maxLen, isEn) {
     const s = String(str || "").trim();
     if (s.length <= maxLen) return s;
     if (isEn) {
       const cut = s.slice(0, maxLen);
       const lastSpace = cut.lastIndexOf(" ");
       const clean = lastSpace >= Math.floor(maxLen * 0.55) ? cut.slice(0, lastSpace) : cut;
-      return clean.replace(/[\s,;:\-–—]+$/, "") + (addEllipsis ? "…" : "");
+      return clean.replace(/[\s,;:\-–—]+$/, "");
     }
-    // Avoid slicing mid-ASCII word inside CJK text (e.g. "Excel" -> "Ex", "App" -> "Ap")
     let idx = maxLen;
     if (/[A-Za-z0-9]/.test(s[idx - 1] || "") && /[A-Za-z0-9]/.test(s[idx] || "")) {
       let wordEnd = idx;
       while (wordEnd < s.length && /[A-Za-z0-9]/.test(s[wordEnd])) wordEnd++;
-      if (wordEnd <= maxLen + 4) {
-        idx = wordEnd;
-      } else {
-        while (idx > 2 && /[A-Za-z0-9]/.test(s[idx - 1])) idx--;
-      }
+      if (wordEnd <= maxLen + 4) idx = wordEnd;
+      else while (idx > 2 && /[A-Za-z0-9]/.test(s[idx - 1])) idx--;
     }
-    const trimmed = s.slice(0, idx).replace(/[\s／/，,：:；;、]+$/, "");
-    return trimmed + (addEllipsis && idx < s.length ? "…" : "");
-  }
-
-  // Semantic 3-4 char action distiller for generic dynamic steps (zero awkward mid-sentence chopping)
-  const STEP_ACTION_RULES = [
-    { re: /截圖|截图|圖片|图片|拍照|相片|收據|收据|image|screenshot|photo|receipt/i, zh: "匯入圖片", sc: "导入图片", en: "LOAD IMAGE", icon: "image" },
-    { re: /excel|csv|表格|報表|报表|數據|数据|對帳|对账|開支|开支|預算|预算|記帳|记账|sheet|data|budget|ledger/i, zh: "整理數據", sc: "整理数据", en: "CLEAN DATA", icon: "chart" },
-    { re: /行程|路線|路线|旅遊|旅游|景點|景点|交通|trip|route|travel|itinerary/i, zh: "規劃路線", sc: "规划路线", en: "MAP ROUTE", icon: "api" },
-    { re: /合約|合约|條款|条款|風險|风险|法務|法务|違約|违约|contract|clause|risk|audit/i, zh: "審查風險", sc: "审查风险", en: "AUDIT RISK", icon: "text" },
-    { re: /sql|查詢|查询|資料庫|数据库|索引|schema|query/i, zh: "生成查詢", sc: "生成查询", en: "BUILD SQL", icon: "code" },
-    { re: /測試|测试|bug|除錯|除错|重構|重构|驗證|验证|驗收|验收|test|debug|refactor|verify/i, zh: "自動測試", sc: "自动测试", en: "AUTO TEST", icon: "code" },
-    { re: /原型|ui|設計|设计|介面|界面|版面|簡報|简报|投影片|slide|deck|prototype|layout/i, zh: "生成介面", sc: "生成界面", en: "BUILD UI", icon: "image" },
-    { re: /語音|语音|口述|逐字稿|會議|会议|錄音|录音|voice|transcript|meeting/i, zh: "整理重點", sc: "整理重点", en: "DISTILL", icon: "text" },
-    { re: /電郵|电邮|信件|催款|回覆|回复|語氣|语气|寫作|写作|批改|email|mail|tone|write|draft/i, zh: "優化文案", sc: "优化文案", en: "REFINE COPY", icon: "text" },
-    { re: /pdf|手冊|手册|文件|頁碼|页码|資料|资料|背景|規格|规格|doc|policy|context|spec/i, zh: "輸入資料", sc: "输入资料", en: "INPUT SPEC", icon: "text" },
-    { re: /指令|prompt|公式|角色|範本|范本|規則|规则|skill|rule|formula/i, zh: "套用指令", sc: "套用指令", en: "RUN PROMPT", icon: "code" },
-    { re: /自動|自动|排程|代理|串聯|串联|沙盒|api|agent|automate|sync|sandbox|workflow/i, zh: "自動執行", sc: "自动执行", en: "AUTO FLOW", icon: "api" },
-    { re: /圖表|图表|趨勢|趋势|對比|对比|分析|比較|比较|格價|格价|chart|insight|compare|swot/i, zh: "拆解分析", sc: "拆解分析", en: "ANALYZE", icon: "chart" },
-    { re: /測驗|测验|溫習|温习|複習|复习|記憶|记忆|錯題|错题|quiz|flashcard|study|recall/i, zh: "生成測驗", sc: "生成测验", en: "BUILD QUIZ", icon: "text" },
-    { re: /匯出|导出|輸出|输出|複製|复制|檢查|检查|完成|落地|清單|清单|export|output|checklist|deliver|ship/i, zh: "輸出成品", sc: "输出成品", en: "EXPORT", icon: "workflow" },
-  ];
-
-  function distillStepNode(rawStep, lang, idx, usedLabels) {
-    const fbZh = ["輸入需求", "結構處理", "輸出成品"];
-    const fbSc = ["输入需求", "结构处理", "输出成品"];
-    const fbEn = ["INPUT SPEC", "AI PROCESS", "OUTPUT"];
-    const s = String(rawStep || "").trim();
-
-    // If already a concise pre-distilled short label (<= 5 CJK chars or <= 11 EN chars without long sentence punctuation), keep verbatim!
-    const cleanDirect = s.replace(/^(?:第\s*[1-9一二三四五]\s*步|Step\s*\d+|\d+[\.\)])\s*[:：\-\s]*/i, "").trim();
-    if (cleanDirect && !/[，,。；;：:]/.test(cleanDirect)) {
-      if (lang === "en" && cleanDirect.length <= 12) {
-        return { label: cleanDirect.toUpperCase(), iconType: inferIconType(cleanDirect, idx) };
-      }
-      if (lang !== "en" && cleanDirect.length <= 5) {
-        return { label: cleanDirect, iconType: inferIconType(cleanDirect, idx) };
-      }
-    }
-
-    // Match semantic concise 4-char action label without repeating an already used step label
-    for (let i = 0; i < STEP_ACTION_RULES.length; i++) {
-      const rule = STEP_ACTION_RULES[i];
-      if (rule.re.test(s)) {
-        const lbl = lang === "en" ? rule.en : lang === "sc" ? rule.sc : rule.zh;
-        if (!usedLabels.has(lbl)) {
-          usedLabels.add(lbl);
-          return { label: lbl, iconType: rule.icon };
-        }
-      }
-    }
-
-    const fallback = lang === "en" ? fbEn[idx % 3] : lang === "sc" ? fbSc[idx % 3] : fbZh[idx % 3];
-    usedLabels.add(fallback);
-    return { label: fallback, iconType: inferIconType(s, idx) };
+    return s.slice(0, idx).replace(/[\s／/，,：:；;、]+$/, "");
   }
 
   function cleanCompleteClause(text, maxLen, isEn) {
     const s = String(text || "").replace(/\s+/g, " ").trim();
     if (!s) return "";
     if (s.length <= maxLen) return s;
-    // Prefer stopping cleanly at a natural clause boundary (no awkward mid-sentence ellipsis!)
     const clauses = isEn
       ? s.split(/(?:[.;!?]|\s+[—–-]\s+|\s*\|\s*|,\s+)/)
       : s.split(/[。！？!?；;，,｜|]/);
@@ -171,15 +336,11 @@
       const part = clauses[i].trim();
       if (!part) continue;
       const joined = acc ? (isEn ? acc + ", " + part : acc + "，" + part) : part;
-      if (joined.length <= maxLen) {
-        acc = joined;
-      } else if (!acc) {
-        return smartTrim(part, maxLen, isEn, false);
-      } else {
-        break;
-      }
+      if (joined.length <= maxLen) acc = joined;
+      else if (!acc) return smartTrim(part, maxLen, isEn);
+      else break;
     }
-    return acc || smartTrim(s, maxLen, isEn, false);
+    return acc || smartTrim(s, maxLen, isEn);
   }
 
   function splitHeadlineAndSubtitle(rawTitle, rawSummary, lang) {
@@ -193,7 +354,6 @@
       };
     }
 
-    // Split on explicit separators (！ / ! / ： / : / ｜ / | / —)
     const parts = title
       .split(/[！!：:｜|—]+/)
       .map((p) => p.trim())
@@ -202,12 +362,12 @@
     if (parts.length >= 2) {
       if (isEn) {
         return {
-          headline: smartTrim(parts[0], 26, true, false),
+          headline: smartTrim(parts[0], 26, true),
           subtitle: cleanCompleteClause(parts[1], 38, true),
         };
       }
       return {
-        headline: smartTrim(parts[0], 12, false, false),
+        headline: smartTrim(parts[0], 12, false),
         subtitle: cleanCompleteClause(parts[1], 19, false),
       };
     }
@@ -229,22 +389,12 @@
         subtitle: cleanCompleteClause(summary, 19, false) || "實戰步驟與即抄指令",
       };
     }
-    const h = smartTrim(title, 11, false, false);
+    const h = smartTrim(title, 11, false);
     const rest = title.slice(h.length).replace(/^[\s，,：:！!｜|]+/, "");
     return {
       headline: h,
       subtitle: cleanCompleteClause(rest || summary, 19, false),
     };
-  }
-
-  function extractHighlight(rawSummary, tips, lang) {
-    const isEn = lang === "en";
-    const firstTip = Array.isArray(tips) && tips[0] ? String(tips[0]).trim() : "";
-    const base = String(rawSummary || firstTip || "").replace(/\s+/g, " ").trim();
-    if (!base) {
-      return isEn ? "Ready-to-copy prompt & 3-step workflow" : lang === "sc" ? "即抄指令与三步实操流程" : "即抄指令與三步實操流程";
-    }
-    return cleanCompleteClause(base, isEn ? 48 : 22, isEn);
   }
 
   /**
@@ -253,13 +403,13 @@
    * Props:
    * - aiTool: string ("Meta Muse", "Claude", "Gemini", "ChatGPT", "Antigravity", ...)
    * - category?: string (e.g. "VISION AI", "CODE & TEXT", "AUTOMATION", "AI IDE")
-   * - headline: string (large primary title, ~8-12 CJK chars)
-   * - subtitle?: string (high-contrast subtitle, defaults to #FF4F00 or tool accent)
-   * - highlight?: string (bottom feature highlight box text)
-   * - issueDate?: string (JetBrains Mono metadata)
-   * - readTime?: string (JetBrains Mono metadata)
-   * - steps?: Array<{ label: string, iconType?: "chart"|"code"|"image"|"text"|"api"|"workflow" }> (max 3)
-   * - subtitleAccent?: "orange" | "tool" (default "orange" -> #FF4F00, or "tool" -> AI accent)
+   * - headline: string (large bold display title)
+   * - subtitle?: string (1-line high-contrast subtitle, defaults to #FF4F00 or AI accent)
+   * - sceneType?: "spreadsheet"|"travel"|"finance"|"contract"|"code"|"vision"|"slides"|"email"|"agent"|"study"
+   * - sceneLabel?: string (optional custom footer label inside the right Blueprint window)
+   * - issueDate?: string (optional JetBrains Mono metadata)
+   * - readTime?: string (optional JetBrains Mono metadata)
+   * - subtitleAccent?: "orange" | "tool"
    * - size?: "card" | "hero" | "lead" | "modal"
    * - className?: string
    */
@@ -271,45 +421,14 @@
     const category = String(p.category || theme.defaultCategory || "AUTOMATION").toUpperCase();
     const headline = String(p.headline || "AI Workflow").trim();
     const subtitle = String(p.subtitle || "").trim();
-    const highlight = String(p.highlight || "").trim();
     const issueDate = String(p.issueDate || "").trim();
     const readTime = String(p.readTime || "").trim();
     const sizeCls = p.size ? " ac-size-" + esc(p.size) : "";
     const extraCls = p.className ? " " + esc(p.className) : "";
 
-    const rawSteps = Array.isArray(p.steps) && p.steps.length
-      ? p.steps.slice(0, 3)
-      : [
-          { label: "INPUT", iconType: "text" },
-          { label: "PROCESS", iconType: "api" },
-          { label: "OUTPUT", iconType: "workflow" },
-        ];
-
-    const stepsHtml = rawSteps
-      .map((st, idx) => {
-        const num = "0" + (idx + 1);
-        const isLast = idx === rawSteps.length - 1;
-        const connector = isLast
-          ? ""
-          : '<div class="ac-step-arrow" aria-hidden="true">' +
-            '<svg viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.2">' +
-            '<line x1="6" y1="0" x2="6" y2="12" stroke-dasharray="2 2"/>' +
-            '<path d="M3 9.5L6 13L9 9.5"/>' +
-            "</svg>" +
-            "</div>";
-
-        return (
-          '<div class="ac-step-node' + (isLast ? " ac-step-final" : "") + '">' +
-            '<div class="ac-step-top">' +
-              '<span class="ac-step-num">' + num + "</span>" +
-              '<span class="ac-step-icon">' + renderStepIcon(st.iconType) + "</span>" +
-            "</div>" +
-            '<div class="ac-step-label">' + esc(st.label || ("STEP " + num)) + "</div>" +
-          "</div>" +
-          connector
-        );
-      })
-      .join("");
+    const sceneKey = (p.sceneType && BLUEPRINT_SCENES[p.sceneType]) ? p.sceneType : inferSceneType(headline + " " + subtitle + " " + category);
+    const scene = BLUEPRINT_SCENES[sceneKey] || BLUEPRINT_SCENES.agent;
+    const sceneTag = String(p.sceneLabel || scene.tag || "WORKFLOW").toUpperCase();
 
     const metaBits = [];
     if (issueDate) metaBits.push('<span class="ac-meta-item">' + esc(issueDate) + "</span>");
@@ -324,7 +443,7 @@
         '<span class="ac-crosshair ac-ch-br" aria-hidden="true">+</span>' +
 
         '<div class="ac-grid">' +
-          // LEFT 70%: Typography-First Editorial Core
+          // LEFT 60%: Extreme Subtraction Editorial Poster (Badge -> Giant Headline -> 1-Line Subtitle -> Brand)
           '<div class="ac-left">' +
             '<div class="ac-top-meta">' +
               '<span class="ac-tool-badge">' +
@@ -332,7 +451,6 @@
                 '<span>' + esc(theme.label) + "</span>" +
               "</span>" +
               '<span class="ac-cat-tag">[' + esc(category) + "]</span>" +
-              (metaBits.length ? '<span class="ac-meta-right">' + metaBits.join('<span class="ac-meta-sep">/</span>') + "</span>" : "") +
             "</div>" +
 
             '<div class="ac-typo-block">' +
@@ -340,24 +458,23 @@
               (subtitle ? '<div class="ac-subtitle">' + esc(subtitle) + "</div>" : "") +
             "</div>" +
 
-            '<div class="ac-bottom">' +
-              (highlight
-                ? '<div class="ac-highlight">' +
-                    '<span class="ac-highlight-dot"></span>' +
-                    '<span class="ac-highlight-text">' + esc(highlight) + "</span>" +
-                  "</div>"
-                : "") +
-              '<div class="ac-brand">Learn AI Asia · learnaiasia.com</div>' +
+            '<div class="ac-bottom-bar">' +
+              '<span class="ac-brand">Learn AI Asia · learnaiasia.com</span>' +
+              (metaBits.length ? '<span class="ac-meta-right">' + metaBits.join('<span class="ac-meta-sep">/</span>') + "</span>" : "") +
             "</div>" +
           "</div>" +
 
-          // RIGHT 30%: Compact 01 -> 02 -> 03 Vertical Technical Schematic
-          '<div class="ac-right">' +
-            '<div class="ac-schematic-head">' +
-              '<span class="ac-schematic-title">FLOW // 01–0' + rawSteps.length + "</span>" +
+          // RIGHT 40%: Pure Swiss Blueprint UI Micro-Scene Window (Zero Text Clutter)
+          '<div class="ac-right ac-scene-window">' +
+            '<div class="ac-scene-canvas" aria-hidden="true">' +
+              '<svg class="ac-scene-svg" viewBox="0 0 220 180" fill="none" stroke-linecap="square" stroke-linejoin="miter">' +
+                scene.svg +
+              "</svg>" +
+            "</div>" +
+            '<div class="ac-scene-status">' +
+              '<span class="ac-scene-label">SCENE // ' + esc(sceneTag) + "</span>" +
               '<span class="ac-schematic-dot"></span>' +
             "</div>" +
-            '<div class="ac-steps">' + stepsHtml + "</div>" +
           "</div>" +
         "</div>" +
       "</div>"
@@ -378,31 +495,12 @@
 
     const rawTitle = pick("title");
     const rawSummary = pick("summary");
-    const rawSteps = pick("steps");
-    const coverSteps = pick("cover_steps");
-    const rawTips = pick("tips");
-    const stepsArr = Array.isArray(rawSteps) && rawSteps.length
-      ? rawSteps
-      : Array.isArray(coverSteps) && coverSteps.length
-        ? coverSteps
-        : [];
     const split = splitHeadlineAndSubtitle(rawTitle, rawSummary, activeLang);
-
-    // Build 3 crisp, complete dynamic steps (zero awkward mid-sentence truncation!)
-    const usedLabels = new Set();
-    const steps = [0, 1, 2].map((idx) => {
-      const stepSource = stepsArr[idx] || "";
-      return distillStepNode(stepSource || rawTitle, activeLang, idx, usedLabels);
-    });
-
     const theme = resolveToolTheme(l.ai_tool);
-    let category = theme.defaultCategory;
-    if (l.content_track === "life") {
-      category = "LIFE AI";
-    }
-
+    const category = l.content_track === "life" ? "LIFE AI" : theme.defaultCategory;
     const readMin = l.read_minutes || 3;
     const readTime = activeLang === "en" ? readMin + " MIN" : readMin + "M";
+    const sceneType = inferSceneType((l.topic_key || "") + " " + (l.title_zh || "") + " " + (l.title_en || ""));
 
     return Object.assign(
       {
@@ -410,10 +508,9 @@
         category: category,
         headline: split.headline,
         subtitle: split.subtitle,
-        highlight: extractHighlight(rawSummary, rawTips, activeLang),
+        sceneType: sceneType,
         issueDate: l.published_date || l.collected_date_hkt || "",
         readTime: readTime,
-        steps: steps,
         subtitleAccent: "orange",
       },
       overrides || {}
@@ -426,8 +523,9 @@
 
   global.ArticleCover = {
     AI_TOOL_THEMES: AI_TOOL_THEMES,
-    STEP_ICONS: STEP_ICONS,
+    BLUEPRINT_SCENES: BLUEPRINT_SCENES,
     resolveToolTheme: resolveToolTheme,
+    inferSceneType: inferSceneType,
     buildPropsFromLesson: buildPropsFromLesson,
     render: render,
     fromLesson: fromLesson,

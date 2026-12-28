@@ -1028,11 +1028,11 @@ code, pre, .mono {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: minmax(0, 70%) minmax(0, 30%);
+  grid-template-columns: minmax(0, 60%) minmax(0, 40%);
   width: 100%;
   height: 100%;
-  padding: clamp(10px, 3.6cqi, 22px);
-  gap: clamp(8px, 2.5cqi, 16px);
+  padding: clamp(12px, 3.8cqi, 24px);
+  gap: clamp(10px, 2.8cqi, 18px);
   box-sizing: border-box;
 }
 
@@ -1056,21 +1056,21 @@ code, pre, .mono {
 .ac-ch-bl { bottom: 3px; left: 5px; }
 .ac-ch-br { bottom: 3px; right: 5px; }
 
-/* LEFT 70%: Typography-First Core */
+/* LEFT 60%: Extreme Subtraction Swiss Editorial Poster */
 .ac-left {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
   min-height: 0;
-  gap: clamp(4px, 1.8cqi, 10px);
+  gap: clamp(6px, 2cqi, 12px);
 }
 
 .ac-top-meta {
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: clamp(4px, 1.4cqi, 8px);
+  gap: clamp(5px, 1.5cqi, 9px);
   font-family: var(--font-mono);
   min-width: 0;
   overflow: hidden;
@@ -1080,11 +1080,11 @@ code, pre, .mono {
   display: inline-flex;
   align-items: center;
   gap: clamp(3px, 1cqi, 6px);
-  padding: clamp(2px, 0.6cqi, 3px) clamp(5px, 1.5cqi, 8px);
+  padding: clamp(2px, 0.7cqi, 4px) clamp(6px, 1.6cqi, 9px);
   background: #141417;
   border: 1px solid var(--ac-accent, #FF4F00);
   border-radius: 0;
-  font-size: clamp(7.5px, 2.2cqi, 11.5px);
+  font-size: clamp(8px, 2.2cqi, 11.5px);
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #F5F5F7;
@@ -1100,7 +1100,7 @@ code, pre, .mono {
 }
 
 .ac-cat-tag {
-  font-size: clamp(7px, 2cqi, 10.5px);
+  font-size: clamp(7.5px, 2cqi, 10.5px);
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--ac-accent, #FF4F00);
@@ -1108,34 +1108,17 @@ code, pre, .mono {
   flex-shrink: 0;
 }
 
-.ac-meta-right {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: clamp(6.5px, 1.75cqi, 10px);
-  font-weight: 600;
-  color: #71717A;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ac-meta-sep {
-  color: #3F3F46;
-}
-
 .ac-typo-block {
   display: flex;
   flex-direction: column;
-  gap: clamp(3px, 1.1cqi, 7px);
+  gap: clamp(5px, 1.6cqi, 10px);
   min-width: 0;
   margin: auto 0;
 }
 
 .ac-headline {
   font-family: var(--font-display);
-  font-size: clamp(16px, 5.9cqi, 34px);
+  font-size: clamp(18px, 6.4cqi, 38px);
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.035em;
@@ -1149,56 +1132,30 @@ code, pre, .mono {
 
 .ac-subtitle {
   font-family: var(--font-display);
-  font-size: clamp(10px, 3.25cqi, 18px);
+  font-size: clamp(10.5px, 3.3cqi, 18.5px);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.28;
   letter-spacing: -0.015em;
   color: var(--ac-sub, #FF4F00);
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.ac-bottom {
+.ac-bottom-bar {
   display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 1.2cqi, 8px);
-  min-width: 0;
-}
-
-.ac-highlight {
-  display: inline-flex;
   align-items: center;
-  gap: clamp(4px, 1.3cqi, 7px);
-  background: #141417;
-  border: 1px solid #27272A;
-  border-left: 2px solid var(--ac-accent, #FF4F00);
-  padding: clamp(3px, 1cqi, 6px) clamp(6px, 1.8cqi, 10px);
-  max-width: 100%;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
-}
-
-.ac-highlight-dot {
-  width: clamp(4px, 1cqi, 5px);
-  height: clamp(4px, 1cqi, 5px);
-  background: var(--ac-accent, #FF4F00);
-  flex-shrink: 0;
-}
-
-.ac-highlight-text {
-  font-family: var(--font-sans);
-  font-size: clamp(8px, 2.25cqi, 12px);
-  font-weight: 500;
-  color: #D4D4D8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  border-top: 1px solid #1E1E24;
+  padding-top: clamp(4px, 1.2cqi, 7px);
 }
 
 .ac-brand {
   font-family: var(--font-mono);
-  font-size: clamp(7px, 1.85cqi, 10px);
+  font-size: clamp(7px, 1.8cqi, 10px);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #71717A;
@@ -1207,131 +1164,82 @@ code, pre, .mono {
   text-overflow: ellipsis;
 }
 
-/* RIGHT 30%: Compact 01 -> 02 -> 03 Vertical Technical Schematic */
-.ac-right {
+.ac-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: clamp(6.5px, 1.7cqi, 9.5px);
+  font-weight: 600;
+  color: #52525B;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ac-meta-sep {
+  color: #3F3F46;
+}
+
+/* RIGHT 40%: Pure Swiss Blueprint UI Micro-Scene Window */
+.ac-right.ac-scene-window {
   background: #141417;
   border: 1px solid #27272A;
   border-radius: 0;
-  padding: clamp(5px, 1.6cqi, 10px);
+  padding: clamp(5px, 1.5cqi, 9px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: clamp(4px, 1.2cqi, 7px);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
 
-.ac-schematic-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #27272A;
-  padding-bottom: clamp(3px, 0.9cqi, 5px);
-  margin-bottom: clamp(3px, 0.9cqi, 5px);
-}
-
-.ac-schematic-title {
-  font-family: var(--font-mono);
-  font-size: clamp(6.5px, 1.65cqi, 9px);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #8E8E93;
-  white-space: nowrap;
-}
-
-.ac-schematic-dot {
-  width: clamp(4px, 1cqi, 5px);
-  height: clamp(4px, 1cqi, 5px);
-  background: var(--ac-accent, #FF4F00);
-  flex-shrink: 0;
-}
-
-.ac-steps {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.ac-scene-canvas {
   flex: 1;
   min-height: 0;
-}
-
-.ac-step-node {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: clamp(2px, 0.7cqi, 4px);
-  padding: clamp(3px, 1cqi, 6px) clamp(5px, 1.4cqi, 8px);
-  background: #0D0D0F;
-  border: 1px solid #27272A;
-  min-width: 0;
-}
-
-.ac-step-node.ac-step-final {
-  border-color: var(--ac-accent, #FF4F00);
-}
-
-.ac-step-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-}
-
-.ac-step-icon {
-  width: clamp(11px, 2.9cqi, 16px);
-  height: clamp(11px, 2.9cqi, 16px);
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #D4D4D8;
-  flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
 }
 
-.ac-step-node.ac-step-final .ac-step-icon {
-  color: var(--ac-accent, #FF4F00);
-}
-
-.ac-step-svg {
+.ac-scene-svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.ac-step-num {
-  font-family: var(--font-mono);
-  font-size: clamp(7px, 1.8cqi, 10px);
-  font-weight: 700;
-  color: var(--ac-accent, #FF4F00);
-  letter-spacing: 0.05em;
-  line-height: 1;
-}
-
-.ac-step-label {
-  font-family: var(--font-sans);
-  font-size: clamp(8.5px, 2.35cqi, 12px);
-  font-weight: 700;
-  color: #F5F5F7;
-  line-height: 1.2;
-  white-space: normal;
-  overflow: visible;
-  word-break: break-word;
-}
-
-.ac-step-arrow {
+.ac-scene-status {
   display: flex;
-  justify-content: center;
   align-items: center;
-  height: clamp(7px, 2.1cqi, 12px);
-  color: #52525B;
+  justify-content: space-between;
+  gap: 6px;
+  border-top: 1px solid #27272A;
+  padding-top: clamp(3px, 0.9cqi, 5px);
   flex-shrink: 0;
 }
 
-.ac-step-arrow svg {
-  width: clamp(8px, 2.2cqi, 11px);
-  height: 100%;
-  display: block;
+.ac-scene-label {
+  font-family: var(--font-mono);
+  font-size: clamp(6.5px, 1.7cqi, 9.5px);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: #8E8E93;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-@container (max-width: 340px) {
+.ac-schematic-dot {
+  width: clamp(4px, 1.05cqi, 5px);
+  height: clamp(4px, 1.05cqi, 5px);
+  background: var(--ac-accent, #FF4F00);
+  flex-shrink: 0;
+}
+
+@container (max-width: 410px) {
   .ac-meta-right { display: none; }
 }
 
