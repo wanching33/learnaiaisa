@@ -1325,7 +1325,7 @@ def seed_initial_data():
                 f"👉 {tip_line}\n\n"
                 f"完整步驟、可直接複製嘅 Prompt 指令＋YouTube 教學已整理好：\n"
                 f"🔗 https://learnaiasia.com\n\n"
-                f"（免費註冊每日睇 3 條＋睇全部熱門帖，仲有每日早上 8 點提醒；US$1/月無限暢讀全部檔案庫！）\n"
+                f"（免費註冊每日睇 3 條＋睇全部熱門帖；Pro 首月 US$1 試用，其後每月 US$4.99，隨時可取消！）\n"
                 f"#AI教學 #{r['ai_tool'].upper()} #香港職場 #效率工具 #AIlearner"
             )
             caption_en = (

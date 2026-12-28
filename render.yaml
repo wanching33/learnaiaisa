@@ -16,8 +16,10 @@ services:
         value: Asia/Hong_Kong
       - key: LEARNAI_DB_PATH
         value: /data/learnai.db
-      - key: STRIPE_PRICE_ID
-        value: price_1Uqzd6PGuaDcTDzYiDtvzlcO
+      - key: STRIPE_MONTHLY_PRICE_ID
+        sync: false
+      - key: STRIPE_FIRST_MONTH_COUPON_ID
+        sync: false
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_WEBHOOK_SECRET

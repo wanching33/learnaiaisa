@@ -55,7 +55,7 @@
     <div id="adminApp" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
         <div>
-          <h1 style="margin:0; font-size:23px; font-weight:850;" data-i18n="dash_heading">Learn AI Asia 全權管理後台（US$1/月 訂閱系統）</h1>
+          <h1 style="margin:0; font-size:23px; font-weight:850;" data-i18n="dash_heading">Learn AI Asia 全權管理後台（Pro 首月 US$1 · 次月起 US$4.99/月）</h1>
           <div id="adminClock" style="font-size:13px; color:var(--text-muted); font-weight:600; margin-top:2px;"></div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -307,7 +307,7 @@
               <select id="memberTierFilter" class="select" style="width:auto;">
                 <option value="all">全部會員等級</option>
                 <option value="free">免費會員 (Free)</option>
-                <option value="subscribed">訂閱會員 (US$1/月)</option>
+                <option value="subscribed">訂閱會員 Pro（首月 US$1 · 次月 US$4.99）</option>
               </select>
             </div>
             <div id="memberCountLabel" style="font-size:13px; font-weight:700; color:var(--text-muted);"></div>
@@ -385,18 +385,25 @@
       <section id="tab-settings" style="display:none;">
         <form id="settingsForm" class="charts-grid">
           <div class="panel-card">
-            <h3 class="panel-title">Stripe 自動月費設定（US$1 / 月）</h3>
+            <h3 class="panel-title">Stripe 自動月費設定（首月 US$1 試用 · 次月起 US$4.99/月）</h3>
             <div class="form-group">
               <label class="form-label">網站公開網域 (Site Domain)</label>
               <input type="text" id="set_site_domain" class="input" placeholder="https://learnaiasia.com" />
             </div>
             <div class="form-group">
-              <label class="form-label">Stripe Secret Key (sk_test_... / sk_live_...)</label>
-              <input type="text" id="set_stripe_secret_key" class="input" placeholder="sk_live_..." />
+              <label class="form-label">Stripe Secret / Restricted Key (sk_live_... / rk_live_...)</label>
+              <input type="text" id="set_stripe_secret_key" class="input" placeholder="sk_live_... 或 rk_live_..." />
+              <span class="form-hint">若使用 Restricted Key (rk_)，請確保已開啟 Checkout Sessions (Write)、Coupons (Read)、Prices (Read)、Customers (Write) 與 Customer Portal (Write) 權限。</span>
             </div>
             <div class="form-group">
-              <label class="form-label">Stripe Price ID（US$1 月費商品）</label>
-              <input type="text" id="set_stripe_price_id" class="input" placeholder="price_1Q..." />
+              <label class="form-label">Stripe 月費正價 Price ID（STRIPE_MONTHLY_PRICE_ID，US$4.99/月）</label>
+              <input type="text" id="set_stripe_monthly_price_id" class="input" placeholder="price_1..." />
+              <span class="form-hint">優先讀取 Render 環境變數 <code>STRIPE_MONTHLY_PRICE_ID</code>；環境變數未設時才讀此欄。</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stripe 首月折扣 Coupon ID（STRIPE_FIRST_MONTH_COUPON_ID，減 US$3.99）</label>
+              <input type="text" id="set_stripe_first_month_coupon_id" class="input" placeholder="例如：FIRSTMONTH399（一次性減 US$3.99，令首月實收 US$1.00）" />
+              <span class="form-hint">優先讀取 Render 環境變數 <code>STRIPE_FIRST_MONTH_COUPON_ID</code>。</span>
             </div>
             <div class="form-group">
               <label class="form-label">Stripe Webhook Secret (whsec_...)</label>
@@ -671,7 +678,7 @@
               <label class="form-label">會員等級</label>
               <select id="emTier" class="select">
                 <option value="free">免費會員 (Free)</option>
-                <option value="subscribed">訂閱會員 (Pro US$1/月)</option>
+                <option value="subscribed">訂閱會員 Pro（首月 US$1 · 次月 US$4.99）</option>
               </select>
             </div>
           </div>
@@ -715,6 +722,6 @@
   <div id="toast" class="toast"></div>
   <script src="/static/icons.js?v=20261228i"></script>
   <script src="/static/article-cover.js?v=20261228p"></script>
-  <script src="/static/admin.js?v=20261228p"></script>
+  <script src="/static/admin.js?v=20261228q"></script>
 </body>
 </html>

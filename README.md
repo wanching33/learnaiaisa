@@ -1,6 +1,6 @@
 # AI learner (`learnaiasia.com` + `learnaiasiaadmin`)
 
-日本 `note.com` 極簡雜誌風格雙語（繁體中文 / English）AI 實用技巧、Prompt 與熱門筆記網站，涵蓋 **ChatGPT、Gemini、Google Antigravity 與 Claude**，並內建 **`learnaiasiaadmin`** 全權後台、US\$1/月（Stripe + 香港 FPS/PayMe）訂閱系統、每日 08:00 HKT 自動收集待審批區、三合一會員提醒與每日 Threads 推廣工作室。
+日本 `note.com` 極簡雜誌風格雙語（繁體中文 / English）AI 實用技巧、Prompt 與熱門筆記網站，涵蓋 **ChatGPT、Gemini、Google Antigravity 與 Claude**，並內建 **`learnaiasiaadmin`** 全權後台、首月 US\$1 試用 / 次月起 US\$4.99/月（Stripe + 香港 FPS/PayMe）訂閱系統、每日 08:00 HKT 自動收集待審批區、三合一會員提醒與每日 Threads 推廣工作室。
 
 ## 本機啟動
 

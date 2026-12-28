@@ -3,8 +3,8 @@
 learnai.com & learnaiadmin Full-Stack Web Server
 - Public website (learnai.com, Japan note.com-inspired editorial UI) at `/`
 - Super Admin portal (learnaiadmin) at `/learnaiadmin` (and `learnaiadmin.*` subdomain)
-- 3-tier membership quotas: Guest (1 regular/day), Free Member (3/day + 🔥 Hot + 08:00 HKT reminders),
-  Pro Member HK$8/mo (US$1/mo) Unlimited
+- 3-tier membership quotas: Guest (1 regular/day), Free Member (3/day + Hot),
+  Pro Member (First Month US$1.00 Trial, then US$4.99/mo auto-renew via Stripe, cancel anytime)
 - Dual payment architecture: Stripe Checkout + Webhook AND Hong Kong FPS / PayMe manual approval
 - Daily 08:00 HKT auto-updater + 3-in-1 member reminder + Daily Threads promotion studio & Meta Threads API
 """
@@ -21,6 +21,7 @@ import re
 import secrets
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
@@ -49,6 +50,7 @@ from db import (
     HOT_SCORE_THRESHOLD,
     SUBSCRIPTION_PRICE_HKD,
     SUBSCRIPTION_PRICE_USD,
+    SUBSCRIPTION_TRIAL_USD,
     calculate_age,
     compute_hot_score,
     get_analytics_summary,
@@ -203,19 +205,68 @@ def start_daily_hkt_scheduler():
     t.start()
 
 
-def create_stripe_checkout_session(secret_key: str, price_id: str, user_email: str, user_id: int, site_url: str) -> dict:
+def _resolve_stripe_config(settings: dict) -> dict:
+    """
+    Resolve Stripe Checkout credentials with environment variables taking precedence over SQLite settings.
+    Required env vars for First-Month US$1 Trial -> US$4.99/mo flow:
+      - STRIPE_SECRET_KEY              : Secret Key (sk_live_/sk_test_) or Restricted Key (rk_live_/rk_test_)
+      - STRIPE_MONTHLY_PRICE_ID        : Recurring US$4.99/month Price ID (price_...)
+      - STRIPE_FIRST_MONTH_COUPON_ID   : One-time US$3.99 off Coupon ID (makes 1st month US$1.00)
+    Note for Restricted Keys (rk_*):
+      Ensure the key has permissions: Checkout Sessions (Write), Coupons (Read),
+      Prices/Products (Read), Customers (Write), Subscriptions (Read), Customer Portal (Write).
+    """
+    env_sk = (os.environ.get("STRIPE_SECRET_KEY") or "").strip()
+    db_sk = (settings.get("stripe_secret_key") or "").strip()
+    sk = env_sk or ("" if db_sk.startswith("pk_") else db_sk)
+
+    monthly_price_id = (
+        os.environ.get("STRIPE_MONTHLY_PRICE_ID")
+        or settings.get("stripe_monthly_price_id")
+        or ""
+    ).strip()
+
+    first_month_coupon_id = (
+        os.environ.get("STRIPE_FIRST_MONTH_COUPON_ID")
+        or settings.get("stripe_first_month_coupon_id")
+        or ""
+    ).strip()
+
+    return {
+        "secret_key": sk,
+        "monthly_price_id": monthly_price_id,
+        "first_month_coupon_id": first_month_coupon_id,
+    }
+
+
+def create_stripe_checkout_session(
+    secret_key: str,
+    price_id: str,
+    user_email: str,
+    user_id: int,
+    site_url: str,
+    coupon_id: str = "",
+) -> dict:
+    """
+    Create a Stripe Checkout Subscription Session (works with both sk_* and rk_* API keys).
+    Applies `discounts[0][coupon] = STRIPE_FIRST_MONTH_COUPON_ID` (one-time US$3.99 off)
+    so the first billing cycle charges US$1.00 and subsequent cycles renew at US$4.99/mo.
+    IMPORTANT: Never combine `discounts` with `allow_promotion_codes=true` (Stripe rejects both together).
+    """
     auth_header = "Basic " + base64.b64encode(f"{secret_key}:".encode("utf-8")).decode("ascii")
-    form = urllib.parse.urlencode(
-        {
-            "mode": "subscription",
-            "line_items[0][price]": price_id,
-            "line_items[0][quantity]": "1",
-            "customer_email": user_email,
-            "client_reference_id": str(user_id),
-            "success_url": f"{site_url.rstrip('/')}/?stripe=success",
-            "cancel_url": f"{site_url.rstrip('/')}/?stripe=cancel",
-        }
-    ).encode("utf-8")
+    form_fields = {
+        "mode": "subscription",
+        "line_items[0][price]": price_id,
+        "line_items[0][quantity]": "1",
+        "customer_email": user_email,
+        "client_reference_id": str(user_id),
+        "success_url": f"{site_url.rstrip('/')}/?stripe=success",
+        "cancel_url": f"{site_url.rstrip('/')}/?stripe=cancel",
+    }
+    if coupon_id:
+        form_fields["discounts[0][coupon]"] = coupon_id
+
+    form = urllib.parse.urlencode(form_fields).encode("utf-8")
     req = urllib.request.Request(
         "https://api.stripe.com/v1/checkout/sessions",
         data=form,
@@ -225,8 +276,32 @@ def create_stripe_checkout_session(secret_key: str, price_id: str, user_email: s
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=12) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        err_body = ""
+        try:
+            err_body = exc.read().decode("utf-8", errors="replace")
+        except Exception:
+            pass
+        print(f"[stripe] Checkout Session HTTP {exc.code} error: {err_body}", flush=True)
+        if exc.code == 403 and secret_key.startswith("rk_"):
+            print(
+                "[stripe] HINT: Your Restricted Key (rk_*) may be missing required permissions: "
+                "Checkout Sessions (Write), Coupons (Read), Prices (Read), Customers (Write).",
+                flush=True,
+            )
+        err_msg = f"HTTP {exc.code}"
+        try:
+            parsed_err = json.loads(err_body)
+            stripe_msg = (parsed_err.get("error") or {}).get("message")
+            if stripe_msg:
+                err_msg = f"HTTP {exc.code}: {stripe_msg}"
+        except Exception:
+            if err_body:
+                err_msg = f"HTTP {exc.code}: {err_body[:240]}"
+        raise RuntimeError(err_msg) from exc
 
 
 def create_stripe_portal_session(secret_key: str, customer_id: str, return_url: str) -> dict:
@@ -827,12 +902,15 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         conn = get_conn()
         try:
             s = get_settings(conn)
+            scfg = _resolve_stripe_config(s)
             self._send_json(
                 200,
                 {
+                    "trial_price_usd": SUBSCRIPTION_TRIAL_USD,
                     "price_hkd": float(s.get("price_hkd") or SUBSCRIPTION_PRICE_HKD),
                     "price_usd": float(s.get("price_usd") or SUBSCRIPTION_PRICE_USD),
-                    "stripe_configured": bool(s.get("stripe_secret_key") and s.get("stripe_price_id")),
+                    "stripe_configured": bool(scfg["secret_key"] and scfg["monthly_price_id"]),
+                    "first_month_coupon_configured": bool(scfg["first_month_coupon_id"]),
                     "fps_id": s.get("fps_id", ""),
                     "payme_link": s.get("payme_link", ""),
                     "fps_instructions": s.get("fps_instructions", ""),
@@ -1088,14 +1166,42 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             body = self._read_json()
             payment_method = (body.get("payment_method") or "stripe_card").strip()
             settings = get_settings(conn)
-            sk = (settings.get("stripe_secret_key") or "").strip()
-            price_id = (settings.get("stripe_price_id") or "").strip()
+            scfg = _resolve_stripe_config(settings)
+            sk = scfg["secret_key"]
+            monthly_price_id = scfg["monthly_price_id"]
+            first_month_coupon_id = scfg["first_month_coupon_id"]
 
-            # Real Stripe Checkout if configured in learnaiadmin Settings
-            if payment_method.startswith("stripe") and sk and price_id:
+            # Real Stripe Checkout when STRIPE_SECRET_KEY (sk_* or rk_*) is configured
+            if payment_method.startswith("stripe") and sk:
+                if not monthly_price_id:
+                    print(
+                        "[stripe] ERROR: STRIPE_MONTHLY_PRICE_ID is not set! "
+                        "Configure STRIPE_MONTHLY_PRICE_ID (US$4.99/mo Price ID) in Render env vars or Admin Settings.",
+                        flush=True,
+                    )
+                    self._send_json(
+                        503,
+                        {
+                            "error": "Stripe 月費商品（STRIPE_MONTHLY_PRICE_ID）尚未設定，請先於 Render 環境變數或管理後台填入正價 US$4.99/月 Price ID。",
+                        },
+                    )
+                    return
+                if not first_month_coupon_id:
+                    print(
+                        "[stripe] WARNING: STRIPE_FIRST_MONTH_COUPON_ID is not set — "
+                        "creating Checkout Session at regular US$4.99/mo without first-month US$3.99 discount.",
+                        flush=True,
+                    )
                 try:
                     site_url = settings.get("site_domain") or f"http://{self.headers.get('Host', '127.0.0.1:8787')}"
-                    session = create_stripe_checkout_session(sk, price_id, user["email"], user["id"], site_url)
+                    session = create_stripe_checkout_session(
+                        sk,
+                        monthly_price_id,
+                        user["email"],
+                        user["id"],
+                        site_url,
+                        coupon_id=first_month_coupon_id,
+                    )
                     if session.get("url"):
                         self._send_json(200, {"ok": True, "mode": "stripe_live_redirect", "checkout_url": session["url"]})
                         return
@@ -1113,9 +1219,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             conn.execute(
                 """
                 INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, created_at, next_billing_date)
-                VALUES (?, 'Pro Monthly (US$1)', ?, ?, 'active', ?, ?, ?)
+                VALUES (?, 'Pro Monthly (首月 US$1 試用，次月起 US$4.99)', ?, ?, 'active', ?, ?, ?)
                 """,
-                (user["id"], SUBSCRIPTION_PRICE_USD, SUBSCRIPTION_PRICE_HKD, payment_method, now_iso, next_bill),
+                (user["id"], SUBSCRIPTION_TRIAL_USD, 8.0, payment_method, now_iso, next_bill),
             )
             conn.commit()
             updated = conn.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
@@ -1128,6 +1234,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     "user": self._public_user_dict(updated),
                     "quota": quota,
                     "next_billing_date": next_bill,
+                    "trial_price_usd": SUBSCRIPTION_TRIAL_USD,
                     "amount_hkd": SUBSCRIPTION_PRICE_HKD,
                     "amount_usd": SUBSCRIPTION_PRICE_USD,
                 },
@@ -1143,7 +1250,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 self._send_json(401, {"error": "請先登入 / Please sign in first."})
                 return
             settings = get_settings(conn)
-            sk = (settings.get("stripe_secret_key") or "").strip()
+            sk = _resolve_stripe_config(settings)["secret_key"]
             cust_id = (user["stripe_customer_id"] or "").strip()
             if not sk or not cust_id:
                 self._send_json(
@@ -1187,6 +1294,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 if uid:
                     now_iso = now_hkt_iso()
                     next_bill = (now_hkt() + timedelta(days=30)).strftime("%Y-%m-%d")
+                    raw_total = obj.get("amount_total")
+                    paid_usd = round(raw_total / 100.0, 2) if isinstance(raw_total, (int, float)) else SUBSCRIPTION_TRIAL_USD
+                    paid_hkd = round(paid_usd * 7.8, 2)
                     conn.execute(
                         "UPDATE users SET tier = 'subscribed', subscribed_at = ?, subscription_expires_at = ?, stripe_customer_id = ? WHERE id = ?",
                         (now_iso, next_bill, cust_id, int(uid)),
@@ -1194,9 +1304,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     conn.execute(
                         """
                         INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, reference_code, created_at, next_billing_date)
-                        VALUES (?, 'Pro Monthly (Stripe US$1)', ?, ?, 'active', 'stripe_live', ?, ?, ?)
+                        VALUES (?, 'Pro Monthly (Stripe 首月 US$1 / 次月 US$4.99)', ?, ?, 'active', 'stripe_live', ?, ?, ?)
                         """,
-                        (int(uid), SUBSCRIPTION_PRICE_USD, SUBSCRIPTION_PRICE_HKD, obj.get("id", ""), now_iso, next_bill),
+                        (int(uid), paid_usd, paid_hkd, obj.get("id", ""), now_iso, next_bill),
                     )
                     conn.commit()
             elif etype == "invoice.payment_succeeded":
@@ -1206,6 +1316,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     if u:
                         now_iso = now_hkt_iso()
                         next_bill = (now_hkt() + timedelta(days=30)).strftime("%Y-%m-%d")
+                        raw_paid = obj.get("amount_paid")
+                        paid_usd = round(raw_paid / 100.0, 2) if isinstance(raw_paid, (int, float)) else SUBSCRIPTION_PRICE_USD
+                        paid_hkd = round(paid_usd * 7.8, 2)
                         conn.execute(
                             "UPDATE users SET tier = 'subscribed', subscription_expires_at = ? WHERE id = ?",
                             (next_bill, u["id"]),
@@ -1213,9 +1326,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                         conn.execute(
                             """
                             INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, reference_code, created_at, next_billing_date)
-                            VALUES (?, 'Pro Monthly Renewal (Stripe US$1)', ?, ?, 'active', 'stripe_renewal', ?, ?, ?)
+                            VALUES (?, 'Pro Monthly Renewal (Stripe US$4.99)', ?, ?, 'active', 'stripe_renewal', ?, ?, ?)
                             """,
-                            (u["id"], SUBSCRIPTION_PRICE_USD, SUBSCRIPTION_PRICE_HKD, obj.get("id", ""), now_iso, next_bill),
+                            (u["id"], paid_usd, paid_hkd, obj.get("id", ""), now_iso, next_bill),
                         )
                         conn.commit()
             elif etype == "customer.subscription.deleted":
@@ -1254,8 +1367,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 {
                     "ok": True,
                     "request_id": cur.lastrowid,
-                    "message_zh": "已收到你的 US$1 轉帳紀錄！管理員於後台確認後將即時為你開通 30 日訂閱會員。",
-                    "message_en": "US$1 transfer submitted! Your 30-day Pro access activates immediately once approved by admin.",
+                    "message_zh": "已收到你的轉帳紀錄！管理員於後台確認後將即時為你開通 30 日 Pro 訂閱會員。",
+                    "message_en": "Transfer submitted! Your 30-day Pro access activates immediately once approved by admin.",
                 },
             )
         finally:
@@ -1341,7 +1454,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     401,
                     {
                         "error_code": "PRO_ONLY",
-                        "error": "「✨ AI 客製解答」為訂閱會員 Pro（US$1/月）專享，請先登入或升級！",
+                        "error": "「客製化 AI 解答」為訂閱會員 Pro（首月 US$1 試用，其後每月 US$4.99）專享，請先登入或升級！",
                     },
                 )
                 return
@@ -1351,7 +1464,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     403,
                     {
                         "error_code": "PRO_ONLY",
-                        "error": "「✨ AI 客製解答」為訂閱會員 Pro（US$1/月）專享，升級即享每日 10 次讀圖＋全網搜尋原創解答！",
+                        "error": "「客製化 AI 解答」為訂閱會員 Pro（首月 US$1 試用，其後每月 US$4.99）專享，升級即享每日 10 次讀圖＋全網搜尋原創解答！",
                     },
                 )
                 return
@@ -1708,12 +1821,12 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 msg = (
                     "訪客每日限閱讀 1 條 AI 知識。免費註冊即可每日看 3 條、睇全部「🔥 熱門」帖並享每日 08:00 提醒！"
                     if tier == "guest"
-                    else "免費會員今日 3 條額度已用完。升級訂閱會員（US$1/月）即時無限暢讀全部教學與歷史檔案！"
+                    else "免費會員今日 3 條額度已用完。升級 Pro 會員（首月 US$1 試用，其後每月 US$4.99，隨時可取消）即時無限暢讀全部教學與歷史檔案！"
                 )
                 msg_en = (
-                    "Guests can read 1 AI lesson per day. Register free for 3/day, all 🔥 Hot posts & 8 AM reminders!"
+                    "Guests can read 1 AI lesson per day. Register free for 3/day and all Hot posts!"
                     if tier == "guest"
-                    else "You've used today's 3 free lessons. Go Pro (US$1/mo) for unlimited access!"
+                    else "You've used today's 3 free lessons. Start Pro at US$1 for your first month (then US$4.99/mo, cancel anytime) for unlimited access!"
                 )
                 self._send_json(
                     403,
@@ -2168,7 +2281,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 conn.execute(
                     """
                     INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, reference_code, created_at, next_billing_date)
-                    VALUES (?, 'Pro Monthly (FPS/PayMe US$1)', ?, ?, 'active', ?, ?, ?, ?)
+                    VALUES (?, 'Pro Monthly (FPS/PayMe)', ?, ?, 'active', ?, ?, ?, ?)
                     """,
                     (
                         req_row["user_id"],
@@ -2317,7 +2430,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             }
         else:
             page_title = "Learn AI Asia — learnaiasia.com | 每日實用 AI 技巧、Prompt 指令與熱門精選"
-            page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity、Claude 及 Meta Muse 職場實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 行業與學生分類。"
+            page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity、Claude 及 Meta Muse 職場與生活 AI 實戰教學與即抄 Prompt。免費註冊每日睇 3 條，Pro 首月 US$1 試用，其後每月 US$4.99（可隨時取消）。"
             canonical = f"{site_url}/"
             og_image = f"{site_url}/static/learnaiasia-logo.png"
             ld_json = {
@@ -2497,6 +2610,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "price_usd",
                 "stripe_publishable_key",
                 "stripe_secret_key",
+                "stripe_monthly_price_id",
+                "stripe_first_month_coupon_id",
                 "stripe_price_id",
                 "stripe_webhook_secret",
                 "fps_id",
@@ -2526,7 +2641,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             if sk_val.startswith("pk_"):
                 self._send_json(
                     400,
-                    {"error": "你貼入了 Stripe Publishable Key（pk_ 開頭），此欄必須填入 Secret Key（sk_live_ 或 sk_test_ 開頭）！"},
+                    {"error": "你貼入了 Stripe Publishable Key（pk_ 開頭），此欄必須填入 Secret Key（sk_live_ / sk_test_）或 Restricted Key（rk_live_ / rk_test_）！"},
                 )
                 return
             update_settings(conn, updates)
@@ -2692,10 +2807,20 @@ def main():
     seed_initial_data()
     start_daily_hkt_scheduler()
     server = ReusableThreadingHTTPServer((HOST, PORT), LearnAIHandler)
+    conn = get_conn()
+    try:
+        scfg = _resolve_stripe_config(get_settings(conn))
+    finally:
+        conn.close()
     print("========================================================", flush=True)
-    print(f" AI learner (learnaiasia.com) running on http://{HOST}:{PORT}", flush=True)
+    print(f" Learn AI Asia (learnaiasia.com) running on http://{HOST}:{PORT}", flush=True)
     print(f" Admin Portal (learnaiasiaadmin): http://{HOST}:{PORT}/learnaiasiaadmin", flush=True)
-    print(" Pricing: US$1/mo | Stripe Subscriptions", flush=True)
+    print(" Pricing: First Month US$1.00 Trial -> US$4.99/mo | Stripe Subscriptions", flush=True)
+    if scfg["secret_key"]:
+        if not scfg["monthly_price_id"]:
+            print(" [stripe] WARNING: STRIPE_MONTHLY_PRICE_ID is not set!", flush=True)
+        if not scfg["first_month_coupon_id"]:
+            print(" [stripe] WARNING: STRIPE_FIRST_MONTH_COUPON_ID is not set (checkout will charge regular US$4.99/mo).", flush=True)
     print(" Daily Auto-Update & Threads Promo: 08:00 HKT (UTC+8)", flush=True)
     print("========================================================", flush=True)
     try:

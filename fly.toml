@@ -9,7 +9,7 @@ primary_region = "hkg"
   PORT = "8000"
   TZ = "Asia/Hong_Kong"
   LEARNAI_DB_PATH = "/data/learnai.db"
-  STRIPE_PRICE_ID = "price_1Uqzd6PGuaDcTDzYiDtvzlcO"
+  # Set STRIPE_MONTHLY_PRICE_ID (US$4.99/mo) & STRIPE_FIRST_MONTH_COUPON_ID (US$3.99 off once) as secrets
 
 [mounts]
   source = "learnaiasia_data"

@@ -19,12 +19,12 @@
       qa_heading: "客製化 AI 實戰解答：貼問題或截圖，即時為你寫一篇專屬教學",
       qa_sub:
         "遇到 Excel 報錯、難搞電郵、合約截圖或 AI 工具難題？直接輸入問題並上傳截圖，系統會自動搜尋站內與全網解法、吸收理解後改寫成 Learn AI Asia 原創實操步驟與即抄 Prompt！",
-      qa_gate_title: "升級 Pro 會員（US$1/月），即時解鎖你的專屬內置 AI 教練",
+      qa_gate_title: "升級 Pro 會員（首月 US$1 試用，其後每月 US$4.99），即時解鎖你的專屬內置 AI 教練",
       qa_gate_f1: "支援上傳或 Ctrl/Cmd+V 貼上截圖（Excel 錯誤、表格、UI 設計、文件皆可讀）",
       qa_gate_f2: "自動檢索站內 127 篇實戰與百科＋全網最新解法，原創改寫隱藏雜亂來源",
       qa_gate_f3: "每次提問直接交付「核心結論＋實操步驟＋一鍵複製專屬 Prompt＋避坑貼士」",
       qa_gate_f4: "自動保存個人過往提問紀錄，支援繁體／简体／ENG 三語切換，每日高達 10 次！",
-      qa_gate_cta: "立即升級 Pro（US$1/月）解鎖",
+      qa_gate_cta: "以 US$1 開始首月試用",
       qa_gate_login: "已有 Pro 帳號？立即登入",
       qa_mock_q: "「我呢張 Excel XLOOKUP 出 #N/A（附截圖），點先可以忽略前後空格配對？」",
       qa_mock_a:
@@ -44,10 +44,10 @@
       ai101_sub:
         "涵蓋「AI 係咩？」、「五大 AI 點揀？」、「Prompt 提問法」、「圖片／PDF／Excel」、「AI Agent」到「職場私隱避坑」，8 大章節逐篇拆解，中英雙語即時切換。",
       ai101_search_ph: "搜尋 101 問（例如：Claude、Token、洩密、Excel、Agent...）",
-      nav_pricing: "會員方案 (US$1/月)",
+      nav_pricing: "會員方案 (首月 US$1)",
       btn_login: "登入",
       btn_register: "免費註冊",
-      btn_upgrade_short: "升級 US$1/月",
+      btn_upgrade_short: "首月 US$1 試用",
       btn_logout: "登出",
       btn_mark_read: "知道了",
       btn_enable_push: "開啟瀏覽器 08:00 推送",
@@ -56,9 +56,9 @@
       hero_sub:
         "精選全球最新 ChatGPT、Gemini、Antigravity、Claude 與 Meta Muse 高互動實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 職場範疇清晰分類，舊文永久保存。",
       next_update_label: "下次更新",
-      tiers_chip: "訪客 1條/日 · 免費 3條+熱門 · Pro US$1/月",
+      tiers_chip: "訪客 1條/日 · 免費 3條+熱門 · Pro 首月 US$1（次月 US$4.99）",
       hero_cta_read: "開始閱讀今日筆記",
-      hero_cta_pro: "查看 US$1/月方案",
+      hero_cta_pro: "以 US$1 開始首月試用",
       spotlight_label: "今日編輯首選",
       spotlight_go: "立即睇",
       prof_all: "全部職業",
@@ -91,11 +91,13 @@
       work_heading: "返工 AI 效率實戰（職場·專業·學習）",
       hot_heading: "熱門實用技巧",
       pricing_title: "簡單親民的 3 級會員方案",
-      pricing_sub: "由 Stripe 安全加密收款，支援信用卡、Apple Pay 及 Google Pay，隨時可自助取消。",
+      pricing_sub: "Pro 方案首月 US$1 試用，次月起自動按正價 US$4.99/月續訂；由 Stripe 安全加密收款，隨時可自助取消。",
       tier_guest_name: "01 / 訪客",
       per_forever: "/ 免註冊",
       per_month: "/ 月",
       per_month_usd: "/ 月",
+      per_first_month: "/ 首月試用",
+      tier_pro_renew_note: "其後每月 US$4.99（可隨時取消）",
       tier_guest_f1: "每日免費閱讀 1 條常規 AI 知識",
       tier_guest_f2: "瀏覽全部 AI 工具與 JobsDB 行業分類目錄",
       tier_guest_f3: "繁體／简体／英文三語文章與封面圖即時切換",
@@ -105,19 +107,19 @@
       tier_free_f2: "解鎖「熱門」高互動精選分類",
       tier_free_f4: "個人收藏清單 + YouTube 影片教學",
       tier_free_cta: "免費註冊會員",
-      tier_popular: "超值推薦",
+      tier_popular: "首月 US$1 試用",
       tier_pro_name: "03 / 訂閱會員 Pro",
       tier_pro_f1: "無限暢讀全部教學、「熱門」專區與所有歷史檔案",
       tier_pro_f2: "每日香港時間 08:00 三合一提醒（Email 早報 + 瀏覽器推送 + 站內）",
       tier_pro_f3: "解鎖全行業 JobsDB 職場與學生 Prompt 範本",
-      tier_pro_f4: "Stripe 自動每月續費（支援信用卡 / Apple Pay），隨時可取消",
+      tier_pro_f4: "首月 US$1 試用，次月起由 Stripe 自動按正價 US$4.99/月續訂（支援信用卡 / Apple Pay），隨時可取消",
       tier_pro_f5: "專享「客製化 AI 解答」（支援貼圖讀圖＋全網搜尋改寫，每日 10 次）",
-      tier_pro_cta: "立即訂閱（US$1/月）",
+      tier_pro_cta: "以 US$1 開始首月試用",
       footer_desc: "每日 08:00 HKT 整理全球實戰 AI 教學",
       mob_home: "精選",
       mob_hot: "熱門",
       mob_saved: "收藏",
-      mob_pro: "US$1",
+      mob_pro: "首月$1",
       mob_account: "登入",
       label_email: "電郵地址",
       label_email_req: "電郵地址 *",
@@ -168,12 +170,12 @@
       qa_heading: "Custom AI Playbook Studio: Ask Any Question or Paste a Screenshot",
       qa_sub:
         "Stuck on an Excel error, tricky email, screenshot, or AI workflow? Ask with an optional image and get an original Learn AI Asia step-by-step tutorial + copy-paste Prompt.",
-      qa_gate_title: "Upgrade to Pro (US$1/mo) to Unlock Your Built-in AI Tutor",
+      qa_gate_title: "Upgrade to Pro (US$1 First Month, Then US$4.99/mo) to Unlock Your Built-in AI Tutor",
       qa_gate_f1: "Upload or paste screenshots (Excel errors, UI mockups, tables & documents)",
       qa_gate_f2: "Searches all 127 internal guides + live web solutions, rewritten cleanly with sources hidden",
       qa_gate_f3: "Every answer delivers a TL;DR, step-by-step playbook, copyable Prompt & watch-out tips",
       qa_gate_f4: "Saves your personal Q&A archive in Traditional / Simplified / English — up to 10/day!",
-      qa_gate_cta: "Upgrade to Pro (US$1/mo) to Unlock",
+      qa_gate_cta: "Start US$1 First Month",
       qa_gate_login: "Already Pro? Sign In",
       qa_mock_q: "“My Excel XLOOKUP returns #N/A (screenshot attached)—how do I ignore extra spaces?”",
       qa_mock_a:
@@ -193,10 +195,10 @@
       ai101_sub:
         "From 'What is AI?' and comparing the Big 5 tools to prompting, multimodal workflows, AI Agents, and workplace privacy—8 structured chapters in Traditional Chinese & English.",
       ai101_search_ph: "Search all 101 guides (e.g. Claude, Token, Excel, Agent, privacy...)",
-      nav_pricing: "Plans (US$1/mo)",
+      nav_pricing: "Plans (US$1 Trial)",
       btn_login: "Sign In",
       btn_register: "Register Free",
-      btn_upgrade_short: "Go Pro US$1/mo",
+      btn_upgrade_short: "Try US$1 / 1st Mo",
       btn_logout: "Log Out",
       btn_mark_read: "Got it",
       btn_enable_push: "Enable 8 AM Push",
@@ -205,9 +207,9 @@
       hero_sub:
         "Curated ChatGPT, Gemini, Antigravity, Claude & Meta Muse tips, copy-paste prompts, and YouTube guides organized by JobsDB career sectors. Full archive preserved forever.",
       next_update_label: "Next Sync",
-      tiers_chip: "Guest 1/day · Free 3/day + Hot · Pro US$1/mo",
+      tiers_chip: "Guest 1/day · Free 3/day + Hot · Pro US$1 1st mo (then US$4.99/mo)",
       hero_cta_read: "Browse Today's Notes",
-      hero_cta_pro: "See US$1/mo Plan",
+      hero_cta_pro: "Start US$1 First Month",
       spotlight_label: "EDITOR'S TOP PICK",
       spotlight_go: "Read Now",
       prof_all: "All Professions",
@@ -240,11 +242,13 @@
       work_heading: "Work & Career AI Playbooks",
       hot_heading: "Trending Practical Tips",
       pricing_title: "Ultra-Affordable 3-Tier Membership",
-      pricing_sub: "Secure Stripe billing via Credit Card, Apple Pay & Google Pay — cancel anytime.",
+      pricing_sub: "Pro starts at US$1 for your first month, then auto-renews at US$4.99/mo via Stripe (Card, Apple Pay & Google Pay) — cancel anytime.",
       tier_guest_name: "Guest",
       per_forever: "/ No Signup",
       per_month: "/ month",
       per_month_usd: "/ month",
+      per_first_month: "/ 1st month",
+      tier_pro_renew_note: "Then US$4.99/mo (cancel anytime)",
       tier_guest_f1: "1 regular AI tip per day",
       tier_guest_f2: "Browse all AI tools & JobsDB career categories",
       tier_guest_f3: "Instant Traditional Chinese / English text & cover artwork toggle",
@@ -254,19 +258,19 @@
       tier_free_f2: "Unlock the Trending Hot category",
       tier_free_f4: "Bookmarks + YouTube video tutorials",
       tier_free_cta: "Register Free",
-      tier_popular: "Best Value",
+      tier_popular: "US$1 First Month",
       tier_pro_name: "Pro Subscribed Member",
       tier_pro_f1: "Unlimited access to all notes, Hot picks & full archive",
       tier_pro_f2: "Daily 08:00 HKT 3-in-1 Reminder (Email Digest + Browser Push + In-App)",
       tier_pro_f3: "Every JobsDB workplace & student prompt template included",
-      tier_pro_f4: "Auto-renews via Stripe (Card / Apple Pay), cancel anytime",
+      tier_pro_f4: "US$1 first month, then auto-renews at US$4.99/mo via Stripe (Card / Apple Pay), cancel anytime",
       tier_pro_f5: "Pro-only Custom AI Q&A Studio (Screenshot Vision + Live Search, 10/day)",
-      tier_pro_cta: "Subscribe (US$1/mo)",
+      tier_pro_cta: "Start US$1 First Month",
       footer_desc: "Daily 08:00 HKT bilingual AI tips & practical workflows",
       mob_home: "Home",
       mob_hot: "Hot",
       mob_saved: "Saved",
-      mob_pro: "US$1",
+      mob_pro: "$1 Trial",
       mob_account: "Sign In",
       label_email: "Email Address",
       label_email_req: "Email Address *",
@@ -317,12 +321,12 @@
       qa_heading: "定制化 AI 实战解答：贴问题或截图，即时为你写一篇专属教学",
       qa_sub:
         "遇到 Excel 报错、棘手邮件、合同截图或 AI 工具难题？直接输入问题并上传截图，系统会自动搜索站内与全网解法、吸收理解后改写成 Learn AI Asia 原创实操步骤与即抄 Prompt！",
-      qa_gate_title: "升级 Pro 会员（US$1/月），即时解锁你的专属内置 AI 教练",
+      qa_gate_title: "升级 Pro 会员（首月 US$1 试用，其后每月 US$4.99），即时解锁你的专属内置 AI 教练",
       qa_gate_f1: "支持上传或 Ctrl/Cmd+V 粘贴截图（Excel 错误、表格、UI 设计、文档皆可读）",
       qa_gate_f2: "自动检索站内 127 篇实战与百科＋全网最新解法，原创改写隐藏杂乱来源",
       qa_gate_f3: "每次提问直接交付「核心结论＋实操步骤＋一键复制专属 Prompt＋避坑贴士」",
       qa_gate_f4: "自动保存个人过往提问记录，支持繁体／简体／ENG 三语切换，每日高达 10 次！",
-      qa_gate_cta: "立即升级 Pro（US$1/月）解锁",
+      qa_gate_cta: "以 US$1 开始首月试用",
       qa_gate_login: "已有 Pro 账号？立即登录",
       qa_mock_q: "「我这张 Excel XLOOKUP 出 #N/A（附截图），怎么才能忽略前后空格匹配？」",
       qa_mock_a:
@@ -342,10 +346,10 @@
       ai101_sub:
         "涵盖「AI 是什么？」、「五大 AI 怎么选？」、「Prompt 提问法」、「图片／PDF／Excel」、「AI Agent」到「职场隐私避坑」，8 大章节逐篇拆解，繁／简／英三语实时切换。",
       ai101_search_ph: "搜索 101 问（例如：Claude、Token、泄密、Excel、Agent...）",
-      nav_pricing: "会员方案 (US$1/月)",
+      nav_pricing: "会员方案 (首月 US$1)",
       btn_login: "登录",
       btn_register: "免费注册",
-      btn_upgrade_short: "升级 US$1/月",
+      btn_upgrade_short: "首月 US$1 试用",
       btn_logout: "退出登录",
       btn_mark_read: "知道了",
       btn_enable_push: "开启浏览器 08:00 推送",
@@ -354,9 +358,9 @@
       hero_sub:
         "精选全球最新 ChatGPT、Gemini、Antigravity、Claude 与 Meta Muse 高互动实战教学、即抄 Prompt 与 YouTube 视频，按职场与学生清晰分类，旧文永久保存。",
       next_update_label: "下次更新",
-      tiers_chip: "访客 1条/日 · 免费 3条+热门 · Pro US$1/月",
+      tiers_chip: "访客 1条/日 · 免费 3条+热门 · Pro 首月 US$1（次月 US$4.99）",
       hero_cta_read: "开始阅读今日笔记",
-      hero_cta_pro: "查看 US$1/月方案",
+      hero_cta_pro: "以 US$1 开始首月试用",
       spotlight_label: "今日编辑首选",
       spotlight_go: "立即看",
       prof_all: "全部职业",
@@ -389,11 +393,13 @@
       work_heading: "职场 AI 效率实战（上班·专业·学习）",
       hot_heading: "热门实用技巧",
       pricing_title: "简单亲民的 3 级会员方案",
-      pricing_sub: "由 Stripe 安全加密收款，支持信用卡、Apple Pay 及 Google Pay，随时可自助取消。",
+      pricing_sub: "Pro 方案首月 US$1 试用，次月起自动按正价 US$4.99/月续订；由 Stripe 安全加密收款，随时可自助取消。",
       tier_guest_name: "01 / 访客",
       per_forever: "/ 免注册",
       per_month: "/ 月",
       per_month_usd: "/ 月",
+      per_first_month: "/ 首月试用",
+      tier_pro_renew_note: "其后每月 US$4.99（可随时取消）",
       tier_guest_f1: "每日免费阅读 1 条常规 AI 知识",
       tier_guest_f2: "浏览全部 AI 工具与行业分类目录",
       tier_guest_f3: "繁体／简体／英文三语文章与封面图实时切换",
@@ -403,19 +409,19 @@
       tier_free_f2: "解锁「热门」高互动精选分类",
       tier_free_f4: "个人收藏清单 + YouTube 视频教学",
       tier_free_cta: "免费注册会员",
-      tier_popular: "超值推荐",
+      tier_popular: "首月 US$1 试用",
       tier_pro_name: "03 / 订阅会员 Pro",
       tier_pro_f1: "无限畅读全部教学、「热门」专区与所有历史档案",
       tier_pro_f2: "每日 08:00 三合一提醒（邮件早报 + 浏览器推送 + 站内）",
       tier_pro_f3: "解锁全行业职场与学生 Prompt 模板",
-      tier_pro_f4: "Stripe 自动每月续费（支持信用卡 / Apple Pay），随时可取消",
+      tier_pro_f4: "首月 US$1 试用，次月起由 Stripe 自动按正价 US$4.99/月续订（支持信用卡 / Apple Pay），随时可取消",
       tier_pro_f5: "专享「定制化 AI 解答」（支持贴图读图＋全网搜索改写，每日 10 次）",
-      tier_pro_cta: "立即订阅（US$1/月）",
+      tier_pro_cta: "以 US$1 开始首月试用",
       footer_desc: "每日 08:00 整理全球实战 AI 教学",
       mob_home: "精选",
       mob_hot: "热门",
       mob_saved: "收藏",
-      mob_pro: "US$1",
+      mob_pro: "首月$1",
       mob_account: "登录",
       label_email: "邮箱地址",
       label_email_req: "邮箱地址 *",
@@ -1070,34 +1076,35 @@
       if (pc.ok) state.paymentConfig = pc.data;
     }
     const cfg = state.paymentConfig || {
-      price_usd: 1,
+      trial_price_usd: 1,
+      price_usd: 4.99,
       stripe_configured: false,
     };
 
     $("upgradeModalTitle").textContent = isGuest
-      ? isZh ? "免費註冊解鎖「熱門」與更多教學" : "Register Free to Unlock Hot & More"
-      : isZh ? "升級訂閱會員 Pro（US$1 / 月）" : "Upgrade to Pro (US$1 / month)";
+      ? L("免費註冊解鎖「熱門」與更多教學", "免费注册解锁「热门」与更多教学", "Register Free to Unlock Hot & More")
+      : L("升級 Pro 會員（首月 US$1 試用）", "升级 Pro 会员（首月 US$1 试用）", "Upgrade to Pro (US$1 First Month)");
 
     if (isGuest) {
       $("upgradeModalBody").innerHTML = `
         ${reason ? `<div class="tips-box" style="margin-bottom:14px;"><strong>${escapeHtml(reason)}</strong></div>` : ""}
         <div style="display:flex; flex-direction:column; gap:12px;">
           <div class="panel-card" style="padding:16px;">
-            <strong>${isZh ? "選項 1：免費註冊會員（US$0）" : "Option 1: Register Free (US$0)"}</strong>
+            <strong>${L("選項 1：免費註冊會員（US$0）", "选项 1：免费注册会员（US$0）", "Option 1: Register Free (US$0)")}</strong>
             <p style="margin:6px 0 12px; font-size:13.5px; color:var(--text-secondary);">
-              ${isZh ? "立即解鎖全部「熱門」帖 + 每日 3 條教學 + 個人收藏清單！" : "Unlock all Hot posts + 3 lessons/day + personal bookmarks!"}
+              ${L("立即解鎖全部「熱門」帖 + 每日 3 條教學 + 個人收藏清單！", "立即解锁全部「热门」帖 + 每日 3 条教学 + 个人收藏清单！", "Unlock all Hot posts + 3 lessons/day + personal bookmarks!")}
             </p>
             <button type="button" class="btn btn-primary" style="width:100%;" id="modalGoRegisterBtn">
-              ${isZh ? "免費註冊（20 秒完成）" : "Register Free (20 sec)"}
+              ${L("免費註冊（20 秒完成）", "免费注册（20 秒完成）", "Register Free (20 sec)")}
             </button>
           </div>
-          <div class="panel-card" style="padding:16px; border-color:var(--note-green);">
-            <strong>${isZh ? "選項 2：訂閱會員 Pro（US$1 / 月）" : "Option 2: Pro Member (US$1 / mo)"}</strong>
+          <div class="panel-card" style="padding:16px; border-color:var(--accent);">
+            <strong>${L("選項 2：訂閱會員 Pro（首月 US$1 試用，其後每月 US$4.99）", "选项 2：订阅会员 Pro（首月 US$1 试用，其后每月 US$4.99）", "Option 2: Pro Member (US$1 1st Month, Then US$4.99/mo)")}</strong>
             <p style="margin:6px 0 12px; font-size:13.5px; color:var(--text-secondary);">
-              ${isZh ? "註冊後由 Stripe 安全結帳（支援信用卡 / Apple Pay），無限暢讀全部檔案庫！" : "Pay securely via Stripe (Card / Apple Pay) for unlimited archive access!"}
+              ${L("註冊後由 Stripe 安全結帳（支援信用卡 / Apple Pay），首月 US$1 試用，次月起 US$4.99/月自動續訂，隨時可取消。", "注册后由 Stripe 安全结账（支持信用卡 / Apple Pay），首月 US$1 试用，次月起 US$4.99/月自动续订，随时可取消。", "Pay securely via Stripe (Card / Apple Pay): US$1 first month, then US$4.99/mo auto-renew, cancel anytime.")}
             </p>
             <button type="button" class="btn btn-pro" style="width:100%;" id="modalGoRegisterProBtn">
-              ${isZh ? "先註冊並升級 US$1/月" : "Register & Go Pro (US$1/mo)"}
+              ${L("先註冊並以 US$1 開始首月試用", "先注册并以 US$1 开始首月试用", "Register & Start US$1 First Month")}
             </button>
           </div>
         </div>
@@ -1114,38 +1121,43 @@
     } else {
       $("upgradeModalBody").innerHTML = `
         ${reason ? `<div class="tips-box" style="margin-bottom:14px;"><strong>${escapeHtml(reason)}</strong></div>` : ""}
-        <div style="background:var(--primary-soft); border:1px solid var(--accent-border); border-radius:14px; padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:var(--bg-inset); border:1px solid var(--accent); padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
           <div>
             <strong>Learn AI Asia Pro</strong>
-            <div style="font-size:12.5px; color:var(--text-secondary);">${isZh ? "無限暢讀全站 + 歷史檔案 + 每日 08:00 提醒" : "Unlimited notes + archive + 8 AM reminders"}</div>
+            <div style="font-size:12.5px; color:var(--text-secondary); margin-top:2px;">${L("無限暢讀全站 + 歷史檔案 + 每日 08:00 提醒 + 客製解答", "无限畅读全站 + 历史档案 + 每日 08:00 提醒 + 定制解答", "Unlimited notes + archive + 8 AM reminders + Custom Q&A")}</div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">${L("次月起正價 US$4.99/月 · 隨時可取消", "次月起正价 US$4.99/月 · 随时可取消", "Then US$4.99/mo · Cancel anytime")}</div>
           </div>
-          <div style="text-align:right;">
-            <strong style="font-size:22px; color:var(--note-green-dark);">US$1</strong>
-            <div style="font-size:11.5px; color:var(--text-muted);">/ ${isZh ? "月" : "month"}</div>
+          <div style="text-align:right; flex-shrink:0;">
+            <strong class="mono" style="font-size:24px; color:var(--accent);">US$1</strong>
+            <div class="mono" style="font-size:11px; color:var(--text-muted);">${L("首月試用", "首月试用", "1st Month")}</div>
           </div>
         </div>
 
         <form id="stripePayForm">
-          <p style="font-size:13px; color:var(--text-secondary); margin:0 0 12px;">
+          <p style="font-size:13px; color:var(--text-secondary); margin:0 0 12px; line-height:1.6;">
             ${
               cfg.stripe_configured
-                ? isZh
-                  ? "點擊後將安全跳轉至 Stripe 官方結帳頁，每月自動扣款 US$1（支援信用卡 / Apple Pay / Google Pay），隨時可於個人頁面自助取消。"
-                  : "Redirects securely to Stripe Checkout (auto-renews US$1/mo via Card, Apple Pay or Google Pay; cancel anytime)."
-                : isZh
-                  ? "目前為 Stripe 測試體驗模式（管理員於後台填入 Stripe Secret Key 即自動切換真實扣款）。點擊下方即時開通測試！"
-                  : "Stripe instant test mode active (add live Stripe Secret Key in admin to charge real cards)."
+                ? L(
+                    "點擊後將安全跳轉至 Stripe 官方結帳頁：首月享 US$1 試用價（自動套用 US$3.99 首月折扣），次月起自動按正價 US$4.99/月續訂（支援信用卡 / Apple Pay / Google Pay），隨時可於個人頁面自助取消。",
+                    "点击后将安全跳转至 Stripe 官方结账页：首月享 US$1 试用价（自动套用 US$3.99 首月折扣），次月起自动按正价 US$4.99/月续订（支持信用卡 / Apple Pay / Google Pay），随时可于个人页面自助取消。",
+                    "Redirects securely to Stripe Checkout: US$1.00 for your first month (US$3.99 trial discount applied automatically), then auto-renews at US$4.99/mo via Card, Apple Pay or Google Pay. Cancel anytime from your profile."
+                  )
+                : L(
+                    "目前為 Stripe 測試體驗模式（管理員於後台或 Render 填入 Stripe 金鑰與 Price ID 即自動切換真實扣款）。點擊下方即時開通測試！",
+                    "目前为 Stripe 测试体验模式（管理员于后台或 Render 填入 Stripe 密钥与 Price ID 即自动切换真实扣款）。点击下方即时开通测试！",
+                    "Stripe instant test mode active (add live Stripe key & STRIPE_MONTHLY_PRICE_ID in Render or Admin to charge real cards)."
+                  )
             }
           </p>
           <div class="form-group">
-            <label class="form-label">${isZh ? "付款方式（Stripe 安全加密）" : "Payment Method (Stripe)"}</label>
+            <label class="form-label">${L("付款方式（Stripe 安全加密）", "付款方式（Stripe 安全加密）", "Payment Method (Stripe)")}</label>
             <select id="payMethod" class="select">
               <option value="stripe_card">Stripe — Visa / Mastercard</option>
               <option value="stripe_apple_pay">Stripe — Apple Pay / Google Pay</option>
             </select>
           </div>
           <button type="submit" class="btn btn-pro" style="width:100%;">
-            ${isZh ? "以 Stripe 訂閱 US$1/月（即時解鎖）" : "Subscribe via Stripe (US$1/mo)"}
+            ${L("以 US$1 開始首月試用（Stripe 結帳）", "以 US$1 开始首月试用（Stripe 结账）", "Start US$1 First Month via Stripe")}
           </button>
         </form>
       `;
@@ -1246,7 +1258,11 @@
       : `<div style="margin-top:14px; padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:14px;">
           <strong style="font-size:13.5px; color:var(--text);">${isZh ? "每日香港時間 08:00 三合一提醒為 Pro 會員專享" : "Daily 08:00 HKT 3-in-1 Reminders Are Pro-Only"}</strong>
           <p style="margin:6px 0 0; font-size:12.5px; color:var(--text-secondary);">
-            ${isZh ? "升級訂閱會員（US$1/月）即可解鎖每日 08:00 Email 早報、瀏覽器推送與站內更新提醒，兼享全站無限暢讀。" : "Upgrade to Pro (US$1/mo) for daily 08:00 HKT Email digests, browser push, in-app reminders & unlimited reading."}
+            ${L(
+              "升級 Pro 會員（首月 US$1 試用，其後每月 US$4.99，隨時可取消）即可解鎖每日 08:00 Email 早報、瀏覽器推送與站內更新提醒，兼享全站無限暢讀。",
+              "升级 Pro 会员（首月 US$1 试用，其后每月 US$4.99，随时可取消）即可解锁每日 08:00 邮件早报、浏览器推送与站内更新提醒，兼享全站无限畅读。",
+              "Start Pro at US$1 for your first month (then US$4.99/mo, cancel anytime) for daily 08:00 HKT Email digests, browser push, in-app reminders & unlimited reading."
+            )}
           </p>
         </div>`;
 
@@ -1255,7 +1271,7 @@
       <div class="status-row"><span class="status-label">${isZh ? "電郵" : "Email"}</span><span class="status-val">${escapeHtml(u.email)}</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "出生年月日" : "DOB"}</span><span class="status-val">${escapeHtml(u.date_of_birth)} (${u.age}${isZh ? "歲" : "y"})</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "職業範疇" : "Sector"}</span><span class="status-val">${escapeHtml(profLabel(u.profession))}</span></div>
-      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${isProUser ? "Pro (US$1/mo)" : isZh ? "免費會員 (每日 3 條 + 熱門)" : "Free (3/day + Hot)"}</span></div>
+      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${isProUser ? L("Pro 訂閱會員（首月 US$1 · 正價 US$4.99/月）", "Pro 订阅会员（首月 US$1 · 正价 US$4.99/月）", "Pro (US$1 1st mo · then US$4.99/mo)") : L("免費會員 (每日 3 條 + 熱門)", "免费会员 (每日 3 条 + 热门)", "Free (3/day + Hot)")}</span></div>
       ${u.subscription_expires_at ? `<div class="status-row"><span class="status-label">${isZh ? "訂閱有效至" : "Valid Until"}</span><span class="status-val">${escapeHtml(u.subscription_expires_at)}</span></div>` : ""}
       ${reminderBlockHtml}
 
@@ -1263,7 +1279,7 @@
         ${isProUser ? `<button type="button" class="btn btn-primary" id="saveProfileBtn" style="flex:1;">${isZh ? "儲存設定" : "Save"}</button>` : ""}
         ${
           !isProUser
-            ? `<button type="button" class="btn btn-pro" id="profileUpgradeBtn" style="flex:1;">${isZh ? "升級 US$1/月（解鎖 08:00 提醒＋無限暢讀）" : "Go Pro US$1/mo (Unlock 8 AM Alerts)"}</button>`
+            ? `<button type="button" class="btn btn-pro" id="profileUpgradeBtn" style="flex:1;">${L("以 US$1 開始首月試用（解鎖 08:00 提醒＋無限暢讀）", "以 US$1 开始首月试用（解锁 08:00 提醒＋无限畅读）", "Start US$1 First Month (Unlock 8 AM Alerts)")}</button>`
             : `<button type="button" class="btn btn-secondary" id="manageStripePortalBtn">${isZh ? "管理 Stripe 訂閱" : "Manage Billing"}</button>`
         }
         <button type="button" class="btn btn-danger btn-sm" id="profileLogoutBtn" style="width:100%; margin-top:4px;">${isZh ? "登出帳號" : "Log Out"}</button>
@@ -1671,7 +1687,7 @@
     if (!cq.allowed) {
       quotaBox.innerHTML = `
         <div class="qa-quota-num" style="display:inline-flex; align-items:center; gap:6px;">${icon("lock", 18)} PRO</div>
-        <div class="qa-quota-label">${L("US$1 / 月解鎖 · 每日 10 次", "US$1 / 月解锁 · 每日 10 次", "US$1/mo · 10 Questions/day")}</div>
+        <div class="qa-quota-label">${L("首月 US$1 試用 · 其後 US$4.99/月", "首月 US$1 试用 · 其后 US$4.99/月", "US$1 1st mo · then US$4.99/mo")}</div>
       `;
       gateCard.style.display = "block";
       workspace.style.display = "none";

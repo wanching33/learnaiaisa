@@ -1067,7 +1067,7 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None) -> dict:
     - Voice: 70% authentic HK Cantonese colloquial + 30% clean written Chinese (smart colleague tone, zero corporate fluff)
     - Structure: 1 focused main dish (Mon/Wed/Fri Work, Tue/Thu/Sat/Sun Life) + 1 natural crossover bonus teaser
     - Conversion: 80% genuine actionable value in post + 20% copy-paste Prompt kept on learnaiasia.com
-    - CTA: Zero hard-sell Free entry first + light mention of Pro US$1/mo (cheaper than an iced drink)
+    - CTA: Zero hard-sell Free entry first + transparent mention of Pro first month US$1 trial (then US$4.99/mo, cancel anytime)
     - Threads: 2-part anti-throttling thread (Main post = 0 links; Reply #1 = direct UTM deep link)
     - Instagram: 9:16 Reels / Carousel HK Social SEO caption (first 125 chars keyword-rich + Save CTA + 5 HK hashtags) + SEO Alt Text
     """
@@ -1166,7 +1166,7 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None) -> dict:
         f"完整可以直接一鍵複製嘅中英文 Prompt 範本＋實操示範放晒喺呢度👇\n"
         f"{deep_link_threads}\n\n"
         f"網站免費入去就睇到（免費註冊每日睇 3 條＋免費 AI 101問，返工工具同生活攻略都有）；"
-        f"想全站任睇加朝早 8 點提你睇新招，Pro 都係 US$1/月（一杯凍飲價錢都唔使）。"
+        f"想全站任睇加朝早 8 點提你睇新招，Pro 首月 US$1 試用（其後每月 US$4.99，隨時可取消）。"
     )
 
     threads_main_en = (
@@ -1178,7 +1178,7 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None) -> dict:
     threads_reply_en = (
         f"Full copy-paste prompt template + walkthrough right here 👇\n"
         f"{deep_link_threads}\n\n"
-        f"Free to browse (3 playbooks/day + free AI 101 guides for work & daily life). Unlimited Pro is just US$1/mo."
+        f"Free to browse (3 playbooks/day + free AI 101 guides for work & daily life). Unlimited Pro is US$1 for your first month, then US$4.99/mo (cancel anytime)."
     )
 
     tip_line = f"\n避坑位：{tips_zh[0]}\n" if tips_zh else ""
@@ -1189,7 +1189,7 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None) -> dict:
         f"{tip_line}\n"
         f"{crossover_hk}\n\n"
         f"👉 完整一鍵即抄 Prompt 指令＋示範短片，撳主頁 Bio 連結（learnaiasia.com）免費拎！\n"
-        f"每日朝早 08:00 自動更新，免費註冊每日睇 3 條＋免費 AI 101問，Pro 任睇都係 US$1/月（唔使一杯凍飲錢）。\n\n"
+        f"每日朝早 08:00 自動更新，免費註冊每日睇 3 條＋免費 AI 101問；Pro 首月 US$1 試用，其後每月 US$4.99（可隨時取消）。\n\n"
         f"{ig_hashtags}"
     )
     ig_caption_en = (
@@ -1197,7 +1197,7 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None) -> dict:
         f"{lesson_row['summary_en']}\n\n"
         f"3-minute workflow:\n{bullets_en}\n\n"
         f"👉 Tap the link in bio (learnaiasia.com) for the full copy-paste prompt & walkthrough.\n"
-        f"Updated daily at 08:00 HKT · Work & Life AI guides · Free 3/day · Pro US$1/mo.\n\n"
+        f"Updated daily at 08:00 HKT · Work & Life AI guides · Free 3/day · Pro US$1 1st mo, then US$4.99/mo (cancel anytime).\n\n"
         f"#LearnAIAsia #{tool_disp}Tips #AIProductivity #EverydayAI #WorkSmarter"
     )
 
@@ -1344,7 +1344,7 @@ def build_8am_digest_email(conn, display_name: str = "會員") -> tuple:
         <a href="{html_esc(hot_url)}" style="display:inline-block;background:linear-gradient(135deg,#0f766e,#10b981);color:#ffffff;font-size:15px;font-weight:800;padding:13px 28px;border-radius:999px;text-decoration:none;">立即前往 Learn AI Asia 閱讀今日全部筆記</a>
       </div>
       <div style="text-align:center;font-size:12px;color:#64748b;margin-top:14px;">
-        Learn AI Asia (learnaiasia.com) · 免費會員每日 3 條＋🔥熱門 · Pro 會員 US$1/月無限暢讀
+        Learn AI Asia (learnaiasia.com) · 免費會員每日 3 條＋熱門 · Pro 首月 US$1 試用（其後每月 US$4.99，可隨時取消）
       </div>
     </div>
     """

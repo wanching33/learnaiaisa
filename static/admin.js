@@ -156,7 +156,7 @@
 
     const cards = [
       { label: isZh ? "註冊會員總數" : "Total Members", val: k.total_members, sub: `Free ${k.free_members} · Pro ${k.subscribed_members}` },
-      { label: isZh ? "月費收入 (US$1/月)" : "Monthly MRR (US$1/mo)", val: `US$${k.mrr_usd}`, sub: isZh ? `付費轉化率 ${k.conversion_rate}%` : `Conversion ${k.conversion_rate}%` },
+      { label: isZh ? "預估正價月費收入 (US$4.99/月)" : "Est. Regular MRR (US$4.99/mo)", val: `US$${k.mrr_usd}`, sub: isZh ? `付費轉化率 ${k.conversion_rate}%` : `Conversion ${k.conversion_rate}%` },
       { label: isZh ? "今日 / 累計閱讀" : "Today / Total Reads", val: `${k.reads_today} / ${k.total_views}`, sub: isZh ? "全站教學互動量" : "Lesson engagement" },
       { label: isZh ? "熱門精選 / 總篇數" : "Hot / Total Notes", val: `${k.hot_lessons} / ${k.total_lessons}`, sub: isZh ? "每日 08:00 持續累積" : "Daily archive" },
       { label: isZh ? "會員平均年齡" : "Avg Member Age", val: `${k.avg_age}${isZh ? " 歲" : "y"}`, sub: isZh ? "依出生年月日計算" : "From DOB" },
@@ -368,7 +368,7 @@
             </td>
             <td><strong>${escapeHtml(m.date_of_birth)}</strong> <span style="color:var(--text-muted);">(${m.age}歲)</span></td>
             <td>${escapeHtml(PROF_LABELS[state.lang][m.profession] || m.profession)}</td>
-            <td><span class="quota-pill ${isPro ? "subscribed" : "free"}">${isPro ? "Pro US$1/月" : "免費會員"}</span></td>
+            <td><span class="quota-pill ${isPro ? "subscribed" : "free"}">${isPro ? "Pro 訂閱會員" : "免費會員"}</span></td>
             <td style="font-size:12px;">${escapeHtml(m.subscription_expires_at || "—")}</td>
             <td><strong>${m.reads_today}</strong> / ${m.total_reads}</td>
             <td>${m.daily_reminder ? "ON" : "OFF"}</td>
@@ -471,7 +471,7 @@
           <td>#${p.id}</td>
           <td><strong>${escapeHtml(p.display_name)}</strong><div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(p.email)}</div></td>
           <td><strong>${escapeHtml(p.method.toUpperCase())}</strong></td>
-          <td><strong>US$1</strong></td>
+          <td><strong>${p.amount_hkd ? `HK$${p.amount_hkd}` : "US$4.99"}</strong></td>
           <td><code>${escapeHtml(p.reference_note)}</code></td>
           <td><span class="quota-pill ${p.status === "approved" ? "subscribed" : p.status === "pending" ? "free" : "guest"}">${escapeHtml(p.status)}</span></td>
           <td style="font-size:12px;">${escapeHtml((p.created_at || "").slice(0, 16))}</td>
@@ -593,7 +593,7 @@
                 <textarea class="textarea thread-caption-zh" rows="7">${escapeHtml(tp.caption_zh)}</textarea>
               </div>
               <div class="form-group" style="margin:0;">
-                <label class="form-label">② 自動第 1 樓留言（承接文章直達連結＋UTM＋免費／US$1 轉化）</label>
+                <label class="form-label">② 自動第 1 樓留言（承接文章直達連結＋UTM＋免費／首月 US$1 試用轉化）</label>
                 <textarea class="textarea thread-reply-zh" rows="4">${escapeHtml(tp.threads_reply_zh || "")}</textarea>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">
@@ -956,7 +956,8 @@
     const keys = [
       "site_domain",
       "stripe_secret_key",
-      "stripe_price_id",
+      "stripe_monthly_price_id",
+      "stripe_first_month_coupon_id",
       "stripe_webhook_secret",
       "resend_api_key",
       "email_from",
@@ -1327,7 +1328,8 @@
       const payload = {
         site_domain: $("set_site_domain").value.trim(),
         stripe_secret_key: $("set_stripe_secret_key").value.trim(),
-        stripe_price_id: $("set_stripe_price_id").value.trim(),
+        stripe_monthly_price_id: $("set_stripe_monthly_price_id") ? $("set_stripe_monthly_price_id").value.trim() : "",
+        stripe_first_month_coupon_id: $("set_stripe_first_month_coupon_id") ? $("set_stripe_first_month_coupon_id").value.trim() : "",
         stripe_webhook_secret: $("set_stripe_webhook_secret").value.trim(),
         resend_api_key: $("set_resend_api_key").value.trim(),
         email_from: $("set_email_from").value.trim(),

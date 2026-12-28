@@ -307,7 +307,7 @@ def _render_slide3_svg(lesson: dict, theme: dict) -> str:
   <rect x="72" y="834" width="936" height="328" rx="30" fill="#FFFFFF"/>
   <text x="122" y="906" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="38" font-weight="900" fill="#0F172A">免費領取今日完整指令 ＋ 熱門精選</text>
   <text x="122" y="962" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="27" font-weight="600" fill="#334155">✅ 免費註冊：每日 3 條實戰教學 ＋ 解鎖 🔥 熱門專區</text>
-  <text x="122" y="1008" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="27" font-weight="600" fill="#334155">✅ 每日 08:00 HKT 自動更新 · Pro 會員僅 US$1/月</text>
+  <text x="122" y="1008" font-family="'Noto Sans CJK TC', 'PingFang TC', sans-serif" font-size="25" font-weight="600" fill="#334155">✅ 每日 08:00 HKT 更新 · Pro 首月 US$1 試用（次月起 US$4.99/月）</text>
   <rect x="122" y="1044" width="836" height="80" rx="40" fill="#0F172A"/>
   <text x="540" y="1095" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Noto Sans CJK TC', sans-serif" font-size="31" font-weight="800" fill="#FEF08A">🔗 點擊 Bio 連結 · learnaiasia.com</text>
 

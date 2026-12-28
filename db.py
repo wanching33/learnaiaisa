@@ -17,8 +17,9 @@ TIER_LIMITS = {
     "free": 3,
     "subscribed": None,  # Unlimited
 }
-SUBSCRIPTION_PRICE_HKD = 8.00
-SUBSCRIPTION_PRICE_USD = 1.00
+SUBSCRIPTION_TRIAL_USD = 1.00       # 首月試用價（US$4.99 正價套用 US$3.99 一次性 Coupon 後實收 US$1.00）
+SUBSCRIPTION_PRICE_USD = 4.99       # 次月起自動續訂正價 US$4.99/月
+SUBSCRIPTION_PRICE_HKD = 39.00      # 參考港幣等值（約 HK$39/月）
 HOT_SCORE_THRESHOLD = 3200  # Weighted: likes*1 + comments*3 + shares*5
 
 
@@ -187,7 +188,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS subscriptions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER NOT NULL,
-            plan_name TEXT NOT NULL DEFAULT 'Pro Monthly (HK$8 / US$1)',
+            plan_name TEXT NOT NULL DEFAULT 'Pro Monthly (首月 US$1 試用，次月起 US$4.99)',
             amount_usd REAL NOT NULL DEFAULT 1.00,
             amount_hkd REAL NOT NULL DEFAULT 8.00,
             status TEXT NOT NULL DEFAULT 'active',
@@ -418,11 +419,16 @@ def init_db():
     default_settings = {
         "site_name": "Learn AI Asia",
         "site_domain": "https://learnaiasia.com",
-        "price_hkd": "8",
-        "price_usd": "1",
+        "price_hkd": "39",
+        "price_usd": "4.99",
+        "trial_price_usd": "1",
         "stripe_publishable_key": os.environ.get("STRIPE_PUBLISHABLE_KEY", ""),
         "stripe_secret_key": os.environ.get("STRIPE_SECRET_KEY", ""),
-        "stripe_price_id": os.environ.get("STRIPE_PRICE_ID", "price_1Uqzd6PGuaDcTDzYiDtvzlcO"),
+        # 新的月費正價（US$4.99/月）與首月一次性折扣 Coupon（減 US$3.99，令首月實收 US$1.00）
+        "stripe_monthly_price_id": os.environ.get("STRIPE_MONTHLY_PRICE_ID", ""),
+        "stripe_first_month_coupon_id": os.environ.get("STRIPE_FIRST_MONTH_COUPON_ID", ""),
+        # 保留舊欄位作向後兼容，Checkout 優先讀取 STRIPE_MONTHLY_PRICE_ID
+        "stripe_price_id": os.environ.get("STRIPE_PRICE_ID", ""),
         "stripe_webhook_secret": os.environ.get("STRIPE_WEBHOOK_SECRET", ""),
         "resend_api_key": os.environ.get("RESEND_API_KEY", ""),
         "email_from": "Learn AI Asia Daily <daily@learnaiasia.com>",
@@ -524,6 +530,8 @@ def init_db():
 ENV_FALLBACK_KEYS = {
     "stripe_publishable_key": "STRIPE_PUBLISHABLE_KEY",
     "stripe_secret_key": "STRIPE_SECRET_KEY",
+    "stripe_monthly_price_id": "STRIPE_MONTHLY_PRICE_ID",
+    "stripe_first_month_coupon_id": "STRIPE_FIRST_MONTH_COUPON_ID",
     "stripe_price_id": "STRIPE_PRICE_ID",
     "stripe_webhook_secret": "STRIPE_WEBHOOK_SECRET",
     "resend_api_key": "RESEND_API_KEY",
