@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 from datetime import datetime, timedelta, timezone
@@ -579,9 +580,44 @@ def update_settings(conn: sqlite3.Connection, updates: dict):
     conn.commit()
 
 
+def _short_cover_steps(steps_list: list, is_en: bool = False) -> list:
+    """Extract ultra-brief 3-node schematic labels for ArticleCover without exposing full locked instructions."""
+    out = []
+    for raw in (steps_list or [])[:3]:
+        s = re.sub(r"^(?:第\s*[1-9一二三四五]\s*步|Step\s*\d+|\d+[\.\)])\s*[:：\-\s]*", "", str(raw or "").strip(), flags=re.IGNORECASE)
+        head = re.split(r"[，,。；;（(：:]", s)[0].strip() or s
+        if is_en:
+            words = " ".join(head.split()[:3])
+            if len(words) > 16:
+                cut = words[:16]
+                sp = cut.rfind(" ")
+                words = (cut[:sp] if sp >= 8 else cut).rstrip(" ,;-") + "…"
+            out.append(words.upper())
+        else:
+            if len(head) <= 7:
+                out.append(head)
+            else:
+                idx = 7
+                if re.match(r"[A-Za-z0-9]", head[idx - 1]) and re.match(r"[A-Za-z0-9]", head[idx]):
+                    w_end = idx
+                    while w_end < len(head) and re.match(r"[A-Za-z0-9]", head[w_end]):
+                        w_end += 1
+                    if w_end <= 10:
+                        idx = w_end
+                    else:
+                        while idx > 2 and re.match(r"[A-Za-z0-9]", head[idx - 1]):
+                            idx -= 1
+                out.append(head[:idx].rstrip("／/，,：:；;、 "))
+    return out
+
+
 def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool = False, hot_locked: bool = False) -> dict:
     """Serialize a lesson for public API. Never exposes any external forum/source URLs."""
     professions = json.loads(row["professions"]) if row["professions"] else []
+    raw_steps_zh = json.loads(row["steps_zh"]) if row["steps_zh"] else []
+    raw_steps_en = json.loads(row["steps_en"]) if row["steps_en"] else []
+    cover_steps_zh = _short_cover_steps(raw_steps_zh, is_en=False)
+    cover_steps_en = _short_cover_steps(raw_steps_en, is_en=True)
     raw_cover = row["cover_image"] or f"/static/covers/zh/{row['topic_key']}.svg"
     if raw_cover.startswith("/static/covers/") and not raw_cover.startswith(("/static/covers/zh/", "/static/covers/sc/", "/static/covers/en/")):
         fname = raw_cover[len("/static/covers/"):]
@@ -614,6 +650,9 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
         "cover_image_zh": cover_zh,
         "cover_image_sc": cover_sc,
         "cover_image_en": cover_en,
+        "cover_steps_zh": cover_steps_zh,
+        "cover_steps_sc": to_simplified_list(cover_steps_zh),
+        "cover_steps_en": cover_steps_en,
         "demo_video": demo_rel if has_demo else "",
         "has_demo_video": has_demo,
         "source_likes": row["source_likes"],

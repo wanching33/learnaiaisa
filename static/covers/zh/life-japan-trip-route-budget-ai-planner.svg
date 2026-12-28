@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <pattern id="dot_life_japan_trip_route_budget_ai_planner_zh" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#27272A"/>
+    </pattern>
+  </defs>
+
+  <!-- Matte Charcoal Canvas + Dot Grid + Crisp 1px Frame -->
+  <rect width="640" height="360" fill="#0D0D0F"/>
+  <rect width="640" height="360" fill="url(#dot_life_japan_trip_route_budget_ai_planner_zh)"/>
+  <rect x="0.5" y="0.5" width="639" height="359" rx="2" stroke="#27272A" stroke-width="1"/>
+
+  <!-- 4-Corner Calibration Crosshairs (+) -->
+  <text x="8" y="15" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+  <text x="625" y="15" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+  <text x="8" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+  <text x="625" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+
+  <!-- LEFT 70%: Typography-First Core (x=28..428) -->
+  <g transform="translate(28, 28)">
+    <rect width="92" height="24" fill="#141417" stroke="#38BDF8" stroke-width="1"/>
+    <rect x="9" y="9" width="6" height="6" fill="#38BDF8"/>
+    <text x="22" y="16" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#F5F5F7" letter-spacing="0.04em">Gemini</text>
+    <text x="102" y="16" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#38BDF8" letter-spacing="0.06em">[LIFE AI]</text>
+    <text x="398" y="16" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#71717A">2026-12-28 / 3M</text>
+  </g>
+
+  <!-- Large Primary Headline & High-Contrast Subtitle -->
+  <text x="28" y="142" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="38" font-weight="800" fill="#F5F5F7" letter-spacing="-0.03em">5 分鐘排好日本自由行</text>
+  <text x="28" y="182" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="21" font-weight="700" fill="#FF4F00" letter-spacing="-0.015em">用 Gemini 自動順路規劃景點、</text>
+
+  <!-- Feature Highlight Box -->
+  <g transform="translate(28, 232)">
+    <rect width="398" height="40" fill="#141417" stroke="#27272A" stroke-width="1"/>
+    <rect width="3" height="40" fill="#38BDF8"/>
+    <rect x="14" y="17" width="6" height="6" fill="#38BDF8"/>
+    <text x="28" y="25" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="13.5" font-weight="600" fill="#D4D4D8">去旅行最怕行程走回頭路兼大失預算？用「地區分</text>
+  </g>
+
+  <!-- Fixed Brand Identifier -->
+  <text x="28" y="330" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="600" fill="#71717A" letter-spacing="0.04em">Learn AI Asia · learnaiasia.com</text>
+
+  <!-- RIGHT 30%: Compact Technical Module Box -->
+  <rect x="444" y="28" width="172" height="304" fill="#141417" stroke="#27272A" stroke-width="1"/>
+  <text x="454" y="48" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#8E8E93" letter-spacing="0.08em">FLOW // 01–03</text>
+  <rect x="601" y="41" width="5" height="5" fill="#38BDF8"/>
+  <line x1="454" y1="55" x2="606" y2="55" stroke="#27272A" stroke-width="1"/>
+  
+    <g transform="translate(454, 64)">
+      <rect width="152" height="62" rx="1" fill="#0D0D0F" stroke="#27272A" stroke-width="1"/>
+      <svg x="10" y="19" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 20h18M6 20v-6h3v6M11 20V8h3v12M16 20v-9h3v9"/><rect x="11" y="4" width="3" height="2" fill="#38BDF8" stroke="none"/></svg>
+      <text x="44" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#38BDF8" letter-spacing="0.06em">01</text>
+      <text x="44" y="45" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="13" font-weight="600" fill="#F5F5F7">列出你的出發日</text>
+    </g>
+    <line x1="530" y1="128" x2="530" y2="148" stroke="#52525B" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <path d="M526 144 L530 149 L534 144" stroke="#52525B" stroke-width="1.2" fill="none"/>
+    <g transform="translate(454, 154)">
+      <rect width="152" height="62" rx="1" fill="#0D0D0F" stroke="#27272A" stroke-width="1"/>
+      <svg x="10" y="19" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 20h18M6 20v-6h3v6M11 20V8h3v12M16 20v-9h3v9"/><rect x="11" y="4" width="3" height="2" fill="#38BDF8" stroke="none"/></svg>
+      <text x="44" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#38BDF8" letter-spacing="0.06em">02</text>
+      <text x="44" y="45" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="13" font-weight="600" fill="#F5F5F7">把下方結構化指</text>
+    </g>
+    <line x1="530" y1="218" x2="530" y2="238" stroke="#52525B" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <path d="M526 234 L530 239 L534 234" stroke="#52525B" stroke-width="1.2" fill="none"/>
+    <g transform="translate(454, 244)">
+      <rect width="152" height="62" rx="1" fill="#0D0D0F" stroke="#38BDF8" stroke-width="1"/>
+      <svg x="10" y="19" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 20h18M6 20v-6h3v6M11 20V8h3v12M16 20v-9h3v9"/><rect x="11" y="4" width="3" height="2" fill="#38BDF8" stroke="none"/></svg>
+      <text x="44" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#38BDF8" letter-spacing="0.06em">03</text>
+      <text x="44" y="45" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="13" font-weight="600" fill="#F5F5F7">要求輸出包含「</text>
+    </g>
+</svg>

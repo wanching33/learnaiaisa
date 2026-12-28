@@ -662,7 +662,10 @@
     hero.style.display = showHero ? "block" : "none";
     const sp = state.spotlightLesson || state.lessons[0];
     if (!sp) return;
-    $("heroSpotlightImg").src = coverForLang(sp);
+    const spSlot = $("heroSpotlightCover");
+    if (spSlot && window.ArticleCover) {
+      spSlot.innerHTML = window.ArticleCover.fromLesson(sp, state.lang, { size: "hero" });
+    }
     $("heroSpotlightTitle").textContent = pickLang(sp, "title");
     $("heroSpotlightCard").onclick = () => handleOpenLesson(sp.id);
   }
@@ -830,7 +833,10 @@
           lockHtml = `<span class="lock-status locked">${escapeHtml(t("click_unlock"))} ${icon("arrowRight", 12)}</span>`;
         }
 
-        const rankHtml = isHotTab && idx < 3 ? `<span class="cover-rank-badge">${L(`熱門 #${idx + 1}`, `热门 #${idx + 1}`, `TOP 0${idx + 1}`)}</span>` : "";
+        const rankHtml = isHotTab && idx < 3 && !lesson.is_hot ? `<span class="cover-rank-badge">${L(`熱門 #${idx + 1}`, `热门 #${idx + 1}`, `TOP 0${idx + 1}`)}</span>` : "";
+        const coverMarkup = window.ArticleCover
+          ? window.ArticleCover.fromLesson(lesson, state.lang, { size: idx === 0 ? "lead" : "card" })
+          : `<img class="note-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(title)}" loading="lazy" />`;
         const coverOverlay = lesson.hot_locked
           ? `<div class="member-only-overlay">
                <span style="display:inline-flex; align-items:center; gap:6px;">${icon("lock", 14)} ${L("免費註冊會員及以上專享", "免费注册会员及以上专享", "MEMBERS+ ONLY")}</span>
@@ -847,16 +853,14 @@
                 <span>/ ${spec.tag}</span>
               </span>
               <span class="card-spec-right">
+                ${lesson.is_hot ? `<span class="hot-float-pill">${icon("fast", 10)} ${escapeHtml(t("hot_badge"))}</span>` : ""}
+                ${isToday ? `<span class="today-float-pill">${escapeHtml(t("today_badge"))}</span>` : ""}
                 <span>${lesson.read_minutes || 3} ${L("分鐘", "分钟", "MIN")}</span>
               </span>
             </div>
             <div class="note-cover-wrap">
-              <img class="note-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(title)}" loading="lazy" />
+              ${coverMarkup}
               ${rankHtml}
-              <div class="cover-top-right">
-                ${lesson.is_hot ? `<span class="hot-float-pill">${icon("fast", 11)} ${escapeHtml(t("hot_badge"))}</span>` : ""}
-                ${isToday ? `<span class="today-float-pill">${escapeHtml(t("today_badge"))}</span>` : ""}
-              </div>
               ${coverOverlay}
             </div>
             <div class="note-card-body">
@@ -960,6 +964,10 @@
          </div>`
       : "";
 
+    const modalCoverMarkup = window.ArticleCover
+      ? window.ArticleCover.fromLesson(lesson, state.lang, { size: "modal" })
+      : `<img src="${escapeHtml(coverForLang(lesson))}" alt="${escapeHtml(title)}" class="reader-cover" />`;
+
     const mediaHeroHtml = lesson.demo_video
       ? `<div class="reader-demo-wrap">
            <div class="reader-demo-head">
@@ -969,9 +977,9 @@
            <video id="lessonDemoVideo" class="reader-demo-video" controls autoplay muted loop playsinline preload="metadata" poster="${escapeHtml(coverForLang(lesson))}">
              <source src="${escapeHtml(lesson.demo_video)}" type="video/mp4" />
            </video>
-           <img id="lessonCoverAlt" src="${escapeHtml(coverForLang(lesson))}" alt="${escapeHtml(title)}" class="reader-cover" style="display:none; margin:0; border:none; border-radius:0;" />
+           <div id="lessonCoverAlt" style="display:none; width:100%;">${modalCoverMarkup}</div>
          </div>`
-      : `<img src="${escapeHtml(coverForLang(lesson))}" alt="${escapeHtml(title)}" class="reader-cover" />`;
+      : `<div style="margin-bottom:18px;">${modalCoverMarkup}</div>`;
 
     $("lessonModalBody").innerHTML = `
       ${mediaHeroHtml}

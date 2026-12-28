@@ -1,52 +1,71 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
   <defs>
-    <linearGradient id="bg_claude_english_ielts_workplace_writing_coach_zh" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2C1810"/>
-      <stop offset="100%" stop-color="#572B17"/>
-    </linearGradient>
-    <radialGradient id="glow_claude_english_ielts_workplace_writing_coach_zh" cx="78%" cy="22%" r="55%">
-      <stop offset="0%" stop-color="#FCD34D" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#FCD34D" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid_claude_english_ielts_workplace_writing_coach_zh" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#FFFFFF" fill-opacity="0.09"/>
+    <pattern id="dot_claude_english_ielts_workplace_writing_coach_sc" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#27272A"/>
     </pattern>
   </defs>
 
-  <rect width="640" height="360" fill="url(#bg_claude_english_ielts_workplace_writing_coach_zh)"/>
-  <rect width="640" height="360" fill="url(#grid_claude_english_ielts_workplace_writing_coach_zh)"/>
-  <rect width="640" height="360" fill="url(#glow_claude_english_ielts_workplace_writing_coach_zh)"/>
+  <!-- Matte Charcoal Canvas + Dot Grid + Crisp 1px Frame -->
+  <rect width="640" height="360" fill="#0D0D0F"/>
+  <rect width="640" height="360" fill="url(#dot_claude_english_ielts_workplace_writing_coach_sc)"/>
+  <rect x="0.5" y="0.5" width="639" height="359" rx="2" stroke="#27272A" stroke-width="1"/>
 
-  <!-- Top AI Tool Pill -->
-  <g transform="translate(36, 34)">
-    <rect width="108" height="28" rx="14" fill="#FBBF24"/>
-    <text x="54" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="800" fill="#451A03">Claude</text>
-  </g>
-  
+  <!-- 4-Corner Calibration Crosshairs (+) -->
+  <text x="8" y="15" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+  <text x="625" y="15" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+  <text x="8" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+  <text x="625" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
 
-  <!-- Editorial Headline -->
-  <text x="36" y="132" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" letter-spacing="-0.02em">英文写作秒变 Native</text>
-  <text x="36" y="174" font-family="-apple-system, BlinkMacSystemFont, Inter, Noto Sans TC, PingFang HK, sans-serif" font-size="24" font-weight="700" fill="#FCD34D">红笔批改＋地道替换对照</text>
-
-    <!-- Technical Benefit Chip -->
-  <g transform="translate(36, 210)">
-    <rect width="332" height="40" rx="2" fill="#0D0D0F" fill-opacity="0.72" stroke="#FF4F00" stroke-opacity="0.65" stroke-width="1.2"/>
-    <rect x="12" y="16" width="7" height="7" fill="#FF4F00"/>
-    <text x="28" y="25" font-family="'Noto Sans TC', 'Space Grotesk', -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#F5F5F7">IELTS·商务邮箱告别中式英文</text>
+  <!-- LEFT 70%: Typography-First Core (x=28..428) -->
+  <g transform="translate(28, 28)">
+    <rect width="92" height="24" fill="#141417" stroke="#D97757" stroke-width="1"/>
+    <rect x="9" y="9" width="6" height="6" fill="#D97757"/>
+    <text x="22" y="16" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#F5F5F7" letter-spacing="0.04em">Claude</text>
+    <text x="102" y="16" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#D97757" letter-spacing="0.06em">[CODE &amp; TEXT]</text>
+    <text x="398" y="16" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#71717A">3M</text>
   </g>
 
-  <!-- Brand Watermark -->
-  <text x="36" y="324" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" fill-opacity="0.62" letter-spacing="0.03em">Learn AI Asia  ·  learnaiasia.com</text>
+  <!-- Large Primary Headline & High-Contrast Subtitle -->
+  <text x="28" y="142" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="38" font-weight="800" fill="#F5F5F7" letter-spacing="-0.03em">英文写作秒变 Native</text>
+  <text x="28" y="182" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="21" font-weight="700" fill="#FF4F00" letter-spacing="-0.015em">红笔批改＋地道替换对照</text>
 
-  <!-- Right Editorial Vector Illustration -->
+  <!-- Feature Highlight Box -->
+  <g transform="translate(28, 232)">
+    <rect width="398" height="40" fill="#141417" stroke="#27272A" stroke-width="1"/>
+    <rect width="3" height="40" fill="#D97757"/>
+    <rect x="14" y="17" width="6" height="6" fill="#D97757"/>
+    <text x="28" y="25" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="13.5" font-weight="600" fill="#D4D4D8">邮箱、IELTS 与履历必备</text>
+  </g>
+
+  <!-- Fixed Brand Identifier -->
+  <text x="28" y="330" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="600" fill="#71717A" letter-spacing="0.04em">Learn AI Asia · learnaiasia.com</text>
+
+  <!-- RIGHT 30%: Compact Technical Module Box -->
+  <rect x="444" y="28" width="172" height="304" fill="#141417" stroke="#27272A" stroke-width="1"/>
+  <text x="454" y="48" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#8E8E93" letter-spacing="0.08em">FLOW // 01–03</text>
+  <rect x="601" y="41" width="5" height="5" fill="#D97757"/>
+  <line x1="454" y1="55" x2="606" y2="55" stroke="#27272A" stroke-width="1"/>
   
-      <rect x="426" y="56" width="166" height="214" rx="18" fill="#FFFFFF" fill-opacity="0.96"/>
-      <rect x="450" y="86" width="82" height="14" rx="7" fill="#F59E0B"/>
-      <rect x="450" y="114" width="116" height="10" rx="5" fill="#CBD5E1"/>
-      <rect x="450" y="134" width="106" height="10" rx="5" fill="#CBD5E1"/>
-      <rect x="450" y="154" width="88" height="10" rx="5" fill="#CBD5E1"/>
-      <rect x="450" y="182" width="116" height="54" rx="12" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.5"/>
-      <circle cx="576" cy="242" r="24" fill="#FB923C"/>
-      <path d="M568 242h16M576 234v16" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
-    
+    <g transform="translate(454, 64)">
+      <rect width="152" height="62" rx="1" fill="#0D0D0F" stroke="#27272A" stroke-width="1"/>
+      <svg x="10" y="19" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 5h16M4 10h12M4 15h16M4 20h9"/><rect x="16" y="18" width="4" height="2" fill="#D97757" stroke="none"/></svg>
+      <text x="44" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#D97757" letter-spacing="0.06em">01</text>
+      <text x="44" y="45" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="13" font-weight="600" fill="#F5F5F7">贴上内容</text>
+    </g>
+    <line x1="530" y1="128" x2="530" y2="148" stroke="#52525B" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <path d="M526 144 L530 149 L534 144" stroke="#52525B" stroke-width="1.2" fill="none"/>
+    <g transform="translate(454, 154)">
+      <rect width="152" height="62" rx="1" fill="#0D0D0F" stroke="#27272A" stroke-width="1"/>
+      <svg x="10" y="19" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="3" y="4" width="6" height="6"/><rect x="15" y="14" width="6" height="6"/><path d="M9 7h6v7M6 10v7h9"/><rect x="16.5" y="5.5" width="3" height="3" fill="#D97757" stroke="none"/></svg>
+      <text x="44" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#D97757" letter-spacing="0.06em">02</text>
+      <text x="44" y="45" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="13" font-weight="600" fill="#F5F5F7">结构改写</text>
+    </g>
+    <line x1="530" y1="218" x2="530" y2="238" stroke="#52525B" stroke-width="1.2" stroke-dasharray="2 2"/>
+    <path d="M526 234 L530 239 L534 234" stroke="#52525B" stroke-width="1.2" fill="none"/>
+    <g transform="translate(454, 244)">
+      <rect width="152" height="62" rx="1" fill="#0D0D0F" stroke="#D97757" stroke-width="1"/>
+      <svg x="10" y="19" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="4" y="3" width="16" height="5"/><rect x="4" y="16" width="16" height="5"/><path d="M12 8v8M9 13l3 3 3-3"/><rect x="16.5" y="4.5" width="2" height="2" fill="#D97757" stroke="none"/></svg>
+      <text x="44" y="26" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#D97757" letter-spacing="0.06em">03</text>
+      <text x="44" y="45" font-family="'Noto Sans TC', 'Space Grotesk', sans-serif" font-size="13" font-weight="600" fill="#F5F5F7">直接应用</text>
+    </g>
 </svg>

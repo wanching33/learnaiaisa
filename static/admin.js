@@ -774,7 +774,7 @@
                 ${isPending ? "繁體就緒 · 待審批" : d.status === "approved" ? "繁體就緒 · 已上架" : "已略過"}
               </span>
             </div>
-            <img src="${escapeHtml(zhCover)}" alt="${escapeHtml(d.title_zh)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:2px; border:1px solid var(--border);" />
+            ${window.ArticleCover ? window.ArticleCover.fromLesson(d, "zh", { size: "card" }) : `<img src="${escapeHtml(zhCover)}" alt="${escapeHtml(d.title_zh)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:2px; border:1px solid var(--border);" />`}
             <div>
               <strong style="font-size:15.5px; display:block; margin-bottom:6px; line-height:1.45;">${escapeHtml(d.title_zh)}</strong>
               <p style="margin:0; font-size:13px; color:var(--text-secondary); line-height:1.6;">${escapeHtml(d.summary_zh)}</p>
