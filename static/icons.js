@@ -188,6 +188,11 @@
       ACCENT +
       '" stroke="none"/>',
 
+    iosShare:
+      '<path d="M5 11v9h14v-9M12 15V4"/><path d="M8 8l4-4 4 4" stroke="' +
+      ACCENT +
+      '"/>',
+
     trash:
       '<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>',
 

@@ -144,6 +144,12 @@
       yt_title: "相關 YouTube 教學影片",
       yt_watch_btn: "在 YouTube 觀看完整教學 ↗",
       empty_msg: "沒有符合目前篩選條件的教學，請嘗試切換分類或清空搜尋字詞。",
+      pwa_title: "安裝主畫面捷徑",
+      pwa_install_btn: "安裝",
+      pwa_android_desc: "一鍵加到主畫面 · 全螢幕即時同步每日 08:00 更新",
+      pwa_ios_prefix: "點下方",
+      pwa_ios_suffix: "「分享」→「加入主畫面」",
+      pwa_installed_toast: "已安裝至主畫面 [OK]",
     },
     en: {
       sys_online: "SYSTEM ONLINE",
@@ -287,6 +293,12 @@
       yt_title: "Matching YouTube Tutorial",
       yt_watch_btn: "Watch on YouTube ↗",
       empty_msg: "No tutorials match your current filter. Try clearing search or switching tabs.",
+      pwa_title: "INSTALL APP",
+      pwa_install_btn: "INSTALL",
+      pwa_android_desc: "Full-screen mode · Instant daily 08:00 HKT sync",
+      pwa_ios_prefix: "TAP",
+      pwa_ios_suffix: "SHARE -> ADD TO HOME SCREEN",
+      pwa_installed_toast: "INSTALLED [OK]",
     },
     sc: {
       sys_online: "系统运行中",
@@ -430,6 +442,12 @@
       yt_title: "相关 YouTube 教学视频",
       yt_watch_btn: "在 YouTube 观看完整教学 ↗",
       empty_msg: "没有符合当前筛选条件的教学，请尝试切换分类或清空搜索词。",
+      pwa_title: "安装主屏幕快捷方式",
+      pwa_install_btn: "安装",
+      pwa_android_desc: "一键添加到主屏幕 · 全屏即时同步每日 08:00 更新",
+      pwa_ios_prefix: "点下方",
+      pwa_ios_suffix: "「分享」→「添加到主屏幕」",
+      pwa_installed_toast: "已安装到主屏幕 [OK]",
     },
   };
 
@@ -618,6 +636,7 @@
     if (qaInput) qaInput.placeholder = t("qa_input_ph");
     renderProfFilterState();
     renderAiTabState();
+    renderPwaInstallBar();
     renderDateOptions();
     renderHeaderAuth();
     renderReminderBanner();
@@ -2263,10 +2282,136 @@
     }
   }
 
+  // ==========================================================================
+  // PWA: Service Worker Registration + Minimalist Swiss Install App Prompt
+  // ==========================================================================
+  const pwaState = {
+    deferredPrompt: null,
+    mode: "none", // "android" | "ios" | "none"
+  };
+
+  function isStandalonePwa() {
+    return (
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isIosSafari() {
+    const ua = window.navigator.userAgent || "";
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isWebkit = /WebKit/i.test(ua);
+    const isOtherIosBrowser = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+    return isIos && isWebkit && !isOtherIosBrowser;
+  }
+
+  function renderPwaInstallBar() {
+    const bar = $("pwaInstallBar");
+    if (!bar) return;
+    if (isStandalonePwa() || localStorage.getItem("learnai_pwa_dismissed") === "1" || pwaState.mode === "none") {
+      bar.style.display = "none";
+      return;
+    }
+    const titleEl = $("pwaBarTitle");
+    const descEl = $("pwaBarDesc");
+    const actionBtn = $("pwaInstallActionBtn");
+    if (titleEl) titleEl.textContent = t("pwa_title");
+
+    if (pwaState.mode === "android" && pwaState.deferredPrompt) {
+      if (descEl) descEl.textContent = t("pwa_android_desc");
+      if (actionBtn) {
+        actionBtn.textContent = t("pwa_install_btn");
+        actionBtn.style.display = "inline-flex";
+      }
+      bar.style.display = "flex";
+    } else if (pwaState.mode === "ios") {
+      if (descEl) {
+        descEl.innerHTML = `<span>${escapeHtml(t("pwa_ios_prefix"))}</span>${icon("iosShare", 13)}<span>${escapeHtml(t("pwa_ios_suffix"))}</span>`;
+      }
+      if (actionBtn) actionBtn.style.display = "none";
+      bar.style.display = "flex";
+    } else {
+      bar.style.display = "none";
+    }
+  }
+
+  function initPwa() {
+    // 1. Register Service Worker (Network-First for HTML/APIs, Cache for static assets)
+    if ("serviceWorker" in navigator) {
+      const registerSw = () => {
+        navigator.serviceWorker
+          .register("/service-worker.js", { scope: "/" })
+          .then((reg) => {
+            reg.update().catch(() => {});
+            document.addEventListener("visibilitychange", () => {
+              if (document.visibilityState === "visible") {
+                reg.update().catch(() => {});
+              }
+            });
+          })
+          .catch(() => {});
+      };
+      if (document.readyState === "complete") registerSw();
+      else window.addEventListener("load", registerSw);
+    }
+
+    // 2. Wire minimalist Swiss Tech Install App prompt bar
+    const dismissBtn = $("pwaDismissBtn");
+    if (dismissBtn) {
+      dismissBtn.addEventListener("click", () => {
+        localStorage.setItem("learnai_pwa_dismissed", "1");
+        pwaState.mode = "none";
+        renderPwaInstallBar();
+      });
+    }
+
+    const actionBtn = $("pwaInstallActionBtn");
+    if (actionBtn) {
+      actionBtn.addEventListener("click", async () => {
+        if (!pwaState.deferredPrompt) return;
+        const promptEvt = pwaState.deferredPrompt;
+        pwaState.deferredPrompt = null;
+        try {
+          await promptEvt.prompt();
+          const choice = await promptEvt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            pwaState.mode = "none";
+            renderPwaInstallBar();
+          }
+        } catch (_err) {
+          pwaState.mode = "none";
+          renderPwaInstallBar();
+        }
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      if (isStandalonePwa()) return;
+      pwaState.deferredPrompt = e;
+      pwaState.mode = "android";
+      renderPwaInstallBar();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      pwaState.deferredPrompt = null;
+      pwaState.mode = "none";
+      renderPwaInstallBar();
+      showToast(t("pwa_installed_toast"));
+    });
+
+    // iOS Safari detection (no beforeinstallprompt on Safari)
+    if (!isStandalonePwa() && isIosSafari() && localStorage.getItem("learnai_pwa_dismissed") !== "1") {
+      pwaState.mode = "ios";
+      renderPwaInstallBar();
+    }
+  }
+
   async function init() {
     if (window.hydrateStaticIcons) window.hydrateStaticIcons();
     bindEvents();
     applyLanguage();
+    initPwa();
     await loadMe();
     await loadLessons();
     const urlParams = new URLSearchParams(window.location.search);

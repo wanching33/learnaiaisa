@@ -1,0 +1,25 @@
+{
+  "name": "Learn AI Asia",
+  "short_name": "LearnAI",
+  "description": "每日香港時間 08:00 更新實戰 AI 技巧、Prompt 指令與生活職場工作流。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0D0D0F",
+  "background_color": "#0D0D0F",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

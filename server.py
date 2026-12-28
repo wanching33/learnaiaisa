@@ -441,6 +441,43 @@ class LearnAIHandler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        if path == "/manifest.json":
+            full_path = os.path.join(STATIC_DIR, "manifest.json")
+            if os.path.isfile(full_path):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/manifest+json; charset=utf-8")
+                self.send_header("Content-Length", str(os.path.getsize(full_path)))
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                return
+        if path == "/service-worker.js":
+            full_path = os.path.join(STATIC_DIR, "service-worker.js")
+            if os.path.isfile(full_path):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Content-Length", str(os.path.getsize(full_path)))
+                self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+                self.send_header("Service-Worker-Allowed", "/")
+                self.end_headers()
+                return
+        if path.startswith("/icons/"):
+            rel = os.path.normpath(path[len("/icons/"):]).lstrip("/")
+            if ".." in rel:
+                self.send_response(403)
+                self.end_headers()
+                return
+            full_path = os.path.join(STATIC_DIR, "icons", rel)
+            if not os.path.isfile(full_path):
+                self.send_response(404)
+                self.end_headers()
+                return
+            content_type, _ = mimetypes.guess_type(full_path)
+            self.send_response(200)
+            self.send_header("Content-Type", content_type or "image/png")
+            self.send_header("Content-Length", str(os.path.getsize(full_path)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            return
         if path.startswith("/static/"):
             rel = os.path.normpath(path[len("/static/"):]).lstrip("/")
             if ".." in rel:
@@ -502,6 +539,41 @@ class LearnAIHandler(BaseHTTPRequestHandler):
 
         if path == "/healthz":
             self._send_json(200, {"status": "ok", "site": "learnaiasia.com", "hkt": now_hkt_iso()})
+            return
+
+        if path == "/manifest.json":
+            full_path = os.path.join(STATIC_DIR, "manifest.json")
+            if os.path.isfile(full_path):
+                with open(full_path, "rb") as mf:
+                    self._send_bytes(200, mf.read(), "application/manifest+json; charset=utf-8", [("Cache-Control", "no-cache")])
+                return
+            self._send_json(404, {"error": "Manifest not found"})
+            return
+
+        if path == "/service-worker.js":
+            full_path = os.path.join(STATIC_DIR, "service-worker.js")
+            if os.path.isfile(full_path):
+                with open(full_path, "rb") as swf:
+                    self._send_bytes(
+                        200,
+                        swf.read(),
+                        "application/javascript; charset=utf-8",
+                        [
+                            ("Cache-Control", "no-cache, no-store, must-revalidate"),
+                            ("Service-Worker-Allowed", "/"),
+                        ],
+                    )
+                return
+            self._send_json(404, {"error": "Service worker not found"})
+            return
+
+        if path.startswith("/icons/"):
+            rel = os.path.normpath(path[len("/icons/"):]).lstrip("/")
+            if ".." in rel:
+                self._send_json(403, {"error": "Forbidden"})
+                return
+            full_path = os.path.join(STATIC_DIR, "icons", rel)
+            self._send_file(full_path)
             return
 
         if path == "/favicon.ico":
