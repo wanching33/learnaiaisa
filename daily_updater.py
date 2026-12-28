@@ -26,6 +26,7 @@ from db import (
     get_conn,
     get_settings,
     init_db,
+    now_hkt,
     now_hkt_iso,
     today_hkt_str,
 )
@@ -931,12 +932,23 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
     }
 
 
-def _select_next_promo_lesson(conn):
+def _preferred_promo_track_today() -> str:
     """
-    30-day non-repeating topic rotation across all 4 AI tools:
+    Daily 1-post dual-track cadence (Hong Kong Time):
+    - Mon (0), Wed (2), Fri (4): 'work' main dish + 'life' crossover bonus
+    - Tue (1), Thu (3), Sat (5), Sun (6): 'life' main dish + 'work' crossover bonus
+    """
+    return "work" if now_hkt().weekday() in (0, 2, 4) else "life"
+
+
+def _select_next_promo_lesson(conn, target_track: str = ""):
+    """
+    30-day non-repeating topic rotation across all AI tools with Mon/Wed/Fri Work & Tue/Thu/Sat/Sun Life cadence:
+    - Prefers `target_track` ('work' or 'life')
     - Excludes lessons promoted within the last 30 days
     - Prefers a different AI tool than the most recent post for channel variety
     """
+    preferred_track = target_track or _preferred_promo_track_today()
     recent_rows = conn.execute(
         """
         SELECT tp.lesson_id, l.ai_tool
@@ -951,6 +963,31 @@ def _select_next_promo_lesson(conn):
 
     if recent_ids:
         placeholders = ",".join("?" for _ in recent_ids)
+        # 1) Preferred track + different tool + not promoted in 30d
+        row = conn.execute(
+            f"""
+            SELECT * FROM lessons
+            WHERE content_track = ? AND id NOT IN ({placeholders}) AND ai_tool != ?
+            ORDER BY is_hot DESC, hot_score DESC, published_date DESC
+            LIMIT 1
+            """,
+            (preferred_track, *recent_ids, last_tool),
+        ).fetchone()
+        if row:
+            return row
+        # 2) Preferred track + not promoted in 30d
+        row = conn.execute(
+            f"""
+            SELECT * FROM lessons
+            WHERE content_track = ? AND id NOT IN ({placeholders})
+            ORDER BY is_hot DESC, hot_score DESC, published_date DESC
+            LIMIT 1
+            """,
+            (preferred_track, *recent_ids),
+        ).fetchone()
+        if row:
+            return row
+        # 3) Any track + different tool + not promoted in 30d
         row = conn.execute(
             f"""
             SELECT * FROM lessons
@@ -974,6 +1011,22 @@ def _select_next_promo_lesson(conn):
         if row:
             return row
 
+    # Fallback: least recently promoted in preferred track, then overall
+    row = conn.execute(
+        """
+        SELECT l.* FROM lessons l
+        LEFT JOIN (
+            SELECT lesson_id, MAX(id) AS last_tp_id FROM threads_posts GROUP BY lesson_id
+        ) tp ON tp.lesson_id = l.id
+        WHERE l.content_track = ?
+        ORDER BY COALESCE(tp.last_tp_id, 0) ASC, l.hot_score DESC
+        LIMIT 1
+        """,
+        (preferred_track,),
+    ).fetchone()
+    if row:
+        return row
+
     return conn.execute(
         """
         SELECT l.* FROM lessons l
@@ -986,17 +1039,50 @@ def _select_next_promo_lesson(conn):
     ).fetchone()
 
 
-def _build_social_package(lesson_row, site_url: str) -> dict:
+def _select_crossover_bonus_lesson(conn, main_track: str, exclude_id: int):
+    """Pick 1 high-appeal lesson from the opposite track ('life' <-> 'work') for the natural crossover teaser."""
+    other_track = "life" if main_track == "work" else "work"
+    return conn.execute(
+        """
+        SELECT id, title_zh, ai_tool, content_track
+        FROM lessons
+        WHERE content_track = ? AND id != ?
+        ORDER BY is_hot DESC, hot_score DESC, published_date DESC
+        LIMIT 1
+        """,
+        (other_track, exclude_id),
+    ).fetchone()
+
+
+def _clean_hk_step(step_text: str) -> str:
+    """Strip redundant '第 1 步：' prefixes so numbered 01/02/03 lines read crisp and natural."""
+    s = (step_text or "").strip()
+    s = re.sub(r"^(?:第\s*[1-9一二三四五]\s*步|Step\s*\d+)[:：\.\s\-]*", "", s, flags=re.IGNORECASE)
+    return s.strip()
+
+
+def _build_social_package(lesson_row, site_url: str, bonus_lesson=None) -> dict:
     """
-    Craft dual-platform marketing copy optimized for 2026 Meta Algorithms + Social SEO:
-    - Threads: 2-part Thread (Main Post = 0 external links, HK/TW hook + 3 bullets + engagement question + 1 topic tag;
-               Reply #1 = direct lesson deep-link with UTM + soft Free/US$1 Pro CTA)
-    - Instagram: 3-slide 4:5 Carousel SEO Caption (first 125 chars keyword-rich + Save CTA + steps + Bio link + 5 tiered hashtags)
-                 + dedicated SEO Alt Text
+    Hong Kong Daily 08:00 Single-Post Dual-Track Copy Engine:
+    - Voice: 70% authentic HK Cantonese colloquial + 30% clean written Chinese (smart colleague tone, zero corporate fluff)
+    - Structure: 1 focused main dish (Mon/Wed/Fri Work, Tue/Thu/Sat/Sun Life) + 1 natural crossover bonus teaser
+    - Conversion: 80% genuine actionable value in post + 20% copy-paste Prompt kept on learnaiasia.com
+    - CTA: Zero hard-sell Free entry first + light mention of Pro US$1/mo (cheaper than an iced drink)
+    - Threads: 2-part anti-throttling thread (Main post = 0 links; Reply #1 = direct UTM deep link)
+    - Instagram: 9:16 Reels / Carousel HK Social SEO caption (first 125 chars keyword-rich + Save CTA + 5 HK hashtags) + SEO Alt Text
     """
     lid = lesson_row["id"]
     tool = (lesson_row["ai_tool"] or "chatgpt").lower()
-    tool_disp = {"chatgpt": "ChatGPT", "gemini": "Gemini", "claude": "Claude", "antigravity": "Antigravity", "muse": "Meta Muse"}.get(tool, tool.upper())
+    tool_disp = {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "claude": "Claude",
+        "antigravity": "Antigravity",
+        "muse": "Meta Muse",
+    }.get(tool, tool.upper())
+    track = (lesson_row["content_track"] if "content_track" in lesson_row.keys() else "") or "work"
+    is_life = track == "life"
+
     profs = json.loads(lesson_row["professions"] or "[]")
     prof_zh_map = {
         "accounting_fin": "會計金融",
@@ -1011,79 +1097,116 @@ def _build_social_package(lesson_row, site_url: str) -> dict:
         "ops_property": "地產物流",
         "student": "大學生",
     }
-    audience_zh = "、".join([prof_zh_map.get(p, "職場人") for p in profs[:2]]) or "香港打工仔"
-    steps_zh = json.loads(lesson_row["steps_zh"] or "[]")
-    steps_en = json.loads(lesson_row["steps_en"] or "[]")
+    audience_zh = "、".join([prof_zh_map.get(p, "香港打工仔") for p in profs[:2]]) or "香港打工仔"
+    steps_zh = [_clean_hk_step(s) for s in json.loads(lesson_row["steps_zh"] or "[]") if (s or "").strip()]
+    steps_en = [_clean_hk_step(s) for s in json.loads(lesson_row["steps_en"] or "[]") if (s or "").strip()]
     tips_zh = json.loads(lesson_row["tips_zh"] or "[]")
 
-    bullets_zh = "\n".join([f"{i}️⃣ {s}" for i, s in enumerate(steps_zh[:3], 1)]) or f"1️⃣ {lesson_row['summary_zh']}"
-    bullets_en = "\n".join([f"{i}. {s}" for i, s in enumerate(steps_en[:3], 1)]) or f"1. {lesson_row['summary_en']}"
+    threads_steps_zh = "\n".join([f"▸ 0{i}. {s}" for i, s in enumerate(steps_zh[:3], 1)]) or f"▸ 01. {lesson_row['summary_zh']}"
+    ig_steps_zh = "\n".join([f"0{i}. {s}" for i, s in enumerate(steps_zh[:3], 1)]) or f"01. {lesson_row['summary_zh']}"
+    bullets_en = "\n".join([f"0{i}. {s}" for i, s in enumerate(steps_en[:3], 1)]) or f"01. {lesson_row['summary_en']}"
 
-    hook_questions_zh = {
-        "chatgpt": f"你返工最常用 {tool_disp} 處理邊種重複工作？留言分享下，睇下邊個最需要呢套指令👇",
-        "claude": f"你覺得 {tool_disp} 寫出嚟嘅文同分析係咪明顯少啲「AI 味」？留言講下你點用👇",
-        "gemini": "平時返工已經用開 Google Workspace 嘅舉手🙋‍♂️ 呢招你試過未？",
-        "antigravity": "如果 AI 可以幫你自動搞掂每日重複流程，你最想第一個外判邊項工作？留言話我知👇",
-        "muse": "你最想用 Meta Muse 串聯 WhatsApp、IG 定日曆幫你自動搞掂邊件日常煩事？留言講下👇",
-    }
-    engage_q = hook_questions_zh.get(tool, "你返工最想用 AI 幫你慳返邊段時間？留言話我知👇")
+    bonus_title = ""
+    if bonus_lesson:
+        try:
+            raw_bt = (bonus_lesson["title_zh"] or "").strip()
+            bonus_title = raw_bt if len(raw_bt) <= 36 else (raw_bt[:34].rstrip("！!，,：: ") + "…")
+        except Exception:
+            bonus_title = ""
+
+    if is_life:
+        open_hooks_hk = [
+            f"平時搞呢啲生活瑣事係咪成日睇到眼花？其實用 {tool_disp} 3 分鐘就幫你拆掂。",
+            f"唔好以為 AI 淨係返工先用得著，尋日試咗用 {tool_disp} 處理呢件生活煩惱，真係慳返唔少時間同冤枉錢。",
+            f"講真，日常生活中好多煩嘢唔使自己逐個網頁慢慢格價或者估，用 {tool_disp} 咁問法快好多：",
+        ]
+        hook_hk = open_hooks_hk[lid % len(open_hooks_hk)]
+        if bonus_title:
+            crossover_hk = f"除咗日常生活煩惱，網站仲整理好晒香港打工仔返工用嘅 AI 技巧（好似《{bonus_title}》）。"
+        else:
+            crossover_hk = "除咗日常生活煩惱，網站入面仲整理好晒香港打工仔返工用嘅 Excel、電郵同簡報 AI 技巧。"
+        engage_q = "你平時放工或者放假，最想用 AI 幫你搞掂邊件生活煩事（去旅行、理財定煮飯）？留言講下，下次幫你拆埋👇"
+        ig_opener = f"{lesson_row['title_zh']}｜先 Save 低，遲下實用到 📌"
+        ig_hashtags = f"#LearnAIAsia #香港AI教學 #AI生活應用 #香港打工仔 #{tool_disp}教學"
+        topic_tag = "AI生活應用"
+    else:
+        open_hooks_hk = [
+            f"講真，返工仲每日人手慢慢搞重複嘢，真係太蝕底。尋日試咗用 {tool_disp} 處理呢樣，原本半粒鐘而家 3 分鐘搞掂：",
+            f"各位做{audience_zh}嘅同事，呢招 {tool_disp} 用法真係要記低，唔使再做到頭暈眼花先收工：",
+            f"其實好多人用 {tool_disp} 覺得唔夠準，只係爭咗幾個關鍵步驟。試下咁樣同佢講，即刻似多咗個醒目助手：",
+        ]
+        hook_hk = open_hooks_hk[lid % len(open_hooks_hk)]
+        if bonus_title:
+            crossover_hk = f"其實 AI 唔止返工幫到手，放工生活都一樣用得著（網站仲有整理埋《{bonus_title}》）。"
+        else:
+            crossover_hk = "其實 AI 唔止返工幫到手，放工 plan 日本自由行、計信用卡回贈或者睇租約都一樣用得著。"
+        work_questions = {
+            "chatgpt": "你返工最想即刻外判俾 AI 搞掂邊樣重複嘢？留言講下，睇下邊樣最多人中伏👇",
+            "claude": "你覺得 Claude 寫出嚟嘅文同分析係咪少啲「AI 味」？留言分享下你平時點用👇",
+            "gemini": "返工成日用 Google Workspace 嘅同事舉手，呢招你試過未？留言傾下👇",
+            "antigravity": "如果可以叫 AI 自動幫你跑晒每日重複步驟，你最想交邊項工作俾佢？留言講下👇",
+            "muse": "你最想用 Meta Muse 幫你搞掂返工定放工邊件煩事？留言話我知👇",
+        }
+        engage_q = work_questions.get(tool, "你返工最想用 AI 幫你慳返邊段時間？留言話我知👇")
+        ig_opener = f"返工慳時間必學｜{lesson_row['title_zh']}，先 Save 低遲下一定用得著 📌"
+        ig_hashtags = f"#LearnAIAsia #香港打工仔 #香港AI教學 #{tool_disp}教學 #AI生活應用"
+        topic_tag = f"{tool_disp}教學"
 
     deep_link_threads = f"{site_url.rstrip('/')}/?lesson={lid}&utm_source=threads&utm_medium=reply1"
-    topic_tag = f"{tool_disp}教學"
 
     threads_main_zh = (
-        f"返工每日仲手動慢慢做？其實用 {tool_disp} 3 分鐘就搞掂⚡\n\n"
-        f"今日重點｜{lesson_row['title_zh']}\n"
-        f"（特別適合：{audience_zh}）\n\n"
-        f"重點拆解：\n{bullets_zh}\n\n"
+        f"{hook_hk}\n\n"
+        f"今日重點｜{lesson_row['title_zh']}\n\n"
+        f"{threads_steps_zh}\n\n"
+        f"{crossover_hk}\n\n"
         f"{engage_q}"
     )
 
     threads_reply_zh = (
-        f"👇 完整可直接複製嘅中文／英文 Prompt 指令＋精選 YouTube 示範教學整理好喺呢度：\n"
+        f"完整可以直接一鍵複製嘅中英文 Prompt 範本＋實操示範放晒喺呢度👇\n"
         f"{deep_link_threads}\n\n"
-        f"☀️ 免費註冊每日睇 3 條＋解鎖「🔥 熱門」高互動專區；"
-        f"升級 Pro（US$1/月）享無限暢讀＋每日 08:00 HKT 早報電郵與推送提醒，隨時可取消。"
+        f"網站免費入去就睇到（免費註冊每日睇 3 條＋免費 AI 101問，返工工具同生活攻略都有）；"
+        f"想全站任睇加朝早 8 點提你睇新招，Pro 都係 US$1/月（一杯凍飲價錢都唔使）。"
     )
 
     threads_main_en = (
-        f"Still doing this manually at work? {tool_disp} handles it in 3 minutes ⚡\n\n"
+        f"Still spending 30 minutes doing this manually? {tool_disp} handles it in 3 minutes.\n\n"
         f"{lesson_row['title_en']}\n\n"
-        f"Key workflow:\n{bullets_en}\n\n"
-        f"Which repetitive task would you automate first with {tool_disp}? Drop it below 👇"
+        f"{bullets_en}\n\n"
+        f"Works for both workday productivity and everyday life planning — which task would you hand off to AI first? 👇"
     )
     threads_reply_en = (
-        f"👇 Full copy-paste prompt template + matching YouTube walkthrough:\n"
+        f"Full copy-paste prompt template + walkthrough right here 👇\n"
         f"{deep_link_threads}\n\n"
-        f"Free members get 3 playbooks/day + 🔥 Hot picks. Go Pro (US$1/mo) for unlimited reads + daily 08:00 HKT reminders!"
+        f"Free to browse (3 playbooks/day + free AI 101 guides for work & daily life). Unlimited Pro is just US$1/mo."
     )
 
-    tip_line = f"\n💡 避坑貼士：{tips_zh[0]}\n" if tips_zh else ""
+    tip_line = f"\n避坑位：{tips_zh[0]}\n" if tips_zh else ""
     ig_caption_zh = (
-        f"【{tool_disp} 職場實戰｜{audience_zh}必學】{lesson_row['title_zh']} 📌 先收藏慢慢睇！\n\n"
+        f"{ig_opener}\n\n"
         f"{lesson_row['summary_zh']}\n\n"
-        f"🧭 3 分鐘上手步驟（往右滑睇圖卡＋指令預覽）：\n{bullets_zh}\n"
+        f"3 分鐘實操重點：\n{ig_steps_zh}\n"
         f"{tip_line}\n"
-        f"📋 想一鍵複製完整中英 Prompt 指令＋觀看 YouTube 實操影片？\n"
-        f"👉 點擊主頁 Bio 連結（learnaiasia.com）即可免費閱讀！\n"
-        f"⏰ 每日香港時間 08:00 自動更新，免費會員每日睇 3 條＋解鎖🔥熱門，Pro 無限暢讀僅 US$1/月。\n\n"
-        f"#LearnAIAsia #{tool_disp}教學 #香港上班族 #AI職場效率 #AI指令"
+        f"{crossover_hk}\n\n"
+        f"👉 完整一鍵即抄 Prompt 指令＋示範短片，撳主頁 Bio 連結（learnaiasia.com）免費拎！\n"
+        f"每日朝早 08:00 自動更新，免費註冊每日睇 3 條＋免費 AI 101問，Pro 任睇都係 US$1/月（唔使一杯凍飲錢）。\n\n"
+        f"{ig_hashtags}"
     )
     ig_caption_en = (
-        f"[{tool_disp} Playbook] {lesson_row['title_en']} 📌 Save this for work!\n\n"
+        f"[{tool_disp}] {lesson_row['title_en']} — Save this for later 📌\n\n"
         f"{lesson_row['summary_en']}\n\n"
-        f"Step-by-step workflow:\n{bullets_en}\n\n"
-        f"👉 Tap the link in bio (learnaiasia.com) for the full copy-paste prompt & YouTube tutorial.\n"
-        f"Updated daily at 08:00 HKT · Free 3/day + Hot Picks · Pro US$1/mo.\n\n"
-        f"#LearnAIAsia #{tool_disp}Tips #AIProductivity #PromptEngineering #WorkSmarter"
+        f"3-minute workflow:\n{bullets_en}\n\n"
+        f"👉 Tap the link in bio (learnaiasia.com) for the full copy-paste prompt & walkthrough.\n"
+        f"Updated daily at 08:00 HKT · Work & Life AI guides · Free 3/day · Pro US$1/mo.\n\n"
+        f"#LearnAIAsia #{tool_disp}Tips #AIProductivity #EverydayAI #WorkSmarter"
     )
 
     ig_alt_zh = (
-        f"Learn AI Asia {tool_disp} 職場教學懶人包：{lesson_row['title_zh']}。"
-        f"適合{audience_zh}使用，包含 3 步實操流程與可直接複製的 {tool_disp} AI Prompt 指令示範，來源網站 learnaiasia.com。"
+        f"Learn AI Asia 香港 {tool_disp} {'生活應用' if is_life else '職場實戰'}教學：{lesson_row['title_zh']}。"
+        f"包含 3 步實操流程與一鍵複製 Prompt 示範，涵蓋返工工具與日常生活 AI 應用，來源網站 learnaiasia.com。"
     )
     ig_alt_en = (
-        f"Learn AI Asia {tool_disp} carousel guide: {lesson_row['title_en']}. "
+        f"Learn AI Asia {tool_disp} guide: {lesson_row['title_en']}. "
         f"Step-by-step AI workflow and copy-paste prompt preview from learnaiasia.com."
     )
 
@@ -1102,22 +1225,34 @@ def _build_social_package(lesson_row, site_url: str) -> dict:
 
 def generate_daily_threads_draft(conn, lesson_row=None, auto_publish: bool = True) -> int:
     """
-    Create a fresh daily 08:00 HKT Dual-Platform Social Package:
-      - Threads 2-part Thread (0-link main post + deep-link Reply #1)
-      - Instagram 3-slide 4:5 Carousel (1080x1350 SVG/PNG + SEO Caption + Alt Text)
-    Automatically publishes to Threads and/or Instagram at 08:00 HKT if enabled & tokens exist.
+    Create the single daily 08:00 HKT Dual-Platform Social Package (strictly 1/day when auto_publish=True):
+      - Mon/Wed/Fri: Work main dish + Life crossover teaser
+      - Tue/Thu/Sat/Sun: Life main dish + Work crossover teaser
+      - Threads 2-part Thread (0-link HK colloquial main post + deep-link Reply #1)
+      - Instagram 9:16 Reels / 3-slide 4:5 Carousel + HK Social SEO Caption & Alt Text
     """
     today = today_hkt_str()
     now_iso = now_hkt_iso()
     settings = get_settings(conn)
     site_url = settings.get("site_domain") or "https://learnaiasia.com"
 
+    # Enforce strictly 1 auto-published daily post per HKT date (prevents duplicates on restart/catch-up)
+    if auto_publish and lesson_row is None:
+        existing_today = conn.execute(
+            "SELECT id FROM threads_posts WHERE scheduled_date_hkt = ? ORDER BY id DESC LIMIT 1",
+            (today,),
+        ).fetchone()
+        if existing_today:
+            return existing_today["id"]
+
     if lesson_row is None:
         lesson_row = _select_next_promo_lesson(conn)
     if not lesson_row:
         return 0
 
-    pkg = _build_social_package(lesson_row, site_url)
+    main_track = (lesson_row["content_track"] if "content_track" in lesson_row.keys() else "") or "work"
+    bonus_lesson = _select_crossover_bonus_lesson(conn, main_track, lesson_row["id"])
+    pkg = _build_social_package(lesson_row, site_url, bonus_lesson=bonus_lesson)
     slides = generate_ig_carousel_for_lesson(lesson_row)
 
     cur = conn.execute(
