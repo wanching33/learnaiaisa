@@ -330,6 +330,23 @@ def init_db():
             created_at TEXT NOT NULL,
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         );
+
+        CREATE TABLE IF NOT EXISTS page_visits (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            visitor_key TEXT NOT NULL,
+            visit_date_hkt TEXT NOT NULL,
+            path TEXT NOT NULL DEFAULT '/',
+            source_channel TEXT NOT NULL DEFAULT 'direct',
+            referrer_host TEXT DEFAULT '',
+            referrer_url TEXT DEFAULT '',
+            utm_source TEXT DEFAULT '',
+            utm_medium TEXT DEFAULT '',
+            utm_campaign TEXT DEFAULT '',
+            device_type TEXT DEFAULT 'desktop',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_page_visits_date ON page_visits(visit_date_hkt);
+        CREATE INDEX IF NOT EXISTS idx_page_visits_channel ON page_visits(source_channel);
         """
     )
 
@@ -399,6 +416,7 @@ def init_db():
         "hot_threshold": str(HOT_SCORE_THRESHOLD),
         "gemini_api_key": os.environ.get("GEMINI_API_KEY", ""),
         "daily_draft_limit": "3",
+        "auto_publish_daily_lessons": "1",
         "qa_pro_daily_limit": "10",
         "qa_enable_google_search": "1",
     }
@@ -641,6 +659,121 @@ def record_lesson_read(conn: sqlite3.Connection, actor_key: str, tier: str, less
     return True, get_quota_status(conn, actor_key, tier)
 
 
+def classify_traffic_source(referer: str = "", utm_source: str = "", utm_medium: str = "") -> tuple[str, str]:
+    """Classify where a visitor clicked in from using UTM tags first, then HTTP Referer host."""
+    from urllib.parse import urlparse
+
+    src = (utm_source or "").strip().lower()
+    med = (utm_medium or "").strip().lower()
+    ref_host = ""
+    if referer:
+        try:
+            ref_host = (urlparse(referer).hostname or "").lower().lstrip("www.")
+        except Exception:
+            ref_host = ""
+
+    # 1. Explicit UTM source attribution (most accurate for Threads / IG / Email / Campaigns)
+    if src:
+        if "thread" in src:
+            return "threads", ref_host or "threads.net"
+        if src in ("ig", "instagram", "ig_bio", "ig_reel") or "insta" in src:
+            return "instagram", ref_host or "instagram.com"
+        if src in ("email", "newsletter", "resend", "daily_0800") or "mail" in src or "email" in med:
+            return "email", ref_host or "email"
+        if src in ("fb", "facebook"):
+            return "facebook", ref_host or "facebook.com"
+        if src in ("yt", "youtube"):
+            return "youtube", ref_host or "youtube.com"
+        if src in ("wa", "whatsapp"):
+            return "whatsapp", ref_host or "whatsapp"
+        if "google" in src:
+            return "google", ref_host or "google.com"
+        if src in ("xhs", "xiaohongshu", "red"):
+            return "xiaohongshu", ref_host or "xiaohongshu.com"
+        if src in ("x", "twitter"):
+            return "x_twitter", ref_host or "x.com"
+        if src in ("linkedin", "li"):
+            return "linkedin", ref_host or "linkedin.com"
+        if src in ("line", "tg", "telegram"):
+            return "messaging", ref_host or src
+        return f"utm:{src[:24]}", ref_host or src
+
+    # 2. HTTP Referer domain classification
+    if not ref_host:
+        return "direct", ""
+    if ref_host in ("learnaiasia.com", "learnaiasiaadmin.learnaiasia.com", "127.0.0.1", "localhost") or ref_host.endswith(".learnaiasia.com"):
+        return "direct", ""
+    if "threads.net" in ref_host or "threads.com" in ref_host:
+        return "threads", ref_host
+    if "instagram.com" in ref_host:
+        return "instagram", ref_host
+    if "google." in ref_host:
+        return "google", ref_host
+    if "facebook.com" in ref_host or "fb.com" in ref_host or "fb.me" in ref_host:
+        return "facebook", ref_host
+    if "youtube.com" in ref_host or "youtu.be" in ref_host:
+        return "youtube", ref_host
+    if ref_host in ("t.co", "x.com", "twitter.com") or ref_host.endswith(".x.com"):
+        return "x_twitter", ref_host
+    if "whatsapp" in ref_host:
+        return "whatsapp", ref_host
+    if "xiaohongshu.com" in ref_host or "xhslink.com" in ref_host:
+        return "xiaohongshu", ref_host
+    if "lihkg.com" in ref_host:
+        return "lihkg", ref_host
+    if "dcard.tw" in ref_host:
+        return "dcard", ref_host
+    if "bing.com" in ref_host or "yahoo.com" in ref_host or "duckduckgo.com" in ref_host or "baidu.com" in ref_host:
+        return "search_other", ref_host
+    if "linkedin.com" in ref_host or "lnkd.in" in ref_host:
+        return "linkedin", ref_host
+    return "other_web", ref_host
+
+
+def record_page_visit(
+    conn: sqlite3.Connection,
+    visitor_key: str,
+    path: str = "/",
+    referer: str = "",
+    utm_source: str = "",
+    utm_medium: str = "",
+    utm_campaign: str = "",
+    user_agent: str = "",
+):
+    """Record a human website pageview with click-source attribution."""
+    ua = (user_agent or "").lower()
+    bot_markers = (
+        "bot", "crawler", "spider", "uptime", "render/", "healthcheck",
+        "facebookexternalhit", "meta-externalagent", "whatsapp/", "curl/", "wget/", "python-urllib",
+    )
+    if any(b in ua for b in bot_markers):
+        return
+    device_type = "mobile" if any(m in ua for m in ("iphone", "ipad", "android", "mobile")) else "desktop"
+    channel, ref_host = classify_traffic_source(referer, utm_source, utm_medium)
+    conn.execute(
+        """
+        INSERT INTO page_visits (
+            visitor_key, visit_date_hkt, path, source_channel, referrer_host, referrer_url,
+            utm_source, utm_medium, utm_campaign, device_type, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            visitor_key[:80],
+            today_hkt_str(),
+            (path or "/")[:240],
+            channel,
+            ref_host[:140],
+            (referer or "")[:360],
+            (utm_source or "")[:80],
+            (utm_medium or "")[:80],
+            (utm_campaign or "")[:100],
+            device_type,
+            now_hkt_iso(),
+        ),
+    )
+    conn.commit()
+
+
 def get_analytics_summary(conn: sqlite3.Connection) -> dict:
     today = today_hkt_str()
     members = conn.execute(
@@ -726,6 +859,57 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
     conversion_rate = round((subscribed_members / total_members) * 100, 1) if total_members > 0 else 0.0
     reminder_rate = round((reminder_opt_in / total_members) * 100, 1) if total_members > 0 else 0.0
 
+    # Website Traffic & Click-Source Attribution Analytics
+    d7 = (now_date - timedelta(days=6)).strftime("%Y-%m-%d")
+    d30 = (now_date - timedelta(days=29)).strftime("%Y-%m-%d")
+    pv_today = conn.execute("SELECT COUNT(*) AS c FROM page_visits WHERE visit_date_hkt = ?", (today,)).fetchone()["c"]
+    uv_today = conn.execute("SELECT COUNT(DISTINCT visitor_key) AS c FROM page_visits WHERE visit_date_hkt = ?", (today,)).fetchone()["c"]
+    pv_7d = conn.execute("SELECT COUNT(*) AS c FROM page_visits WHERE visit_date_hkt >= ?", (d7,)).fetchone()["c"]
+    uv_7d = conn.execute("SELECT COUNT(DISTINCT visitor_key) AS c FROM page_visits WHERE visit_date_hkt >= ?", (d7,)).fetchone()["c"]
+    pv_30d = conn.execute("SELECT COUNT(*) AS c FROM page_visits WHERE visit_date_hkt >= ?", (d30,)).fetchone()["c"]
+    pv_total = conn.execute("SELECT COUNT(*) AS c FROM page_visits").fetchone()["c"]
+    uv_total = conn.execute("SELECT COUNT(DISTINCT visitor_key) AS c FROM page_visits").fetchone()["c"]
+    mobile_cnt = conn.execute("SELECT COUNT(*) AS c FROM page_visits WHERE device_type = 'mobile'").fetchone()["c"]
+    mobile_pct = round((mobile_cnt / pv_total) * 100, 1) if pv_total > 0 else 0.0
+
+    src_rows = conn.execute(
+        """
+        SELECT source_channel, COUNT(*) AS visits, COUNT(DISTINCT visitor_key) AS unique_visitors,
+               MAX(referrer_host) AS sample_host
+        FROM page_visits
+        GROUP BY source_channel
+        ORDER BY visits DESC
+        LIMIT 12
+        """
+    ).fetchall()
+    traffic_sources = [
+        {
+            "channel": r["source_channel"],
+            "visits": r["visits"],
+            "unique_visitors": r["unique_visitors"],
+            "pct": round((r["visits"] / pv_total) * 100, 1) if pv_total > 0 else 0.0,
+            "sample_host": r["sample_host"] or "",
+        }
+        for r in src_rows
+    ]
+
+    recent_ref_rows = conn.execute(
+        """
+        SELECT created_at, source_channel, referrer_host, utm_source, utm_medium, utm_campaign, path, device_type
+        FROM page_visits
+        ORDER BY id DESC
+        LIMIT 20
+        """
+    ).fetchall()
+    recent_referrals = [dict(r) for r in recent_ref_rows]
+
+    daily_traffic = []
+    for i in range(13, -1, -1):
+        d = (now_date - timedelta(days=i)).strftime("%Y-%m-%d")
+        dpv = conn.execute("SELECT COUNT(*) AS c FROM page_visits WHERE visit_date_hkt = ?", (d,)).fetchone()["c"]
+        duv = conn.execute("SELECT COUNT(DISTINCT visitor_key) AS c FROM page_visits WHERE visit_date_hkt = ?", (d,)).fetchone()["c"]
+        daily_traffic.append({"date": d, "label": d[5:], "pv": dpv, "uv": duv})
+
     return {
         "kpis": {
             "total_members": total_members,
@@ -743,6 +927,27 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
             "total_views": total_views,
             "pending_payments": pending_payments,
             "threads_count": threads_count,
+            "pv_today": pv_today,
+            "uv_today": uv_today,
+            "pv_7d": pv_7d,
+            "uv_7d": uv_7d,
+            "pv_total": pv_total,
+            "uv_total": uv_total,
+            "mobile_pct": mobile_pct,
+        },
+        "traffic": {
+            "pv_today": pv_today,
+            "uv_today": uv_today,
+            "pv_7d": pv_7d,
+            "uv_7d": uv_7d,
+            "pv_30d": pv_30d,
+            "pv_total": pv_total,
+            "uv_total": uv_total,
+            "mobile_pct": mobile_pct,
+            "desktop_pct": round(100.0 - mobile_pct, 1) if pv_total > 0 else 0.0,
+            "sources": traffic_sources,
+            "recent_referrals": recent_referrals,
+            "daily_traffic": daily_traffic,
         },
         "age_distribution": [{"bucket": k, "count": v} for k, v in age_buckets.items()],
         "profession_distribution": [

@@ -179,6 +179,125 @@
     renderTrendSvg(a.daily_trend);
     renderBars("toolChart", a.tool_stats, (x) => `${x.ai_tool.toUpperCase()} (${x.lesson_count})`, "views", "linear-gradient(90deg,#f59e0b,#ef4444)");
 
+    // Website Traffic & Click-Source Attribution
+    const tr = a.traffic || { pv_today: 0, uv_today: 0, pv_7d: 0, uv_7d: 0, pv_total: 0, uv_total: 0, mobile_pct: 0, desktop_pct: 0, sources: [], recent_referrals: [], daily_traffic: [] };
+    const SOURCE_LABELS = {
+      threads: "🧵 Threads",
+      instagram: "📸 Instagram",
+      google: "🔍 Google 搜尋",
+      email: "📧 08:00 Email 早報",
+      facebook: "📘 Facebook",
+      youtube: "🎬 YouTube",
+      whatsapp: "💬 WhatsApp",
+      xiaohongshu: "📕 小紅書",
+      x_twitter: "𝕏 X / Twitter",
+      lihkg: "💬 LIHKG 連登",
+      dcard: "🎓 Dcard",
+      linkedin: "💼 LinkedIn",
+      search_other: "🔎 其他搜尋引擎",
+      messaging: "💬 即時通訊轉發",
+      other_web: "🌐 其他外部網站",
+      direct: "🔗 直接輸入網址 / 書籤",
+    };
+    const fmtSource = (ch) => {
+      if (SOURCE_LABELS[ch]) return SOURCE_LABELS[ch];
+      if (ch && ch.startsWith("utm:")) return `🏷️ UTM: ${ch.slice(4)}`;
+      return ch || "🔗 直接訪問";
+    };
+
+    const devPill = $("deviceRatioPill");
+    if (devPill) devPill.textContent = `📱 手機 ${tr.mobile_pct}% · 💻 電腦 ${tr.desktop_pct}%`;
+
+    const trKpiEl = $("trafficKpiGrid");
+    if (trKpiEl) {
+      const trCards = [
+        { label: isZh ? "今日網站瀏覽 (PV)" : "Today Pageviews", val: tr.pv_today, sub: isZh ? "今日總開啟次數" : "Pageviews today" },
+        { label: isZh ? "今日不重複訪客 (UV)" : "Today Unique Visitors", val: tr.uv_today, sub: isZh ? "獨立瀏覽器／帳號" : "Unique visitors" },
+        { label: isZh ? "近 7 日瀏覽量 (PV)" : "7-Day Pageviews", val: tr.pv_7d, sub: `${tr.uv_7d} ${isZh ? "位不重複訪客" : "unique visitors"}` },
+        { label: isZh ? "累計總瀏覽 / 總訪客" : "All-Time PV / UV", val: `${tr.pv_total} / ${tr.uv_total}`, sub: isZh ? "已排除爬蟲流量" : "Human traffic only" },
+      ];
+      trKpiEl.innerHTML = trCards
+        .map(
+          (c) => `
+          <div class="kpi-card">
+            <div class="kpi-label">${escapeHtml(c.label)}</div>
+            <div class="kpi-value">${escapeHtml(c.val)}</div>
+            <div class="kpi-sub">${escapeHtml(c.sub)}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    const srcChart = $("trafficSourceChart");
+    if (srcChart) {
+      if (tr.sources && tr.sources.length) {
+        renderBars(
+          "trafficSourceChart",
+          tr.sources,
+          (x) => `${fmtSource(x.channel)}${x.channel === "other_web" && x.sample_host ? ` (${x.sample_host})` : ""} · ${x.pct}%`,
+          "visits",
+          "linear-gradient(90deg,#0ea5e9,#2563eb)"
+        );
+      } else {
+        srcChart.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">暫未有訪客瀏覽紀錄，打開主頁 <code>learnaiasia.com</code> 後即時開始統計！</div>`;
+      }
+    }
+
+    const trTrendEl = $("trafficTrendChart");
+    if (trTrendEl && tr.daily_traffic && tr.daily_traffic.length) {
+      const w = 520, h = 170, padL = 34, padB = 24, padT = 14, padR = 14;
+      const maxPv = Math.max(4, ...tr.daily_traffic.map((d) => d.pv));
+      const innerW = w - padL - padR, innerH = h - padT - padB;
+      const stepX = innerW / Math.max(1, tr.daily_traffic.length - 1);
+      const pvPts = tr.daily_traffic
+        .map((d, i) => `${(padL + i * stepX).toFixed(1)},${(padT + innerH - (d.pv / maxPv) * innerH).toFixed(1)}`)
+        .join(" ");
+      const uvBars = tr.daily_traffic
+        .map((d, i) => {
+          const x = padL + i * stepX - 6;
+          const bh = (d.uv / maxPv) * innerH;
+          return `<rect x="${x.toFixed(1)}" y="${(padT + innerH - bh).toFixed(1)}" width="12" height="${bh.toFixed(1)}" rx="3" fill="#bae6fd" />`;
+        })
+        .join("");
+      const lbls = tr.daily_traffic
+        .map((d, i) => (i % 2 === 0 || i === tr.daily_traffic.length - 1 ? `<text x="${(padL + i * stepX).toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#71717a">${escapeHtml(d.label)}</text>` : ""))
+        .join("");
+      trTrendEl.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">
+          <line x1="${padL}" y1="${padT + innerH}" x2="${w - padR}" y2="${padT + innerH}" stroke="#e6ebeb" />
+          ${uvBars}
+          <polyline fill="none" stroke="#0284c7" stroke-width="2.5" points="${pvPts}" />
+          ${tr.daily_traffic.map((d, i) => `<circle cx="${(padL + i * stepX).toFixed(1)}" cy="${(padT + innerH - (d.pv / maxPv) * innerH).toFixed(1)}" r="3.2" fill="#0284c7" />`).join("")}
+          ${lbls}
+        </svg>`;
+    }
+
+    const refBody = $("recentReferralsBody");
+    if (refBody) {
+      if (tr.recent_referrals && tr.recent_referrals.length) {
+        refBody.innerHTML = tr.recent_referrals
+          .map((r) => {
+            const utmBits = [
+              r.utm_source ? `source=${r.utm_source}` : "",
+              r.utm_medium ? `medium=${r.utm_medium}` : "",
+              r.utm_campaign ? `campaign=${r.utm_campaign}` : "",
+            ].filter(Boolean).join(" · ");
+            const detail = [r.referrer_host, utmBits].filter(Boolean).join(" | ") || "直接輸入 / 書籤";
+            return `
+              <tr>
+                <td style="font-size:12px; white-space:nowrap;">${escapeHtml((r.created_at || "").slice(5, 16).replace("T", " "))}</td>
+                <td><span class="prof-tag">${escapeHtml(fmtSource(r.source_channel))}</span></td>
+                <td style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(detail)}</td>
+                <td style="font-size:12px;"><code>${escapeHtml(r.path || "/")}</code></td>
+                <td style="font-size:12px;">${r.device_type === "mobile" ? "📱 手機" : "💻 電腦"}</td>
+              </tr>`;
+          })
+          .join("");
+      } else {
+        refBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:16px;">暫無點擊紀錄</td></tr>`;
+      }
+    }
+
     $("topLessonsBody").innerHTML = a.top_lessons
       .map(
         (l) => `
@@ -767,6 +886,8 @@
       const el = $("set_" + k);
       if (el) el.value = s[k] || "";
     });
+    const autoPubEl = $("set_auto_publish_daily_lessons");
+    if (autoPubEl) autoPubEl.checked = (s.auto_publish_daily_lessons || "1") === "1";
     const qaSearchEl = $("set_qa_enable_google_search");
     if (qaSearchEl) qaSearchEl.checked = (s.qa_enable_google_search || "1") === "1";
     $("set_threads_auto_publish").checked = s.threads_auto_publish === "1";
@@ -932,7 +1053,11 @@
       btn.disabled = false;
       if (res.ok) {
         const d = res.data;
-        showToast(`✅ 08:00 收集完成：已將 ${d.drafts_queued ?? d.lessons_added} 篇爆款草稿送入「📥 待審批區」，並生成 Threads 推廣文！`);
+        showToast(
+          d.auto_published
+            ? `✅ 08:00 更新完成：已自動發佈 ${d.lessons_added} 篇新教學（合併 ${d.lessons_merged || 0} 篇）上網站，並生成社群推廣！`
+            : `✅ 08:00 收集完成：已將 ${d.drafts_queued ?? d.lessons_added} 篇爆款草稿送入「📥 待審批區」，並生成社群推廣！`
+        );
         await refreshAll();
       }
     }
@@ -1099,6 +1224,7 @@
         hot_threshold: $("set_hot_threshold").value.trim(),
         gemini_api_key: $("set_gemini_api_key").value.trim(),
         daily_draft_limit: $("set_daily_draft_limit").value.trim(),
+        auto_publish_daily_lessons: $("set_auto_publish_daily_lessons") && $("set_auto_publish_daily_lessons").checked ? "1" : "0",
         qa_pro_daily_limit: $("set_qa_pro_daily_limit") ? $("set_qa_pro_daily_limit").value.trim() : "10",
         qa_enable_google_search: $("set_qa_enable_google_search") && $("set_qa_enable_google_search").checked ? "1" : "0",
         threads_user_id: $("set_threads_user_id").value.trim(),

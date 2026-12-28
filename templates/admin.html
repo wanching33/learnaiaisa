@@ -79,6 +79,46 @@
       <section id="tab-analytics">
         <div id="kpiGrid" class="kpi-grid"></div>
 
+        <!-- Website Traffic & Click-Source Attribution Panel -->
+        <div class="panel-card" style="margin-bottom:18px; border:1px solid #99f6e4;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3 class="panel-title" style="margin:0;">🌐 網站瀏覽量與點擊來源追蹤（睇晒啲人從邊到 Click 入嚟）</h3>
+              <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">自動過濾機械人爬蟲，實時追蹤每個 UTM 連結與外部 Referrer 來源（IG Bio 建議貼 <code>https://learnaiasia.com/?utm_source=instagram&amp;utm_medium=bio</code>）</div>
+            </div>
+            <span id="deviceRatioPill" class="quota-pill free">📱 手機 --% · 💻 電腦 --%</span>
+          </div>
+
+          <div id="trafficKpiGrid" class="kpi-grid" style="margin-bottom:16px;"></div>
+
+          <div class="charts-grid" style="margin-bottom:16px;">
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px;">
+              <h4 style="margin:0 0 10px; font-size:14.5px;">📍 點擊來源排行榜（邊個渠道最多人入嚟）</h4>
+              <div id="trafficSourceChart"></div>
+            </div>
+            <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px;">
+              <h4 style="margin:0 0 10px; font-size:14.5px;">📈 近 14 日網站瀏覽量趨勢（實線＝PV 瀏覽人次 / 淺柱＝UV 不重複訪客）</h4>
+              <div id="trafficTrendChart"></div>
+            </div>
+          </div>
+
+          <h4 style="margin:0 0 8px; font-size:14px;">🔎 最近 20 筆訪客點擊來源明細</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>時間 (HKT)</th>
+                  <th>來源渠道</th>
+                  <th>Referrer 網域 / UTM 參數</th>
+                  <th>進入頁面</th>
+                  <th>裝置</th>
+                </tr>
+              </thead>
+              <tbody id="recentReferralsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="charts-grid">
           <div class="panel-card">
             <h3 class="panel-title" data-i18n="chart_age">會員年齡分佈（依出生年月日計算）</h3>
@@ -372,9 +412,13 @@
               <input type="text" id="set_gemini_api_key" class="input" placeholder="AIza..." />
             </div>
             <div class="form-group">
-              <label class="form-label">📥 每日 08:00 待審批候選上限（建議 2–3 篇）</label>
+              <label class="form-label">📥 每日 08:00 自動收集篇數上限（建議 2–3 篇）</label>
               <input type="number" id="set_daily_draft_limit" class="input" min="1" max="10" value="3" />
             </div>
+            <label class="checkbox-row" style="margin-bottom:12px;">
+              <input type="checkbox" id="set_auto_publish_daily_lessons" style="margin-top:3px;" />
+              <span><strong>每日 08:00 HKT 收集後直接自動發佈到網站</strong>（勾選後免人手審批，自動上載新 AI 教學到主頁）</span>
+            </label>
             <div class="form-group">
               <label class="form-label">✨ Pro 會員「客製化 AI 解答」每日上限（次／日）</label>
               <input type="number" id="set_qa_pro_daily_limit" class="input" min="1" max="100" value="10" />
@@ -640,6 +684,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="/static/admin.js?v=20261227l"></script>
+  <script src="/static/admin.js?v=20261228a"></script>
 </body>
 </html>

@@ -57,6 +57,7 @@ from db import (
     now_hkt,
     now_hkt_iso,
     record_lesson_read,
+    record_page_visit,
     serialize_lesson,
     today_hkt_str,
     update_settings,
@@ -2058,12 +2059,37 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             html = f.read()
 
         conn = get_conn()
+        extra_headers = []
         try:
             site_url = (get_settings(conn).get("site_domain") or "https://learnaiasia.com").rstrip("/")
             lesson_row = None
             raw_lid = (query.get("lesson") or [""])[0].strip()
             if raw_lid.isdigit():
                 lesson_row = conn.execute("SELECT * FROM lessons WHERE id = ?", (int(raw_lid),)).fetchone()
+
+            # Track real visitor pageview + click source (UTM / HTTP Referer / Device)
+            try:
+                user = self._get_session_user(conn, admin_only=False)
+                if user:
+                    vkey = f"user:{user['id']}"
+                else:
+                    gtok, extra_headers = self._ensure_guest_token(conn)
+                    vkey = f"guest:{gtok}"
+                utm_src = (query.get("utm_source") or query.get("ref") or [""])[0]
+                utm_med = (query.get("utm_medium") or [""])[0]
+                utm_camp = (query.get("utm_campaign") or [""])[0]
+                record_page_visit(
+                    conn=conn,
+                    visitor_key=vkey,
+                    path=self.path,
+                    referer=self.headers.get("Referer", ""),
+                    utm_source=utm_src,
+                    utm_medium=utm_med,
+                    utm_campaign=utm_camp,
+                    user_agent=self.headers.get("User-Agent", ""),
+                )
+            except Exception:
+                pass
         finally:
             conn.close()
 
@@ -2143,6 +2169,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-cache")
+        for k, v in extra_headers:
+            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
 
@@ -2300,6 +2328,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "hot_threshold",
                 "gemini_api_key",
                 "daily_draft_limit",
+                "auto_publish_daily_lessons",
                 "qa_pro_daily_limit",
                 "qa_enable_google_search",
             }

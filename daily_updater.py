@@ -1566,7 +1566,7 @@ def enqueue_draft_lesson(conn, item: dict) -> tuple[int, str]:
     return cur.lastrowid, "queued"
 
 
-def approve_draft_lesson(conn, draft_id: int) -> dict:
+def approve_draft_lesson(conn, draft_id: int, trigger_side_effects: bool = True) -> dict:
     """Approve a pending draft -> publish (or merge) into public `lessons` WITHOUT any source attribution!"""
     d = conn.execute("SELECT * FROM draft_lessons WHERE id = ?", (draft_id,)).fetchone()
     if not d:
@@ -1604,28 +1604,35 @@ def approve_draft_lesson(conn, draft_id: int) -> dict:
         "UPDATE draft_lessons SET status = 'approved', reviewed_at = ? WHERE id = ?",
         (now_hkt_iso(), draft_id),
     )
-    reminders_queued = dispatch_daily_reminders(conn, 1)
-    lesson_row = conn.execute("SELECT * FROM lessons WHERE topic_key = ?", (d["topic_key"],)).fetchone()
-    threads_id = generate_daily_threads_draft(conn, lesson_row) if lesson_row else 0
+    reminders_queued = 0
+    threads_id = 0
+    if trigger_side_effects:
+        reminders_queued = dispatch_daily_reminders(conn, 1)
+        lesson_row = conn.execute("SELECT * FROM lessons WHERE topic_key = ?", (d["topic_key"],)).fetchone()
+        threads_id = generate_daily_threads_draft(conn, lesson_row) if lesson_row else 0
     conn.commit()
     return {"ok": True, "outcome": outcome, "reminders_queued": reminders_queued, "threads_id": threads_id}
 
 
 def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: int = 3) -> dict:
     """
-    Daily 08:00 HKT Approval-Queue Collector (Streamlined High-Quality Mode: top 2-3 hottest picks/day):
-    - Pulls live top posts from enabled open feeds (when online + Gemini key set) & curated multi-region pool
+    Daily 08:00 HKT Auto-Collector & Auto-Publisher:
+    - Pulls live top posts from enabled open feeds & curated multi-region pool
     - Ranks by Hotness Score (likes*1 + comments*3 + shares*5) and queues top 2-3 into `draft_lessons`
-    - Dispatches daily 08:00 HKT reminders to opted-in members & generates Threads promo draft
+    - When `auto_publish_daily_lessons == '1'` (DEFAULT ON), automatically publishes today's drafts
+      (and any leftover pending drafts) straight onto the live website (`lessons`) at 08:00 HKT!
+    - Dispatches daily 08:00 HKT reminders to Pro members & generates/auto-publishes Threads & IG Reels
     """
     init_db()
     conn = get_conn()
     today = today_hkt_str()
     settings = get_settings(conn)
     draft_limit = int(settings.get("daily_draft_limit") or max_new_per_run or 3)
+    auto_publish = (settings.get("auto_publish_daily_lessons") or "1") == "1"
     gemini_key = (settings.get("gemini_api_key") or "").strip()
 
     queued_count = 0
+    queued_draft_ids = []
     merge_candidates = 0
 
     # 1. Fetch live open RSS/Atom & JSON feeds (Substack, Simon Willison, OpenAI, note.com, Zenn, HN, Reddit)
@@ -1647,11 +1654,12 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
             ).fetchone()
             if already_handled:
                 continue
-            _, st = enqueue_draft_lesson(conn, draft_item)
+            did, st = enqueue_draft_lesson(conn, draft_item)
             if st == "queued":
                 queued_count += 1
+                queued_draft_ids.append(did)
 
-    # 2. Fill remaining slots up to top 2-3 hottest picks from curated multi-region pool (JP note.com / TW Dcard / HK / CN / Reddit)
+    # 2. Fill remaining slots up to top 2-3 hottest picks from curated multi-region pool
     ranked_pool = sorted(
         DAILY_INCOMING_QUEUE,
         key=lambda x: compute_hot_score(x.get("source_likes", 0), x.get("source_comments", 0), x.get("source_shares", 0)),
@@ -1669,38 +1677,61 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
         ).fetchone()
         if already_handled:
             continue
-        # Allow 1 duplicate-merge candidate if already published, otherwise prefer fresh topics
         if already_published and merge_candidates >= 1:
             continue
-        _, st = enqueue_draft_lesson(conn, item)
+        did, st = enqueue_draft_lesson(conn, item)
         if st == "queued":
             queued_count += 1
+            queued_draft_ids.append(did)
             if already_published:
                 merge_candidates += 1
 
-    reminders_queued = dispatch_daily_reminders(conn, max(queued_count, 1))
+    # 3. Auto-publish directly to the live website (`lessons`) when auto_publish_daily_lessons is ON
+    published_added = 0
+    published_merged = 0
+    if auto_publish:
+        pending_ids = [
+            r["id"]
+            for r in conn.execute("SELECT id FROM draft_lessons WHERE status = 'pending' ORDER BY id ASC").fetchall()
+        ]
+        for did in pending_ids:
+            res = approve_draft_lesson(conn, did, trigger_side_effects=False)
+            if res.get("ok"):
+                if res.get("outcome") == "merged":
+                    published_merged += 1
+                else:
+                    published_added += 1
+
+    reminders_queued = dispatch_daily_reminders(conn, max(published_added + published_merged, queued_count, 1))
     threads_draft_id = generate_daily_threads_draft(conn)
 
-    notes = (
-        f"08:00 HKT collector queued {queued_count} top hot draft(s) into Approval Queue "
-        f"({merge_candidates} merge candidate), dispatched {reminders_queued} member reminders, "
-        f"and generated Threads promo #{threads_draft_id}."
-    )
+    if auto_publish:
+        notes = (
+            f"08:00 HKT auto-published {published_added} new + {published_merged} merged lesson(s) directly to learnaiasia.com "
+            f"(queued {queued_count}), dispatched {reminders_queued} Pro reminders, and generated social promo #{threads_draft_id}."
+        )
+    else:
+        notes = (
+            f"08:00 HKT collector queued {queued_count} top hot draft(s) into Approval Queue "
+            f"({merge_candidates} merge candidate), dispatched {reminders_queued} Pro reminders, "
+            f"and generated social promo #{threads_draft_id}."
+        )
     conn.execute(
         """
         INSERT INTO sync_logs (run_date_hkt, triggered_by, lessons_added, lessons_merged, reminders_queued, status, notes, created_at)
         VALUES (?, ?, ?, ?, ?, 'success', ?, ?)
         """,
-        (today, triggered_by, queued_count, merge_candidates, reminders_queued, notes, now_hkt_iso()),
+        (today, triggered_by, published_added if auto_publish else queued_count, published_merged if auto_publish else merge_candidates, reminders_queued, notes, now_hkt_iso()),
     )
     conn.commit()
     conn.close()
     return {
         "run_date_hkt": today,
         "triggered_by": triggered_by,
+        "auto_published": auto_publish,
         "drafts_queued": queued_count,
-        "lessons_added": queued_count,
-        "lessons_merged": merge_candidates,
+        "lessons_added": published_added if auto_publish else queued_count,
+        "lessons_merged": published_merged if auto_publish else merge_candidates,
         "reminders_queued": reminders_queued,
         "threads_draft_id": threads_draft_id,
         "notes": notes,
