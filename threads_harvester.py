@@ -481,6 +481,7 @@ def synthesize_lifestyle_question_to_lesson(question_text: str, ai_tool: str, ge
                 return {
                     "topic_key": slug,
                     "ai_tool": rec_tool,
+                    "content_track": "life",
                     "professions": parsed.get("professions") or ["other"],
                     "difficulty": "beginner",
                     "title_zh": sanitize_no_source_leaks(parsed["title_zh"]),
@@ -591,6 +592,7 @@ def run_threads_question_harvest(conn, max_items: int = None, force_publish: boo
             q_txt = res_item["question_seed"]
             q_h = question_hash(q_txt)
             item_copy = dict(res_item)
+            item_copy["content_track"] = "life"
             item_copy["cover_image"] = f"/static/covers/zh/{res_item['topic_key']}.svg"
             outcome = upsert_or_merge_lesson(conn, item_copy, today)
             lrow = conn.execute("SELECT id FROM lessons WHERE topic_key = ?", (res_item["topic_key"],)).fetchone()

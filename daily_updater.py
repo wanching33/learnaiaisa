@@ -21,6 +21,7 @@ import xml.etree.ElementTree as ET
 
 from db import (
     HOT_SCORE_THRESHOLD,
+    classify_content_track,
     compute_hot_score,
     get_conn,
     get_settings,
@@ -445,12 +446,18 @@ def upsert_or_merge_lesson(conn, item: dict, pub_date: str) -> str:
     shares = int(item.get("source_shares", 140))
     hot_score = compute_hot_score(likes, comments, shares)
     is_hot = 1 if (item.get("is_hot") or hot_score >= hot_threshold) else 0
-    cover_img = item.get("cover_image") or f"/static/covers/{item['topic_key']}.svg"
+    cover_img = item.get("cover_image") or f"/static/covers/zh/{item['topic_key']}.svg"
+    content_track = classify_content_track(
+        item.get("topic_key", ""),
+        item.get("title_zh", ""),
+        item.get("summary_zh", ""),
+        item.get("content_track", ""),
+    )
 
     cur.execute(
         """
         INSERT INTO lessons (
-            topic_key, ai_tool, professions, difficulty, published_date,
+            topic_key, ai_tool, content_track, professions, difficulty, published_date,
             title_zh, title_en, summary_zh, summary_en,
             steps_zh, steps_en, prompt_zh, prompt_en,
             tips_zh, tips_en,
@@ -458,11 +465,12 @@ def upsert_or_merge_lesson(conn, item: dict, pub_date: str) -> str:
             youtube_video_id, youtube_title_zh, youtube_title_en,
             youtube_channel, youtube_search_query,
             merged_count, view_count, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)
         """,
         (
             item["topic_key"],
             item["ai_tool"],
+            content_track,
             json.dumps(item.get("professions", ["admin_hr"])),
             item.get("difficulty", "beginner"),
             pub_date,

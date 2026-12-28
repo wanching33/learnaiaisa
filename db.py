@@ -377,6 +377,8 @@ def init_db():
     _ensure_column(cur, "lessons", "hot_score", "INTEGER NOT NULL DEFAULT 0")
     _ensure_column(cur, "lessons", "is_hot", "INTEGER NOT NULL DEFAULT 0")
     _ensure_column(cur, "lessons", "read_minutes", "INTEGER NOT NULL DEFAULT 3")
+    _ensure_column(cur, "lessons", "content_track", "TEXT NOT NULL DEFAULT 'work'")
+    _ensure_column(cur, "draft_lessons", "content_track", "TEXT NOT NULL DEFAULT 'work'")
     _ensure_column(cur, "subscriptions", "amount_hkd", "REAL NOT NULL DEFAULT 8.00")
     _ensure_column(cur, "subscriptions", "reference_code", "TEXT DEFAULT ''")
     _ensure_column(cur, "reminder_logs", "email_status", "TEXT NOT NULL DEFAULT 'queued'")
@@ -505,6 +507,12 @@ def init_db():
         if changed:
             cur.execute("UPDATE lessons SET professions = ? WHERE id = ?", (json.dumps(mapped), row[0]))
 
+    # Auto-classify existing lessons into 'life' (日常/旅遊/理財/生活) vs 'work' (返工/職場/學習)
+    for lrow in cur.execute("SELECT id, topic_key, title_zh, summary_zh, content_track FROM lessons").fetchall():
+        auto_track = classify_content_track(lrow[1], lrow[2], lrow[3])
+        if lrow[4] != auto_track and (not lrow[4] or lrow[1].startswith("life-")):
+            cur.execute("UPDATE lessons SET content_track = ? WHERE id = ?", (auto_track, lrow[0]))
+
     # Ensure Free members never have Pro-only daily 08:00 reminders enabled
     cur.execute("UPDATE users SET daily_reminder = 0, web_push_enabled = 0 WHERE role = 'member' AND tier = 'free'")
 
@@ -524,6 +532,26 @@ ENV_FALLBACK_KEYS = {
     "ig_access_token": "IG_ACCESS_TOKEN",
     "gemini_api_key": "GEMINI_API_KEY",
 }
+
+
+def classify_content_track(topic_key: str = "", title_zh: str = "", summary_zh: str = "", explicit_track: str = "") -> str:
+    """Auto-classify any post into 'life' (生活：真人日常/旅遊/理財/消費/煮食/租屋) or 'work' (返工：職場/效率/學習)."""
+    exp = (explicit_track or "").strip().lower()
+    if exp in ("life", "work"):
+        return exp
+    tk = (topic_key or "").strip().lower()
+    if tk.startswith("life-"):
+        return "life"
+    blob = f"{tk} {title_zh or ''} {summary_zh or ''}".lower()
+    life_keywords = (
+        "自由行", "旅遊", "行程", "機票", "酒店", "月光族", "個人理財", "儲錢", "儲蓄", "信用卡",
+        "租屋", "租約", "雪櫃", "食譜", "煮食", "減脂", "買餸", "開飯", "家電", "抽濕機",
+        "吸塵機", "格價", "智商稅", "日常煩惱", "日常生活", "生活大小事", "whatsapp、ig 與日曆",
+        "travel", "itinerary", "personal finance", "tenancy", "fridge", "recipe", "meal prep", "appliance",
+    )
+    if any(k in blob for k in life_keywords):
+        return "life"
+    return "work"
 
 
 def get_settings(conn: sqlite3.Connection) -> dict:
@@ -572,6 +600,7 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
         "id": row["id"],
         "topic_key": row["topic_key"],
         "ai_tool": row["ai_tool"],
+        "content_track": row["content_track"] if "content_track" in row.keys() and row["content_track"] else classify_content_track(row["topic_key"], row["title_zh"], row["summary_zh"]),
         "professions": professions,
         "difficulty": row["difficulty"],
         "published_date": row["published_date"],

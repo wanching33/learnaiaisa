@@ -2392,10 +2392,11 @@ code, pre, .mono {
   .lang-btn { padding: 4px 6px; font-size: 10px; }
   .container, .note-cat-inner { padding-left: 12px; padding-right: 12px; }
 
-  .note-tabs { width: 100%; justify-content: space-between; gap: 0; }
-  .note-tab { padding: 11px 4px; font-size: 10.5px; gap: 3px; border-right: none; border-left: none !important; letter-spacing: 0; }
+  .note-tabs { width: 100%; justify-content: flex-start; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .note-tabs::-webkit-scrollbar { display: none; }
+  .note-tab { padding: 11px 7px; font-size: 11px; gap: 4px; border-right: none; border-left: none !important; letter-spacing: 0; flex-shrink: 0; }
   .note-tab > .icon-slot { display: none; }
-  .tab-count { font-size: 9px; padding: 1px 4px; }
+  .tab-count { font-size: 9.5px; padding: 1px 4px; }
   .ai-dropdown-menu { left: auto; right: 0; min-width: 210px; }
 
   .note-card,

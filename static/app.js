@@ -8,6 +8,8 @@
       qa_sample_label: "範例輸出預覽",
       pricing_eyebrow: "會員權限分級",
       tab_all: "精選全部",
+      tab_life: "生活",
+      tab_work: "返工",
       tab_hot: "熱門",
       tab_ai101: "AI 101問",
       tab_ai_tools: "AI 工具",
@@ -85,6 +87,8 @@
         "依據各渠道留言、讚好與轉載綜合熱度排序。免費註冊即可解鎖全部熱門帖＋每日 3 條閱讀額度＋個人收藏清單！",
       btn_register_unlock_hot: "免費註冊立即解鎖",
       lessons_heading: "精選 AI 實戰筆記",
+      life_heading: "生活 AI 實戰指南（日常·旅遊·理財·生活大小事）",
+      work_heading: "返工 AI 效率實戰（職場·專業·學習）",
       hot_heading: "熱門實用技巧",
       pricing_title: "簡單親民的 3 級會員方案",
       pricing_sub: "由 Stripe 安全加密收款，支援信用卡、Apple Pay 及 Google Pay，隨時可自助取消。",
@@ -147,6 +151,8 @@
       qa_sample_label: "SAMPLE OUTPUT",
       pricing_eyebrow: "MEMBERSHIP TIERS",
       tab_all: "All Notes",
+      tab_life: "Life",
+      tab_work: "Work",
       tab_hot: "Trending",
       tab_ai101: "AI 101",
       tab_ai_tools: "AI Tools",
@@ -224,6 +230,8 @@
         "Ranked by engagement (likes, comments & shares). Register free to unlock all Hot posts, 3 reads/day, and personal bookmarks!",
       btn_register_unlock_hot: "Register Free to Unlock",
       lessons_heading: "Featured AI Notes",
+      life_heading: "Everyday Life AI Guides (Travel, Finance & Daily Living)",
+      work_heading: "Work & Career AI Playbooks",
       hot_heading: "Trending Practical Tips",
       pricing_title: "Ultra-Affordable 3-Tier Membership",
       pricing_sub: "Secure Stripe billing via Credit Card, Apple Pay & Google Pay — cancel anytime.",
@@ -286,6 +294,8 @@
       qa_sample_label: "示例输出预览",
       pricing_eyebrow: "会员权限分级",
       tab_all: "精选全部",
+      tab_life: "生活",
+      tab_work: "职场",
       tab_hot: "热门",
       tab_ai101: "AI 101问",
       tab_ai_tools: "AI 工具",
@@ -363,6 +373,8 @@
         "依据各渠道评论、点赞与转发综合热度排序。免费注册即可解锁全部热门帖＋每日 3 条阅读额度＋个人收藏清单！",
       btn_register_unlock_hot: "免费注册立即解锁",
       lessons_heading: "精选 AI 实战笔记",
+      life_heading: "生活 AI 实战指南（日常·旅游·理财·生活大小事）",
+      work_heading: "职场 AI 效率实战（上班·专业·学习）",
       hot_heading: "热门实用技巧",
       pricing_title: "简单亲民的 3 级会员方案",
       pricing_sub: "由 Stripe 安全加密收款，支持信用卡、Apple Pay 及 Google Pay，随时可自助取消。",
@@ -716,12 +728,14 @@
     const list = state.lessons;
     const isAi101Mode = state.filters.tab === "ai101" && !state.filters.bookmarked;
     const isCustomQaMode = state.filters.tab === "custom_qa" && !state.filters.bookmarked;
+    const isLifeTab = state.filters.tab === "life" && !state.filters.bookmarked;
+    const isWorkTab = state.filters.tab === "work" && !state.filters.bookmarked;
     const isHotTab = state.filters.tab === "hot" && !state.filters.bookmarked;
     const isBmMode = state.filters.bookmarked;
     const isGuest = !state.user;
     const isPro = state.quota && state.quota.tier === "subscribed";
 
-    $("lessons").style.display = isAi101Mode || isCustomQaMode ? "none" : "block";
+    $("lessons").style.display = isAi101Mode || isCustomQaMode || isLifeTab ? "none" : "block";
     $("lessonsSection").style.display = isAi101Mode || isCustomQaMode ? "none" : "block";
     $("ai101Section").style.display = isAi101Mode ? "block" : "none";
     const qaSec = $("customQaSection");
@@ -737,14 +751,16 @@
       return;
     }
 
-    $("profFilterGroup").style.display = isBmMode ? "none" : "flex";
-    if (isBmMode) closeProfDropdown();
-    $("dateFilter").style.display = isBmMode ? "none" : "inline-block";
+    $("profFilterGroup").style.display = isBmMode || isLifeTab ? "none" : "flex";
+    if (isBmMode || isLifeTab) closeProfDropdown();
+    $("dateFilter").style.display = isBmMode || isLifeTab ? "none" : "inline-block";
     renderSpotlight();
 
     $("hotGateBanner").style.display = isHotTab && isGuest ? "flex" : "none";
     $("lessonsHeading").textContent = isBmMode
       ? L("我的收藏", "我的收藏", "My Saved Notes")
+      : isLifeTab ? t("life_heading")
+      : isWorkTab ? t("work_heading")
       : isHotTab ? t("hot_heading") : t("lessons_heading");
     $("lessonsMeta").textContent = isBmMode
       ? L(`已收藏 ${list.length} 篇筆記`, `已收藏 ${list.length} 篇笔记`, `${list.length} saved notes`)
@@ -1315,11 +1331,19 @@
     } else {
       if (state.filters.tab === "hot") {
         params.set("category", "hot");
+      } else if (state.filters.tab === "life") {
+        params.set("category", "life");
+      } else if (state.filters.tab === "work") {
+        params.set("category", "work");
       } else if (state.filters.tab !== "all") {
         params.set("ai_tool", state.filters.tab);
       }
-      if (state.filters.profession !== "all") params.set("profession", state.filters.profession);
-      if (state.filters.date !== "all") params.set("date", state.filters.date);
+      if (state.filters.tab !== "life" && state.filters.profession !== "all") {
+        params.set("profession", state.filters.profession);
+      }
+      if (state.filters.tab !== "life" && state.filters.date !== "all") {
+        params.set("date", state.filters.date);
+      }
     }
     if (state.filters.q) params.set("q", state.filters.q);
 
@@ -1334,7 +1358,7 @@
       state.dates = res.data.dates || [];
       state.todayHkt = res.data.today_hkt || "";
       const tc = res.data.tool_counts || {};
-      ["all", "hot", "chatgpt", "gemini", "antigravity", "claude", "muse"].forEach((k) => {
+      ["all", "life", "work", "hot", "chatgpt", "gemini", "antigravity", "claude", "muse"].forEach((k) => {
         const el = $("count-" + k);
         if (el) el.textContent = tc[k] ?? 0;
       });

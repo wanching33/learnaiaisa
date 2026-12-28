@@ -113,6 +113,10 @@ def start_daily_hkt_scheduler():
             rep = repair_untranslated_and_duplicate_lessons(conn)
             if rep.get("removed_bad") or rep.get("fixed_covers"):
                 print(f"[scheduler] Auto-repaired DB -> {rep}", flush=True)
+            life_cnt = conn.execute("SELECT COUNT(*) AS c FROM lessons WHERE content_track = 'life'").fetchone()["c"]
+            if life_cnt == 0:
+                lres = run_threads_question_harvest(conn, max_items=2, force_publish=True)
+                print(f"[scheduler] Seeded initial 'life' category -> {lres.get('published')} lessons", flush=True)
             settings = get_settings(conn)
             auto_pub = (settings.get("auto_publish_daily_lessons") or "1") == "1"
             if auto_pub:
@@ -1085,9 +1089,6 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         raw_body = self._drain_body()
         conn = get_conn()
         try:
-            rep = repair_untranslated_and_duplicate_lessons(conn)
-            if rep.get("removed_bad") or rep.get("fixed_covers"):
-                print(f"[scheduler] Auto-repaired DB -> {rep}", flush=True)
             settings = get_settings(conn)
             wh_secret = (settings.get("stripe_webhook_secret") or "").strip()
             sig_header = self.headers.get("Stripe-Signature", "")
@@ -1518,9 +1519,14 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             rows = conn.execute(f"SELECT * FROM lessons {order_sql}").fetchall()
 
             dates = sorted({r["published_date"] for r in rows}, reverse=True)
-            tool_counts = {"all": len(rows), "hot": 0, "chatgpt": 0, "gemini": 0, "antigravity": 0, "claude": 0, "muse": 0}
+            tool_counts = {"all": len(rows), "life": 0, "work": 0, "hot": 0, "chatgpt": 0, "gemini": 0, "antigravity": 0, "claude": 0, "muse": 0}
             prof_counts = {}
             for r in rows:
+                track = (r["content_track"] or "work") if "content_track" in r.keys() else "work"
+                if track == "life":
+                    tool_counts["life"] += 1
+                else:
+                    tool_counts["work"] += 1
                 if r["is_hot"] == 1:
                     tool_counts["hot"] += 1
                 if r["ai_tool"] in tool_counts:
@@ -1530,21 +1536,28 @@ class LearnAIHandler(BaseHTTPRequestHandler):
 
             result = []
             for r in rows:
+                track = (r["content_track"] or "work") if "content_track" in r.keys() else "work"
                 if only_bm:
                     if r["id"] not in bm_ids:
                         continue
                 else:
                     if category == "hot" and r["is_hot"] != 1:
                         continue
-                    if ai_tool and ai_tool not in ("all", "hot") and r["ai_tool"] != ai_tool:
+                    if category == "life" and track != "life":
                         continue
-                    profs = json.loads(r["professions"] or "[]")
-                    if profession and profession != "all":
-                        if profession == "worker":
-                            if not any(p != "student" for p in profs):
+                    if category == "work" and track != "work":
+                        continue
+                    if ai_tool and ai_tool not in ("all", "hot", "life", "work") and r["ai_tool"] != ai_tool:
+                        continue
+                    # In 'life' category, NO profession filter is applied!
+                    if category != "life":
+                        profs = json.loads(r["professions"] or "[]")
+                        if profession and profession != "all":
+                            if profession == "worker":
+                                if not any(p != "student" for p in profs):
+                                    continue
+                            elif profession not in profs:
                                 continue
-                        elif profession not in profs:
-                            continue
                     if date_filter and date_filter != "all" and r["published_date"] != date_filter:
                         continue
                 if search_q:
