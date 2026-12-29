@@ -1362,8 +1362,16 @@ def _send_resend_email(api_key: str, from_addr: str, to_email: str, subject: str
         return f"error:{str(exc)[:100]}"
 
 
-def _wait_threads_container_ready(container_id: str, token: str, max_wait_sec: int = 60) -> None:
-    """Poll Threads video container status until FINISHED before calling threads_publish."""
+def _trim_threads_text(text: str, limit: int = 498) -> str:
+    """Enforce Meta Threads Graph API 500-character hard limit without truncating URLs."""
+    s = (text or "").strip()
+    if len(s) <= limit:
+        return s
+    return s[: limit - 1].rstrip() + "…"
+
+
+def _wait_threads_container_ready(container_id: str, token: str, max_wait_sec: int = 60, poll_interval: float = 2.0) -> None:
+    """Poll Threads media/text/reply container status until FINISHED before calling threads_publish."""
     deadline = time.time() + max_wait_sec
     while time.time() < deadline:
         url = f"https://graph.threads.net/v1.0/{urllib.parse.quote(container_id)}?fields=status,error_message&access_token={urllib.parse.quote(token)}"
@@ -1374,8 +1382,126 @@ def _wait_threads_container_ready(container_id: str, token: str, max_wait_sec: i
         if st in ("FINISHED", "PUBLISHED", ""):
             return
         if st in ("ERROR", "EXPIRED"):
-            raise RuntimeError(f"Threads video container failed: {json.dumps(info, ensure_ascii=False)}")
-        time.sleep(3)
+            raise RuntimeError(f"Threads container failed: {json.dumps(info, ensure_ascii=False)}")
+        time.sleep(poll_interval)
+
+
+def _default_threads_reply_for_post(post, site_url: str) -> str:
+    lid = post["lesson_id"] or 0
+    deep_link = f"{site_url.rstrip('/')}/?lesson={lid}&utm_source=threads&utm_medium=reply1" if lid else f"{site_url.rstrip('/')}/?utm_source=threads&utm_medium=reply1"
+    return (
+        f"完整可以直接一鍵複製嘅中英文 Prompt 範本＋實操示範放晒喺呢度👇\n"
+        f"{deep_link}\n\n"
+        f"網站免費入去就拎到（免費註冊每日睇 3 條＋免費睇晒 AI 101問，返工工具同生活攻略都有），快啲 Save 低備用！"
+    )
+
+
+def _publish_threads_reply_for_pub_id(
+    user_id: str,
+    token: str,
+    pub_id: str,
+    reply_text: str,
+    max_attempts: int = 3,
+) -> tuple:
+    """
+    Reliably publish the 1st-floor reply comment (`reply_to_id=pub_id`) via Threads Graph API v1.0.
+    Meta's backend needs a brief indexing delay after main-post publish AND container readiness polling
+    before calling `threads_publish`; retries up to 3 times with backoff and logs full Meta errors.
+    Returns: (reply_pub_id: str, last_error: str)
+    """
+    clean_reply = _trim_threads_text(reply_text, limit=498)
+    if not clean_reply or not pub_id:
+        return "", "Missing reply text or parent post ID"
+
+    wait_schedule = (4.0, 6.0, 10.0)
+    last_err = ""
+    for attempt in range(max_attempts):
+        delay_sec = wait_schedule[min(attempt, len(wait_schedule) - 1)]
+        time.sleep(delay_sec)
+        try:
+            req_create = urllib.request.Request(
+                f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads",
+                data=urllib.parse.urlencode(
+                    {
+                        "media_type": "TEXT",
+                        "text": clean_reply,
+                        "reply_to_id": str(pub_id),
+                        "access_token": token,
+                    }
+                ).encode("utf-8"),
+                method="POST",
+            )
+            with urllib.request.urlopen(req_create, timeout=16) as r_create:
+                d_create = json.loads(r_create.read().decode("utf-8", errors="replace") or "{}")
+            reply_cid = d_create.get("id", "")
+            if not reply_cid:
+                raise RuntimeError(f"Missing creation_id for reply container: {json.dumps(d_create, ensure_ascii=False)}")
+
+            # Poll reply container status until FINISHED (avoids premature publish IN_PROGRESS errors)
+            _wait_threads_container_ready(reply_cid, token, max_wait_sec=25, poll_interval=1.5)
+
+            req_pub = urllib.request.Request(
+                f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads_publish",
+                data=urllib.parse.urlencode({"creation_id": reply_cid, "access_token": token}).encode("utf-8"),
+                method="POST",
+            )
+            with urllib.request.urlopen(req_pub, timeout=16) as r_pub:
+                d_pub = json.loads(r_pub.read().decode("utf-8", errors="replace") or "{}")
+            reply_pub_id = d_pub.get("id", reply_cid)
+            print(f"[Meta Threads Reply OK] parent={pub_id} reply_id={reply_pub_id} (attempt {attempt + 1})", flush=True)
+            return str(reply_pub_id), ""
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            last_err = f"HTTP {exc.code}: {err_body}"
+            print(f"[Meta Threads Reply Error] attempt={attempt + 1}/{max_attempts} parent={pub_id} {last_err}", flush=True)
+            # If clearly a permission/auth issue (403 or missing threads_manage_replies), don't waste retries
+            if exc.code in (401, 403) or "permission" in err_body.lower():
+                break
+        except Exception as exc:
+            last_err = str(exc)
+            print(f"[Meta Threads Reply Error] attempt={attempt + 1}/{max_attempts} parent={pub_id} {last_err}", flush=True)
+
+    return "", last_err
+
+
+def publish_threads_reply_only(conn, post_id: int) -> dict:
+    """Publish ONLY the missing 1st-floor reply for an already-published Threads post."""
+    post = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
+    if not post:
+        return {"ok": False, "error": "Draft not found"}
+
+    raw_cid = (post["threads_container_id"] or "").strip()
+    if not raw_cid or raw_cid.startswith("demo_"):
+        return {"ok": False, "error": "此帖尚未透過真實 Threads API 發佈主帖，請先按「經 Threads API 發佈兩段」。"}
+    if ":" in raw_cid:
+        return {"ok": True, "already_replied": True, "message": "此帖已完成第 1 樓自動留言！"}
+
+    settings = get_settings(conn)
+    user_id = (settings.get("threads_user_id") or "").strip()
+    token = (settings.get("threads_access_token") or "").strip()
+    site_url = (settings.get("site_domain") or "https://learnaiasia.com").rstrip("/")
+    if not user_id or not token:
+        return {"ok": False, "error": "尚未設定 Meta Threads User ID 或 Access Token。"}
+
+    reply_text = (post["threads_reply_zh"] or "").strip() or _default_threads_reply_for_post(post, site_url)
+    reply_pub_id, reply_err = _publish_threads_reply_for_pub_id(user_id, token, raw_cid, reply_text, max_attempts=3)
+    if reply_pub_id:
+        conn.execute(
+            "UPDATE threads_posts SET threads_container_id = ?, threads_reply_zh = ? WHERE id = ?",
+            (f"{raw_cid}:{reply_pub_id}", reply_text, post_id),
+        )
+        conn.commit()
+        return {
+            "ok": True,
+            "reply_published": True,
+            "reply_id": reply_pub_id,
+            "message": "已成功補發 Threads 第 1 樓導流留言！",
+        }
+    return {
+        "ok": False,
+        "reply_published": False,
+        "error": f"補發第 1 樓留言失敗（請確認 Token 已開通 threads_manage_replies 權限）：{reply_err}",
+    }
 
 
 def publish_threads_post_via_api(conn, post_id: int) -> dict:
@@ -1408,6 +1534,7 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
     if user_id and token:
         try:
             topic_tag = (post["threads_topic_tag"] or "").strip().lstrip("#")
+            main_text = _trim_threads_text(post["caption_zh"], limit=498)
             used_format = "TEXT"
             container_id = ""
 
@@ -1416,7 +1543,7 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
                     payload_v = {
                         "media_type": "VIDEO",
                         "video_url": f"{site_url}{reel_rel}",
-                        "text": post["caption_zh"],
+                        "text": main_text,
                         "access_token": token,
                     }
                     if topic_tag:
@@ -1430,14 +1557,14 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
                         dv = json.loads(rv.read().decode("utf-8"))
                     container_id = dv.get("id", "")
                     if container_id:
-                        _wait_threads_container_ready(container_id, token, max_wait_sec=60)
+                        _wait_threads_container_ready(container_id, token, max_wait_sec=60, poll_interval=3.0)
                         used_format = "VIDEO"
                 except Exception as v_exc:
                     print(f"[Threads Video Fallback to TEXT] post_id={post_id} err={v_exc}", flush=True)
                     container_id = ""
 
             if not container_id:
-                payload1 = {"media_type": "TEXT", "text": post["caption_zh"], "access_token": token}
+                payload1 = {"media_type": "TEXT", "text": main_text, "access_token": token}
                 if topic_tag:
                     payload1["topic_tag"] = topic_tag[:50]
                 req1 = urllib.request.Request(
@@ -1450,6 +1577,7 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
                 container_id = d1.get("id", "")
                 if not container_id:
                     raise RuntimeError("Missing creation_id for main Thread post")
+                _wait_threads_container_ready(container_id, token, max_wait_sec=20, poll_interval=1.5)
                 used_format = "TEXT"
 
             req2 = urllib.request.Request(
@@ -1461,45 +1589,32 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
                 d2 = json.loads(r2.read().decode("utf-8"))
             pub_id = d2.get("id", container_id)
 
-            # Auto-Reply #1 with deep-link URL (avoids main-post reach suppression)
-            reply_text = (post["threads_reply_zh"] or "").strip()
-            reply_pub_id = ""
-            if reply_text and pub_id:
-                try:
-                    req3 = urllib.request.Request(
-                        f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads",
-                        data=urllib.parse.urlencode(
-                            {
-                                "media_type": "TEXT",
-                                "text": reply_text,
-                                "reply_to_id": pub_id,
-                                "access_token": token,
-                            }
-                        ).encode("utf-8"),
-                        method="POST",
-                    )
-                    with urllib.request.urlopen(req3, timeout=14) as r3:
-                        d3 = json.loads(r3.read().decode("utf-8"))
-                    reply_cid = d3.get("id", "")
-                    if reply_cid:
-                        req4 = urllib.request.Request(
-                            f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads_publish",
-                            data=urllib.parse.urlencode({"creation_id": reply_cid, "access_token": token}).encode("utf-8"),
-                            method="POST",
-                        )
-                        with urllib.request.urlopen(req4, timeout=14) as r4:
-                            d4 = json.loads(r4.read().decode("utf-8"))
-                        reply_pub_id = d4.get("id", reply_cid)
-                except Exception:
-                    pass
+            # Auto-Reply #1 with deep-link URL (waits for Meta indexing + polls readiness + retries up to 3x)
+            reply_text = (post["threads_reply_zh"] or "").strip() or _default_threads_reply_for_post(post, site_url)
+            reply_pub_id, reply_err = _publish_threads_reply_for_pub_id(
+                user_id, token, str(pub_id), reply_text, max_attempts=3
+            )
 
             permalink = f"https://www.threads.net/t/{pub_id}"
             conn.execute(
-                "UPDATE threads_posts SET status = 'published', threads_container_id = ?, threads_permalink = ?, published_at = ? WHERE id = ?",
-                (f"{pub_id}:{reply_pub_id}" if reply_pub_id else pub_id, permalink, now_iso, post_id),
+                "UPDATE threads_posts SET status = 'published', threads_container_id = ?, threads_permalink = ?, threads_reply_zh = ?, published_at = ? WHERE id = ?",
+                (f"{pub_id}:{reply_pub_id}" if reply_pub_id else str(pub_id), permalink, reply_text, now_iso, post_id),
             )
             conn.commit()
-            return {"ok": True, "mode": f"meta_threads_api_{used_format.lower()}", "permalink": permalink, "reply_published": bool(reply_pub_id)}
+            msg = (
+                "已成功發佈 Threads 主帖＋自動第 1 樓導流留言！"
+                if reply_pub_id
+                else f"Threads 主帖已發佈，但自動第 1 樓留言失敗（可按「補發第 1 樓留言」重試）：{reply_err}"
+            )
+            return {
+                "ok": True,
+                "mode": f"meta_threads_api_{used_format.lower()}",
+                "permalink": permalink,
+                "reply_published": bool(reply_pub_id),
+                "reply_id": reply_pub_id,
+                "reply_error": reply_err,
+                "message": msg,
+            }
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")
             print(f"[Meta Threads API Error] HTTP {exc.code}: {err_body}", flush=True)

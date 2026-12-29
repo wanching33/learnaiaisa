@@ -565,6 +565,9 @@
             ? `<img src="${escapeHtml(tp.cover_image)}" alt="Cover" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:10px; border:1px solid var(--border);" />`
             : "";
 
+        const rawCid = (tp.threads_container_id || "").trim();
+        const hasReplyPublished = rawCid.includes(":");
+        const canBackfillReply = tp.status === "published" && rawCid && !rawCid.startsWith("demo_") && !hasReplyPublished;
         return `
         <div class="panel-card threads-card" data-tid="${tp.id}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -573,6 +576,11 @@
               <span class="quota-pill ${tp.status === "published" ? "subscribed" : "free"}">
                 Threads：${tp.status === "published" ? "已發佈" : "草稿"}
               </span>
+              ${
+                tp.status === "published"
+                  ? `<span class="quota-pill ${hasReplyPublished ? "subscribed" : "guest"}">第 1 樓留言：${hasReplyPublished ? "已自動留言" : "未留言"}</span>`
+                  : ""
+              }
               <span class="quota-pill ${tp.ig_status === "published" ? "subscribed" : "free"}">
                 IG Reels：${tp.ig_status === "published" ? "已發佈" : "草稿"}
               </span>
@@ -600,6 +608,11 @@
                 <button type="button" class="btn btn-secondary btn-sm copy-thread-btn" data-id="${tp.id}">複製主帖</button>
                 <button type="button" class="btn btn-secondary btn-sm copy-reply-btn" data-id="${tp.id}">複製第 1 樓</button>
                 <button type="button" class="btn btn-pro btn-sm pub-thread-btn" data-id="${tp.id}">經 Threads API 發佈兩段</button>
+                ${
+                  canBackfillReply
+                    ? `<button type="button" class="btn btn-primary btn-sm pub-thread-reply-btn" data-id="${tp.id}">補發第 1 樓留言</button>`
+                    : ""
+                }
               </div>
               ${tp.threads_permalink ? `<div style="font-size:12px; color:var(--text-muted);">Threads 連結：<a href="${escapeHtml(tp.threads_permalink)}" target="_blank" rel="noopener">${escapeHtml(tp.threads_permalink)}</a></div>` : ""}
             </div>
@@ -710,12 +723,37 @@
 
     document.querySelectorAll(".pub-thread-btn").forEach((b) => {
       b.addEventListener("click", async () => {
+        b.disabled = true;
+        showToast("正在發佈 Threads 主帖並自動補上第 1 樓留言（約 6–10 秒）...");
         const r = await api(`/api/admin/threads/${b.dataset.id}/publish`, { method: "POST", body: "{}" });
+        b.disabled = false;
         if (r.ok) {
           showToast(r.data.message || "已成功發佈兩段串文至 Threads！");
+          if (r.data.reply_published === false && r.data.reply_error) {
+            window.alert("主帖已發佈，但自動第 1 樓留言失敗：\n" + r.data.reply_error);
+          }
           await refreshAll();
         } else {
-          showToast(r.data.error || "Threads 發佈失敗");
+          const errDetail = r.data.error || "Threads 發佈失敗";
+          showToast("Threads 發佈失敗");
+          window.alert(errDetail);
+        }
+      });
+    });
+
+    document.querySelectorAll(".pub-thread-reply-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        showToast("正在補發 Threads 第 1 樓導流留言...");
+        const r = await api(`/api/admin/threads/${b.dataset.id}/reply`, { method: "POST", body: "{}" });
+        b.disabled = false;
+        if (r.ok) {
+          showToast(r.data.message || "已成功補發第 1 樓留言！");
+          await refreshAll();
+        } else {
+          const errDetail = r.data.error || "補發第 1 樓留言失敗";
+          showToast("補發第 1 樓留言失敗");
+          window.alert(errDetail);
         }
       });
     });

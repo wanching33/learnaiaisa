@@ -40,6 +40,7 @@ from daily_updater import (
     generate_daily_threads_draft,
     publish_ig_carousel_via_api,
     publish_threads_post_via_api,
+    publish_threads_reply_only,
     repair_untranslated_and_duplicate_lessons,
     rewrite_raw_post_to_draft,
     run_daily_update,
@@ -106,6 +107,8 @@ def next_8am_hkt_info() -> dict:
 
 
 def start_daily_hkt_scheduler():
+    _reply_backfill_attempted = set()
+
     def _ensure_today_published():
         """Catch up immediately on boot or after 08:00 HKT so today's posts NEVER stay stuck in pending!"""
         now = now_hkt()
@@ -145,7 +148,7 @@ def start_daily_hkt_scheduler():
                 (today,),
             ).fetchone()
             today_social = conn.execute(
-                "SELECT id, status, ig_status FROM threads_posts WHERE scheduled_date_hkt = ? ORDER BY id DESC LIMIT 1",
+                "SELECT id, status, ig_status, threads_container_id FROM threads_posts WHERE scheduled_date_hkt = ? ORDER BY id DESC LIMIT 1",
                 (today,),
             ).fetchone()
         finally:
@@ -159,8 +162,15 @@ def start_daily_hkt_scheduler():
             not today_social
             or today_social["status"] == "draft"
             or today_social["ig_status"] == "draft"
+            or (
+                today_social["status"] == "published"
+                and (today_social["threads_container_id"] or "").strip()
+                and not (today_social["threads_container_id"] or "").strip().startswith("demo_")
+                and ":" not in (today_social["threads_container_id"] or "")
+                and today_social["id"] not in _reply_backfill_attempted
+            )
         ):
-            # Ensure today's daily Threads + IG post is generated & auto-published even if sync_log already existed
+            # Ensure today's daily Threads + IG post (and 1st-floor Threads reply!) is generated & auto-published
             conn2 = get_conn()
             try:
                 s2 = get_settings(conn2)
@@ -169,9 +179,22 @@ def start_daily_hkt_scheduler():
                 needs_gen = not today_social
                 needs_th = bool(today_social and today_social["status"] == "draft" and has_th)
                 needs_ig = bool(today_social and today_social["ig_status"] == "draft" and has_ig)
+                needs_reply = bool(
+                    today_social
+                    and today_social["status"] == "published"
+                    and (today_social["threads_container_id"] or "").strip()
+                    and not (today_social["threads_container_id"] or "").strip().startswith("demo_")
+                    and ":" not in (today_social["threads_container_id"] or "")
+                    and has_th
+                    and today_social["id"] not in _reply_backfill_attempted
+                )
                 if needs_gen or needs_th or needs_ig:
                     pid = generate_daily_threads_draft(conn2, auto_publish=True)
                     print(f"[scheduler] Daily Threads/IG catch-up verified post #{pid}", flush=True)
+                elif needs_reply:
+                    _reply_backfill_attempted.add(today_social["id"])
+                    rrep = publish_threads_reply_only(conn2, today_social["id"])
+                    print(f"[scheduler] Auto-backfilled 1st-floor Threads reply for post #{today_social['id']} -> {rrep}", flush=True)
             finally:
                 conn2.close()
 
@@ -854,6 +877,11 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         m_th_pub = re.fullmatch(r"/api/admin/threads/(\d+)/publish", path)
         if m_th_pub:
             self._handle_admin_publish_threads(int(m_th_pub.group(1)))
+            return
+
+        m_th_rep = re.fullmatch(r"/api/admin/threads/(\d+)/reply", path)
+        if m_th_rep:
+            self._handle_admin_publish_threads_reply(int(m_th_rep.group(1)))
             return
 
         m_ig_pub = re.fullmatch(r"/api/admin/threads/(\d+)/publish-ig", path)
@@ -2572,6 +2600,16 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             if not self._require_admin(conn):
                 return
             res = publish_threads_post_via_api(conn, post_id)
+            self._send_json(200 if res.get("ok") else 502, res)
+        finally:
+            conn.close()
+
+    def _handle_admin_publish_threads_reply(self, post_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            res = publish_threads_reply_only(conn, post_id)
             self._send_json(200 if res.get("ok") else 502, res)
         finally:
             conn.close()
