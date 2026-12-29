@@ -149,6 +149,42 @@
           </div>
         </div>
 
+        <!-- Most-Clicked Posts Ranking Panel -->
+        <div class="panel-card" style="margin-bottom:18px; border:1px solid var(--accent-border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 class="panel-title" style="margin:0;">最受歡迎文章點擊排行榜（邊個 Post 最多人 Click）</h3>
+              <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">
+                統計全站所有真實點擊（包括卡片點擊、Threads／IG 直達連結、以及觸發註冊／Pro 升級牆嘅點擊），一眼睇清邊篇最吸引人！
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span id="totalPostClicksPill" class="quota-pill subscribed">累計 0 次點擊</span>
+              <div id="clickRankPeriodBar" style="display:flex; gap:6px;">
+                <button type="button" class="pill-btn active" data-click-period="all">累計總點擊</button>
+                <button type="button" class="pill-btn" data-click-period="7d">近 7 日</button>
+                <button type="button" class="pill-btn" data-click-period="today">今日</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>排名</th>
+                  <th>分類 / AI</th>
+                  <th>文章標題</th>
+                  <th>點擊次數（佔比）</th>
+                  <th>不重複訪客</th>
+                  <th>收藏</th>
+                  <th>觸發註冊／升級牆</th>
+                </tr>
+              </thead>
+              <tbody id="topClickedBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="panel-card">
           <h3 class="panel-title" data-i18n="top_lessons">熱門熱度排行榜（讚好×1 + 留言×3 + 轉載×5）</h3>
           <div class="table-wrap">
@@ -881,6 +917,6 @@
   <div id="toast" class="toast"></div>
   <script src="/static/icons.js?v=20261228i"></script>
   <script src="/static/article-cover.js?v=20261228p"></script>
-  <script src="/static/admin.js?v=20261229c"></script>
+  <script src="/static/admin.js?v=20261229d"></script>
 </body>
 </html>

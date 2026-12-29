@@ -378,6 +378,19 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_autologs_date ON automation_logs(event_date_hkt);
         CREATE INDEX IF NOT EXISTS idx_autologs_status ON automation_logs(status);
+
+        CREATE TABLE IF NOT EXISTS lesson_clicks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lesson_id INTEGER NOT NULL,
+            actor_key TEXT NOT NULL,
+            click_date_hkt TEXT NOT NULL,
+            source_context TEXT NOT NULL DEFAULT 'card',
+            unlocked INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_lclicks_lesson_date ON lesson_clicks(lesson_id, click_date_hkt);
+        CREATE INDEX IF NOT EXISTS idx_lclicks_date ON lesson_clicks(click_date_hkt);
         """
     )
 
@@ -393,6 +406,8 @@ def init_db():
     _ensure_column(cur, "lessons", "is_hot", "INTEGER NOT NULL DEFAULT 0")
     _ensure_column(cur, "lessons", "read_minutes", "INTEGER NOT NULL DEFAULT 3")
     _ensure_column(cur, "lessons", "content_track", "TEXT NOT NULL DEFAULT 'work'")
+    _ensure_column(cur, "lessons", "click_count", "INTEGER NOT NULL DEFAULT 0")
+    cur.execute("UPDATE lessons SET click_count = view_count WHERE click_count = 0 AND view_count > 0")
     _ensure_column(cur, "draft_lessons", "content_track", "TEXT NOT NULL DEFAULT 'work'")
     _ensure_column(cur, "subscriptions", "amount_hkd", "REAL NOT NULL DEFAULT 8.00")
     _ensure_column(cur, "subscriptions", "reference_code", "TEXT DEFAULT ''")
@@ -765,6 +780,35 @@ def get_quota_status(conn: sqlite3.Connection, actor_key: str, tier: str) -> dic
         "remaining": None if limit is None else max(0, limit - len(unlocked_ids)),
         "unlocked_lesson_ids": unlocked_ids,
     }
+
+
+def record_lesson_click(
+    conn: sqlite3.Connection,
+    actor_key: str,
+    lesson_id: int,
+    unlocked: bool = True,
+    source_context: str = "card",
+):
+    """Record every real human click on a lesson (card open, deep-link visit, or paywall/hot-gate tap)."""
+    try:
+        conn.execute("UPDATE lessons SET click_count = COALESCE(click_count, 0) + 1 WHERE id = ?", (lesson_id,))
+        conn.execute(
+            """
+            INSERT INTO lesson_clicks (lesson_id, actor_key, click_date_hkt, source_context, unlocked, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                int(lesson_id),
+                (actor_key or "guest:anon")[:80],
+                today_hkt_str(),
+                (source_context or "card")[:30],
+                1 if unlocked else 0,
+                now_hkt_iso(),
+            ),
+        )
+        conn.commit()
+    except Exception:
+        pass
 
 
 def record_lesson_read(conn: sqlite3.Connection, actor_key: str, tier: str, lesson_id: int) -> tuple[bool, dict]:
@@ -1189,6 +1233,44 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
         ).fetchall()
     ]
 
+    # Most-Clicked Posts Ranking (Real on-site clicks: all-time, 7d, today, unique visitors, bookmarks & paywall hits)
+    d7_clicks = (now_date - timedelta(days=6)).strftime("%Y-%m-%d")
+    clicked_rows = conn.execute(
+        """
+        SELECT l.id, l.ai_tool, l.content_track, l.title_zh, l.title_en, l.published_date,
+               COALESCE(l.click_count, l.view_count, 0) AS click_count,
+               l.view_count,
+               (SELECT COUNT(*) FROM lesson_clicks lc WHERE lc.lesson_id = l.id AND lc.click_date_hkt = ?) AS clicks_today,
+               (SELECT COUNT(*) FROM lesson_clicks lc WHERE lc.lesson_id = l.id AND lc.click_date_hkt >= ?) AS clicks_7d,
+               (SELECT COUNT(DISTINCT lc.actor_key) FROM lesson_clicks lc WHERE lc.lesson_id = l.id) AS unique_clickers,
+               (SELECT COUNT(*) FROM lesson_clicks lc WHERE lc.lesson_id = l.id AND lc.unlocked = 0) AS paywall_hits,
+               (SELECT COUNT(*) FROM bookmarks b WHERE b.lesson_id = l.id) AS bookmarks
+        FROM lessons l
+        ORDER BY click_count DESC, clicks_7d DESC, view_count DESC, l.id DESC
+        LIMIT 25
+        """,
+        (today, d7_clicks),
+    ).fetchall()
+    top_clicked_lessons = [
+        {
+            "id": r["id"],
+            "ai_tool": r["ai_tool"],
+            "content_track": r["content_track"] or "work",
+            "title_zh": r["title_zh"],
+            "title_en": r["title_en"],
+            "published_date": r["published_date"],
+            "click_count": r["click_count"],
+            "view_count": r["view_count"],
+            "clicks_today": r["clicks_today"],
+            "clicks_7d": r["clicks_7d"],
+            "unique_clickers": r["unique_clickers"],
+            "paywall_hits": r["paywall_hits"],
+            "bookmarks": r["bookmarks"],
+        }
+        for r in clicked_rows
+    ]
+    total_post_clicks = conn.execute("SELECT COALESCE(SUM(COALESCE(click_count, view_count, 0)), 0) AS s FROM lessons").fetchone()["s"]
+
     sync_logs = [
         dict(r)
         for r in conn.execute("SELECT * FROM sync_logs ORDER BY id DESC LIMIT 12").fetchall()
@@ -1346,6 +1428,8 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
         "daily_trend": trend,
         "tool_stats": tool_stats,
         "top_lessons": top_lessons,
+        "top_clicked_lessons": top_clicked_lessons,
+        "total_post_clicks": total_post_clicks,
         "sync_logs": sync_logs,
         "automation_logs": automation_logs,
         "hkt_now": now_hkt_iso(),

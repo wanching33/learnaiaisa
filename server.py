@@ -66,6 +66,7 @@ from db import (
     log_automation_event,
     now_hkt,
     now_hkt_iso,
+    record_lesson_click,
     record_lesson_read,
     record_page_visit,
     resolve_default_lang,
@@ -1891,6 +1892,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
 
             # Strict Registered-Member-Only gate for 🔥 熱門 posts!
             if tier == "guest" and row["is_hot"] == 1:
+                record_lesson_click(conn, actor_key, lesson_id, unlocked=False, source_context="hot_gate")
                 quota = get_quota_status(conn, actor_key, tier)
                 self._send_json(
                     403,
@@ -1907,6 +1909,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
 
             allowed, quota = record_lesson_read(conn, actor_key, tier, lesson_id)
             if not allowed:
+                record_lesson_click(conn, actor_key, lesson_id, unlocked=False, source_context="quota_gate")
                 msg = (
                     "訪客每日限閱讀 1 條 AI 知識。免費註冊即可每日看 3 條、睇全部「🔥 熱門」帖並享每日 08:00 提醒！"
                     if tier == "guest"
@@ -1930,6 +1933,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 )
                 return
 
+            record_lesson_click(conn, actor_key, lesson_id, unlocked=True, source_context="unlock")
             updated_row = conn.execute("SELECT * FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
             self._send_json(
                 200,
@@ -2653,6 +2657,10 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     country_code=country_code,
                     landing_lang=landing_lang,
                 )
+                if lesson_row:
+                    ua_low = (self.headers.get("User-Agent", "") or "").lower()
+                    if not any(b in ua_low for b in ("bot", "crawler", "spider", "uptime", "render/", "facebookexternalhit", "meta-externalagent", "curl/", "wget/")):
+                        record_lesson_click(conn, vkey, lesson_row["id"], unlocked=True, source_context="deep_link")
             except Exception:
                 pass
         finally:

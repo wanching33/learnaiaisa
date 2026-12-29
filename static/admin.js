@@ -324,6 +324,8 @@
       }
     }
 
+    renderTopClickedPosts();
+
     $("topLessonsBody").innerHTML = a.top_lessons
       .map(
         (l) => `
@@ -380,6 +382,68 @@
       .join("");
 
     renderAutomationLogs();
+  }
+
+  let clickRankPeriod = "all";
+  function renderTopClickedPosts() {
+    const body = $("topClickedBody");
+    if (!body || !state.analytics) return;
+    const raw = (state.analytics.top_clicked_lessons || []).slice();
+    const getVal = (x) =>
+      clickRankPeriod === "today" ? (x.clicks_today || 0) : clickRankPeriod === "7d" ? (x.clicks_7d || 0) : (x.click_count || 0);
+
+    raw.sort((a, b) => getVal(b) - getVal(a) || (b.click_count || 0) - (a.click_count || 0) || b.id - a.id);
+    const top15 = raw.slice(0, 15);
+    const periodTotal = raw.reduce((acc, x) => acc + getVal(x), 0);
+    const maxClicks = Math.max(1, ...top15.map(getVal));
+
+    const pill = $("totalPostClicksPill");
+    if (pill) {
+      const lbl = clickRankPeriod === "today" ? "今日" : clickRankPeriod === "7d" ? "近 7 日" : "累計";
+      pill.textContent = `${lbl} ${periodTotal.toLocaleString()} 次點擊`;
+    }
+
+    if (!top15.length) {
+      body.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text-muted);">暫無文章點擊紀錄</td></tr>`;
+      return;
+    }
+
+    body.innerHTML = top15
+      .map((l, idx) => {
+        const clicks = getVal(l);
+        const pct = periodTotal > 0 ? ((clicks / periodTotal) * 100).toFixed(1) : "0.0";
+        const barW = clicks > 0 ? Math.max(4, Math.round((clicks / maxClicks) * 100)) : 0;
+        const rankBadge =
+          idx < 3
+            ? `<span class="hot-float-pill">#0${idx + 1}</span>`
+            : `<span class="mono" style="color:var(--text-muted); font-weight:700;">#${String(idx + 1).padStart(2, "0")}</span>`;
+        const trackTag = l.content_track === "life" ? "生活" : "返工";
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${rankBadge}</td>
+            <td style="white-space:nowrap;">
+              <span class="prof-tag" style="margin-right:4px;">${trackTag}</span>
+              <span class="tool-badge tool-${escapeHtml(l.ai_tool)}">${escapeHtml(l.ai_tool.toUpperCase())}</span>
+            </td>
+            <td style="font-size:13px;">
+              <strong>${escapeHtml(l.title_zh)}</strong>
+              <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(l.published_date || "")} · Post #${l.id}</div>
+            </td>
+            <td style="min-width:150px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-family:var(--font-mono); margin-bottom:4px;">
+                <strong style="color:${idx === 0 && clicks > 0 ? "var(--accent)" : "var(--text)"};">${clicks.toLocaleString()}</strong>
+                <span style="color:var(--text-muted);">${pct}%</span>
+              </div>
+              <div style="height:6px; background:var(--bg); border:1px solid var(--border); overflow:hidden;">
+                <div style="height:100%; width:${barW}%; background:${idx === 0 ? "var(--accent)" : "#38BDF8"};"></div>
+              </div>
+            </td>
+            <td class="mono" style="font-size:12.5px;">${l.unique_clickers || 0}</td>
+            <td class="mono" style="font-size:12.5px;">${l.bookmarks || 0}</td>
+            <td class="mono" style="font-size:12.5px; color:${(l.paywall_hits || 0) > 0 ? "var(--accent)" : "var(--text-muted)"};">${l.paywall_hits || 0}</td>
+          </tr>`;
+      })
+      .join("");
   }
 
   let autoLogFilterStatus = "all";
@@ -1490,6 +1554,17 @@
         await refreshAll();
       }
     });
+
+    const clickPeriodBar = $("clickRankPeriodBar");
+    if (clickPeriodBar) {
+      clickPeriodBar.querySelectorAll("[data-click-period]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          clickRankPeriod = btn.dataset.clickPeriod || "all";
+          clickPeriodBar.querySelectorAll("[data-click-period]").forEach((x) => x.classList.toggle("active", x === btn));
+          renderTopClickedPosts();
+        });
+      });
+    }
 
     const alStatusBar = $("autoLogStatusBar");
     if (alStatusBar) {
