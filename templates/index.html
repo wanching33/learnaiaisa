@@ -16,7 +16,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261228" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261229b" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261229c" />
 </head>
 <body>
   <!-- Swiss Technical Header -->
@@ -182,7 +182,7 @@
               </span>
               <span class="hero-chip">
                 <span class="icon-slot" data-icon="pro" data-size="13"></span>
-                <span data-i18n="tiers_chip">訪客 1條/日 · 免費 3條+熱門 · Pro 首月 US$1（次月 US$4.99）</span>
+                <span data-i18n="tiers_chip">訪客 1篇/日(含熱門) · 免費 2篇/日+送1次客製解答 · Pro 首月 US$1 全庫解鎖</span>
               </span>
             </div>
             <div class="hero-actions-row">
@@ -261,10 +261,10 @@
         <div>
           <strong style="font-size:15.5px; color:var(--accent); display:inline-flex; align-items:center; gap:8px;">
             <span class="icon-slot" data-icon="fast" data-size="16"></span>
-            <span data-i18n="hot_gate_title">「熱門」專區為免費註冊會員及以上專享</span>
+            <span data-i18n="hot_gate_title">免費註冊享每日 2 篇＋送 1 次客製化 AI 解答</span>
           </strong>
           <p style="margin:5px 0 0; font-size:13.5px; color:var(--text-secondary);" data-i18n="hot_gate_sub">
-            依據各渠道留言、讚好與轉載綜合熱度排序。免費註冊即可解鎖全部熱門帖＋每日 3 條閱讀額度＋個人收藏清單！
+            訪客每日免費試睇 1 篇近 7 日文章（含熱門）；免費註冊即時升級至每日 2 篇＋個人收藏書籤＋終身 1 次 AI 客製解答體驗！
           </p>
         </div>
         <button type="button" class="btn btn-primary" id="hotGateRegisterBtn" data-i18n="btn_register_unlock_hot">免費註冊立即解鎖</button>
@@ -319,7 +319,7 @@
         <div>
           <span class="qa-pro-pill">
             <span class="status-square"></span>
-            <span data-i18n="qa_pro_badge">Pro 訂閱會員專享 · 讀圖＋全網搜尋原創改寫</span>
+            <span data-i18n="qa_pro_badge">免費會員送 1 次體驗 · Pro 每日 10 次讀圖＋全網搜尋改寫</span>
           </span>
           <h2 class="qa-hero-title" data-i18n="qa_heading">客製化 AI 實戰解答：貼問題或截圖，即時生成專屬教學</h2>
           <p class="qa-hero-sub" data-i18n="qa_sub">
@@ -329,20 +329,21 @@
         <div class="qa-quota-box" id="qaQuotaBox"></div>
       </div>
 
-      <!-- Pro Gate Banner -->
+      <!-- Guest / Upgrade Gate Banner -->
       <div id="qaGateCard" class="qa-gate-card" style="display:none;">
         <div class="qa-gate-grid">
           <div>
-            <h3 style="margin:0 0 14px; font-size:20px;" data-i18n="qa_gate_title">升級 Pro 會員（首月 US$1 試用，其後每月 US$4.99），即時解鎖專屬內置 AI 工程顧問</h3>
+            <h3 style="margin:0 0 14px; font-size:20px;" data-i18n="qa_gate_title">免費註冊即送 1 次「客製化 AI 解答」體驗；升級 Pro（首月 US$1）每日 10 次</h3>
             <ul class="qa-gate-list">
               <li><span class="icon-slot" data-icon="image" data-size="16" style="color:var(--accent); margin-top:2px;"></span><span data-i18n="qa_gate_f1">支援上傳或 Ctrl/Cmd+V 貼上截圖（Excel 錯誤、表格、UI 設計、文件皆可讀）</span></li>
               <li><span class="icon-slot" data-icon="globe" data-size="16" style="color:var(--accent); margin-top:2px;"></span><span data-i18n="qa_gate_f2">自動檢索站內 127+ 篇實戰與百科＋全網最新解法，原創改寫隱藏雜亂來源</span></li>
               <li><span class="icon-slot" data-icon="prompt" data-size="16" style="color:var(--accent); margin-top:2px;"></span><span data-i18n="qa_gate_f3">每次提問直接交付「核心結論＋實操步驟＋一鍵複製專屬 Prompt＋避坑貼士」</span></li>
-              <li><span class="icon-slot" data-icon="save" data-size="16" style="color:var(--accent); margin-top:2px;"></span><span data-i18n="qa_gate_f4">自動保存個人過往提問紀錄，支援繁體／简体／ENG 三語切換，每日高達 10 次</span></li>
+              <li><span class="icon-slot" data-icon="save" data-size="16" style="color:var(--accent); margin-top:2px;"></span><span data-i18n="qa_gate_f4">自動保存個人過往提問紀錄，支援繁體／简体／ENG 三語切換；Pro 每日高達 10 次</span></li>
             </ul>
             <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+              <button type="button" class="btn btn-primary" id="qaGateFreeTrialBtn" data-i18n="qa_gate_free_cta">免費註冊領取 1 次體驗</button>
               <button type="button" class="btn btn-pro" id="qaUnlockProBtn" data-i18n="qa_gate_cta">以 US$1 開始首月試用</button>
-              <button type="button" class="btn btn-secondary" id="qaGateLoginBtn" style="display:none;" data-i18n="qa_gate_login">已有 Pro 帳號？立即登入</button>
+              <button type="button" class="btn btn-secondary" id="qaGateLoginBtn" style="display:none;" data-i18n="qa_gate_login">已有帳號？立即登入</button>
             </div>
           </div>
           <div class="qa-preview-mock">
@@ -355,9 +356,11 @@
         </div>
       </div>
 
-      <!-- Active Pro Studio Workspace -->
+      <!-- Active Studio Workspace (Unlocked for Pro + Free Members' 1 Free Trial) -->
       <div id="qaWorkspace" class="qa-workspace" style="display:none;">
-        <div class="qa-composer-card">
+        <div id="qaTrialBanner" class="qa-trial-banner" style="display:none;"></div>
+        <div id="qaTrialExhaustedCard" class="qa-trial-exhausted" style="display:none;"></div>
+        <div class="qa-composer-card" id="qaComposerCard">
           <form id="customQaForm">
             <div class="qa-composer-top">
               <label class="form-label" for="qaQuestionInput" style="margin:0;" data-i18n="qa_input_label">輸入你想解決的工作／學習問題（愈具體愈精準）</label>
@@ -438,9 +441,9 @@
           <h3 class="tier-name" data-i18n="tier_guest_name">01 / 訪客</h3>
           <div class="tier-price">US$0 <span data-i18n="per_forever">/ 免註冊</span></div>
           <ul class="tier-features">
-            <li data-i18n="tier_guest_f1">每日免費閱讀 1 條常規 AI 知識</li>
-            <li data-i18n="tier_guest_f2">瀏覽全部 AI 工具與 JobsDB 行業分類目錄</li>
-            <li data-i18n="tier_guest_f3">繁體／简体／English 三語文章與圖片即時切換</li>
+            <li data-i18n="tier_guest_f1">每日免費完整試睇 1 篇近 7 日 AI 實戰（開放熱門帖）</li>
+            <li data-i18n="tier_guest_f2">100% 免費閱讀全套「AI 101問」白話入門百科</li>
+            <li data-i18n="tier_guest_f3">繁體／简体／English 三語文章與封面圖即時切換</li>
           </ul>
           <a href="#lessons" class="btn btn-secondary" style="margin-top:auto;" data-i18n="tier_guest_cta">以訪客瀏覽</a>
         </div>
@@ -449,9 +452,9 @@
           <h3 class="tier-name" data-i18n="tier_free_name">02 / 免費註冊會員</h3>
           <div class="tier-price">US$0 <span data-i18n="per_month">/ 月</span></div>
           <ul class="tier-features">
-            <li data-i18n="tier_free_f1">每日可閱讀 3 條完整 AI 教學與指令</li>
-            <li data-i18n="tier_free_f2">解鎖「熱門」高互動精選分類</li>
-            <li data-i18n="tier_free_f4">個人收藏清單 + YouTube 影片教學</li>
+            <li data-i18n="tier_free_f1">每日閱讀 2 篇近 7 日完整 AI 實戰與即抄 Prompt（含熱門）</li>
+            <li data-i18n="tier_free_f2">終身贈送 1 次「客製化 AI 解答」免費體驗（可上載截圖）</li>
+            <li data-i18n="tier_free_f4">個人收藏書籤清單 ＋ 101 問百科 ＋ YouTube 教學</li>
           </ul>
           <button type="button" class="btn btn-secondary" id="planFreeBtn" style="margin-top:auto;" data-i18n="tier_free_cta">免費註冊會員</button>
         </div>
@@ -462,10 +465,10 @@
           <div class="tier-price">US$1 <span data-i18n="per_first_month">/ 首月試用</span></div>
           <div class="tier-price-sub" data-i18n="tier_pro_renew_note">其後每月 US$4.99（可隨時取消）</div>
           <ul class="tier-features">
-            <li data-i18n="tier_pro_f1">無限暢讀全部教學、「熱門」專區與所有歷史檔案</li>
+            <li data-i18n="tier_pro_f1">無限暢讀全站所有教學，解鎖全部「7 日前歷史精華檔案庫」</li>
+            <li data-i18n="tier_pro_f5">「客製化 AI 解答」升級每日 10 次（支援讀圖＋全網搜尋原創教學）</li>
             <li data-i18n="tier_pro_f2">每日香港時間 08:00 三合一提醒（Email 早報 + 瀏覽器推送 + 站內）</li>
-            <li data-i18n="tier_pro_f5">專享「客製化 AI 解答」分頁（每日 10 次讀圖＋全網搜尋原創教學）</li>
-            <li data-i18n="tier_pro_f3">解鎖全行業 JobsDB 職場與學生 Prompt 範本</li>
+            <li data-i18n="tier_pro_f3">解鎖全行業 JobsDB 職場、生活與學生完整 Prompt 範本庫</li>
             <li data-i18n="tier_pro_f4">首月 US$1 試用，次月起由 Stripe 自動按正價 US$4.99/月續訂（支援信用卡 / Apple Pay），隨時可取消</li>
           </ul>
           <button type="button" class="btn btn-pro" id="planProBtn" style="margin-top:auto;" data-i18n="tier_pro_cta">以 US$1 開始首月試用</button>
@@ -591,7 +594,7 @@
               <option value="other">其他行業 (Other Industries)</option>
             </select>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;" data-i18n="btn_register_submit">免費註冊（每日 3 條＋解鎖熱門帖）</button>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;" data-i18n="btn_register_submit">免費註冊（每日 2 篇＋收藏＋送 1 次客製解答）</button>
         </form>
       </div>
     </div>
@@ -642,6 +645,6 @@
   <div id="toast" class="toast"></div>
   <script src="/static/icons.js?v=20261228i"></script>
   <script src="/static/article-cover.js?v=20261228p"></script>
-  <script src="/static/app.js?v=20261229b"></script>
+  <script src="/static/app.js?v=20261229c"></script>
 </body>
 </html>

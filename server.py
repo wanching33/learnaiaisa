@@ -50,6 +50,8 @@ from daily_updater import (
     upsert_or_merge_lesson,
 )
 from db import (
+    ARCHIVE_WINDOW_DAYS,
+    FREE_QA_LIFETIME_LIMIT,
     HOT_SCORE_THRESHOLD,
     SUBSCRIPTION_PRICE_HKD,
     SUBSCRIPTION_PRICE_USD,
@@ -63,6 +65,7 @@ from db import (
     get_settings,
     hash_password,
     init_db,
+    is_archive_lesson,
     log_automation_event,
     now_hkt,
     now_hkt_iso,
@@ -1498,7 +1501,12 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     200,
                     {
                         "allowed": False,
-                        "reason": "PRO_ONLY",
+                        "can_ask": False,
+                        "is_free_trial": False,
+                        "free_trial_limit": FREE_QA_LIFETIME_LIMIT,
+                        "free_trial_used": 0,
+                        "free_trial_remaining": FREE_QA_LIFETIME_LIMIT,
+                        "reason": "LOGIN_FOR_FREE_TRIAL",
                         "tier": "guest",
                         "daily_limit": pro_limit,
                         "used_today": 0,
@@ -1514,20 +1522,53 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "SELECT COUNT(*) AS c FROM custom_qa_logs WHERE user_id = ? AND ask_date_hkt = ?",
                 (user["id"], today),
             ).fetchone()["c"]
+            lifetime_used = conn.execute(
+                "SELECT COUNT(*) AS c FROM custom_qa_logs WHERE user_id = ?",
+                (user["id"],),
+            ).fetchone()["c"]
             rows = conn.execute(
                 "SELECT * FROM custom_qa_logs WHERE user_id = ? ORDER BY id DESC LIMIT 20",
                 (user["id"],),
             ).fetchall()
 
+            if is_pro:
+                can_ask = used_today < pro_limit
+                self._send_json(
+                    200,
+                    {
+                        "allowed": True,
+                        "can_ask": can_ask,
+                        "is_free_trial": False,
+                        "free_trial_limit": FREE_QA_LIFETIME_LIMIT,
+                        "free_trial_used": lifetime_used,
+                        "free_trial_remaining": 0,
+                        "reason": "",
+                        "tier": user["tier"],
+                        "daily_limit": pro_limit,
+                        "used_today": used_today,
+                        "remaining_today": max(0, pro_limit - used_today),
+                        "gemini_configured": gemini_configured,
+                        "history": [self._serialize_qa_row(r) for r in rows],
+                    },
+                )
+                return
+
+            free_remaining = max(0, FREE_QA_LIFETIME_LIMIT - lifetime_used)
             self._send_json(
                 200,
                 {
-                    "allowed": is_pro,
-                    "reason": "" if is_pro else "PRO_ONLY",
+                    "allowed": True,
+                    "can_ask": free_remaining > 0,
+                    "is_free_trial": True,
+                    "free_trial_limit": FREE_QA_LIFETIME_LIMIT,
+                    "free_trial_used": lifetime_used,
+                    "free_trial_remaining": free_remaining,
+                    "reason": "" if free_remaining > 0 else "FREE_TRIAL_USED",
                     "tier": user["tier"],
-                    "daily_limit": pro_limit,
-                    "used_today": used_today,
-                    "remaining_today": max(0, pro_limit - used_today) if is_pro else 0,
+                    "daily_limit": FREE_QA_LIFETIME_LIMIT,
+                    "used_today": lifetime_used,
+                    "remaining_today": free_remaining,
+                    "pro_daily_limit": pro_limit,
                     "gemini_configured": gemini_configured,
                     "history": [self._serialize_qa_row(r) for r in rows],
                 },
@@ -1543,18 +1584,12 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 self._send_json(
                     401,
                     {
-                        "error_code": "PRO_ONLY",
-                        "error": "「客製化 AI 解答」為訂閱會員 Pro（首月 US$1 試用，其後每月 US$4.99）專享，請先登入或升級！",
-                    },
-                )
-                return
-            is_pro = user["tier"] == "subscribed" or user["role"] == "admin"
-            if not is_pro:
-                self._send_json(
-                    403,
-                    {
-                        "error_code": "PRO_ONLY",
-                        "error": "「客製化 AI 解答」為訂閱會員 Pro（首月 US$1 試用，其後每月 US$4.99）專享，升級即享每日 10 次讀圖＋全網搜尋原創解答！",
+                        "error_code": "LOGIN_FOR_FREE_TRIAL",
+                        "error": "免費註冊會員即送 1 次「客製化 AI 解答」免費體驗（支援貼圖讀圖＋專屬教學）！",
+                        "error_zh": "免費註冊會員即送 1 次「客製化 AI 解答」免費體驗（支援貼圖讀圖＋專屬教學）！",
+                        "error_sc": "免费注册会员即送 1 次「定制化 AI 解答」免费体验（支持贴图读图＋专属教学）！",
+                        "error_en": "Register free to get 1 free Custom AI Q&A trial (with screenshot analysis & tailored playbook)!",
+                        "upgrade_target": "free",
                     },
                 )
                 return
@@ -1562,11 +1597,31 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             settings = get_settings(conn)
             pro_limit = max(1, int(settings.get("qa_pro_daily_limit") or 10))
             today = today_hkt_str()
+            is_pro = user["tier"] == "subscribed" or user["role"] == "admin"
             used_today = conn.execute(
                 "SELECT COUNT(*) AS c FROM custom_qa_logs WHERE user_id = ? AND ask_date_hkt = ?",
                 (user["id"], today),
             ).fetchone()["c"]
-            if used_today >= pro_limit:
+            lifetime_used = conn.execute(
+                "SELECT COUNT(*) AS c FROM custom_qa_logs WHERE user_id = ?",
+                (user["id"],),
+            ).fetchone()["c"]
+
+            if not is_pro and lifetime_used >= FREE_QA_LIFETIME_LIMIT:
+                self._send_json(
+                    403,
+                    {
+                        "error_code": "FREE_QA_TRIAL_USED",
+                        "error": "你已完成免費會員 1 次客製化解答體驗！以首月 US$1 試用 Pro（其後每月 US$4.99，隨時可取消）立即解鎖每日 10 次讀圖＋全網搜尋解答。",
+                        "error_zh": "你已完成免費會員 1 次客製化解答體驗！以首月 US$1 試用 Pro（其後每月 US$4.99，隨時可取消）立即解鎖每日 10 次讀圖＋全網搜尋解答。",
+                        "error_sc": "你已完成免费会员 1 次定制化解答体验！以首月 US$1 试用 Pro（其后每月 US$4.99，随时可取消）立即解锁每日 10 次读图＋全网搜索解答。",
+                        "error_en": "You've used your 1 free Custom AI Q&A trial! Start Pro at US$1 for your first month (then US$4.99/mo, cancel anytime) to unlock 10/day.",
+                        "upgrade_target": "subscribed",
+                    },
+                )
+                return
+
+            if is_pro and used_today >= pro_limit:
                 self._send_json(
                     429,
                     {
@@ -1647,17 +1702,39 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             conn.commit()
 
             saved = conn.execute("SELECT * FROM custom_qa_logs WHERE id = ?", (new_id,)).fetchone()
-            new_used = used_today + 1
-            self._send_json(
-                201,
-                {
-                    "ok": True,
-                    "answer": self._serialize_qa_row(saved),
-                    "daily_limit": pro_limit,
-                    "used_today": new_used,
-                    "remaining_today": max(0, pro_limit - new_used),
-                },
-            )
+            if is_pro:
+                new_used = used_today + 1
+                self._send_json(
+                    201,
+                    {
+                        "ok": True,
+                        "answer": self._serialize_qa_row(saved),
+                        "is_free_trial": False,
+                        "can_ask": new_used < pro_limit,
+                        "daily_limit": pro_limit,
+                        "used_today": new_used,
+                        "remaining_today": max(0, pro_limit - new_used),
+                    },
+                )
+            else:
+                new_lifetime = lifetime_used + 1
+                free_rem = max(0, FREE_QA_LIFETIME_LIMIT - new_lifetime)
+                self._send_json(
+                    201,
+                    {
+                        "ok": True,
+                        "answer": self._serialize_qa_row(saved),
+                        "is_free_trial": True,
+                        "can_ask": free_rem > 0,
+                        "free_trial_limit": FREE_QA_LIFETIME_LIMIT,
+                        "free_trial_used": new_lifetime,
+                        "free_trial_remaining": free_rem,
+                        "daily_limit": FREE_QA_LIFETIME_LIMIT,
+                        "used_today": new_lifetime,
+                        "remaining_today": free_rem,
+                        "pro_daily_limit": pro_limit,
+                    },
+                )
         finally:
             conn.close()
 
@@ -1845,10 +1922,19 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     if search_q not in haystack:
                         continue
 
-                # 🔥 熱門帖 strictly requires Registered Member (free) or Subscribed Member!
-                hot_locked = (tier == "guest") and (r["is_hot"] == 1)
-                is_unlocked = (not hot_locked) and ((tier == "subscribed") or (r["id"] in unlocked_set))
-                result.append(serialize_lesson(r, locked=not is_unlocked, is_bookmarked=r["id"] in bm_ids, hot_locked=hot_locked))
+                # Rolling 7-Day Window: recent 7 days (including Hot!) open to Guest (1/day) & Free (2/day);
+                # 7+ day historical playbooks belong to the Pro Archive Vault.
+                archive_locked = (tier != "subscribed") and is_archive_lesson(r["published_date"])
+                is_unlocked = (not archive_locked) and ((tier == "subscribed") or (r["id"] in unlocked_set))
+                result.append(
+                    serialize_lesson(
+                        r,
+                        locked=not is_unlocked,
+                        is_bookmarked=r["id"] in bm_ids,
+                        hot_locked=False,
+                        archive_locked=archive_locked,
+                    )
+                )
 
             self._send_json(
                 200,
@@ -1890,18 +1976,36 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 tier = "guest"
                 is_bm = False
 
-            # Strict Registered-Member-Only gate for 🔥 熱門 posts!
-            if tier == "guest" and row["is_hot"] == 1:
-                record_lesson_click(conn, actor_key, lesson_id, unlocked=False, source_context="hot_gate")
+            # 7+ Day Pro Archive Vault Gate (recent 7 days including Hot posts are open to Guest 1/day & Free 2/day!)
+            if tier != "subscribed" and is_archive_lesson(row["published_date"]):
+                record_lesson_click(conn, actor_key, lesson_id, unlocked=False, source_context="archive_gate")
                 quota = get_quota_status(conn, actor_key, tier)
+                pub_d = row["published_date"] or ""
+                steps_raw = json.loads(row["steps_zh"]) if row["steps_zh"] else []
                 self._send_json(
                     403,
                     {
-                        "error_code": "HOT_MEMBERS_ONLY",
-                        "error_zh": "🔥 此為「熱門」高互動精選帖，僅限免費註冊會員及以上閱讀！免費註冊即解鎖全部熱門帖＋每日 3 條＋每日 08:00 提醒。",
-                        "error_en": "🔥 This Trending Hot post is exclusive to Registered Members & above! Register free to unlock Hot posts, 3/day reads & 8 AM HKT reminders.",
+                        "error_code": "ARCHIVE_PRO_ONLY",
+                        "error_zh": f"此篇屬於「{ARCHIVE_WINDOW_DAYS} 日前歷史精華檔案庫」（發佈於 {pub_d}），為 Pro 訂閱會員專享。首月僅需 US$1 試用（其後每月 US$4.99，隨時可取消），即時解鎖全站歷史精華與無限閱讀。",
+                        "error_sc": f"此篇属于「{ARCHIVE_WINDOW_DAYS} 日前历史精华档案库」（发布于 {pub_d}），为 Pro 订阅会员专享。首月仅需 US$1 试用（其后每月 US$4.99，随时可取消），即时解锁全站历史精华与无限阅读。",
+                        "error_en": f"This playbook is in the {ARCHIVE_WINDOW_DAYS}+ Day Pro Archive Vault (published {pub_d}). Start Pro at US$1 for your first month (then US$4.99/mo, cancel anytime) to unlock the entire archive and unlimited reads.",
                         "quota": quota,
-                        "upgrade_target": "free",
+                        "upgrade_target": "subscribed",
+                        "preview": {
+                            "id": row["id"],
+                            "ai_tool": row["ai_tool"],
+                            "published_date": pub_d,
+                            "read_minutes": row["read_minutes"] or 3,
+                            "title_zh": row["title_zh"],
+                            "title_sc": to_simplified(row["title_zh"]),
+                            "title_en": row["title_en"],
+                            "summary_zh": row["summary_zh"],
+                            "summary_sc": to_simplified(row["summary_zh"]),
+                            "summary_en": row["summary_en"],
+                            "step_count": len(steps_raw),
+                            "has_prompt": bool((row["prompt_zh"] or row["prompt_en"] or "").strip()),
+                            "is_hot": bool(row["is_hot"]),
+                        },
                     },
                     extra_headers,
                 )
@@ -1910,21 +2014,27 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             allowed, quota = record_lesson_read(conn, actor_key, tier, lesson_id)
             if not allowed:
                 record_lesson_click(conn, actor_key, lesson_id, unlocked=False, source_context="quota_gate")
-                msg = (
-                    "訪客每日限閱讀 1 條 AI 知識。免費註冊即可每日看 3 條、睇全部「🔥 熱門」帖並享每日 08:00 提醒！"
+                msg_zh = (
+                    "你已用完今日訪客 1 篇免費額度。免費註冊即時升級至每日 2 篇（近 7 日任睇，包熱門）＋ 個人收藏 ＋ 送 1 次客製化 AI 解答體驗！"
                     if tier == "guest"
-                    else "免費會員今日 3 條額度已用完。升級 Pro 會員（首月 US$1 試用，其後每月 US$4.99，隨時可取消）即時無限暢讀全部教學與歷史檔案！"
+                    else "你已用完今日免費會員 2 篇額度。升級 Pro（首月 US$1 試用，其後每月 US$4.99，隨時可取消）即時解鎖無限閱讀、全部歷史精華庫、每日 08:00 提醒與每日 10 次客製化 AI 解答！"
+                )
+                msg_sc = (
+                    "你已用完今日访客 1 篇免费额度。免费注册即时升级至每日 2 篇（近 7 日任看，含热门）＋ 个人收藏 ＋ 送 1 次定制化 AI 解答体验！"
+                    if tier == "guest"
+                    else "你已用完今日免费会员 2 篇额度。升级 Pro（首月 US$1 试用，其后每月 US$4.99，随时可取消）即时解锁无限阅读、全部历史精华库、每日 08:00 提醒与每日 10 次定制化 AI 解答！"
                 )
                 msg_en = (
-                    "Guests can read 1 AI lesson per day. Register free for 3/day and all Hot posts!"
+                    "You've used today's 1 free guest read. Register free for 2/day (last 7 days incl. Hot), personal bookmarks & 1 free Custom AI Q&A trial!"
                     if tier == "guest"
-                    else "You've used today's 3 free lessons. Start Pro at US$1 for your first month (then US$4.99/mo, cancel anytime) for unlimited access!"
+                    else "You've used today's 2 free member reads. Start Pro at US$1 for your first month (then US$4.99/mo, cancel anytime) for unlimited reads, full archive, 8 AM reminders & 10/day Custom Q&A!"
                 )
                 self._send_json(
                     403,
                     {
                         "error_code": "QUOTA_EXCEEDED",
-                        "error_zh": msg,
+                        "error_zh": msg_zh,
+                        "error_sc": msg_sc,
                         "error_en": msg_en,
                         "quota": quota,
                         "upgrade_target": "free" if tier == "guest" else "subscribed",
@@ -1938,7 +2048,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             self._send_json(
                 200,
                 {
-                    "lesson": serialize_lesson(updated_row, locked=False, is_bookmarked=is_bm, hot_locked=False),
+                    "lesson": serialize_lesson(updated_row, locked=False, is_bookmarked=is_bm, hot_locked=False, archive_locked=False),
                     "quota": quota,
                 },
                 extra_headers,
@@ -2704,7 +2814,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             }
         else:
             page_title = "Learn AI Asia — learnaiasia.com | 每日實用 AI 技巧、Prompt 指令與熱門精選"
-            page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity、Claude 及 Meta Muse 職場與生活 AI 實戰教學與即抄 Prompt。免費註冊每日睇 3 條，Pro 首月 US$1 試用，其後每月 US$4.99（可隨時取消）。"
+            page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity、Claude 及 Meta Muse 職場與生活 AI 實戰教學與即抄 Prompt。訪客每日免費試睇 1 篇（含熱門），免費註冊每日 2 篇＋送 1 次 AI 客製解答，Pro 首月 US$1 試用解鎖全歷史檔案庫與無限暢讀（其後每月 US$4.99，隨時可取消）。"
             canonical = f"{site_url}/"
             og_image = f"{site_url}/static/learnaiasia-logo.png"
             ld_json = {

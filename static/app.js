@@ -15,17 +15,18 @@
       tab_ai_tools: "AI 工具",
       tab_ai_tools_prefix: "AI：",
       tab_custom_qa: "客製解答",
-      qa_pro_badge: "PRO 訂閱會員專享 · 內置 Gemini 讀圖＋全網搜尋原創改寫",
+      qa_pro_badge: "免費會員送 1 次體驗 · Pro 每日 10 次讀圖＋全網搜尋原創改寫",
       qa_heading: "客製化 AI 實戰解答：貼問題或截圖，即時為你寫一篇專屬教學",
       qa_sub:
         "遇到 Excel 報錯、難搞電郵、合約截圖或 AI 工具難題？直接輸入問題並上傳截圖，系統會自動搜尋站內與全網解法、吸收理解後改寫成 Learn AI Asia 原創實操步驟與即抄 Prompt！",
-      qa_gate_title: "升級 Pro 會員（首月 US$1 試用，其後每月 US$4.99），即時解鎖你的專屬內置 AI 教練",
+      qa_gate_title: "免費註冊即送 1 次「客製化 AI 解答」體驗；升級 Pro（首月 US$1）每日 10 次",
       qa_gate_f1: "支援上傳或 Ctrl/Cmd+V 貼上截圖（Excel 錯誤、表格、UI 設計、文件皆可讀）",
-      qa_gate_f2: "自動檢索站內 127 篇實戰與百科＋全網最新解法，原創改寫隱藏雜亂來源",
+      qa_gate_f2: "自動檢索站內 127+ 篇實戰與百科＋全網最新解法，原創改寫隱藏雜亂來源",
       qa_gate_f3: "每次提問直接交付「核心結論＋實操步驟＋一鍵複製專屬 Prompt＋避坑貼士」",
-      qa_gate_f4: "自動保存個人過往提問紀錄，支援繁體／简体／ENG 三語切換，每日高達 10 次！",
+      qa_gate_f4: "自動保存個人過往提問紀錄，支援繁體／简体／ENG 三語切換；Pro 每日高達 10 次！",
+      qa_gate_free_cta: "免費註冊領取 1 次體驗",
       qa_gate_cta: "以 US$1 開始首月試用",
-      qa_gate_login: "已有 Pro 帳號？立即登入",
+      qa_gate_login: "已有帳號？立即登入",
       qa_mock_q: "「我呢張 Excel XLOOKUP 出 #N/A（附截圖），點先可以忽略前後空格配對？」",
       qa_mock_a:
         "→ AI 自動睇懂截圖欄位 → 綜合實戰解法 → 輸出完整 3 步修正指南 ＋ 可直接複製公式與 Prompt ＋ 推薦站內相關教學！",
@@ -56,7 +57,7 @@
       hero_sub:
         "精選全球最新 ChatGPT、Gemini、Antigravity、Claude 與 Meta Muse 高互動實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 職場範疇清晰分類，舊文永久保存。",
       next_update_label: "下次更新",
-      tiers_chip: "訪客 1條/日 · 免費 3條+熱門 · Pro 首月 US$1（次月 US$4.99）",
+      tiers_chip: "訪客 1篇/日(含熱門) · 免費 2篇/日+送1次客製解答 · Pro 首月 US$1 全庫解鎖",
       hero_cta_read: "開始閱讀今日筆記",
       hero_cta_pro: "以 US$1 開始首月試用",
       spotlight_label: "今日編輯首選",
@@ -82,9 +83,9 @@
       date_all: "全部日期（含歷史檔案）",
       today_badge: "今日最新",
       hot_badge: "熱門",
-      hot_gate_title: "「熱門」專區為免費註冊會員及以上專享",
+      hot_gate_title: "免費註冊享每日 2 篇＋送 1 次客製化 AI 解答",
       hot_gate_sub:
-        "依據各渠道留言、讚好與轉載綜合熱度排序。免費註冊即可解鎖全部熱門帖＋每日 3 條閱讀額度＋個人收藏清單！",
+        "訪客每日免費試睇 1 篇近 7 日文章（含熱門）；免費註冊即時升級至每日 2 篇＋個人收藏書籤＋終身 1 次 AI 客製解答體驗！",
       btn_register_unlock_hot: "免費註冊立即解鎖",
       lessons_heading: "精選 AI 實戰筆記",
       life_heading: "生活 AI 實戰指南（日常·旅遊·理財·生活大小事）",
@@ -98,22 +99,22 @@
       per_month_usd: "/ 月",
       per_first_month: "/ 首月試用",
       tier_pro_renew_note: "其後每月 US$4.99（可隨時取消）",
-      tier_guest_f1: "每日免費閱讀 1 條常規 AI 知識",
-      tier_guest_f2: "瀏覽全部 AI 工具與 JobsDB 行業分類目錄",
+      tier_guest_f1: "每日免費完整試睇 1 篇近 7 日 AI 實戰（開放熱門帖）",
+      tier_guest_f2: "100% 免費閱讀全套「AI 101問」白話入門百科",
       tier_guest_f3: "繁體／简体／英文三語文章與封面圖即時切換",
       tier_guest_cta: "以訪客瀏覽",
       tier_free_name: "02 / 免費註冊會員",
-      tier_free_f1: "每日可閱讀 3 條完整 AI 教學與指令",
-      tier_free_f2: "解鎖「熱門」高互動精選分類",
-      tier_free_f4: "個人收藏清單 + YouTube 影片教學",
+      tier_free_f1: "每日閱讀 2 篇近 7 日完整 AI 實戰與即抄 Prompt（含熱門）",
+      tier_free_f2: "終身贈送 1 次「客製化 AI 解答」免費體驗（可上載截圖）",
+      tier_free_f4: "個人收藏書籤清單 ＋ AI 101 問百科 ＋ YouTube 教學",
       tier_free_cta: "免費註冊會員",
       tier_popular: "首月 US$1 試用",
       tier_pro_name: "03 / 訂閱會員 Pro",
-      tier_pro_f1: "無限暢讀全部教學、「熱門」專區與所有歷史檔案",
+      tier_pro_f1: "無限暢讀全站所有教學，解鎖全部「7 日前歷史精華檔案庫」",
       tier_pro_f2: "每日香港時間 08:00 三合一提醒（Email 早報 + 瀏覽器推送 + 站內）",
-      tier_pro_f3: "解鎖全行業 JobsDB 職場與學生 Prompt 範本",
+      tier_pro_f3: "解鎖全行業 JobsDB 職場、生活與學生完整 Prompt 範本庫",
       tier_pro_f4: "首月 US$1 試用，次月起由 Stripe 自動按正價 US$4.99/月續訂（支援信用卡 / Apple Pay），隨時可取消",
-      tier_pro_f5: "專享「客製化 AI 解答」（支援貼圖讀圖＋全網搜尋改寫，每日 10 次）",
+      tier_pro_f5: "「客製化 AI 解答」升級每日 10 次（讀圖＋全網搜尋改寫）",
       tier_pro_cta: "以 US$1 開始首月試用",
       footer_desc: "每日 08:00 HKT 整理全球實戰 AI 教學",
       mob_home: "精選",
@@ -132,12 +133,13 @@
       hint_pw: "密碼長度需達 8 位或以上",
       label_profession: "職業範疇（參考 JobsDB 分類）",
       label_daily_reminder: "開啟每日香港時間 08:00 網站更新提醒（Email + 瀏覽器通知 + 站內）",
-      btn_register_submit: "免費註冊（每日 3 條＋解鎖熱門帖）",
+      btn_register_submit: "免費註冊（每日 2 篇＋收藏＋送 1 次客製解答）",
       profile_title: "會員資料與每日 08:00 提醒設定",
       unlocked_read: "已解鎖",
       click_unlock: "點擊閱讀",
       pro_unlocked: "無限暢讀",
-      hot_members_only: "註冊會員專享",
+      hot_members_only: "PRO 檔案庫",
+      archive_pro_only: "PRO 檔案庫",
       steps_title: "簡單上手步驟",
       prompt_title: "可直接複製的實戰指令（Prompt）",
       copy_btn: "一鍵複製指令",
@@ -167,17 +169,18 @@
       tab_ai_tools: "AI Tools",
       tab_ai_tools_prefix: "AI: ",
       tab_custom_qa: "Custom Q&A",
-      qa_pro_badge: "PRO EXCLUSIVE · Built-in Gemini Vision + Live Web Search Rewrite",
+      qa_pro_badge: "1 FREE TRIAL FOR MEMBERS · PRO 10/DAY VISION + WEB SEARCH",
       qa_heading: "Custom AI Playbook Studio: Ask Any Question or Paste a Screenshot",
       qa_sub:
         "Stuck on an Excel error, tricky email, screenshot, or AI workflow? Ask with an optional image and get an original Learn AI Asia step-by-step tutorial + copy-paste Prompt.",
-      qa_gate_title: "Upgrade to Pro (US$1 First Month, Then US$4.99/mo) to Unlock Your Built-in AI Tutor",
+      qa_gate_title: "Register Free for 1 Custom AI Q&A Trial — Upgrade to Pro (US$1 1st Mo) for 10/Day",
       qa_gate_f1: "Upload or paste screenshots (Excel errors, UI mockups, tables & documents)",
-      qa_gate_f2: "Searches all 127 internal guides + live web solutions, rewritten cleanly with sources hidden",
+      qa_gate_f2: "Searches all 127+ internal guides + live web solutions, rewritten cleanly with sources hidden",
       qa_gate_f3: "Every answer delivers a TL;DR, step-by-step playbook, copyable Prompt & watch-out tips",
-      qa_gate_f4: "Saves your personal Q&A archive in Traditional / Simplified / English — up to 10/day!",
+      qa_gate_f4: "Saves your personal Q&A archive in Traditional / Simplified / English — Pro gets 10/day!",
+      qa_gate_free_cta: "Register Free for 1 Trial",
       qa_gate_cta: "Start US$1 First Month",
-      qa_gate_login: "Already Pro? Sign In",
+      qa_gate_login: "Already Have an Account? Sign In",
       qa_mock_q: "“My Excel XLOOKUP returns #N/A (screenshot attached)—how do I ignore extra spaces?”",
       qa_mock_a:
         "→ Vision reads your columns → Synthesizes best workflow → Outputs a 3-step fix + copyable formula/prompt + related internal guides!",
@@ -208,7 +211,7 @@
       hero_sub:
         "Curated ChatGPT, Gemini, Antigravity, Claude & Meta Muse tips, copy-paste prompts, and YouTube guides organized by JobsDB career sectors. Full archive preserved forever.",
       next_update_label: "Next Sync",
-      tiers_chip: "Guest 1/day · Free 3/day + Hot · Pro US$1 1st mo (then US$4.99/mo)",
+      tiers_chip: "Guest 1/day (incl. Hot) · Free 2/day + 1 Q&A Trial · Pro US$1 Full Vault",
       hero_cta_read: "Browse Today's Notes",
       hero_cta_pro: "Start US$1 First Month",
       spotlight_label: "EDITOR'S TOP PICK",
@@ -234,9 +237,9 @@
       date_all: "All Dates (Archive)",
       today_badge: "New Today",
       hot_badge: "HOT",
-      hot_gate_title: "Trending Hot Posts Are Exclusive to Registered Members+",
+      hot_gate_title: "Register Free for 2/Day + 1 Custom AI Q&A Trial",
       hot_gate_sub:
-        "Ranked by engagement (likes, comments & shares). Register free to unlock all Hot posts, 3 reads/day, and personal bookmarks!",
+        "Guests read 1 recent-7-day playbook/day (incl. Hot). Register free for 2/day, personal bookmarks & 1 free Custom AI Q&A trial!",
       btn_register_unlock_hot: "Register Free to Unlock",
       lessons_heading: "Featured AI Notes",
       life_heading: "Everyday Life AI Guides (Travel, Finance & Daily Living)",
@@ -250,22 +253,22 @@
       per_month_usd: "/ month",
       per_first_month: "/ 1st month",
       tier_pro_renew_note: "Then US$4.99/mo (cancel anytime)",
-      tier_guest_f1: "1 regular AI tip per day",
-      tier_guest_f2: "Browse all AI tools & JobsDB career categories",
-      tier_guest_f3: "Instant Traditional Chinese / English text & cover artwork toggle",
+      tier_guest_f1: "1 full recent-7-day AI playbook/day (incl. Trending Hot)",
+      tier_guest_f2: "100% free access to all 101 AI beginner encyclopedia guides",
+      tier_guest_f3: "Instant Traditional / Simplified / English text & cover toggle",
       tier_guest_cta: "Browse as Guest",
       tier_free_name: "Free Member",
-      tier_free_f1: "3 full AI tutorials & prompts per day",
-      tier_free_f2: "Unlock the Trending Hot category",
-      tier_free_f4: "Bookmarks + YouTube video tutorials",
+      tier_free_f1: "2 full recent-7-day AI playbooks & prompts/day (incl. Hot)",
+      tier_free_f2: "1 free lifetime Custom AI Q&A trial (with screenshot analysis)",
+      tier_free_f4: "Personal bookmarks + AI 101 encyclopedia + YouTube guides",
       tier_free_cta: "Register Free",
       tier_popular: "US$1 First Month",
       tier_pro_name: "Pro Subscribed Member",
-      tier_pro_f1: "Unlimited access to all notes, Hot picks & full archive",
+      tier_pro_f1: "Unlimited reads + full 7+ Day Pro Archive Vault unlocked",
       tier_pro_f2: "Daily 08:00 HKT 3-in-1 Reminder (Email Digest + Browser Push + In-App)",
-      tier_pro_f3: "Every JobsDB workplace & student prompt template included",
+      tier_pro_f3: "Every JobsDB workplace, life & student prompt template included",
       tier_pro_f4: "US$1 first month, then auto-renews at US$4.99/mo via Stripe (Card / Apple Pay), cancel anytime",
-      tier_pro_f5: "Pro-only Custom AI Q&A Studio (Screenshot Vision + Live Search, 10/day)",
+      tier_pro_f5: "Custom AI Q&A Studio upgraded to 10/day (Vision + Live Search)",
       tier_pro_cta: "Start US$1 First Month",
       footer_desc: "Daily 08:00 HKT bilingual AI tips & practical workflows",
       mob_home: "Home",
@@ -284,12 +287,13 @@
       hint_pw: "Must be at least 8 characters long",
       label_profession: "Career Sector (JobsDB Categories)",
       label_daily_reminder: "Enable daily 08:00 HKT reminders (Email + Browser Push + In-App)",
-      btn_register_submit: "Register Free (3/day + Hot Access)",
+      btn_register_submit: "Register Free (2/day + Bookmarks + 1 AI Q&A Trial)",
       profile_title: "Profile & Daily 08:00 HKT Reminder",
       unlocked_read: "Unlocked",
       click_unlock: "Read Note",
       pro_unlocked: "Pro Unlimited",
-      hot_members_only: "Members Only",
+      hot_members_only: "PRO VAULT",
+      archive_pro_only: "PRO VAULT",
       steps_title: "Simple Step-by-Step Guide",
       prompt_title: "Copy-and-Paste Prompt Template",
       copy_btn: "Copy Prompt",
@@ -319,17 +323,18 @@
       tab_ai_tools: "AI 工具",
       tab_ai_tools_prefix: "AI：",
       tab_custom_qa: "定制解答",
-      qa_pro_badge: "PRO 订阅会员专享 · 内置 Gemini 读图＋全网搜索原创改写",
+      qa_pro_badge: "免费会员送 1 次体验 · Pro 每日 10 次读图＋全网搜索原创改写",
       qa_heading: "定制化 AI 实战解答：贴问题或截图，即时为你写一篇专属教学",
       qa_sub:
         "遇到 Excel 报错、棘手邮件、合同截图或 AI 工具难题？直接输入问题并上传截图，系统会自动搜索站内与全网解法、吸收理解后改写成 Learn AI Asia 原创实操步骤与即抄 Prompt！",
-      qa_gate_title: "升级 Pro 会员（首月 US$1 试用，其后每月 US$4.99），即时解锁你的专属内置 AI 教练",
+      qa_gate_title: "免费注册即送 1 次「定制化 AI 解答」体验；升级 Pro（首月 US$1）每日 10 次",
       qa_gate_f1: "支持上传或 Ctrl/Cmd+V 粘贴截图（Excel 错误、表格、UI 设计、文档皆可读）",
-      qa_gate_f2: "自动检索站内 127 篇实战与百科＋全网最新解法，原创改写隐藏杂乱来源",
+      qa_gate_f2: "自动检索站内 127+ 篇实战与百科＋全网最新解法，原创改写隐藏杂乱来源",
       qa_gate_f3: "每次提问直接交付「核心结论＋实操步骤＋一键复制专属 Prompt＋避坑贴士」",
-      qa_gate_f4: "自动保存个人过往提问记录，支持繁体／简体／ENG 三语切换，每日高达 10 次！",
+      qa_gate_f4: "自动保存个人过往提问记录，支持繁体／简体／ENG 三语切换；Pro 每日高达 10 次！",
+      qa_gate_free_cta: "免费注册领取 1 次体验",
       qa_gate_cta: "以 US$1 开始首月试用",
-      qa_gate_login: "已有 Pro 账号？立即登录",
+      qa_gate_login: "已有账号？立即登录",
       qa_mock_q: "「我这张 Excel XLOOKUP 出 #N/A（附截图），怎么才能忽略前后空格匹配？」",
       qa_mock_a:
         "→ AI 自动读懂截图字段 → 综合实战解法 → 输出完整 3 步修正指南 ＋ 可直接复制公式与 Prompt ＋ 推荐站内相关教学！",
@@ -360,7 +365,7 @@
       hero_sub:
         "精选全球最新 ChatGPT、Gemini、Antigravity、Claude 与 Meta Muse 高互动实战教学、即抄 Prompt 与 YouTube 视频，按职场与学生清晰分类，旧文永久保存。",
       next_update_label: "下次更新",
-      tiers_chip: "访客 1条/日 · 免费 3条+热门 · Pro 首月 US$1（次月 US$4.99）",
+      tiers_chip: "访客 1篇/日(含热门) · 免费 2篇/日+送1次定制解答 · Pro 首月 US$1 全库解锁",
       hero_cta_read: "开始阅读今日笔记",
       hero_cta_pro: "以 US$1 开始首月试用",
       spotlight_label: "今日编辑首选",
@@ -386,9 +391,9 @@
       date_all: "全部日期（含历史档案）",
       today_badge: "今日最新",
       hot_badge: "热门",
-      hot_gate_title: "「热门」专区为免费注册会员及以上专享",
+      hot_gate_title: "免费注册享每日 2 篇＋送 1 次定制化 AI 解答",
       hot_gate_sub:
-        "依据各渠道评论、点赞与转发综合热度排序。免费注册即可解锁全部热门帖＋每日 3 条阅读额度＋个人收藏清单！",
+        "访客每日免费试看 1 篇近 7 日文章（含热门）；免费注册即时升级至每日 2 篇＋个人收藏书签＋终身 1 次 AI 定制解答体验！",
       btn_register_unlock_hot: "免费注册立即解锁",
       lessons_heading: "精选 AI 实战笔记",
       life_heading: "生活 AI 实战指南（日常·旅游·理财·生活大小事）",
@@ -402,22 +407,22 @@
       per_month_usd: "/ 月",
       per_first_month: "/ 首月试用",
       tier_pro_renew_note: "其后每月 US$4.99（可随时取消）",
-      tier_guest_f1: "每日免费阅读 1 条常规 AI 知识",
-      tier_guest_f2: "浏览全部 AI 工具与行业分类目录",
+      tier_guest_f1: "每日免费完整试看 1 篇近 7 日 AI 实战（开放热门帖）",
+      tier_guest_f2: "100% 免费阅读全套「AI 101问」白话入门百科",
       tier_guest_f3: "繁体／简体／英文三语文章与封面图实时切换",
       tier_guest_cta: "以访客浏览",
       tier_free_name: "02 / 免费注册会员",
-      tier_free_f1: "每日可阅读 3 条完整 AI 教学与指令",
-      tier_free_f2: "解锁「热门」高互动精选分类",
-      tier_free_f4: "个人收藏清单 + YouTube 视频教学",
+      tier_free_f1: "每日阅读 2 篇近 7 日完整 AI 实战与即抄 Prompt（含热门）",
+      tier_free_f2: "终身赠送 1 次「定制化 AI 解答」免费体验（可上传截图）",
+      tier_free_f4: "个人收藏书签清单 ＋ AI 101 问百科 ＋ YouTube 教学",
       tier_free_cta: "免费注册会员",
       tier_popular: "首月 US$1 试用",
       tier_pro_name: "03 / 订阅会员 Pro",
-      tier_pro_f1: "无限畅读全部教学、「热门」专区与所有历史档案",
+      tier_pro_f1: "无限畅读全站所有教学，解锁全部「7 日前历史精华档案库」",
       tier_pro_f2: "每日 08:00 三合一提醒（邮件早报 + 浏览器推送 + 站内）",
-      tier_pro_f3: "解锁全行业职场与学生 Prompt 模板",
+      tier_pro_f3: "解锁全行业职场、生活与学生完整 Prompt 模板库",
       tier_pro_f4: "首月 US$1 试用，次月起由 Stripe 自动按正价 US$4.99/月续订（支持信用卡 / Apple Pay），随时可取消",
-      tier_pro_f5: "专享「定制化 AI 解答」（支持贴图读图＋全网搜索改写，每日 10 次）",
+      tier_pro_f5: "「定制化 AI 解答」升级每日 10 次（读图＋全网搜索改写）",
       tier_pro_cta: "以 US$1 开始首月试用",
       footer_desc: "每日 08:00 整理全球实战 AI 教学",
       mob_home: "精选",
@@ -436,12 +441,13 @@
       hint_pw: "密码长度需达 8 位或以上",
       label_profession: "职业范畴（参考行业分类）",
       label_daily_reminder: "开启每日 08:00 网站更新提醒（邮件 + 浏览器通知 + 站内）",
-      btn_register_submit: "免费注册（每日 3 条＋解锁热门帖）",
+      btn_register_submit: "免费注册（每日 2 篇＋收藏＋送 1 次定制解答）",
       profile_title: "会员资料与每日 08:00 提醒设置",
       unlocked_read: "已解锁",
       click_unlock: "点击阅读",
       pro_unlocked: "无限畅读",
-      hot_members_only: "注册会员专享",
+      hot_members_only: "PRO 档案库",
+      archive_pro_only: "PRO 档案库",
       steps_title: "简单上手步骤",
       prompt_title: "可直接复制的实战指令（Prompt）",
       copy_btn: "一键复制指令",
@@ -496,6 +502,12 @@
     customQa: {
       loaded: false,
       allowed: false,
+      canAsk: false,
+      isFreeTrial: false,
+      freeTrialLimit: 1,
+      freeTrialUsed: 0,
+      freeTrialRemaining: 1,
+      proDailyLimit: 10,
       dailyLimit: 10,
       usedToday: 0,
       remainingToday: 0,
@@ -807,7 +819,7 @@
     $("dateFilter").style.display = isBmMode || isLifeTab ? "none" : "inline-block";
     renderSpotlight();
 
-    $("hotGateBanner").style.display = isHotTab && isGuest ? "flex" : "none";
+    $("hotGateBanner").style.display = "none";
     $("lessonsHeading").textContent = isBmMode
       ? L("我的收藏", "我的收藏", "My Saved Notes")
       : isLifeTab ? t("life_heading")
@@ -852,8 +864,8 @@
         const demoHtml = lesson.has_demo_video ? `<span class="demo-mini-tag">${icon("video", 11)} ${L("13秒短片", "13秒短片", "13S DEMO")}</span>` : "";
 
         let lockHtml = "";
-        if (lesson.hot_locked) {
-          lockHtml = `<span class="lock-status hot-lock">${icon("lock", 12)} ${escapeHtml(t("hot_members_only"))}</span>`;
+        if (lesson.archive_locked) {
+          lockHtml = `<span class="lock-status archive-lock">${icon("lock", 12)} ${escapeHtml(t("archive_pro_only"))}</span>`;
         } else if (isPro) {
           lockHtml = `<span class="lock-status unlocked">${icon("check", 12)} ${escapeHtml(t("pro_unlocked"))}</span>`;
         } else if (!lesson.locked) {
@@ -866,10 +878,10 @@
         const coverMarkup = window.ArticleCover
           ? window.ArticleCover.fromLesson(lesson, state.lang, { size: idx === 0 ? "lead" : "card" })
           : `<img class="note-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(title)}" loading="lazy" />`;
-        const coverOverlay = lesson.hot_locked
+        const coverOverlay = lesson.archive_locked
           ? `<div class="member-only-overlay">
-               <span style="display:inline-flex; align-items:center; gap:6px;">${icon("lock", 14)} ${L("免費註冊會員及以上專享", "免费注册会员及以上专享", "MEMBERS+ ONLY")}</span>
-               <span style="color:var(--accent);">${L("熱度", "热度", "SCORE")} ${lesson.hot_score.toLocaleString()}</span>
+               <span style="display:inline-flex; align-items:center; gap:6px;">${icon("lock", 14)} ${L("7 日前歷史精華庫 · PRO 專享", "7 日前历史精华库 · PRO 专享", "7+ DAY ARCHIVE · PRO")}</span>
+               <span style="color:var(--accent);">${escapeHtml(lesson.published_date)}</span>
              </div>`
           : "";
 
@@ -922,7 +934,7 @@
 
   async function handleOpenLesson(lessonId) {
     const res = await api(`/api/lessons/${lessonId}/unlock`, { method: "POST", body: "{}" });
-    if (res.status === 403 && (res.data.error_code === "QUOTA_EXCEEDED" || res.data.error_code === "HOT_MEMBERS_ONLY")) {
+    if (res.status === 403 && (res.data.error_code === "QUOTA_EXCEEDED" || res.data.error_code === "ARCHIVE_PRO_ONLY" || res.data.error_code === "HOT_MEMBERS_ONLY")) {
       state.quota = res.data.quota;
       renderHeaderAuth();
       showUpgradeModal(res.data);
@@ -1063,7 +1075,64 @@
              </div>`
           : ""
       }
+
+      ${
+        !state.user
+          ? `<div class="reader-conversion-bar">
+               <div class="reader-conversion-copy">
+                 <div class="reader-conversion-kicker">
+                   <span class="status-square"></span>
+                   <span>${escapeHtml(L("訪客每日額度 1/1 已使用 · 20 秒免費升級", "访客每日额度 1/1 已使用 · 20 秒免费升级", "GUEST DAILY LIMIT 1/1 USED · FREE 20S SIGNUP"))}</span>
+                 </div>
+                 <div class="reader-conversion-text">
+                   ${escapeHtml(L(
+                     "覺得實用？免費註冊即時升級至每日 2 篇（近 7 日任睇）、個人收藏書籤，再免費送你 1 次「客製化 AI 解答」體驗！",
+                     "觉得实用？免费注册即时升级至每日 2 篇（近 7 日任看）、个人收藏书签，再免费送你 1 次「定制化 AI 解答」体验！",
+                     "Found this useful? Register free for 2 playbooks/day, personal bookmarks & 1 free Custom AI Q&A trial!"
+                   ))}
+                 </div>
+               </div>
+               <button type="button" class="btn btn-primary btn-sm" id="readerSoftRegBtn" style="flex-shrink:0;">
+                 ${escapeHtml(L("免費註冊解鎖", "免费注册解锁", "Register Free"))}
+               </button>
+             </div>`
+          : state.user.tier === "free" && state.quota && state.quota.remaining === 0
+            ? `<div class="reader-conversion-bar">
+                 <div class="reader-conversion-copy">
+                   <div class="reader-conversion-kicker">
+                     <span class="status-square"></span>
+                     <span>${escapeHtml(L("今日免費會員 2/2 篇額度已使用", "今日免费会员 2/2 篇额度已使用", "TODAY'S 2/2 FREE READS USED"))}</span>
+                   </div>
+                   <div class="reader-conversion-text">
+                     ${escapeHtml(L(
+                       "想繼續追睇今日新文、翻查全部 7 日前歷史精華庫，兼享每日 10 次 AI 客製解答？首月只需 US$1 試用（隨時可取消）。",
+                       "想继续追看今日新文、翻查全部 7 日前历史精华库，兼享每日 10 次 AI 定制解答？首月只需 US$1 试用（随时可取消）。",
+                       "Want unlimited reads, the full 7+ Day Pro Archive Vault & 10/day Custom AI Q&A? Try Pro for US$1 first month."
+                     ))}
+                   </div>
+                 </div>
+                 <button type="button" class="btn btn-pro btn-sm" id="readerSoftProBtn" style="flex-shrink:0;">
+                   ${escapeHtml(L("以 US$1 試用 Pro", "以 US$1 试用 Pro", "Try Pro US$1"))}
+                 </button>
+               </div>`
+            : ""
+      }
     `;
+
+    const readerSoftRegBtn = $("readerSoftRegBtn");
+    if (readerSoftRegBtn) {
+      readerSoftRegBtn.onclick = () => {
+        closeModal("lessonModal");
+        openAuthModal("register");
+      };
+    }
+    const readerSoftProBtn = $("readerSoftProBtn");
+    if (readerSoftProBtn) {
+      readerSoftProBtn.onclick = () => {
+        closeModal("lessonModal");
+        showUpgradeModal();
+      };
+    }
 
     const toggleDemoBtn = $("toggleDemoCoverBtn");
     if (toggleDemoBtn) {
@@ -1092,7 +1161,15 @@
   async function showUpgradeModal(quotaPayload = null) {
     const isZh = state.lang === "zh";
     const isGuest = !state.user;
-    const reason = quotaPayload ? (isZh ? quotaPayload.error_zh : quotaPayload.error_en) : "";
+    const reason = quotaPayload
+      ? (state.lang === "sc"
+          ? (quotaPayload.error_sc || quotaPayload.error_zh || "")
+          : state.lang === "en"
+            ? (quotaPayload.error_en || quotaPayload.error_zh || "")
+            : (quotaPayload.error_zh || quotaPayload.error_en || ""))
+      : "";
+    const isArchiveGate = Boolean(quotaPayload && quotaPayload.error_code === "ARCHIVE_PRO_ONLY");
+    const preview = isArchiveGate && quotaPayload.preview ? quotaPayload.preview : null;
 
     if (!state.paymentConfig) {
       const pc = await api("/api/payment-config");
@@ -1104,38 +1181,70 @@
       stripe_configured: false,
     };
 
-    $("upgradeModalTitle").textContent = isGuest
-      ? L("免費註冊解鎖「熱門」與更多教學", "免费注册解锁「热门」与更多教学", "Register Free to Unlock Hot & More")
-      : L("升級 Pro 會員（首月 US$1 試用）", "升级 Pro 会员（首月 US$1 试用）", "Upgrade to Pro (US$1 First Month)");
+    const previewHtml = preview
+      ? `<div class="archive-teaser-box">
+           <div class="archive-teaser-meta">
+             <span class="tool-badge tool-${escapeHtml(preview.ai_tool || "chatgpt")}">${escapeHtml(TOOL_LABELS[preview.ai_tool] || preview.ai_tool || "AI")}</span>
+             <span>${escapeHtml(L("PRO 歷史精華庫", "PRO 历史精华库", "PRO ARCHIVE VAULT"))} · ${escapeHtml(preview.published_date || "")}</span>
+           </div>
+           <h4 class="archive-teaser-title">${escapeHtml(pickLang(preview, "title"))}</h4>
+           <p class="archive-teaser-summary">${escapeHtml(pickLang(preview, "summary"))}</p>
+           <div class="archive-teaser-includes">
+             ${preview.step_count ? `<span class="archive-teaser-chip">${escapeHtml(L(`內含 ${preview.step_count} 步實操教學`, `内含 ${preview.step_count} 步实操教学`, `${preview.step_count} ACTION STEPS`))}</span>` : ""}
+             ${preview.has_prompt ? `<span class="archive-teaser-chip">${escapeHtml(L("附即抄完整 Prompt 範本", "附即抄完整 Prompt 模板", "COPY-PASTE PROMPT INCLUDED"))}</span>` : ""}
+             <span class="archive-teaser-chip">${escapeHtml(L(`${preview.read_minutes || 3} 分鐘精讀`, `${preview.read_minutes || 3} 分钟精读`, `${preview.read_minutes || 3} MIN READ`))}</span>
+           </div>
+         </div>`
+      : "";
+
+    $("upgradeModalTitle").textContent = isArchiveGate
+      ? L("解鎖 7 日前歷史精華庫（Pro 首月 US$1）", "解锁 7 日前历史精华库（Pro 首月 US$1）", "Unlock 7+ Day Pro Archive Vault (US$1 1st Mo)")
+      : isGuest
+        ? L("免費註冊：每日 2 篇＋送 1 次客製 AI 解答", "免费注册：每日 2 篇＋送 1 次定制 AI 解答", "Register Free: 2/Day + 1 Custom AI Q&A Trial")
+        : L("升級 Pro 會員（首月 US$1 試用）", "升级 Pro 会员（首月 US$1 试用）", "Upgrade to Pro (US$1 First Month)");
 
     if (isGuest) {
       $("upgradeModalBody").innerHTML = `
+        ${previewHtml}
         ${reason ? `<div class="tips-box" style="margin-bottom:14px;"><strong>${escapeHtml(reason)}</strong></div>` : ""}
         <div style="display:flex; flex-direction:column; gap:12px;">
-          <div class="panel-card" style="padding:16px;">
-            <strong>${L("選項 1：免費註冊會員（US$0）", "选项 1：免费注册会员（US$0）", "Option 1: Register Free (US$0)")}</strong>
-            <p style="margin:6px 0 12px; font-size:13.5px; color:var(--text-secondary);">
-              ${L("立即解鎖全部「熱門」帖 + 每日 3 條教學 + 個人收藏清單！", "立即解锁全部「热门」帖 + 每日 3 条教学 + 个人收藏清单！", "Unlock all Hot posts + 3 lessons/day + personal bookmarks!")}
-            </p>
-            <button type="button" class="btn btn-primary" style="width:100%;" id="modalGoRegisterBtn">
-              ${L("免費註冊（20 秒完成）", "免费注册（20 秒完成）", "Register Free (20 sec)")}
-            </button>
-          </div>
+          ${
+            !isArchiveGate
+              ? `<div class="panel-card" style="padding:16px;">
+                   <strong>${L("選項 1：免費註冊會員（US$0）", "选项 1：免费注册会员（US$0）", "Option 1: Register Free (US$0)")}</strong>
+                   <p style="margin:6px 0 12px; font-size:13.5px; color:var(--text-secondary);">
+                     ${L("立即升級每日 2 篇（近 7 日任睇，含熱門）+ 個人收藏書籤 + 免費送 1 次「客製化 AI 解答」體驗！", "立即升级每日 2 篇（近 7 日任看，含热门）+ 个人收藏书签 + 免费送 1 次「定制化 AI 解答」体验！", "Get 2 playbooks/day (last 7 days incl. Hot) + personal bookmarks + 1 free Custom AI Q&A trial!")}
+                   </p>
+                   <button type="button" class="btn btn-primary" style="width:100%;" id="modalGoRegisterBtn">
+                     ${L("免費註冊（20 秒完成）", "免费注册（20 秒完成）", "Register Free (20 sec)")}
+                   </button>
+                 </div>`
+              : ""
+          }
           <div class="panel-card" style="padding:16px; border-color:var(--accent);">
-            <strong>${L("選項 2：訂閱會員 Pro（首月 US$1 試用，其後每月 US$4.99）", "选项 2：订阅会员 Pro（首月 US$1 试用，其后每月 US$4.99）", "Option 2: Pro Member (US$1 1st Month, Then US$4.99/mo)")}</strong>
+            <strong>${L(isArchiveGate ? "訂閱會員 Pro（首月 US$1 試用，其後每月 US$4.99）" : "選項 2：訂閱會員 Pro（首月 US$1 試用，其後每月 US$4.99）", isArchiveGate ? "订阅会员 Pro（首月 US$1 试用，其后每月 US$4.99）" : "选项 2：订阅会员 Pro（首月 US$1 试用，其后每月 US$4.99）", isArchiveGate ? "Pro Member (US$1 1st Month, Then US$4.99/mo)" : "Option 2: Pro Member (US$1 1st Month, Then US$4.99/mo)")}</strong>
             <p style="margin:6px 0 12px; font-size:13.5px; color:var(--text-secondary);">
-              ${L("註冊後由 Stripe 安全結帳（支援信用卡 / Apple Pay），首月 US$1 試用，次月起 US$4.99/月自動續訂，隨時可取消。", "注册后由 Stripe 安全结账（支持信用卡 / Apple Pay），首月 US$1 试用，次月起 US$4.99/月自动续订，随时可取消。", "Pay securely via Stripe (Card / Apple Pay): US$1 first month, then US$4.99/mo auto-renew, cancel anytime.")}
+              ${L("解鎖全部 7 日前歷史精華庫 + 無限閱讀 + 每日 10 次客製化 AI 解答 + 每日 08:00 提醒。Stripe 安全結帳，隨時可取消。", "解锁全部 7 日前历史精华库 + 无限阅读 + 每日 10 次定制化 AI 解答 + 每日 08:00 提醒。Stripe 安全结账，随时可取消。", "Unlock the full 7+ Day Archive Vault + unlimited reads + 10/day Custom AI Q&A + 08:00 HKT reminders. Cancel anytime via Stripe.")}
             </p>
             <button type="button" class="btn btn-pro" style="width:100%;" id="modalGoRegisterProBtn">
               ${L("先註冊並以 US$1 開始首月試用", "先注册并以 US$1 开始首月试用", "Register & Start US$1 First Month")}
             </button>
           </div>
+          ${
+            isArchiveGate
+              ? `<button type="button" class="btn btn-secondary" style="width:100%;" id="modalGoRegisterBtn">
+                   ${L("先免費註冊（每日 2 篇近 7 日新文＋送 1 次客製解答）", "先免费注册（每日 2 篇近 7 日新文＋送 1 次定制解答）", "Or Register Free First (2/day Recent + 1 Q&A Trial)")}
+                 </button>`
+              : ""
+          }
         </div>
       `;
-      $("modalGoRegisterBtn").onclick = () => {
-        closeModal("upgradeModal");
-        openAuthModal("register");
-      };
+      if ($("modalGoRegisterBtn")) {
+        $("modalGoRegisterBtn").onclick = () => {
+          closeModal("upgradeModal");
+          openAuthModal("register");
+        };
+      }
       $("modalGoRegisterProBtn").onclick = () => {
         closeModal("upgradeModal");
         window.__upgradeAfterRegister = true;
@@ -1143,11 +1252,12 @@
       };
     } else {
       $("upgradeModalBody").innerHTML = `
+        ${previewHtml}
         ${reason ? `<div class="tips-box" style="margin-bottom:14px;"><strong>${escapeHtml(reason)}</strong></div>` : ""}
         <div style="background:var(--bg-inset); border:1px solid var(--accent); padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
           <div>
             <strong>Learn AI Asia Pro</strong>
-            <div style="font-size:12.5px; color:var(--text-secondary); margin-top:2px;">${L("無限暢讀全站 + 歷史檔案 + 每日 08:00 提醒 + 客製解答", "无限畅读全站 + 历史档案 + 每日 08:00 提醒 + 定制解答", "Unlimited notes + archive + 8 AM reminders + Custom Q&A")}</div>
+            <div style="font-size:12.5px; color:var(--text-secondary); margin-top:2px;">${L("無限暢讀 + 全部 7 日前歷史精華庫 + 每日 10 次客製解答 + 08:00 提醒", "无限畅读 + 全部 7 日前历史精华库 + 每日 10 次定制解答 + 08:00 提醒", "Unlimited reads + 7+ Day Archive Vault + 10/day Custom Q&A + 8 AM alerts")}</div>
             <div class="mono" style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">${L("次月起正價 US$4.99/月 · 隨時可取消", "次月起正价 US$4.99/月 · 随时可取消", "Then US$4.99/mo · Cancel anytime")}</div>
           </div>
           <div style="text-align:right; flex-shrink:0;">
@@ -1220,8 +1330,8 @@
     $("loginForm").style.display = isReg ? "none" : "block";
     $("registerForm").style.display = isReg ? "block" : "none";
     $("authModalTitle").textContent = isReg
-      ? state.lang === "zh" ? "免費註冊（解鎖熱門＋每日 3 條教學）" : "Create Free Account"
-      : state.lang === "zh" ? "會員登入" : "Member Sign In";
+      ? L("免費註冊（每日 2 篇＋送 1 次客製解答）", "免费注册（每日 2 篇＋送 1 次定制解答）", "Register Free (2/day + 1 AI Q&A Trial)")
+      : L("會員登入", "会员登录", "Member Sign In");
     openModal("authModal");
   }
 
@@ -1294,7 +1404,7 @@
       <div class="status-row"><span class="status-label">${isZh ? "電郵" : "Email"}</span><span class="status-val">${escapeHtml(u.email)}</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "出生年月日" : "DOB"}</span><span class="status-val">${escapeHtml(u.date_of_birth)} (${u.age}${isZh ? "歲" : "y"})</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "職業範疇" : "Sector"}</span><span class="status-val">${escapeHtml(profLabel(u.profession))}</span></div>
-      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${isProUser ? L("Pro 訂閱會員（首月 US$1 · 正價 US$4.99/月）", "Pro 订阅会员（首月 US$1 · 正价 US$4.99/月）", "Pro (US$1 1st mo · then US$4.99/mo)") : L("免費會員 (每日 3 條 + 熱門)", "免费会员 (每日 3 条 + 热门)", "Free (3/day + Hot)")}</span></div>
+      <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${isProUser ? L("Pro 訂閱會員（首月 US$1 · 正價 US$4.99/月）", "Pro 订阅会员（首月 US$1 · 正价 US$4.99/月）", "Pro (US$1 1st mo · then US$4.99/mo)") : L("免費會員 (每日 2 篇近 7 日＋1 次客製解答)", "免费会员 (每日 2 篇近 7 日＋1 次定制解答)", "Free (2/day Recent + 1 Q&A Trial)")}</span></div>
       ${u.subscription_expires_at ? `<div class="status-row"><span class="status-label">${isZh ? "訂閱有效至" : "Valid Until"}</span><span class="status-val">${escapeHtml(u.subscription_expires_at)}</span></div>` : ""}
       ${reminderBlockHtml}
 
@@ -1627,7 +1737,7 @@
           ? `<div style="background:var(--bg-inset); color:var(--text); border:1px solid var(--border-strong); border-radius:14px; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
                <div style="font-size:13.5px;">
                  <strong>${L("睇完概念想落手試實戰 Prompt？", "看完概念想动手试实战 Prompt？", "Ready to try hands-on prompts?")}</strong>
-                 <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${L("免費註冊即享每日 3 條實戰筆記＋解鎖 熱門實用技巧！", "免费注册即享每日 3 条实战笔记＋解锁 热门实用技巧！", "Register free for 3 practical playbooks/day + Trending tips!")}</div>
+                 <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${L("免費註冊即享每日 2 篇近 7 日實戰（含熱門）＋ 收藏書籤 ＋ 送 1 次 AI 客製解答體驗！", "免费注册即享每日 2 篇近 7 日实战（含热门）＋ 收藏书签 ＋ 送 1 次 AI 定制解答体验！", "Register free for 2 recent playbooks/day (incl. Hot) + Bookmarks + 1 Custom AI Q&A trial!")}</div>
                </div>
                <button type="button" class="btn btn-primary btn-sm" id="ai101RegisterCta">${L("免費註冊", "免费注册", "Register Free")}</button>
              </div>`
@@ -1690,6 +1800,12 @@
     if (res.ok) {
       state.customQa.loaded = true;
       state.customQa.allowed = Boolean(res.data.allowed);
+      state.customQa.canAsk = Boolean(res.data.can_ask);
+      state.customQa.isFreeTrial = Boolean(res.data.is_free_trial);
+      state.customQa.freeTrialLimit = res.data.free_trial_limit || 1;
+      state.customQa.freeTrialUsed = res.data.free_trial_used || 0;
+      state.customQa.freeTrialRemaining = res.data.free_trial_remaining || 0;
+      state.customQa.proDailyLimit = res.data.pro_daily_limit || 10;
       state.customQa.dailyLimit = res.data.daily_limit || 10;
       state.customQa.usedToday = res.data.used_today || 0;
       state.customQa.remainingToday = res.data.remaining_today || 0;
@@ -1704,16 +1820,21 @@
     const gateCard = $("qaGateCard");
     const workspace = $("qaWorkspace");
     const loginBtn = $("qaGateLoginBtn");
+    const freeTrialBtn = $("qaGateFreeTrialBtn");
+    const trialBanner = $("qaTrialBanner");
+    const trialExhausted = $("qaTrialExhaustedCard");
+    const composerCard = $("qaComposerCard");
     if (!quotaBox || !gateCard || !workspace) return;
 
     const cq = state.customQa;
     if (!cq.allowed) {
       quotaBox.innerHTML = `
-        <div class="qa-quota-num" style="display:inline-flex; align-items:center; gap:6px;">${icon("lock", 18)} PRO</div>
-        <div class="qa-quota-label">${L("首月 US$1 試用 · 其後 US$4.99/月", "首月 US$1 试用 · 其后 US$4.99/月", "US$1 1st mo · then US$4.99/mo")}</div>
+        <div class="qa-quota-num" style="display:inline-flex; align-items:center; gap:6px;">${icon("spark", 18)} 1 FREE</div>
+        <div class="qa-quota-label">${L("免費註冊送 1 次體驗 · Pro 每日 10 次", "免费注册送 1 次体验 · Pro 每日 10 次", "1 Free Trial on Signup · Pro 10/Day")}</div>
       `;
       gateCard.style.display = "block";
       workspace.style.display = "none";
+      if (freeTrialBtn) freeTrialBtn.style.display = state.user ? "none" : "inline-flex";
       if (loginBtn) loginBtn.style.display = state.user ? "none" : "inline-flex";
       return;
     }
@@ -1722,20 +1843,79 @@
       ? L("Gemini 讀圖＋全網搜尋已就緒", "Gemini 读图＋全网搜索已就绪", "Gemini Vision + Web Search Live")
       : L("站內原創引擎模式（填入 Gemini Key 升級讀圖）", "站内原创引擎模式（填入 Gemini Key 升级读图）", "Built-in RAG Mode (Add Gemini Key for Vision)");
 
-    quotaBox.innerHTML = `
-      <div class="qa-quota-num">${cq.remainingToday} / ${cq.dailyLimit}</div>
-      <div class="qa-quota-label">${L("今日剩餘客製提問額度", "今日剩余定制提问额度", "Custom Q&A Left Today")}</div>
-      <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${escapeHtml(modeBadge)}</div>
-    `;
+    if (cq.isFreeTrial) {
+      quotaBox.innerHTML = `
+        <div class="qa-quota-num">${cq.freeTrialRemaining} / ${cq.freeTrialLimit}</div>
+        <div class="qa-quota-label">${L("免費會員終身體驗額度", "免费会员终身体验额度", "Free Member Trial Quota")}</div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${escapeHtml(cq.canAsk ? modeBadge : L("升級 Pro 即解鎖每日 10 次", "升级 Pro 即解锁每日 10 次", "Upgrade to Pro for 10/day"))}</div>
+      `;
+    } else {
+      quotaBox.innerHTML = `
+        <div class="qa-quota-num">${cq.remainingToday} / ${cq.dailyLimit}</div>
+        <div class="qa-quota-label">${L("今日剩餘客製提問額度", "今日剩余定制提问额度", "Custom Q&A Left Today")}</div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:4px;">${escapeHtml(modeBadge)}</div>
+      `;
+    }
+
     gateCard.style.display = "none";
     workspace.style.display = "block";
 
+    if (cq.isFreeTrial && cq.canAsk) {
+      if (trialBanner) {
+        trialBanner.style.display = "flex";
+        trialBanner.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="status-square"></span>
+            <span>${L(
+              "<strong>免費會員專享 1 次體驗</strong>：而家就試下輸入你真實返工難題或貼上截圖，親身體驗專屬 AI 教學！",
+              "<strong>免费会员专享 1 次体验</strong>：现在就试试输入你真实工作难题或贴上截图，亲身体验专属 AI 教学！",
+              "<strong>1 Free Member Trial Active</strong>: Ask a real work question or paste a screenshot below to experience your custom playbook!"
+            )}</span>
+          </div>
+          <span class="mono" style="font-size:11px; color:var(--accent); font-weight:700;">TRIAL 1 / 1</span>
+        `;
+      }
+      if (trialExhausted) trialExhausted.style.display = "none";
+      if (composerCard) composerCard.style.display = "block";
+    } else if (cq.isFreeTrial && !cq.canAsk) {
+      if (trialBanner) trialBanner.style.display = "none";
+      if (composerCard) composerCard.style.display = "none";
+      if (trialExhausted) {
+        trialExhausted.style.display = "flex";
+        trialExhausted.innerHTML = `
+          <div style="flex:1; min-width:220px;">
+            <div class="mono" style="font-size:11px; font-weight:700; color:var(--accent); margin-bottom:6px;">
+              ${escapeHtml(L("FREE TRIAL COMPLETED // 1 / 1 已使用", "FREE TRIAL COMPLETED // 1 / 1 已使用", "FREE TRIAL COMPLETED // 1 / 1 USED"))}
+            </div>
+            <h3 style="margin:0 0 6px; font-size:17px;">${escapeHtml(L("鍾意剛才嘅專屬 AI 解答？升級 Pro 每日解鎖 10 次！", "喜欢刚才的专属 AI 解答？升级 Pro 每日解锁 10 次！", "Loved your custom playbook? Unlock 10/day with Pro!"))}</h3>
+            <p style="margin:0; font-size:13px; color:var(--text-secondary); line-height:1.55;">
+              ${escapeHtml(L(
+                "你過往生成嘅專屬教學紀錄已永久保留於下方。首月僅需 US$1 試用 Pro（其後每月 US$4.99，隨時可取消），即享每日 10 次讀圖＋全網搜尋客製解答、全歷史精華庫及每日 08:00 提醒！",
+                "你过往生成的专属教学记录已永久保留于下方。首月仅需 US$1 试用 Pro（其后每月 US$4.99，随时可取消），即享每日 10 次读图＋全网搜索定制解答、全历史精华库及每日 08:00 提醒！",
+                "Your saved custom answer remains readable below. Start Pro at US$1 for your first month (then US$4.99/mo, cancel anytime) for 10/day Custom Q&A, the full 7+ Day Archive Vault & 08:00 HKT alerts."
+              ))}
+            </p>
+          </div>
+          <button type="button" class="btn btn-pro" id="qaTrialUpgradeBtn" style="flex-shrink:0;">
+            ${escapeHtml(L("以 US$1 開始首月試用", "以 US$1 开始首月试用", "Start US$1 First Month"))}
+          </button>
+        `;
+        const upBtn = $("qaTrialUpgradeBtn");
+        if (upBtn) upBtn.onclick = () => showUpgradeModal();
+      }
+    } else {
+      if (trialBanner) trialBanner.style.display = "none";
+      if (trialExhausted) trialExhausted.style.display = "none";
+      if (composerCard) composerCard.style.display = "block";
+    }
+
     const submitBtn = $("qaSubmitBtn");
     if (submitBtn) {
-      submitBtn.disabled = cq.remainingToday <= 0;
-      submitBtn.textContent =
-        cq.remainingToday <= 0
-          ? L("今日額度已用完（明日 00:00 重置）", "今日额度已用完（明日 00:00 重置）", "Daily Limit Reached (Resets 00:00 HKT)")
+      submitBtn.disabled = !cq.canAsk;
+      submitBtn.textContent = !cq.canAsk
+        ? L("今日額度已用完（明日 00:00 重置）", "今日额度已用完（明日 00:00 重置）", "Daily Limit Reached (Resets 00:00 HKT)")
+        : cq.isFreeTrial
+          ? L("立即使用我的 1 次免費體驗", "立即使用我的 1 次免费体验", "Use My 1 Free Trial Now")
           : t("qa_submit_btn");
     }
 
@@ -2073,9 +2253,11 @@
       closeModal("authModal");
       $("registerForm").reset();
       showToast(
-        state.lang === "zh"
-          ? "註冊成功！已解鎖「熱門」專區＋每日 3 條教學！"
-          : "Account created! Hot posts & 3 reads/day unlocked!"
+        L(
+          "註冊成功！已解鎖每日 2 篇（近 7 日任睇）＋ 收藏 ＋ 1 次 AI 客製解答體驗！",
+          "注册成功！已解锁每日 2 篇（近 7 日任看）＋ 收藏 ＋ 1 次 AI 定制解答体验！",
+          "Account created! 2 recent playbooks/day + Bookmarks + 1 Custom AI Q&A trial unlocked!"
+        )
       );
       await loadMe();
       await loadLessons();
@@ -2237,6 +2419,8 @@
     }
 
     // Custom AI Q&A Studio events
+    const qaGateFreeTrialBtn = $("qaGateFreeTrialBtn");
+    if (qaGateFreeTrialBtn) qaGateFreeTrialBtn.addEventListener("click", () => openAuthModal("register"));
     const qaUnlockProBtn = $("qaUnlockProBtn");
     if (qaUnlockProBtn) qaUnlockProBtn.addEventListener("click", () => showUpgradeModal());
     const qaGateLoginBtn = $("qaGateLoginBtn");
@@ -2307,10 +2491,14 @@
             }),
           });
           if (!r.ok) {
-            if (r.status === 401 || r.status === 403) showUpgradeModal();
+            if (r.status === 401 || r.status === 403) showUpgradeModal(r.data);
             showToast(r.data.error || "Unable to generate answer");
             return;
           }
+          state.customQa.isFreeTrial = Boolean(r.data.is_free_trial);
+          state.customQa.canAsk = Boolean(r.data.can_ask);
+          if (typeof r.data.free_trial_used === "number") state.customQa.freeTrialUsed = r.data.free_trial_used;
+          if (typeof r.data.free_trial_remaining === "number") state.customQa.freeTrialRemaining = r.data.free_trial_remaining;
           state.customQa.dailyLimit = r.data.daily_limit;
           state.customQa.usedToday = r.data.used_today;
           state.customQa.remainingToday = r.data.remaining_today;

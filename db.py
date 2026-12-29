@@ -14,9 +14,11 @@ DB_PATH = os.environ.get("LEARNAI_DB_PATH", os.path.join(BASE_DIR, "learnai.db")
 
 TIER_LIMITS = {
     "guest": 1,
-    "free": 3,
+    "free": 2,
     "subscribed": None,  # Unlimited
 }
+ARCHIVE_WINDOW_DAYS = 7           # 近 7 日文章對訪客（1篇/日）與免費會員（2篇/日）開放；7 日前歷史精華庫專屬 Pro
+FREE_QA_LIFETIME_LIMIT = 1        # 免費會員終身 1 次「客製化 AI 解答」免費體驗
 SUBSCRIPTION_TRIAL_USD = 1.00       # 首月試用價（US$4.99 正價套用 US$3.99 一次性 Coupon 後實收 US$1.00）
 SUBSCRIPTION_PRICE_USD = 4.99       # 次月起自動續訂正價 US$4.99/月
 SUBSCRIPTION_PRICE_HKD = 39.00      # 參考港幣等值（約 HK$39/月）
@@ -29,6 +31,15 @@ def now_hkt() -> datetime:
 
 def today_hkt_str() -> str:
     return now_hkt().strftime("%Y-%m-%d")
+
+
+def is_archive_lesson(published_date: str, window_days: int = ARCHIVE_WINDOW_DAYS) -> bool:
+    """Return True if lesson published_date is older than the rolling recent window (Pro Archive Vault)."""
+    try:
+        pub = datetime.strptime((published_date or "").strip()[:10], "%Y-%m-%d").date()
+        return (now_hkt().date() - pub).days >= int(window_days)
+    except Exception:
+        return False
 
 
 def now_hkt_iso() -> str:
@@ -681,11 +692,19 @@ def _short_cover_steps(steps_list: list, is_en: bool = False) -> list:
     return out
 
 
-def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool = False, hot_locked: bool = False) -> dict:
+def serialize_lesson(
+    row: sqlite3.Row,
+    locked: bool = False,
+    is_bookmarked: bool = False,
+    hot_locked: bool = False,
+    archive_locked: bool = False,
+) -> dict:
     """Serialize a lesson for public API. Never exposes any external forum/source URLs."""
     professions = json.loads(row["professions"]) if row["professions"] else []
     raw_steps_zh = json.loads(row["steps_zh"]) if row["steps_zh"] else []
     raw_steps_en = json.loads(row["steps_en"]) if row["steps_en"] else []
+    is_archive = is_archive_lesson(row["published_date"])
+    has_prompt = bool((row["prompt_zh"] or row["prompt_en"] or "").strip())
     cover_steps_zh = _short_cover_steps(raw_steps_zh, is_en=False)
     cover_steps_en = _short_cover_steps(raw_steps_en, is_en=True)
     raw_cover = row["cover_image"] or f"/static/covers/zh/{row['topic_key']}.svg"
@@ -735,10 +754,14 @@ def serialize_lesson(row: sqlite3.Row, locked: bool = False, is_bookmarked: bool
         "view_count": row["view_count"],
         "has_youtube": bool(row["youtube_video_id"] or row["youtube_search_query"]),
         "is_bookmarked": is_bookmarked,
+        "is_archive": is_archive,
+        "archive_locked": archive_locked,
+        "step_count": len(raw_steps_zh) or len(raw_steps_en),
+        "has_prompt": has_prompt,
         "locked": locked,
         "hot_locked": hot_locked,
     }
-    if not locked and not hot_locked:
+    if not locked and not hot_locked and not archive_locked:
         steps_zh = json.loads(row["steps_zh"]) if row["steps_zh"] else []
         tips_zh = json.loads(row["tips_zh"]) if row["tips_zh"] else []
         yt_zh = row["youtube_title_zh"] or ""
