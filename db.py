@@ -23,6 +23,7 @@ SUBSCRIPTION_TRIAL_USD = 1.00       # 首月試用價（US$4.99 正價套用 US$
 SUBSCRIPTION_PRICE_USD = 4.99       # 次月起自動續訂正價 US$4.99/月
 SUBSCRIPTION_PRICE_HKD = 39.00      # 參考港幣等值（約 HK$39/月）
 HOT_SCORE_THRESHOLD = 3200  # Weighted: likes*1 + comments*3 + shares*5
+DEEPSEEK_HOT_MAX_RATIO = 0.10  # DeepSeek 最多佔熱門版面 10%
 
 
 def now_hkt() -> datetime:
@@ -48,6 +49,71 @@ def now_hkt_iso() -> str:
 
 def compute_hot_score(likes: int, comments: int, shares: int) -> int:
     return int((likes or 0) * 1 + (comments or 0) * 3 + (shares or 0) * 5)
+
+
+def enforce_deepseek_hot_cap(
+    conn: sqlite3.Connection,
+    max_ratio: float = DEEPSEEK_HOT_MAX_RATIO,
+    commit: bool = True,
+) -> dict:
+    """
+    Guarantee DeepSeek lessons never exceed `max_ratio` (default 10%) of the Hot (`is_hot = 1`) section.
+    Exact integer bound: ds_hot / (other_hot + ds_hot) <= pct / 100  <=>  ds_hot <= (other_hot * pct) // (100 - pct).
+    Excess DeepSeek lessons remain 100% live in All / Life / Work / AI Tools -> DeepSeek, just without `is_hot = 1`.
+    """
+    pct = max(0, min(99, int(round(max_ratio * 100))))
+    other_hot = conn.execute(
+        "SELECT COUNT(*) AS c FROM lessons WHERE is_hot = 1 AND LOWER(ai_tool) != 'deepseek'"
+    ).fetchone()["c"]
+    max_ds = (other_hot * pct) // max(1, 100 - pct) if pct > 0 else 0
+
+    cur_ds = conn.execute(
+        """
+        SELECT id FROM lessons
+        WHERE is_hot = 1 AND LOWER(ai_tool) = 'deepseek'
+        ORDER BY hot_score DESC, published_date DESC, id DESC
+        """
+    ).fetchall()
+    cur_ids = [r["id"] for r in cur_ds]
+    demoted = 0
+    promoted = 0
+
+    if len(cur_ids) > max_ds:
+        drop_ids = cur_ids[max_ds:]
+        placeholders = ",".join("?" for _ in drop_ids)
+        conn.execute(f"UPDATE lessons SET is_hot = 0 WHERE id IN ({placeholders})", drop_ids)
+        demoted = len(drop_ids)
+    elif len(cur_ids) < max_ds:
+        row_th = conn.execute("SELECT value FROM site_settings WHERE key = 'hot_threshold'").fetchone()
+        threshold = int((row_th["value"] if row_th and row_th["value"] else HOT_SCORE_THRESHOLD))
+        need = max_ds - len(cur_ids)
+        elig = conn.execute(
+            """
+            SELECT id FROM lessons
+            WHERE is_hot = 0 AND LOWER(ai_tool) = 'deepseek' AND hot_score >= ?
+            ORDER BY hot_score DESC, published_date DESC, id DESC
+            LIMIT ?
+            """,
+            (threshold, need),
+        ).fetchall()
+        add_ids = [r["id"] for r in elig]
+        if add_ids:
+            placeholders = ",".join("?" for _ in add_ids)
+            conn.execute(f"UPDATE lessons SET is_hot = 1 WHERE id IN ({placeholders})", add_ids)
+            promoted = len(add_ids)
+
+    if commit and (demoted or promoted):
+        conn.commit()
+    final_ds = len(cur_ids) - demoted + promoted
+    final_total = other_hot + final_ds
+    return {
+        "other_hot": other_hot,
+        "deepseek_hot": final_ds,
+        "total_hot": final_total,
+        "max_deepseek_hot": max_ds,
+        "demoted": demoted,
+        "promoted": promoted,
+    }
 
 
 def get_conn() -> sqlite3.Connection:

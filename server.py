@@ -61,6 +61,7 @@ from db import (
     calculate_age,
     compute_hot_score,
     detect_country_from_headers,
+    enforce_deepseek_hot_cap,
     get_analytics_summary,
     get_conn,
     get_quota_status,
@@ -154,8 +155,11 @@ def start_daily_hkt_scheduler():
                         except Exception:
                             pass
                 if seeded_ds:
+                    enforce_deepseek_hot_cap(conn, commit=False)
                     conn.commit()
                     print(f"[scheduler] Seeded {seeded_ds} initial DeepSeek playbooks (70% Life / 30% Work)", flush=True)
+            else:
+                enforce_deepseek_hot_cap(conn, commit=True)
             settings = get_settings(conn)
             auto_pub = (settings.get("auto_publish_daily_lessons") or "1") == "1"
             if auto_pub:
@@ -2615,7 +2619,10 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 ),
             )
             conn.commit()
-            self._send_json(200, {"ok": True, "hot_score": hot_score, "is_hot": bool(is_hot)})
+            enforce_deepseek_hot_cap(conn, commit=True)
+            row_after = conn.execute("SELECT is_hot FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
+            final_hot = bool(row_after["is_hot"]) if row_after else bool(is_hot)
+            self._send_json(200, {"ok": True, "hot_score": hot_score, "is_hot": final_hot})
         finally:
             conn.close()
 
@@ -3114,6 +3121,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 try:
                     th = int(updates["hot_threshold"])
                     conn.execute("UPDATE lessons SET is_hot = CASE WHEN hot_score >= ? THEN 1 ELSE 0 END", (th,))
+                    enforce_deepseek_hot_cap(conn, commit=False)
                     conn.commit()
                 except Exception:
                     pass
@@ -3284,6 +3292,7 @@ def main():
                     item_copy["cover_image"] = f"/static/covers/zh/{item_copy['topic_key']}.svg"
                     upsert_or_merge_lesson(conn_boot, item_copy, pub_d)
                 conn_boot.commit()
+            enforce_deepseek_hot_cap(conn_boot, commit=True)
         finally:
             conn_boot.close()
     except Exception as ds_boot_exc:

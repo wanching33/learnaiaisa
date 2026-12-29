@@ -23,6 +23,7 @@ from db import (
     HOT_SCORE_THRESHOLD,
     classify_content_track,
     compute_hot_score,
+    enforce_deepseek_hot_cap,
     get_conn,
     get_settings,
     init_db,
@@ -1399,6 +1400,7 @@ def upsert_or_merge_lesson(conn, item: dict, pub_date: str) -> str:
                 existing["id"],
             ),
         )
+        enforce_deepseek_hot_cap(conn, commit=False)
         return "merged" if changed else "already_consolidated"
 
     likes = int(item.get("source_likes", 650))
@@ -1460,6 +1462,7 @@ def upsert_or_merge_lesson(conn, item: dict, pub_date: str) -> str:
             now_iso,
         ),
     )
+    enforce_deepseek_hot_cap(conn, commit=False)
     return "added"
 
 
