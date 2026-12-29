@@ -777,7 +777,7 @@
                  .map(
                    (s) =>
                      `<a href="${escapeHtml(s.png || s.svg)}" target="_blank" rel="noopener" title="點擊放大第 ${s.slide} 頁（3:4 小紅書豎圖）">
-                        <img src="${escapeHtml(s.png || s.svg)}" alt="XHS Slide ${s.slide}" style="width:100%; aspect-ratio:3/4; object-fit:cover; border:1px solid var(--border); display:block;" />
+                        <img src="${escapeHtml(s.png || s.svg)}" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;}" data-fb="${escapeHtml(s.svg || "")}" alt="XHS Slide ${s.slide}" style="width:100%; aspect-ratio:3/4; object-fit:cover; border:1px solid var(--border); display:block;" />
                       </a>`
                  )
                  .join("")}
@@ -789,7 +789,7 @@
                  .map(
                    (s) =>
                      `<a href="${escapeHtml(s.png || s.svg)}" target="_blank" rel="noopener" title="點擊放大第 ${s.slide} 頁">
-                        <img src="${escapeHtml(s.png || s.svg)}" alt="IG Slide ${s.slide}" style="width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:10px; border:1px solid var(--border); display:block;" />
+                        <img src="${escapeHtml(s.png || s.svg)}" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;}" data-fb="${escapeHtml(s.svg || "")}" alt="IG Slide ${s.slide}" style="width:100%; aspect-ratio:4/5; object-fit:cover; border-radius:10px; border:1px solid var(--border); display:block;" />
                       </a>`
                  )
                  .join("")}
@@ -887,16 +887,21 @@
             <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;">
               <strong style="font-size:14.5px;">Instagram 9:16 豎屏 Reels 短片（1080×1920 含音效）＋ Social SEO</strong>
               ${
-                tp.lesson_id
+                tp.lesson_id && tp.has_reel
                   ? `<div style="display:flex; gap:12px; align-items:center; background:#070b14; border-radius:12px; padding:10px;">
                        <video src="/static/social/reels/lesson-${tp.lesson_id}-reel.mp4" controls muted loop playsinline preload="metadata" style="width:92px; height:164px; border-radius:8px; background:#000; flex-shrink:0;"></video>
                        <div style="color:#e2e8f0; font-size:12.5px; line-height:1.55;">
-                         <div style="font-weight:800; color:#6ee7b7; margin-bottom:4px;">每日 08:00 優先發佈 9:16 Reels 短片</div>
-                         <div>符合 IG Reels 安全區（1080×1920・13秒・含打字與完成音效），並同步分享至主頁 Feed＋附完整 SEO 文案。</div>
+                         <div style="font-weight:800; color:#6ee7b7; margin-bottom:4px;">每日 08:00 優先發佈 9:16 Reels 短片（已就緒）</div>
+                         <div>符合 IG Reels 安全區（1080×1920・12–13秒・含音效），並同步分享至主頁 Feed＋附完整 SEO 文案。</div>
                          <a href="/static/social/reels/lesson-${tp.lesson_id}-reel.mp4" download="learnaiasia-reel-${tp.lesson_id}.mp4" class="btn btn-secondary btn-sm" style="margin-top:8px;">下載 9:16 Reel MP4</a>
                        </div>
                      </div>`
-                  : ""
+                  : tp.lesson_id
+                    ? `<div style="background:var(--surface); border:1px dashed var(--border-strong); padding:10px 12px; font-size:12.5px; color:var(--text-secondary); line-height:1.55;">
+                         <strong style="color:var(--accent);">IG 自動發佈模式：3 頁 4:5 輪播圖（Render 部署 ffmpeg 後自動生成 9:16 Reels）</strong>
+                         <div>此篇文章為新生成文章，如伺服器尚未生成 MP4 短片，IG API 會自動改用下方 3 張 1080×1350 JPEG 輪播圖發佈，絕不中斷！</div>
+                       </div>`
+                    : ""
               }
               ${slidesHtml}
               <div class="form-group" style="margin:0;">

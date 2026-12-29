@@ -32,6 +32,13 @@ from urllib.parse import parse_qs, urlparse
 from ai101_data import AI101_BY_ID, AI101_ITEMS, get_ai101_payload
 from ai_tutor import answer_custom_question
 from generate_covers import render_dynamic_cover_for_lesson
+from generate_social_cards import (
+    find_existing_reel_path,
+    generate_ig_carousel_for_lesson,
+    generate_reel_mp4_for_lesson,
+    generate_xhs_carousel_for_lesson,
+    get_social_storage_dir,
+)
 from threads_harvester import LIFESTYLE_THREADS_RESERVE, run_threads_question_harvest
 from zh_convert import to_simplified
 from daily_updater import (
@@ -660,8 +667,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 self.send_response(403)
                 self.end_headers()
                 return
-            full_path = os.path.join(STATIC_DIR, rel)
-            if not os.path.isfile(full_path):
+            full_path = self._resolve_social_static_path(rel) if rel.startswith("social/") else os.path.join(STATIC_DIR, rel)
+            if not full_path or not os.path.isfile(full_path):
                 self.send_response(404)
                 self.end_headers()
                 return
@@ -679,6 +686,65 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
 
+    def _resolve_social_static_path(self, rel: str) -> str:
+        """
+        Resolve /static/social/... checking persistent /data/social_cache FIRST, then static/social/,
+        and self-healing on-demand if a Render redeploy wiped ephemeral slide/reel files!
+        """
+        sub = rel[len("social/"):] if rel.startswith("social/") else rel
+        cache_dir = get_social_storage_dir()
+        for cand in (os.path.join(cache_dir, sub), os.path.join(STATIC_DIR, rel)):
+            if os.path.isfile(cand) and os.path.getsize(cand) > 0:
+                return cand
+
+        # Self-heal IG 4:5 slides
+        m_ig = re.match(r"^lesson-(\d+)-ig-slide[1-3]\.(svg|png|jpg)$", sub)
+        if m_ig:
+            lid = int(m_ig.group(1))
+            conn = get_conn()
+            try:
+                lrow = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
+            finally:
+                conn.close()
+            if lrow:
+                generate_ig_carousel_for_lesson(lrow)
+                for cand in (os.path.join(cache_dir, sub), os.path.join(STATIC_DIR, rel)):
+                    if os.path.isfile(cand) and os.path.getsize(cand) > 0:
+                        return cand
+
+        # Self-heal Xiaohongshu 3:4 slides
+        m_xhs = re.match(r"^lesson-(\d+)-xhs-slide[1-3]\.(svg|png)$", sub)
+        if m_xhs:
+            lid = int(m_xhs.group(1))
+            conn = get_conn()
+            try:
+                lrow = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
+                tp = conn.execute("SELECT xhs_title FROM threads_posts WHERE lesson_id = ? ORDER BY id DESC LIMIT 1", (lid,)).fetchone()
+            finally:
+                conn.close()
+            if lrow:
+                generate_xhs_carousel_for_lesson(lrow, xhs_title=(tp["xhs_title"] if tp and tp["xhs_title"] else ""))
+                for cand in (os.path.join(cache_dir, sub), os.path.join(STATIC_DIR, rel)):
+                    if os.path.isfile(cand) and os.path.getsize(cand) > 0:
+                        return cand
+
+        # Self-heal 9:16 Reels MP4 (via ffmpeg on Render Linux container)
+        m_reel = re.match(r"^reels/lesson-(\d+)-reel\.mp4$", sub)
+        if m_reel:
+            lid = int(m_reel.group(1))
+            conn = get_conn()
+            try:
+                lrow = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
+            finally:
+                conn.close()
+            if lrow:
+                generate_reel_mp4_for_lesson(lrow)
+                found = find_existing_reel_path(lid)
+                if found:
+                    return found
+
+        return os.path.join(STATIC_DIR, rel)
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
@@ -689,7 +755,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             if ".." in rel:
                 self._send_json(403, {"error": "Forbidden"})
                 return
-            full_path = os.path.join(STATIC_DIR, rel)
+            full_path = self._resolve_social_static_path(rel) if rel.startswith("social/") else os.path.join(STATIC_DIR, rel)
             # Dynamically render unique topic-matched cover SVG if a newly auto-published lesson cover isn't pre-baked yet!
             if not os.path.isfile(full_path) and rel.startswith("covers/") and rel.endswith(".svg"):
                 m_cov = re.match(r"^covers/(zh|sc|en)/([A-Za-z0-9_-]+)\.svg$", rel)
@@ -2906,11 +2972,29 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 """
             ).fetchall()
             refreshed = False
-            for r in rows[:10]:
+            for idx_tp, r in enumerate(rows[:10]):
+                lid = r["lesson_id"] or 0
                 if not (r["xhs_title"] or "").strip() or (r["xhs_slides_json"] or "[]").strip() in ("", "[]"):
                     try:
                         ensure_xhs_pack_for_threads_post(conn, r["id"])
                         refreshed = True
+                    except Exception:
+                        pass
+                if lid and (r["ig_slides_json"] or "[]").strip() in ("", "[]"):
+                    try:
+                        lrow_ig = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
+                        if lrow_ig:
+                            sl = generate_ig_carousel_for_lesson(lrow_ig)
+                            conn.execute("UPDATE threads_posts SET ig_slides_json = ? WHERE id = ?", (json.dumps(sl, ensure_ascii=False), r["id"]))
+                            conn.commit()
+                            refreshed = True
+                    except Exception:
+                        pass
+                if idx_tp < 3 and lid and not find_existing_reel_path(lid):
+                    try:
+                        lrow_r = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
+                        if lrow_r:
+                            generate_reel_mp4_for_lesson(lrow_r)
                     except Exception:
                         pass
             if refreshed:
@@ -2923,7 +3007,12 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     LIMIT 30
                     """
                 ).fetchall()
-            self._send_json(200, {"posts": [dict(r) for r in rows]})
+            out_posts = []
+            for r in rows:
+                d = dict(r)
+                d["has_reel"] = bool(d.get("lesson_id") and find_existing_reel_path(int(d["lesson_id"])))
+                out_posts.append(d)
+            self._send_json(200, {"posts": out_posts})
         finally:
             conn.close()
 

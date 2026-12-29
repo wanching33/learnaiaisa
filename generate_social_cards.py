@@ -17,7 +17,30 @@ import textwrap
 from xml.sax.saxutils import escape
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-SOCIAL_DIR = os.path.join(BASE_DIR, "static", "social")
+STATIC_SOCIAL_DIR = os.path.join(BASE_DIR, "static", "social")
+
+
+def get_social_storage_dir() -> str:
+    """
+    Use persistent /data/social_cache on Render when LEARNAI_DB_PATH lives under a mounted disk
+    (so dynamically generated IG/XHS slides & ffmpeg Reels survive container redeploys!),
+    falling back to static/social locally.
+    """
+    db_path = os.environ.get("LEARNAI_DB_PATH", "")
+    if db_path and os.path.isabs(db_path):
+        db_dir = os.path.dirname(db_path)
+        if db_dir and db_dir != BASE_DIR and os.path.isdir(db_dir):
+            cache_dir = os.path.join(db_dir, "social_cache")
+            try:
+                os.makedirs(cache_dir, exist_ok=True)
+                return cache_dir
+            except Exception:
+                pass
+    os.makedirs(STATIC_SOCIAL_DIR, exist_ok=True)
+    return STATIC_SOCIAL_DIR
+
+
+SOCIAL_DIR = STATIC_SOCIAL_DIR
 
 TOOL_THEMES = {
     "chatgpt": {
@@ -526,7 +549,8 @@ def generate_xhs_carousel_for_lesson(lesson_row, xhs_title: str = "") -> list:
     Generate 3-slide Xiaohongshu 3:4 Portrait Carousel Cards (1080x1440 SVG + PNG) with ZERO external URLs
     so creators can safely upload to creator.xiaohongshu.com scheduled publishing with zero throttling risk.
     """
-    os.makedirs(SOCIAL_DIR, exist_ok=True)
+    out_dir = get_social_storage_dir()
+    os.makedirs(out_dir, exist_ok=True)
     lesson = dict(lesson_row)
     lid = lesson.get("id", 0)
     theme = TOOL_THEMES.get((lesson.get("ai_tool") or "chatgpt").lower(), TOOL_THEMES["chatgpt"])
@@ -539,8 +563,8 @@ def generate_xhs_carousel_for_lesson(lesson_row, xhs_title: str = "") -> list:
     slides = []
     for idx, svg_content in renderers:
         base = f"lesson-{lid}-xhs-slide{idx}"
-        svg_file = os.path.join(SOCIAL_DIR, f"{base}.svg")
-        png_file = os.path.join(SOCIAL_DIR, f"{base}.png")
+        svg_file = os.path.join(out_dir, f"{base}.svg")
+        png_file = os.path.join(out_dir, f"{base}.png")
         with open(svg_file, "w", encoding="utf-8") as f:
             f.write(svg_content)
         has_png = _svg_to_png(svg_file, png_file, width=1080, height=1440)
@@ -554,12 +578,184 @@ def generate_xhs_carousel_for_lesson(lesson_row, xhs_title: str = "") -> list:
     return slides
 
 
+def _render_reel_frame_svg(lesson: dict, theme: dict, frame_idx: int) -> str:
+    """Render a 1080x1920 (9:16) vertical Swiss-Technical frame for automated ffmpeg Instagram Reels."""
+    title = lesson.get("title_zh") or lesson.get("title_en") or "AI 實戰教學"
+    summary = lesson.get("summary_zh") or ""
+    steps = lesson.get("steps_zh")
+    if isinstance(steps, str):
+        try:
+            steps = json.loads(steps)
+        except Exception:
+            steps = []
+    steps = (steps or [])[:3]
+    prompt_zh = lesson.get("prompt_zh") or lesson.get("prompt_en") or ""
+
+    if frame_idx == 1:
+        t_lines = _wrap_cjk(title, max_units=11, max_lines=4)
+        s_lines = _wrap_cjk(summary, max_units=20, max_lines=3)
+        t_svg = "".join(
+            f'<text x="84" y="{610 + i * 108}" font-family="\'Noto Sans CJK TC\', sans-serif" font-size="76" font-weight="900" fill="#FFFFFF">{escape(ln)}</text>'
+            for i, ln in enumerate(t_lines)
+        )
+        s_svg = "".join(
+            f'<text x="84" y="{1080 + i * 56}" font-family="\'Noto Sans CJK TC\', sans-serif" font-size="35" font-weight="500" fill="#D4D4D8">{escape(ln)}</text>'
+            for i, ln in enumerate(s_lines)
+        )
+        body = f"""
+          <rect x="84" y="370" width="290" height="68" fill="{theme['accent']}"/>
+          <text x="229" y="416" text-anchor="middle" font-family="monospace" font-size="34" font-weight="900" fill="#0D0D0F">{escape(theme['name'].upper())}</text>
+          <rect x="394" y="370" width="280" height="68" fill="#141417" stroke="#FF4F00" stroke-width="2.5"/>
+          <text x="534" y="416" text-anchor="middle" font-family="'Noto Sans CJK TC', sans-serif" font-size="30" font-weight="800" fill="#FF4F00">3 分鐘實戰</text>
+          {t_svg}
+          {s_svg}
+          <rect x="84" y="1380" width="912" height="120" fill="#141417" stroke="{theme['accent']}" stroke-width="2.5"/>
+          <text x="126" y="1452" font-family="'Noto Sans CJK TC', sans-serif" font-size="34" font-weight="800" fill="#FFFFFF">01 // 睇晒下面 3 步＋即抄 Prompt →</text>
+        """
+    elif frame_idx == 2:
+        cards = []
+        y = 480
+        for idx, st in enumerate(steps, 1):
+            lines = _wrap_cjk(str(st), max_units=19, max_lines=3)
+            txt = "".join(
+                f'<text x="210" y="{y + 82 + j * 48}" font-family="\'Noto Sans CJK TC\', sans-serif" font-size="33" font-weight="600" fill="#F5F5F7">{escape(ln)}</text>'
+                for j, ln in enumerate(lines)
+            )
+            cards.append(
+                f'<rect x="84" y="{y}" width="912" height="270" fill="#141417" stroke="#27272A" stroke-width="2"/>'
+                f'<rect x="84" y="{y}" width="10" height="270" fill="{theme["accent"]}"/>'
+                f'<rect x="118" y="{y + 42}" width="66" height="66" fill="{theme["accent"]}"/>'
+                f'<text x="151" y="{y + 87}" text-anchor="middle" font-family="monospace" font-size="34" font-weight="900" fill="#0D0D0F">0{idx}</text>'
+                + txt
+            )
+            y += 300
+        body = f"""
+          <text x="84" y="370" font-family="monospace" font-size="28" font-weight="700" fill="#FF4F00">STEP-BY-STEP WORKFLOW // {escape(theme['name'].upper())}</text>
+          <text x="84" y="438" font-family="'Noto Sans CJK TC', sans-serif" font-size="54" font-weight="900" fill="#FFFFFF">3 步即刻上手實操</text>
+          {"".join(cards)}
+        """
+    else:
+        p_lines = _wrap_cjk(prompt_zh, max_units=20, max_lines=8)
+        p_svg = "".join(
+            f'<text x="122" y="{560 + i * 54}" font-family="\'Noto Sans CJK TC\', monospace" font-size="31" font-weight="500" fill="#E4E4E7">{escape(ln)}</text>'
+            for i, ln in enumerate(p_lines)
+        )
+        body = f"""
+          <text x="84" y="360" font-family="monospace" font-size="28" font-weight="700" fill="#FF4F00">COPY-PASTE PROMPT // LEARNAIASIA.COM</text>
+          <text x="84" y="428" font-family="'Noto Sans CJK TC', sans-serif" font-size="52" font-weight="900" fill="#FFFFFF">完整即抄 Prompt 指令</text>
+          <rect x="84" y="476" width="912" height="580" fill="#141417" stroke="{theme['accent']}" stroke-width="2.5"/>
+          {p_svg}
+          <rect x="84" y="1120" width="912" height="310" fill="#141417" stroke="#FF4F00" stroke-width="3"/>
+          <text x="128" y="1202" font-family="'Noto Sans CJK TC', sans-serif" font-size="40" font-weight="900" fill="#FFFFFF">一鍵複製完整指令 ＋ 每日 08:00 更新</text>
+          <text x="128" y="1264" font-family="'Noto Sans CJK TC', sans-serif" font-size="30" font-weight="600" fill="#D4D4D8">免註冊免費試睇 1 篇 · 註冊每日 2 篇＋送客製 AI 解答</text>
+          <rect x="128" y="1312" width="824" height="84" fill="#FF4F00"/>
+          <text x="540" y="1366" text-anchor="middle" font-family="monospace" font-size="36" font-weight="900" fill="#0D0D0F">LEARNAIASIA.COM // LINK IN BIO</text>
+        """
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <rect width="1080" height="1920" fill="#0D0D0F"/>
+  <rect x="44" y="180" width="992" height="1480" fill="none" stroke="#27272A" stroke-width="2"/>
+  <rect x="44" y="180" width="992" height="10" fill="{theme['accent']}"/>
+  <text x="84" y="256" font-family="monospace" font-size="28" font-weight="800" fill="#FFFFFF">LEARN AI ASIA</text>
+  <text x="996" y="256" text-anchor="end" font-family="monospace" font-size="26" font-weight="700" fill="#8E8E93">0{frame_idx} / 03</text>
+  {body}
+  <text x="540" y="1620" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" fill="#71717A">LEARN AI ASIA // DAILY 08:00 HKT AI PLAYBOOK</text>
+</svg>"""
+
+
+def find_existing_reel_path(lesson_id: int) -> str:
+    """Locate an existing valid 9:16 Reel MP4 across persistent cache and built-in static/social/reels/."""
+    if not lesson_id:
+        return ""
+    fname = f"lesson-{lesson_id}-reel.mp4"
+    candidates = [
+        os.path.join(get_social_storage_dir(), "reels", fname),
+        os.path.join(STATIC_SOCIAL_DIR, "reels", fname),
+    ]
+    for p in candidates:
+        if os.path.isfile(p) and os.path.getsize(p) > 10_000:
+            return p
+    return ""
+
+
+def generate_reel_mp4_for_lesson(lesson_row) -> str:
+    """
+    Ensure a Meta-compliant 1080x1920 (9:16) 12-second H.264/AAC MP4 Reel exists for `lesson_row`.
+    - Returns `/static/social/reels/lesson-{id}-reel.mp4` if pre-baked OR freshly rendered via ffmpeg.
+    - Returns `""` cleanly if ffmpeg/rsvg-convert aren't installed locally.
+    """
+    lesson = dict(lesson_row)
+    lid = int(lesson.get("id") or 0)
+    if not lid:
+        return ""
+    existing = find_existing_reel_path(lid)
+    if existing:
+        return f"/static/social/reels/lesson-{lid}-reel.mp4"
+
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if not ffmpeg_bin:
+        return ""
+
+    out_dir = os.path.join(get_social_storage_dir(), "reels")
+    os.makedirs(out_dir, exist_ok=True)
+    mp4_path = os.path.join(out_dir, f"lesson-{lid}-reel.mp4")
+    tmp_dir = os.path.join(out_dir, f"_tmp_reel_{lid}")
+    os.makedirs(tmp_dir, exist_ok=True)
+
+    theme = TOOL_THEMES.get((lesson.get("ai_tool") or "chatgpt").lower(), TOOL_THEMES["chatgpt"])
+    png_frames = []
+    try:
+        for idx in (1, 2, 3):
+            svg_p = os.path.join(tmp_dir, f"f{idx}.svg")
+            png_p = os.path.join(tmp_dir, f"f{idx}.png")
+            with open(svg_p, "w", encoding="utf-8") as f:
+                f.write(_render_reel_frame_svg(lesson, theme, idx))
+            if not _svg_to_png(svg_p, png_p, width=1080, height=1920):
+                return ""
+            png_frames.append(png_p)
+
+        # Assemble 12s (4s per slide) 1080x1920 H.264 + soft ambient AAC audio track (+faststart for IG Reels)
+        cmd = [
+            ffmpeg_bin,
+            "-y",
+            "-loop", "1", "-t", "4", "-i", png_frames[0],
+            "-loop", "1", "-t", "4", "-i", png_frames[1],
+            "-loop", "1", "-t", "4", "-i", png_frames[2],
+            "-f", "lavfi", "-t", "12", "-i", "sine=frequency=440:sample_rate=44100",
+            "-filter_complex",
+            "[0:v]scale=1080:1920,setsar=1,fps=30[v0];"
+            "[1:v]scale=1080:1920,setsar=1,fps=30[v1];"
+            "[2:v]scale=1080:1920,setsar=1,fps=30[v2];"
+            "[v0][v1][v2]concat=n=3:v=1:a=0[v];"
+            "[3:a]volume=0.04,afade=t=in:st=0:d=0.6,afade=t=out:st=11:d=1[a]",
+            "-map", "[v]",
+            "-map", "[a]",
+            "-c:v", "libx264",
+            "-preset", "veryfast",
+            "-pix_fmt", "yuv420p",
+            "-c:a", "aac",
+            "-b:a", "128k",
+            "-movflags", "+faststart",
+            "-shortest",
+            mp4_path,
+        ]
+        subprocess.run(cmd, check=True, timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if os.path.isfile(mp4_path) and os.path.getsize(mp4_path) > 10_000:
+            return f"/static/social/reels/lesson-{lid}-reel.mp4"
+    except Exception:
+        return ""
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+    return ""
+
+
 def generate_ig_carousel_for_lesson(lesson_row) -> list:
     """
     Generate 3-slide 1080x1350 carousel assets (SVG + PNG + Meta-compliant JPEG) for a lesson.
     Returns list of dicts: [{"slide": 1, "svg": "...", "png": "...", "jpg": "..."}, ...]
     """
-    os.makedirs(SOCIAL_DIR, exist_ok=True)
+    out_dir = get_social_storage_dir()
+    os.makedirs(out_dir, exist_ok=True)
     lesson = dict(lesson_row)
     lid = lesson.get("id", 0)
     theme = TOOL_THEMES.get((lesson.get("ai_tool") or "chatgpt").lower(), TOOL_THEMES["chatgpt"])
@@ -572,12 +768,12 @@ def generate_ig_carousel_for_lesson(lesson_row) -> list:
     slides = []
     for idx, svg_content in renderers:
         base = f"lesson-{lid}-ig-slide{idx}"
-        svg_file = os.path.join(SOCIAL_DIR, f"{base}.svg")
-        png_file = os.path.join(SOCIAL_DIR, f"{base}.png")
-        jpg_file = os.path.join(SOCIAL_DIR, f"{base}.jpg")
+        svg_file = os.path.join(out_dir, f"{base}.svg")
+        png_file = os.path.join(out_dir, f"{base}.png")
+        jpg_file = os.path.join(out_dir, f"{base}.jpg")
         with open(svg_file, "w", encoding="utf-8") as f:
             f.write(svg_content)
-        has_png = _svg_to_png(svg_file, png_file)
+        has_png = _svg_to_png(svg_file, png_file, width=1080, height=1350)
         has_jpg = _png_to_jpg(png_file, jpg_file) if has_png else False
         slides.append(
             {

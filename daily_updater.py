@@ -32,7 +32,13 @@ from db import (
     now_hkt_iso,
     today_hkt_str,
 )
-from generate_social_cards import generate_ig_carousel_for_lesson, generate_xhs_carousel_for_lesson
+from generate_social_cards import (
+    find_existing_reel_path,
+    generate_ig_carousel_for_lesson,
+    generate_reel_mp4_for_lesson,
+    generate_xhs_carousel_for_lesson,
+    get_social_storage_dir,
+)
 from zh_convert import to_simplified
 
 DAILY_INCOMING_QUEUE = [
@@ -2081,10 +2087,15 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
     site_url = (settings.get("site_domain") or "https://learnaiasia.com").rstrip("/")
     now_iso = now_hkt_iso()
 
-    base_dir = os.path.dirname(os.path.abspath(__file__))
     lid = post["lesson_id"] or 0
     reel_rel = f"/static/social/reels/lesson-{lid}-reel.mp4"
-    has_reel = bool(lid and os.path.isfile(os.path.join(base_dir, reel_rel.lstrip("/"))))
+    reel_disk = find_existing_reel_path(lid)
+    if not reel_disk and lid:
+        lrow_for_reel = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
+        if lrow_for_reel:
+            generate_reel_mp4_for_lesson(lrow_for_reel)
+            reel_disk = find_existing_reel_path(lid)
+    has_reel = bool(lid and reel_disk)
 
     if ig_user_id and ig_token and has_reel:
         try:
@@ -2147,14 +2158,20 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
 
     slides = json.loads(post["ig_slides_json"] or "[]")
 
-    # Ensure 1080x1350 JPEG files actually exist on this container (Meta IG Graph API requires JPEG, and Render container disk resets on redeploy!)
+    # Ensure 1080x1350 JPEG files actually exist (checking persistent /data/social_cache + static/social)
     base_dir = os.path.dirname(os.path.abspath(__file__))
+    cache_dir = get_social_storage_dir()
     def _slide_jpg_exists(sl_list):
         if len(sl_list) < 2:
             return False
         for s in sl_list:
             j = s.get("jpg") or ""
-            if not j or not os.path.isfile(os.path.join(base_dir, j.lstrip("/"))):
+            if not j:
+                return False
+            sub = j.replace("/static/social/", "", 1)
+            in_cache = os.path.isfile(os.path.join(cache_dir, sub))
+            in_static = os.path.isfile(os.path.join(base_dir, j.lstrip("/")))
+            if not (in_cache or in_static):
                 return False
         return True
 
@@ -2759,6 +2776,7 @@ def generate_daily_threads_draft(conn, lesson_row=None, auto_publish: bool = Tru
     pkg = _build_social_package(lesson_row, site_url, bonus_lesson=bonus_lesson)
     slides = generate_ig_carousel_for_lesson(lesson_row)
     xhs_slides = generate_xhs_carousel_for_lesson(lesson_row, xhs_title=pkg.get("xhs_title", ""))
+    generate_reel_mp4_for_lesson(lesson_row)
 
     cur = conn.execute(
         """
