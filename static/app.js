@@ -459,8 +459,28 @@
 
   const TOOL_LABELS = { chatgpt: "ChatGPT", gemini: "Gemini", antigravity: "Antigravity", claude: "Claude", muse: "Meta Muse" };
 
+  function resolveInitialLang() {
+    // 4-Layer Smart Auto-Language Priority:
+    // 1. Explicit URL ?lang=zh|sc|en (e.g. from bilingual Threads deep links)
+    // 2. Saved manual user preference in localStorage
+    // 3. Server-injected Geo-IP (CF-IPCountry) + Accept-Language smart match
+    // 4. Fallback 'zh'
+    try {
+      const urlLang = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+      if (urlLang === "zh" || urlLang === "sc" || urlLang === "en") {
+        localStorage.setItem("learnai_lang", urlLang);
+        return urlLang;
+      }
+    } catch (_) {}
+    const saved = (localStorage.getItem("learnai_lang") || "").trim().toLowerCase();
+    if (saved === "zh" || saved === "sc" || saved === "en") return saved;
+    const geoLang = window.__LEARNAI_GEO__ && window.__LEARNAI_GEO__.autoLang;
+    if (geoLang === "zh" || geoLang === "sc" || geoLang === "en") return geoLang;
+    return "zh";
+  }
+
   const state = {
-    lang: localStorage.getItem("learnai_lang") || "zh",
+    lang: resolveInitialLang(),
     user: null,
     quota: { tier: "guest", used: 0, limit: 1, remaining: 1, unlocked_lesson_ids: [] },
     unreadReminders: [],

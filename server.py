@@ -39,6 +39,8 @@ from daily_updater import (
     enqueue_draft_lesson,
     generate_daily_threads_draft,
     publish_ig_carousel_via_api,
+    publish_threads_en_post_via_api,
+    publish_threads_en_reply_only,
     publish_threads_post_via_api,
     publish_threads_reply_only,
     repair_untranslated_and_duplicate_lessons,
@@ -54,6 +56,7 @@ from db import (
     SUBSCRIPTION_TRIAL_USD,
     calculate_age,
     compute_hot_score,
+    detect_country_from_headers,
     get_analytics_summary,
     get_conn,
     get_quota_status,
@@ -64,6 +67,7 @@ from db import (
     now_hkt_iso,
     record_lesson_read,
     record_page_visit,
+    resolve_default_lang,
     serialize_lesson,
     today_hkt_str,
     update_settings,
@@ -148,7 +152,7 @@ def start_daily_hkt_scheduler():
                 (today,),
             ).fetchone()
             today_social = conn.execute(
-                "SELECT id, status, ig_status, threads_container_id FROM threads_posts WHERE scheduled_date_hkt = ? ORDER BY id DESC LIMIT 1",
+                "SELECT id, status, ig_status, threads_container_id, threads_en_status, threads_en_container_id FROM threads_posts WHERE scheduled_date_hkt = ? ORDER BY id DESC LIMIT 1",
                 (today,),
             ).fetchone()
         finally:
@@ -158,43 +162,51 @@ def start_daily_hkt_scheduler():
             trigger = "scheduler_0800_hkt" if (now.hour == 8 and now.minute < 10 and not already_synced) else "scheduler_0800_catchup"
             res = run_daily_update(triggered_by=trigger)
             print(f"[scheduler] {trigger} complete -> {res.get('notes')}", flush=True)
-        elif now.hour >= 8 and (
-            not today_social
-            or today_social["status"] == "draft"
-            or today_social["ig_status"] == "draft"
-            or (
-                today_social["status"] == "published"
-                and (today_social["threads_container_id"] or "").strip()
-                and not (today_social["threads_container_id"] or "").strip().startswith("demo_")
-                and ":" not in (today_social["threads_container_id"] or "")
-                and today_social["id"] not in _reply_backfill_attempted
-            )
-        ):
-            # Ensure today's daily Threads + IG post (and 1st-floor Threads reply!) is generated & auto-published
+        elif now.hour >= 8:
+            # Ensure today's daily 08:00 ZH Threads + IG post (and 1st-floor reply) AND 20:00 HKT EN Threads post fire reliably
             conn2 = get_conn()
             try:
                 s2 = get_settings(conn2)
                 has_th = s2.get("threads_auto_publish") == "1" and bool((s2.get("threads_user_id") or "").strip() and (s2.get("threads_access_token") or "").strip())
+                has_th_en = (s2.get("threads_en_auto_publish") or "1") == "1" and bool((s2.get("threads_user_id") or "").strip() and (s2.get("threads_access_token") or "").strip())
                 has_ig = s2.get("ig_auto_publish") == "1" and bool((s2.get("ig_user_id") or "").strip() and (s2.get("ig_access_token") or "").strip())
                 needs_gen = not today_social
                 needs_th = bool(today_social and today_social["status"] == "draft" and has_th)
                 needs_ig = bool(today_social and today_social["ig_status"] == "draft" and has_ig)
+                zh_cid = (today_social["threads_container_id"] or "").strip() if today_social else ""
                 needs_reply = bool(
                     today_social
                     and today_social["status"] == "published"
-                    and (today_social["threads_container_id"] or "").strip()
-                    and not (today_social["threads_container_id"] or "").strip().startswith("demo_")
-                    and ":" not in (today_social["threads_container_id"] or "")
+                    and zh_cid
+                    and not zh_cid.startswith("demo_")
+                    and ":" not in zh_cid
                     and has_th
-                    and today_social["id"] not in _reply_backfill_attempted
+                    and ("zh", today_social["id"]) not in _reply_backfill_attempted
                 )
                 if needs_gen or needs_th or needs_ig:
                     pid = generate_daily_threads_draft(conn2, auto_publish=True)
                     print(f"[scheduler] Daily Threads/IG catch-up verified post #{pid}", flush=True)
                 elif needs_reply:
-                    _reply_backfill_attempted.add(today_social["id"])
+                    _reply_backfill_attempted.add(("zh", today_social["id"]))
                     rrep = publish_threads_reply_only(conn2, today_social["id"])
-                    print(f"[scheduler] Auto-backfilled 1st-floor Threads reply for post #{today_social['id']} -> {rrep}", flush=True)
+                    print(f"[scheduler] Auto-backfilled 1st-floor ZH Threads reply for post #{today_social['id']} -> {rrep}", flush=True)
+
+                # Slot #2/day (20:00 HKT): International English Thread + 1st-floor reply (?lang=en)
+                if now.hour >= 20 and has_th_en:
+                    row_en = conn2.execute(
+                        "SELECT id, threads_en_status, threads_en_container_id FROM threads_posts WHERE scheduled_date_hkt = ? ORDER BY id DESC LIMIT 1",
+                        (today,),
+                    ).fetchone()
+                    if row_en:
+                        en_st = (row_en["threads_en_status"] or "draft").strip()
+                        en_cid = (row_en["threads_en_container_id"] or "").strip()
+                        if en_st == "draft":
+                            ren = publish_threads_en_post_via_api(conn2, row_en["id"])
+                            print(f"[scheduler] 20:00 HKT EN Threads publish post #{row_en['id']} -> {ren}", flush=True)
+                        elif en_st == "published" and en_cid and not en_cid.startswith("demo_") and ":" not in en_cid and ("en", row_en["id"]) not in _reply_backfill_attempted:
+                            _reply_backfill_attempted.add(("en", row_en["id"]))
+                            rer = publish_threads_en_reply_only(conn2, row_en["id"])
+                            print(f"[scheduler] Auto-backfilled 1st-floor EN Threads reply for post #{row_en['id']} -> {rer}", flush=True)
             finally:
                 conn2.close()
 
@@ -882,6 +894,16 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         m_th_rep = re.fullmatch(r"/api/admin/threads/(\d+)/reply", path)
         if m_th_rep:
             self._handle_admin_publish_threads_reply(int(m_th_rep.group(1)))
+            return
+
+        m_th_en = re.fullmatch(r"/api/admin/threads/(\d+)/publish-en", path)
+        if m_th_en:
+            self._handle_admin_publish_threads_en(int(m_th_en.group(1)))
+            return
+
+        m_th_en_rep = re.fullmatch(r"/api/admin/threads/(\d+)/reply-en", path)
+        if m_th_en_rep:
+            self._handle_admin_publish_threads_en_reply(int(m_th_en_rep.group(1)))
             return
 
         m_ig_pub = re.fullmatch(r"/api/admin/threads/(\d+)/publish-ig", path)
@@ -2419,7 +2441,14 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             if raw_lid.isdigit():
                 lesson_row = conn.execute("SELECT * FROM lessons WHERE id = ?", (int(raw_lid),)).fetchone()
 
-            # Track real visitor pageview + click source (UTM / HTTP Referer / Device)
+            # Privacy-safe Geo-IP country detection + 4-layer smart default language
+            country_code, _, _ = detect_country_from_headers(self.headers, self.client_address[0] if self.client_address else "")
+            auto_lang = resolve_default_lang(country_code, self.headers.get("Accept-Language", ""))
+            raw_lang = (query.get("lang") or [""])[0].strip().lower()
+            explicit_lang = raw_lang if raw_lang in ("zh", "sc", "en") else ""
+            landing_lang = explicit_lang or auto_lang
+
+            # Track real visitor pageview + click source + country (UTM / HTTP Referer / Device / Geo)
             try:
                 user = self._get_session_user(conn, admin_only=False)
                 if user:
@@ -2439,6 +2468,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     utm_medium=utm_med,
                     utm_campaign=utm_camp,
                     user_agent=self.headers.get("User-Agent", ""),
+                    country_code=country_code,
+                    landing_lang=landing_lang,
                 )
             except Exception:
                 pass
@@ -2495,6 +2526,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "inLanguage": ["zh-Hant", "en"],
             }
 
+        geo_bootstrap = json.dumps({"country": country_code, "autoLang": auto_lang}, ensure_ascii=False)
         seo_block = (
             f'<title>{html_esc(page_title)}</title>\n'
             f'  <meta name="description" content="{html_esc(page_desc)}" />\n'
@@ -2510,6 +2542,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             f'  <meta name="twitter:title" content="{html_esc(page_title)}" />\n'
             f'  <meta name="twitter:description" content="{html_esc(page_desc)}" />\n'
             f'  <meta name="twitter:image" content="{html_esc(og_image)}" />\n'
+            f'  <script>window.__LEARNAI_GEO__={geo_bootstrap};</script>\n'
             f'  <script type="application/ld+json">{json.dumps(ld_json, ensure_ascii=False)}</script>'
         )
 
@@ -2614,6 +2647,26 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
+    def _handle_admin_publish_threads_en(self, post_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            res = publish_threads_en_post_via_api(conn, post_id)
+            self._send_json(200 if res.get("ok") else 502, res)
+        finally:
+            conn.close()
+
+    def _handle_admin_publish_threads_en_reply(self, post_id: int):
+        conn = get_conn()
+        try:
+            if not self._require_admin(conn):
+                return
+            res = publish_threads_en_reply_only(conn, post_id)
+            self._send_json(200 if res.get("ok") else 502, res)
+        finally:
+            conn.close()
+
     def _handle_admin_publish_ig(self, post_id: int):
         conn = get_conn()
         try:
@@ -2685,6 +2738,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "threads_user_id",
                 "threads_access_token",
                 "threads_auto_publish",
+                "threads_en_auto_publish",
                 "ig_user_id",
                 "ig_access_token",
                 "ig_auto_publish",

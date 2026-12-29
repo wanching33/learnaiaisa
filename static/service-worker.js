@@ -6,7 +6,7 @@
    ============================================================================ */
 "use strict";
 
-const CACHE_VERSION = "v20261228h";
+const CACHE_VERSION = "v20261229a";
 const STATIC_CACHE = "learnai-static-" + CACHE_VERSION;
 const DYNAMIC_CACHE = "learnai-dynamic-" + CACHE_VERSION;
 const ALLOWED_CACHES = [STATIC_CACHE, DYNAMIC_CACHE];

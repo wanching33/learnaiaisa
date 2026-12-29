@@ -86,7 +86,10 @@
               <h3 class="panel-title" style="margin:0;">網站瀏覽量與點擊來源追蹤（睇晒啲人從邊到 Click 入嚟）</h3>
               <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">自動過濾機械人爬蟲，實時追蹤每個 UTM 連結與外部 Referrer 來源（IG Bio 建議貼 <code>https://learnaiasia.com/?utm_source=instagram&amp;utm_medium=bio</code>）</div>
             </div>
-            <span id="deviceRatioPill" class="quota-pill free">手機 --% · 電腦 --%</span>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span id="asiaRatioPill" class="quota-pill subscribed">亞洲 --% · 歐美其他 --%</span>
+              <span id="deviceRatioPill" class="quota-pill free">手機 --% · 電腦 --%</span>
+            </div>
           </div>
 
           <div id="trafficKpiGrid" class="kpi-grid" style="margin-bottom:16px;"></div>
@@ -97,17 +100,24 @@
               <div id="trafficSourceChart"></div>
             </div>
             <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px;">
-              <h4 style="margin:0 0 10px; font-size:14.5px;">近 14 日網站瀏覽量趨勢（實線＝PV 瀏覽人次 / 淺柱＝UV 不重複訪客）</h4>
-              <div id="trafficTrendChart"></div>
+              <h4 style="margin:0 0 10px; font-size:14.5px;">亞洲及全球國家／地區訪客分佈（香港・台灣・新加坡・馬來西亞・日韓・歐美）</h4>
+              <div id="countryChart"></div>
             </div>
           </div>
 
-          <h4 style="margin:0 0 8px; font-size:14px;">最近 20 筆訪客點擊來源明細</h4>
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:16px;">
+            <h4 style="margin:0 0 10px; font-size:14.5px;">近 14 日網站瀏覽量趨勢（實線＝PV 瀏覽人次 / 淺柱＝UV 不重複訪客）</h4>
+            <div id="trafficTrendChart"></div>
+          </div>
+
+          <h4 style="margin:0 0 8px; font-size:14px;">最近 20 筆訪客點擊來源與國家明細</h4>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>時間 (HKT)</th>
+                  <th>國家／地區</th>
+                  <th>著陸語言</th>
                   <th>來源渠道</th>
                   <th>Referrer 網域 / UTM 參數</th>
                   <th>進入頁面</th>
@@ -475,9 +485,13 @@
               <label class="form-label">Threads Long-Lived Access Token</label>
               <input type="text" id="set_threads_access_token" class="input" placeholder="THQAA..." />
             </div>
-            <label class="checkbox-row">
+            <label class="checkbox-row" style="margin-bottom:10px;">
               <input type="checkbox" id="set_threads_auto_publish" style="margin-top:3px;" />
-              <span>每日 08:00 HKT 自動發佈 <strong>Threads 雙軌防降權串文</strong>（一三五日純文字引留言 · 二四六配 13s 豎屏短片，一律第 1 樓放連結）</span>
+              <span><strong>第 1 帖（08:00 HKT）</strong>自動發佈港式繁中 Threads 雙段串文（自動第 1 樓帶 <code>?lang=zh</code>）</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="set_threads_en_auto_publish" style="margin-top:3px;" />
+              <span><strong>第 2 帖（20:00 HKT）</strong>自動發佈國際英文版 Threads 雙段串文（覆蓋亞太晚間＋英國午間＋美東早間，第 1 樓帶 <code>?lang=en</code>）</span>
             </label>
           </div>
 
@@ -722,6 +736,6 @@
   <div id="toast" class="toast"></div>
   <script src="/static/icons.js?v=20261228i"></script>
   <script src="/static/article-cover.js?v=20261228p"></script>
-  <script src="/static/admin.js?v=20261228r"></script>
+  <script src="/static/admin.js?v=20261229a"></script>
 </body>
 </html>

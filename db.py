@@ -396,6 +396,14 @@ def init_db():
     _ensure_column(cur, "threads_posts", "ig_media_id", "TEXT DEFAULT ''")
     _ensure_column(cur, "threads_posts", "ig_permalink", "TEXT DEFAULT ''")
     _ensure_column(cur, "threads_posts", "ig_published_at", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "threads_en_status", "TEXT NOT NULL DEFAULT 'draft'")
+    _ensure_column(cur, "threads_posts", "threads_en_container_id", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "threads_en_permalink", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "threads_en_published_at", "TEXT DEFAULT ''")
+    _ensure_column(cur, "page_visits", "country_code", "TEXT NOT NULL DEFAULT 'UNKNOWN'")
+    _ensure_column(cur, "page_visits", "region_group", "TEXT NOT NULL DEFAULT 'other'")
+    _ensure_column(cur, "page_visits", "landing_lang", "TEXT NOT NULL DEFAULT 'zh'")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_page_visits_country ON page_visits(country_code)")
 
     # Default admin accounts (Super Admin `admin` + backup `admin@learnai.com`)
     default_admins = [
@@ -435,6 +443,7 @@ def init_db():
         "threads_user_id": os.environ.get("THREADS_USER_ID", ""),
         "threads_access_token": os.environ.get("THREADS_ACCESS_TOKEN", ""),
         "threads_auto_publish": "1",
+        "threads_en_auto_publish": "1",
         "ig_user_id": os.environ.get("IG_USER_ID", ""),
         "ig_access_token": os.environ.get("IG_ACCESS_TOKEN", ""),
         "ig_auto_publish": "1",
@@ -835,6 +844,162 @@ def classify_traffic_source(referer: str = "", utm_source: str = "", utm_medium:
     return "other_web", ref_host
 
 
+ASIA_COUNTRY_NAMES = {
+    "HK": "香港",
+    "TW": "台灣",
+    "MO": "澳門",
+    "SG": "新加坡",
+    "MY": "馬來西亞",
+    "CN": "中國內地",
+    "JP": "日本",
+    "KR": "韓國",
+    "PH": "菲律賓",
+    "TH": "泰國",
+    "VN": "越南",
+    "ID": "印尼",
+    "IN": "印度",
+    "KH": "柬埔寨",
+    "MM": "緬甸",
+    "LA": "老撾",
+    "BN": "汶萊",
+    "BD": "孟加拉",
+    "PK": "巴基斯坦",
+    "LK": "斯里蘭卡",
+    "NP": "尼泊爾",
+    "AE": "阿聯酋",
+    "SA": "沙特阿拉伯",
+    "IL": "以色列",
+}
+
+GLOBAL_COUNTRY_NAMES = {
+    "US": "美國",
+    "GB": "英國",
+    "AU": "澳洲",
+    "CA": "加拿大",
+    "NZ": "紐西蘭",
+    "DE": "德國",
+    "FR": "法國",
+    "NL": "荷蘭",
+    "CH": "瑞士",
+    "SE": "瑞典",
+    "ES": "西班牙",
+    "IT": "意大利",
+    "BR": "巴西",
+    "LOCAL": "本地測試",
+    "UNKNOWN": "未知地區",
+}
+
+_IP_GEO_CACHE: dict = {}
+
+
+def country_info(code: str) -> tuple:
+    """Return (iso_code, display_label_zh, region_group) where region_group is 'asia', 'global', or 'local'."""
+    c = (code or "").strip().upper()
+    if not c or c in ("XX", "T1", "UNKNOWN"):
+        return "UNKNOWN", "未知地區", "other"
+    if c == "LOCAL":
+        return "LOCAL", "本地測試 (LOCAL)", "local"
+    if c in ASIA_COUNTRY_NAMES:
+        return c, f"{ASIA_COUNTRY_NAMES[c]} ({c})", "asia"
+    if c in GLOBAL_COUNTRY_NAMES:
+        return c, f"{GLOBAL_COUNTRY_NAMES[c]} ({c})", "global"
+    return c, f"其他地區 ({c})", "global"
+
+
+def _is_private_ip(ip: str) -> bool:
+    s = (ip or "").strip()
+    if not s:
+        return True
+    if s in ("::1", "localhost") or s.startswith(("127.", "10.", "192.168.", "fc", "fd", "fe80:")):
+        return True
+    if s.startswith("172."):
+        try:
+            second = int(s.split(".")[1])
+            if 16 <= second <= 31:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def detect_country_from_headers(headers, client_ip: str = "") -> tuple:
+    """
+    Privacy-safe visitor country detection (never stores raw IP addresses):
+    1. Zero-latency CDN edge headers (Render/Cloudflare CF-IPCountry, Vercel, Fly, custom)
+    2. Private/loopback IP -> LOCAL
+    3. Fast cached public IP fallback via ipwho.is (1.2s timeout, cached in-memory)
+    Returns (country_code, country_label, region_group).
+    """
+    if headers is not None:
+        for hdr in ("CF-IPCountry", "X-Vercel-IP-Country", "Fly-Client-Country", "X-Country-Code"):
+            val = (headers.get(hdr) or "").strip().upper()
+            if val and len(val) == 2 and val.isalpha() and val not in ("XX", "T1"):
+                return country_info(val)
+
+        xff = (headers.get("X-Forwarded-For") or "").strip()
+        if xff:
+            client_ip = xff.split(",")[0].strip()
+
+    if _is_private_ip(client_ip):
+        return country_info("LOCAL")
+
+    if client_ip in _IP_GEO_CACHE:
+        return country_info(_IP_GEO_CACHE[client_ip])
+
+    # Lightweight cached lookup for non-Cloudflare proxies; never slows down page render
+    try:
+        import urllib.request
+
+        req = urllib.request.Request(
+            f"https://ipwho.is/{client_ip}?fields=success,country_code",
+            headers={"User-Agent": "LearnAIAsia/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=1.2) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace") or "{}")
+        cc = (data.get("country_code") or "").strip().upper() if data.get("success", True) else ""
+        if cc and len(cc) == 2 and cc.isalpha():
+            if len(_IP_GEO_CACHE) > 2000:
+                _IP_GEO_CACHE.clear()
+            _IP_GEO_CACHE[client_ip] = cc
+            return country_info(cc)
+    except Exception:
+        pass
+
+    return country_info("UNKNOWN")
+
+
+def resolve_default_lang(country_code: str, accept_language: str = "") -> str:
+    """
+    Layer 3 Smart Auto-Language Resolver (used only when URL ?lang= and localStorage are absent):
+      - HK / TW / MO -> 'zh' (Traditional Chinese, even on English-OS phones in HK/TW)
+      - CN           -> 'sc' (Simplified Chinese)
+      - SG / MY      -> Inspect Accept-Language (Chinese browser -> zh/sc; English browser -> en)
+      - LOCAL / UNK  -> Inspect Accept-Language (en* -> en, zh-CN/Hans -> sc, default zh)
+      - Rest of Asia (JP/KR/PH/TH/VN/ID/IN...) & Global (US/GB/AU/CA...) -> 'en'
+    """
+    cc = (country_code or "").strip().upper()
+    al = (accept_language or "").lower()
+    primary_tag = al.split(",")[0].split(";")[0].strip() if al else ""
+
+    if cc in ("HK", "TW", "MO"):
+        return "zh"
+    if cc == "CN":
+        return "sc"
+    if cc in ("SG", "MY"):
+        if any(k in primary_tag for k in ("zh-hant", "zh-tw", "zh-hk")):
+            return "zh"
+        if primary_tag.startswith("zh"):
+            return "sc"
+        return "en"
+    if cc in ("LOCAL", "UNKNOWN", ""):
+        if primary_tag.startswith("en"):
+            return "en"
+        if any(k in primary_tag for k in ("zh-cn", "zh-hans", "zh-sg")):
+            return "sc"
+        return "zh"
+    return "en"
+
+
 def record_page_visit(
     conn: sqlite3.Connection,
     visitor_key: str,
@@ -844,8 +1009,10 @@ def record_page_visit(
     utm_medium: str = "",
     utm_campaign: str = "",
     user_agent: str = "",
+    country_code: str = "UNKNOWN",
+    landing_lang: str = "zh",
 ):
-    """Record a human website pageview with click-source attribution."""
+    """Record a human website pageview with click-source + privacy-safe country attribution."""
     ua = (user_agent or "").lower()
     bot_markers = (
         "bot", "crawler", "spider", "uptime", "render/", "healthcheck",
@@ -855,12 +1022,14 @@ def record_page_visit(
         return
     device_type = "mobile" if any(m in ua for m in ("iphone", "ipad", "android", "mobile")) else "desktop"
     channel, ref_host = classify_traffic_source(referer, utm_source, utm_medium)
+    cc_norm, _, region_grp = country_info(country_code)
+    lang_norm = landing_lang if landing_lang in ("zh", "sc", "en") else "zh"
     conn.execute(
         """
         INSERT INTO page_visits (
             visitor_key, visit_date_hkt, path, source_channel, referrer_host, referrer_url,
-            utm_source, utm_medium, utm_campaign, device_type, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            utm_source, utm_medium, utm_campaign, device_type, country_code, region_group, landing_lang, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             visitor_key[:80],
@@ -873,6 +1042,9 @@ def record_page_visit(
             (utm_medium or "")[:80],
             (utm_campaign or "")[:100],
             device_type,
+            cc_norm,
+            region_grp,
+            lang_norm,
             now_hkt_iso(),
         ),
     )
@@ -1000,13 +1172,54 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
 
     recent_ref_rows = conn.execute(
         """
-        SELECT created_at, source_channel, referrer_host, utm_source, utm_medium, utm_campaign, path, device_type
+        SELECT created_at, source_channel, referrer_host, utm_source, utm_medium, utm_campaign,
+               path, device_type, country_code, region_group, landing_lang
         FROM page_visits
         ORDER BY id DESC
         LIMIT 20
         """
     ).fetchall()
-    recent_referrals = [dict(r) for r in recent_ref_rows]
+    recent_referrals = []
+    for r in recent_ref_rows:
+        d = dict(r)
+        cc_n, cc_lbl, reg_grp = country_info(d.get("country_code") or "UNKNOWN")
+        d["country_code"] = cc_n
+        d["country_label"] = cc_lbl
+        d["region_group"] = reg_grp
+        recent_referrals.append(d)
+
+    # Asian & Global Country/Region Breakdown
+    country_rows = conn.execute(
+        """
+        SELECT country_code, COUNT(*) AS visits, COUNT(DISTINCT visitor_key) AS unique_visitors
+        FROM page_visits
+        GROUP BY country_code
+        ORDER BY visits DESC
+        LIMIT 15
+        """
+    ).fetchall()
+    countries_breakdown = []
+    asia_pv = 0
+    global_pv = 0
+    for r in country_rows:
+        cc_n, cc_lbl, reg_grp = country_info(r["country_code"] or "UNKNOWN")
+        if reg_grp == "asia":
+            asia_pv += r["visits"]
+        elif reg_grp == "global":
+            global_pv += r["visits"]
+        countries_breakdown.append(
+            {
+                "country_code": cc_n,
+                "country_label": cc_lbl,
+                "region_group": reg_grp,
+                "visits": r["visits"],
+                "unique_visitors": r["unique_visitors"],
+                "pct": round((r["visits"] / pv_total) * 100, 1) if pv_total > 0 else 0.0,
+            }
+        )
+    geo_known = asia_pv + global_pv
+    asia_pct = round((asia_pv / geo_known) * 100, 1) if geo_known > 0 else 0.0
+    global_pct = round((global_pv / geo_known) * 100, 1) if geo_known > 0 else 0.0
 
     daily_traffic = []
     for i in range(13, -1, -1):
@@ -1050,6 +1263,11 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
             "uv_total": uv_total,
             "mobile_pct": mobile_pct,
             "desktop_pct": round(100.0 - mobile_pct, 1) if pv_total > 0 else 0.0,
+            "asia_pv": asia_pv,
+            "global_pv": global_pv,
+            "asia_pct": asia_pct,
+            "global_pct": global_pct,
+            "countries": countries_breakdown,
             "sources": traffic_sources,
             "recent_referrals": recent_referrals,
             "daily_traffic": daily_traffic,

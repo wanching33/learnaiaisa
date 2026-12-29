@@ -208,6 +208,14 @@
     const devPill = $("deviceRatioPill");
     if (devPill) devPill.textContent = `手機 ${tr.mobile_pct}% · 電腦 ${tr.desktop_pct}%`;
 
+    const asiaPill = $("asiaRatioPill");
+    if (asiaPill) {
+      asiaPill.textContent =
+        (tr.asia_pv || 0) + (tr.global_pv || 0) > 0
+          ? `亞洲 ${tr.asia_pct || 0}% · 歐美其他 ${tr.global_pct || 0}%`
+          : "亞洲國家偵測就緒（上線 Render 自動統計）";
+    }
+
     const trKpiEl = $("trafficKpiGrid");
     if (trKpiEl) {
       const trCards = [
@@ -240,6 +248,21 @@
         );
       } else {
         srcChart.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">暫未有訪客瀏覽紀錄，打開主頁 <code>learnaiasia.com</code> 後即時開始統計！</div>`;
+      }
+    }
+
+    const countryChart = $("countryChart");
+    if (countryChart) {
+      if (tr.countries && tr.countries.length) {
+        renderBars(
+          "countryChart",
+          tr.countries,
+          (x) => `${x.country_label} · ${x.pct}% (${x.unique_visitors} UV)`,
+          "visits",
+          "#38BDF8"
+        );
+      } else {
+        countryChart.innerHTML = `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:13px;">暫未有訪客地區紀錄，正式上線 Render 後自動辨識香港、台灣、新加坡、馬來西亞、日韓及歐美訪客。</div>`;
       }
     }
 
@@ -283,9 +306,12 @@
               r.utm_campaign ? `campaign=${r.utm_campaign}` : "",
             ].filter(Boolean).join(" · ");
             const detail = [r.referrer_host, utmBits].filter(Boolean).join(" | ") || "直接輸入 / 書籤";
+            const langMap = { zh: "繁體", sc: "简体", en: "ENG" };
             return `
               <tr>
                 <td style="font-size:12px; white-space:nowrap;">${escapeHtml((r.created_at || "").slice(5, 16).replace("T", " "))}</td>
+                <td style="font-size:12px; white-space:nowrap;"><span class="prof-tag">${escapeHtml(r.country_label || r.country_code || "未知")}</span></td>
+                <td style="font-size:12px; font-family:var(--font-mono);">${escapeHtml(langMap[r.landing_lang] || "繁體")}</td>
                 <td><span class="prof-tag">${escapeHtml(fmtSource(r.source_channel))}</span></td>
                 <td style="font-size:12.5px; color:var(--text-secondary);">${escapeHtml(detail)}</td>
                 <td style="font-size:12px;"><code>${escapeHtml(r.path || "/")}</code></td>
@@ -294,7 +320,7 @@
           })
           .join("");
       } else {
-        refBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:16px;">暫無點擊紀錄</td></tr>`;
+        refBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:16px;">暫無點擊紀錄</td></tr>`;
       }
     }
 
@@ -568,17 +594,29 @@
         const rawCid = (tp.threads_container_id || "").trim();
         const hasReplyPublished = rawCid.includes(":");
         const canBackfillReply = tp.status === "published" && rawCid && !rawCid.startsWith("demo_") && !hasReplyPublished;
+        const enStatus = tp.threads_en_status || "draft";
+        const rawEnCid = (tp.threads_en_container_id || "").trim();
+        const hasEnReplyPublished = rawEnCid.includes(":");
+        const canBackfillEnReply = enStatus === "published" && rawEnCid && !rawEnCid.startsWith("demo_") && !hasEnReplyPublished;
         return `
         <div class="panel-card threads-card" data-tid="${tp.id}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <strong>${escapeHtml(tp.scheduled_date_hkt)}</strong>
               <span class="quota-pill ${tp.status === "published" ? "subscribed" : "free"}">
-                Threads：${tp.status === "published" ? "已發佈" : "草稿"}
+                Threads 中文 (08:00)：${tp.status === "published" ? "已發佈" : "草稿"}
               </span>
               ${
                 tp.status === "published"
-                  ? `<span class="quota-pill ${hasReplyPublished ? "subscribed" : "guest"}">第 1 樓留言：${hasReplyPublished ? "已自動留言" : "未留言"}</span>`
+                  ? `<span class="quota-pill ${hasReplyPublished ? "subscribed" : "guest"}">中文第 1 樓：${hasReplyPublished ? "已留言" : "未留言"}</span>`
+                  : ""
+              }
+              <span class="quota-pill ${enStatus === "published" ? "subscribed" : "free"}">
+                Threads 英文 (20:00)：${enStatus === "published" ? "已發佈" : "待發"}
+              </span>
+              ${
+                enStatus === "published"
+                  ? `<span class="quota-pill ${hasEnReplyPublished ? "subscribed" : "guest"}">英文第 1 樓：${hasEnReplyPublished ? "已留言" : "未留言"}</span>`
                   : ""
               }
               <span class="quota-pill ${tp.ig_status === "published" ? "subscribed" : "free"}">
@@ -614,7 +652,28 @@
                     : ""
                 }
               </div>
-              ${tp.threads_permalink ? `<div style="font-size:12px; color:var(--text-muted);">Threads 連結：<a href="${escapeHtml(tp.threads_permalink)}" target="_blank" rel="noopener">${escapeHtml(tp.threads_permalink)}</a></div>` : ""}
+              ${tp.threads_permalink ? `<div style="font-size:12px; color:var(--text-muted);">中文 Threads 連結：<a href="${escapeHtml(tp.threads_permalink)}" target="_blank" rel="noopener">${escapeHtml(tp.threads_permalink)}</a></div>` : ""}
+
+              <div style="border-top:1px dashed var(--border); margin-top:8px; padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+                <strong style="font-size:13.5px; color:var(--accent);">第 2 帖｜20:00 HKT 國際英文版 Threads（亞太晚間＋美東 08:00＋英國 12:00）</strong>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">① 英文主帖（純文字 0 連結 · 500 字內）</label>
+                  <textarea class="textarea thread-caption-en" rows="5">${escapeHtml(tp.caption_en || "")}</textarea>
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">② 英文自動第 1 樓留言（帶 ?lang=en 直達英文版）</label>
+                  <textarea class="textarea thread-reply-en" rows="3">${escapeHtml(tp.threads_reply_en || "")}</textarea>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm pub-thread-en-btn" data-id="${tp.id}">發佈英文版（20:00 檔）</button>
+                  ${
+                    canBackfillEnReply
+                      ? `<button type="button" class="btn btn-primary btn-sm pub-thread-en-reply-btn" data-id="${tp.id}">補發英文第 1 樓</button>`
+                      : ""
+                  }
+                </div>
+                ${tp.threads_en_permalink ? `<div style="font-size:12px; color:var(--text-muted);">英文 Threads 連結：<a href="${escapeHtml(tp.threads_en_permalink)}" target="_blank" rel="noopener">${escapeHtml(tp.threads_en_permalink)}</a></div>` : ""}
+              </div>
             </div>
 
             <!-- RIGHT: INSTAGRAM 9:16 REELS VIDEO + 4:5 CAROUSEL FALLBACK + SOCIAL SEO -->
@@ -706,9 +765,9 @@
           method: "PUT",
           body: JSON.stringify({
             caption_zh: card.querySelector(".thread-caption-zh").value,
-            caption_en: tp ? tp.caption_en : "",
+            caption_en: card.querySelector(".thread-caption-en") ? card.querySelector(".thread-caption-en").value : (tp ? tp.caption_en : ""),
             threads_reply_zh: card.querySelector(".thread-reply-zh").value,
-            threads_reply_en: tp ? tp.threads_reply_en || "" : "",
+            threads_reply_en: card.querySelector(".thread-reply-en") ? card.querySelector(".thread-reply-en").value : (tp ? tp.threads_reply_en || "" : ""),
             threads_topic_tag: tp ? tp.threads_topic_tag || "" : "",
             ig_caption_zh: card.querySelector(".ig-caption-zh").value,
             ig_caption_en: tp ? tp.ig_caption_en || "" : "",
@@ -753,6 +812,43 @@
         } else {
           const errDetail = r.data.error || "補發第 1 樓留言失敗";
           showToast("補發第 1 樓留言失敗");
+          window.alert(errDetail);
+        }
+      });
+    });
+
+    document.querySelectorAll(".pub-thread-en-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        showToast("正在發佈英文版 Threads 主帖＋自動第 1 樓留言（帶 ?lang=en）...");
+        const r = await api(`/api/admin/threads/${b.dataset.id}/publish-en`, { method: "POST", body: "{}" });
+        b.disabled = false;
+        if (r.ok) {
+          showToast(r.data.message || "已成功發佈英文版 Threads 兩段串文！");
+          if (r.data.reply_published === false && r.data.reply_error) {
+            window.alert("英文版主帖已發佈，但自動第 1 樓留言失敗：\n" + r.data.reply_error);
+          }
+          await refreshAll();
+        } else {
+          const errDetail = r.data.error || "英文版 Threads 發佈失敗";
+          showToast("英文版 Threads 發佈失敗");
+          window.alert(errDetail);
+        }
+      });
+    });
+
+    document.querySelectorAll(".pub-thread-en-reply-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        showToast("正在補發英文版 Threads 第 1 樓留言...");
+        const r = await api(`/api/admin/threads/${b.dataset.id}/reply-en`, { method: "POST", body: "{}" });
+        b.disabled = false;
+        if (r.ok) {
+          showToast(r.data.message || "已成功補發英文第 1 樓留言！");
+          await refreshAll();
+        } else {
+          const errDetail = r.data.error || "補發英文第 1 樓留言失敗";
+          showToast("補發英文第 1 樓留言失敗");
           window.alert(errDetail);
         }
       });
@@ -1021,6 +1117,8 @@
     const qaSearchEl = $("set_qa_enable_google_search");
     if (qaSearchEl) qaSearchEl.checked = (s.qa_enable_google_search || "1") === "1";
     $("set_threads_auto_publish").checked = s.threads_auto_publish === "1";
+    const thEnAuto = $("set_threads_en_auto_publish");
+    if (thEnAuto) thEnAuto.checked = (s.threads_en_auto_publish || "1") === "1";
     const igAuto = $("set_ig_auto_publish");
     if (igAuto) igAuto.checked = s.ig_auto_publish === "1";
     const schedInput = $("scheduleSocialAtInput");
@@ -1383,6 +1481,7 @@
         threads_user_id: $("set_threads_user_id").value.trim(),
         threads_access_token: $("set_threads_access_token").value.trim(),
         threads_auto_publish: $("set_threads_auto_publish").checked ? "1" : "0",
+        threads_en_auto_publish: $("set_threads_en_auto_publish") && $("set_threads_en_auto_publish").checked ? "1" : "0",
         ig_user_id: $("set_ig_user_id").value.trim(),
         ig_access_token: $("set_ig_access_token").value.trim(),
         ig_auto_publish: $("set_ig_auto_publish").checked ? "1" : "0",

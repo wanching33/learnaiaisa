@@ -1640,6 +1640,168 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
     }
 
 
+def _default_threads_reply_en_for_post(post, site_url: str) -> str:
+    lid = post["lesson_id"] or 0
+    deep_link = (
+        f"{site_url.rstrip('/')}/?lesson={lid}&lang=en&utm_source=threads&utm_medium=reply1_en"
+        if lid
+        else f"{site_url.rstrip('/')}/?lang=en&utm_source=threads&utm_medium=reply1_en"
+    )
+    return (
+        f"Full copy-paste prompt template + walkthrough right here 👇\n"
+        f"{deep_link}\n\n"
+        f"Free to grab on our site (3 playbooks/day + all 101 AI guides for work & daily life) — bookmark it for later!"
+    )
+
+
+def publish_threads_en_reply_only(conn, post_id: int) -> dict:
+    """Publish ONLY the missing 1st-floor English reply for an already-published 20:00 HKT English Thread."""
+    post = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
+    if not post:
+        return {"ok": False, "error": "Draft not found"}
+
+    raw_cid = (post["threads_en_container_id"] or "").strip()
+    if not raw_cid or raw_cid.startswith("demo_"):
+        return {"ok": False, "error": "此帖英文版尚未透過真實 Threads API 發佈主帖，請先按「發佈英文版（20:00 檔）」。"}
+    if ":" in raw_cid:
+        return {"ok": True, "already_replied": True, "message": "英文版第 1 樓留言已完成！"}
+
+    settings = get_settings(conn)
+    user_id = (settings.get("threads_user_id") or "").strip()
+    token = (settings.get("threads_access_token") or "").strip()
+    site_url = (settings.get("site_domain") or "https://learnaiasia.com").rstrip("/")
+    if not user_id or not token:
+        return {"ok": False, "error": "尚未設定 Meta Threads User ID 或 Access Token。"}
+
+    reply_text = (post["threads_reply_en"] or "").strip() or _default_threads_reply_en_for_post(post, site_url)
+    reply_pub_id, reply_err = _publish_threads_reply_for_pub_id(user_id, token, raw_cid, reply_text, max_attempts=3)
+    if reply_pub_id:
+        conn.execute(
+            "UPDATE threads_posts SET threads_en_container_id = ?, threads_reply_en = ? WHERE id = ?",
+            (f"{raw_cid}:{reply_pub_id}", reply_text, post_id),
+        )
+        conn.commit()
+        return {
+            "ok": True,
+            "reply_published": True,
+            "reply_id": reply_pub_id,
+            "message": "已成功補發英文版 Threads 第 1 樓留言！",
+        }
+    return {
+        "ok": False,
+        "reply_published": False,
+        "error": f"補發英文版第 1 樓留言失敗：{reply_err}",
+    }
+
+
+def publish_threads_en_post_via_api(conn, post_id: int) -> dict:
+    """
+    Publish the daily 20:00 HKT English International Thread (Post #2/day — APAC evening + US East 07:00-08:00 + UK noon):
+      - Pure TEXT main post (zero links, avoids Chinese captions from local Reels)
+      - Auto 1st-floor English reply carrying `?lang=en&utm_source=threads&utm_medium=reply1_en`
+    """
+    post = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
+    if not post:
+        return {"ok": False, "error": "Draft not found"}
+
+    settings = get_settings(conn)
+    user_id = (settings.get("threads_user_id") or "").strip()
+    token = (settings.get("threads_access_token") or "").strip()
+    site_url = (settings.get("site_domain") or "https://learnaiasia.com").rstrip("/")
+    now_iso = now_hkt_iso()
+
+    main_text = _trim_threads_text(post["caption_en"] or "", limit=498)
+    if not main_text:
+        return {"ok": False, "error": "英文版主帖內容為空，請先填入英文文案。"}
+    reply_text = (post["threads_reply_en"] or "").strip() or _default_threads_reply_en_for_post(post, site_url)
+
+    if user_id and token:
+        try:
+            payload1 = {
+                "media_type": "TEXT",
+                "text": main_text,
+                "topic_tag": "AIProductivity",
+                "access_token": token,
+            }
+            req1 = urllib.request.Request(
+                f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads",
+                data=urllib.parse.urlencode(payload1).encode("utf-8"),
+                method="POST",
+            )
+            with urllib.request.urlopen(req1, timeout=14) as r1:
+                d1 = json.loads(r1.read().decode("utf-8"))
+            container_id = d1.get("id", "")
+            if not container_id:
+                raise RuntimeError("Missing creation_id for English Thread post")
+            _wait_threads_container_ready(container_id, token, max_wait_sec=20, poll_interval=1.5)
+
+            req2 = urllib.request.Request(
+                f"https://graph.threads.net/v1.0/{urllib.parse.quote(user_id)}/threads_publish",
+                data=urllib.parse.urlencode({"creation_id": container_id, "access_token": token}).encode("utf-8"),
+                method="POST",
+            )
+            with urllib.request.urlopen(req2, timeout=14) as r2:
+                d2 = json.loads(r2.read().decode("utf-8"))
+            pub_id = d2.get("id", container_id)
+
+            reply_pub_id, reply_err = _publish_threads_reply_for_pub_id(
+                user_id, token, str(pub_id), reply_text, max_attempts=3
+            )
+            permalink = f"https://www.threads.net/t/{pub_id}"
+            conn.execute(
+                """
+                UPDATE threads_posts
+                SET threads_en_status = 'published', threads_en_container_id = ?,
+                    threads_en_permalink = ?, threads_reply_en = ?, threads_en_published_at = ?
+                WHERE id = ?
+                """,
+                (f"{pub_id}:{reply_pub_id}" if reply_pub_id else str(pub_id), permalink, reply_text, now_iso, post_id),
+            )
+            conn.commit()
+            msg = (
+                "已成功發佈英文版 Threads 主帖＋自動第 1 樓留言（帶 ?lang=en）！"
+                if reply_pub_id
+                else f"英文版 Threads 主帖已發佈，但自動第 1 樓留言失敗：{reply_err}"
+            )
+            return {
+                "ok": True,
+                "mode": "meta_threads_api_en_text",
+                "permalink": permalink,
+                "reply_published": bool(reply_pub_id),
+                "reply_id": reply_pub_id,
+                "reply_error": reply_err,
+                "message": msg,
+            }
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            print(f"[Meta Threads EN API Error] HTTP {exc.code}: {err_body}", flush=True)
+            conn.execute("UPDATE threads_posts SET threads_en_status = 'failed' WHERE id = ?", (post_id,))
+            conn.commit()
+            return {"ok": False, "error": f"Meta Threads EN API HTTP {exc.code}: {err_body}"}
+        except Exception as exc:
+            conn.execute("UPDATE threads_posts SET threads_en_status = 'failed' WHERE id = ?", (post_id,))
+            conn.commit()
+            return {"ok": False, "error": f"Meta Threads EN API error: {exc}"}
+
+    demo_permalink = f"https://www.threads.net/@learnaiasia/post/demo-en-{post_id}"
+    conn.execute(
+        """
+        UPDATE threads_posts
+        SET threads_en_status = 'published', threads_en_container_id = ?,
+            threads_en_permalink = ?, threads_en_published_at = ?
+        WHERE id = ?
+        """,
+        (f"demo_en_{post_id}", demo_permalink, now_iso, post_id),
+    )
+    conn.commit()
+    return {
+        "ok": True,
+        "mode": "preview_no_token",
+        "permalink": demo_permalink,
+        "message": "已標記英文版 Threads 發佈（預覽模式；填入 Meta Threads Token 即可真實自動直發！）",
+    }
+
+
 META_GRAPH_API_BASE = "https://graph.facebook.com/v27.0"
 
 
@@ -2099,7 +2261,8 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None, include_
         ig_hashtags = f"#LearnAIAsia #香港打工仔 #香港AI教學 #{tool_disp}教學 #AI生活應用"
         topic_tag = f"{tool_disp}教學"
 
-    deep_link_threads = f"{site_url.rstrip('/')}/?lesson={lid}&utm_source=threads&utm_medium=reply1"
+    deep_link_threads_zh = f"{site_url.rstrip('/')}/?lesson={lid}&lang=zh&utm_source=threads&utm_medium=reply1_zh"
+    deep_link_threads_en = f"{site_url.rstrip('/')}/?lesson={lid}&lang=en&utm_source=threads&utm_medium=reply1_en"
 
     threads_main_zh = (
         f"{hook_hk}\n\n"
@@ -2112,13 +2275,13 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None, include_
     if include_pro_offer:
         threads_reply_zh = (
             f"完整可以直接一鍵複製嘅中英文 Prompt 範本＋實操示範放晒喺呢度👇\n"
-            f"{deep_link_threads}\n\n"
+            f"{deep_link_threads_zh}\n\n"
             f"網站免費註冊每日可以睇 3 條＋免費睇晒 AI 101問；想全站任睇＋朝早 8 點提你＋用客製 AI 問答，"
             f"Pro 首月 US$1（約 HK$8）試晒成個月，啱用先由次月按正價 US$4.99/月（一杯咖啡價錢）續訂，唔啱隨時一鍵取消。"
         )
         threads_reply_en = (
             f"Full copy-paste prompt template + walkthrough right here 👇\n"
-            f"{deep_link_threads}\n\n"
+            f"{deep_link_threads_en}\n\n"
             f"Free to browse (3 playbooks/day + all 101 AI guides for work & daily life). "
             f"Want unlimited access + 8 AM alerts + Custom AI Q&A? Try Pro for US$1 your first month, then US$4.99/mo (cancel anytime)."
         )
@@ -2134,12 +2297,12 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None, include_
     else:
         threads_reply_zh = (
             f"完整可以直接一鍵複製嘅中英文 Prompt 範本＋實操示範放晒喺呢度👇\n"
-            f"{deep_link_threads}\n\n"
+            f"{deep_link_threads_zh}\n\n"
             f"網站免費入去就拎到（免費註冊每日睇 3 條＋免費睇晒 AI 101問，返工工具同生活攻略都有），快啲 Save 低備用！"
         )
         threads_reply_en = (
             f"Full copy-paste prompt template + walkthrough right here 👇\n"
-            f"{deep_link_threads}\n\n"
+            f"{deep_link_threads_en}\n\n"
             f"Free to grab on our site (free account gets 3 playbooks/day + all 101 AI guides for work & daily life) — bookmark it for later!"
         )
         ig_footer_zh = (
@@ -2151,11 +2314,21 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None, include_
             f"Updated daily at 08:00 HKT · Free account gets 3 playbooks/day + all 101 AI guides for work & daily life.\n\n"
         )
 
+    en_hook = (
+        f"AI isn't just for office work — {tool_disp} solves this everyday headache in 3 minutes:"
+        if is_life
+        else f"Still spending 30 minutes doing this manually? {tool_disp} handles it in 3 minutes:"
+    )
+    en_q = (
+        "What everyday hassle (travel, budgeting, meal prep, shopping) do you want AI to solve next? 👇"
+        if is_life
+        else "Which repetitive workday task would you hand off to AI first? 👇"
+    )
     threads_main_en = (
-        f"Still spending 30 minutes doing this manually? {tool_disp} handles it in 3 minutes.\n\n"
+        f"{en_hook}\n\n"
         f"{lesson_row['title_en']}\n\n"
         f"{bullets_en}\n\n"
-        f"Works for both workday productivity and everyday life planning — which task would you hand off to AI first? 👇"
+        f"{en_q}"
     )
 
     tip_line = f"\n避坑位：{tips_zh[0]}\n" if tips_zh else ""
