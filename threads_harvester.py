@@ -27,7 +27,7 @@ import urllib.parse
 import urllib.request
 
 from ai_tutor import sanitize_no_source_leaks
-from db import compute_hot_score, get_settings, now_hkt_iso, today_hkt_str
+from db import compute_hot_score, get_settings, log_automation_event, now_hkt_iso, today_hkt_str
 
 _HANDLE_RE = re.compile(r"@[A-Za-z0-9._]{2,40}")
 _URL_RE = re.compile(r"https?://\S+|www\.\S+", re.IGNORECASE)
@@ -921,10 +921,20 @@ def run_threads_question_harvest(conn, max_items: int = None, force_publish: boo
             continue
         q_h = question_hash(q_txt)
         if conn.execute("SELECT id FROM threads_harvested_questions WHERE external_hash = ?", (q_h,)).fetchone():
+            log_automation_event(
+                conn, "harvester", "skipped", q_txt[:80],
+                "重複生活提問（已處理過），自動跳過",
+                q_h,
+            )
             continue
 
         lesson_item = synthesize_lifestyle_question_to_lesson(q_txt, cand.get("ai_tool", "chatgpt"), gemini_key)
         if not lesson_item or not _is_valid_zh_content(lesson_item.get("title_zh", ""), lesson_item.get("summary_zh", "")):
+            log_automation_event(
+                conn, "harvester", "rejected", q_txt[:80],
+                "AI 生活提問成文未通過純繁中品質審查，已自動攔截拒絕",
+                f"channel={cand.get('source_channel')}",
+            )
             continue
 
         outcome = upsert_or_merge_lesson(conn, lesson_item, today)
@@ -993,6 +1003,11 @@ def run_threads_question_harvest(conn, max_items: int = None, force_publish: boo
             )
             conn.commit()
             published_items.append({"lesson_id": lid, "title_zh": item_copy["title_zh"], "channel": "curated_life_pool", "outcome": outcome})
+            log_automation_event(
+                conn, "harvester", "success", item_copy["title_zh"][:90],
+                f"已自動發佈「生活」分類教學上網站（{item_copy['ai_tool'].upper()}）",
+                item_copy["topic_key"],
+            )
 
     return {
         "ok": True,

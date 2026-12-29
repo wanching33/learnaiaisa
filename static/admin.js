@@ -378,6 +378,94 @@
         </tr>`
       )
       .join("");
+
+    renderAutomationLogs();
+  }
+
+  let autoLogFilterStatus = "all";
+  function renderAutomationLogs() {
+    const body = $("automationLogsBody");
+    if (!body) return;
+    const allLogs = (state.analytics && state.analytics.automation_logs) || [];
+
+    const cnts = { all: allLogs.length, failed: 0, rejected: 0, skipped: 0, success: 0 };
+    allLogs.forEach((l) => {
+      if (l.status === "failed" || l.status === "warning") cnts.failed += 1;
+      else if (l.status === "rejected") cnts.rejected += 1;
+      else if (l.status === "skipped") cnts.skipped += 1;
+      else if (l.status === "success") cnts.success += 1;
+    });
+    if ($("alCntAll")) $("alCntAll").textContent = cnts.all;
+    if ($("alCntFailed")) $("alCntFailed").textContent = cnts.failed;
+    if ($("alCntRejected")) $("alCntRejected").textContent = cnts.rejected;
+    if ($("alCntSkipped")) $("alCntSkipped").textContent = cnts.skipped;
+    if ($("alCntSuccess")) $("alCntSuccess").textContent = cnts.success;
+
+    const catFilter = $("autoLogCatFilter") ? $("autoLogCatFilter").value : "all";
+    const q = ($("autoLogSearch") ? $("autoLogSearch").value : "").trim().toLowerCase();
+
+    const CAT_LABELS = {
+      threads_zh: "Threads 中文主帖",
+      threads_reply_zh: "Threads 中文第 1 樓",
+      threads_en: "Threads 英文 (20:00)",
+      threads_reply_en: "Threads 英文第 1 樓",
+      instagram: "Instagram",
+      collector: "內容收集與審查",
+      harvester: "生活提問收集",
+      publish: "網站自動上架",
+      email: "08:00 早報電郵",
+      scheduler: "背景排程核心",
+    };
+    const STATUS_META = {
+      success: { label: "成功 OK", cls: "subscribed" },
+      rejected: { label: "被拒攔截", cls: "guest" },
+      skipped: { label: "重複跳過", cls: "free" },
+      warning: { label: "警告", cls: "guest" },
+      failed: { label: "失敗 ERROR", cls: "guest" },
+    };
+
+    const filtered = allLogs.filter((l) => {
+      if (autoLogFilterStatus === "failed") {
+        if (l.status !== "failed" && l.status !== "warning") return false;
+      } else if (autoLogFilterStatus !== "all" && l.status !== autoLogFilterStatus) {
+        return false;
+      }
+      if (catFilter !== "all" && l.category !== catFilter) return false;
+      if (q) {
+        const blob = `${l.category} ${l.target_label} ${l.summary} ${l.detail}`.toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      body.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:22px; color:var(--text-muted);">目前條件下暫無自動化日誌紀錄（下次排程、收集或發佈 Threads / IG 時會即時寫入並顯示於此）。</td></tr>`;
+      return;
+    }
+
+    body.innerHTML = filtered
+      .map((l) => {
+        const st = STATUS_META[l.status] || { label: l.status, cls: "free" };
+        const isErr = l.status === "failed" || l.status === "rejected" || l.status === "warning";
+        const detailBlock = l.detail
+          ? `<details style="margin-top:4px;">
+               <summary style="cursor:pointer; font-size:11.5px; color:${isErr ? "var(--accent)" : "var(--text-muted)"}; font-family:var(--font-mono);">查看詳細內容 / API 錯誤原文</summary>
+               <pre style="margin:6px 0 0; padding:8px 10px; background:var(--bg); border:1px solid var(--border); font-size:11.5px; white-space:pre-wrap; word-break:break-all; max-height:180px; overflow:auto; color:var(--text-secondary);">${escapeHtml(l.detail)}</pre>
+             </details>`
+          : "";
+        return `
+          <tr>
+            <td style="font-size:12px; white-space:nowrap; font-family:var(--font-mono);">${escapeHtml((l.created_at || "").slice(5, 19).replace("T", " "))}</td>
+            <td style="white-space:nowrap;"><span class="prof-tag">${escapeHtml(CAT_LABELS[l.category] || l.category)}</span></td>
+            <td style="white-space:nowrap;"><span class="quota-pill ${st.cls}" style="${l.status === "failed" ? "border-color:#EF4444; color:#F87171;" : l.status === "rejected" ? "border-color:var(--accent); color:var(--accent);" : ""}">${escapeHtml(st.label)}</span></td>
+            <td style="font-size:12.5px; max-width:200px; word-break:break-word;"><strong>${escapeHtml(l.target_label || "—")}</strong></td>
+            <td style="font-size:12.5px; color:var(--text-secondary);">
+              <div style="color:${l.status === "failed" ? "#F87171" : "var(--text)"}; font-weight:${isErr ? "600" : "400"};">${escapeHtml(l.summary)}</div>
+              ${detailBlock}
+            </td>
+          </tr>`;
+      })
+      .join("");
   }
 
   function renderMembersTable() {
@@ -1361,6 +1449,25 @@
         await refreshAll();
       }
     });
+
+    const alStatusBar = $("autoLogStatusBar");
+    if (alStatusBar) {
+      alStatusBar.querySelectorAll("[data-al-status]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          autoLogFilterStatus = btn.dataset.alStatus || "all";
+          alStatusBar.querySelectorAll("[data-al-status]").forEach((x) => x.classList.toggle("active", x === btn));
+          renderAutomationLogs();
+        });
+      });
+    }
+    if ($("autoLogCatFilter")) $("autoLogCatFilter").addEventListener("change", renderAutomationLogs);
+    if ($("autoLogSearch")) $("autoLogSearch").addEventListener("input", renderAutomationLogs);
+    if ($("refreshAutoLogsBtn")) {
+      $("refreshAutoLogsBtn").addEventListener("click", async () => {
+        await refreshAll();
+        showToast("已重新整理自動化詳細日誌！");
+      });
+    }
 
     $("addLessonBtn").addEventListener("click", () => openLessonEditor(null));
 

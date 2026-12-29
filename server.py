@@ -63,6 +63,7 @@ from db import (
     get_settings,
     hash_password,
     init_db,
+    log_automation_event,
     now_hkt,
     now_hkt_iso,
     record_lesson_read,
@@ -257,8 +258,15 @@ def start_daily_hkt_scheduler():
                     conn.close()
             except Exception as exc:
                 import traceback
+                tb = traceback.format_exc()
                 print(f"[scheduler] warning: {exc}", flush=True)
                 traceback.print_exc()
+                try:
+                    c_err = get_conn()
+                    log_automation_event(c_err, "scheduler", "failed", "背景排程迴圈", f"背景排程發生例外：{exc}", tb)
+                    c_err.close()
+                except Exception:
+                    pass
             time.sleep(30)
 
     t = threading.Thread(target=_loop, name="hkt-0800-scheduler", daemon=True)

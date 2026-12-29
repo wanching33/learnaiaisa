@@ -365,6 +365,19 @@ def init_db():
             created_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_thq_date ON threads_harvested_questions(harvested_date_hkt);
+
+        CREATE TABLE IF NOT EXISTS automation_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            event_date_hkt TEXT NOT NULL,
+            category TEXT NOT NULL,
+            status TEXT NOT NULL,
+            target_label TEXT DEFAULT '',
+            summary TEXT NOT NULL,
+            detail TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_autologs_date ON automation_logs(event_date_hkt);
+        CREATE INDEX IF NOT EXISTS idx_autologs_status ON automation_logs(status);
         """
     )
 
@@ -1000,6 +1013,39 @@ def resolve_default_lang(country_code: str, accept_language: str = "") -> str:
     return "en"
 
 
+def log_automation_event(
+    conn: sqlite3.Connection,
+    category: str,
+    status: str,
+    target_label: str,
+    summary: str,
+    detail: str = "",
+):
+    """Persist structured automation audit events (processed / rejected / skipped / failed) for /admin."""
+    try:
+        conn.execute(
+            """
+            INSERT INTO automation_logs (event_date_hkt, category, status, target_label, summary, detail, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                today_hkt_str(),
+                (category or "scheduler")[:40],
+                (status or "info")[:20],
+                (target_label or "")[:120],
+                (summary or "")[:300],
+                (detail or "")[:1600],
+                now_hkt_iso(),
+            ),
+        )
+        conn.execute(
+            "DELETE FROM automation_logs WHERE id NOT IN (SELECT id FROM automation_logs ORDER BY id DESC LIMIT 500)"
+        )
+        conn.commit()
+    except Exception:
+        pass
+
+
 def record_page_visit(
     conn: sqlite3.Connection,
     visitor_key: str,
@@ -1131,6 +1177,10 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
     sync_logs = [
         dict(r)
         for r in conn.execute("SELECT * FROM sync_logs ORDER BY id DESC LIMIT 12").fetchall()
+    ]
+    automation_logs = [
+        dict(r)
+        for r in conn.execute("SELECT * FROM automation_logs ORDER BY id DESC LIMIT 150").fetchall()
     ]
 
     conversion_rate = round((subscribed_members / total_members) * 100, 1) if total_members > 0 else 0.0
@@ -1282,5 +1332,6 @@ def get_analytics_summary(conn: sqlite3.Connection) -> dict:
         "tool_stats": tool_stats,
         "top_lessons": top_lessons,
         "sync_logs": sync_logs,
+        "automation_logs": automation_logs,
         "hkt_now": now_hkt_iso(),
     }

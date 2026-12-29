@@ -26,6 +26,7 @@ from db import (
     get_conn,
     get_settings,
     init_db,
+    log_automation_event,
     now_hkt,
     now_hkt_iso,
     today_hkt_str,
@@ -1491,12 +1492,22 @@ def publish_threads_reply_only(conn, post_id: int) -> dict:
             (f"{raw_cid}:{reply_pub_id}", reply_text, post_id),
         )
         conn.commit()
+        log_automation_event(
+            conn, "threads_reply_zh", "success", f"Threads #{post_id}",
+            f"已成功補發中文第 1 樓留言（reply_id={reply_pub_id}）",
+            f"parent={raw_cid} | reply={reply_pub_id}",
+        )
         return {
             "ok": True,
             "reply_published": True,
             "reply_id": reply_pub_id,
             "message": "已成功補發 Threads 第 1 樓導流留言！",
         }
+    log_automation_event(
+        conn, "threads_reply_zh", "failed", f"Threads #{post_id}",
+        "補發中文第 1 樓留言失敗（請檢查 Meta Token threads_manage_replies 權限）",
+        reply_err,
+    )
     return {
         "ok": False,
         "reply_published": False,
@@ -1601,6 +1612,23 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
                 (f"{pub_id}:{reply_pub_id}" if reply_pub_id else str(pub_id), permalink, reply_text, now_iso, post_id),
             )
             conn.commit()
+            log_automation_event(
+                conn, "threads_zh", "success", f"Threads #{post_id}",
+                f"已發佈中文主帖（{used_format}，pub_id={pub_id}）",
+                permalink,
+            )
+            if reply_pub_id:
+                log_automation_event(
+                    conn, "threads_reply_zh", "success", f"Threads #{post_id}",
+                    f"已自動補上中文第 1 樓導流留言（reply_id={reply_pub_id}）",
+                    f"parent={pub_id} | reply={reply_pub_id}",
+                )
+            else:
+                log_automation_event(
+                    conn, "threads_reply_zh", "failed", f"Threads #{post_id}",
+                    "主帖已發，但自動第 1 樓留言失敗（見右側完整 Meta 錯誤）",
+                    reply_err or "未知錯誤",
+                )
             msg = (
                 "已成功發佈 Threads 主帖＋自動第 1 樓導流留言！"
                 if reply_pub_id
@@ -1620,10 +1648,20 @@ def publish_threads_post_via_api(conn, post_id: int) -> dict:
             print(f"[Meta Threads API Error] HTTP {exc.code}: {err_body}", flush=True)
             conn.execute("UPDATE threads_posts SET status = 'failed' WHERE id = ?", (post_id,))
             conn.commit()
+            log_automation_event(
+                conn, "threads_zh", "failed", f"Threads #{post_id}",
+                f"中文主帖發佈失敗（HTTP {exc.code}）",
+                err_body,
+            )
             return {"ok": False, "error": f"Meta Threads API HTTP {exc.code}: {err_body}"}
         except Exception as exc:
             conn.execute("UPDATE threads_posts SET status = 'failed' WHERE id = ?", (post_id,))
             conn.commit()
+            log_automation_event(
+                conn, "threads_zh", "failed", f"Threads #{post_id}",
+                "中文主帖發佈失敗（系統例外）",
+                str(exc),
+            )
             return {"ok": False, "error": f"Meta Threads API error: {exc}"}
 
     demo_permalink = f"https://www.threads.net/@learnaiasia/post/demo-{post_id}"
@@ -1681,12 +1719,22 @@ def publish_threads_en_reply_only(conn, post_id: int) -> dict:
             (f"{raw_cid}:{reply_pub_id}", reply_text, post_id),
         )
         conn.commit()
+        log_automation_event(
+            conn, "threads_reply_en", "success", f"Threads EN #{post_id}",
+            f"已成功補發英文第 1 樓留言（reply_id={reply_pub_id}）",
+            f"parent={raw_cid} | reply={reply_pub_id}",
+        )
         return {
             "ok": True,
             "reply_published": True,
             "reply_id": reply_pub_id,
             "message": "已成功補發英文版 Threads 第 1 樓留言！",
         }
+    log_automation_event(
+        conn, "threads_reply_en", "failed", f"Threads EN #{post_id}",
+        "補發英文第 1 樓留言失敗",
+        reply_err,
+    )
     return {
         "ok": False,
         "reply_published": False,
@@ -1758,6 +1806,23 @@ def publish_threads_en_post_via_api(conn, post_id: int) -> dict:
                 (f"{pub_id}:{reply_pub_id}" if reply_pub_id else str(pub_id), permalink, reply_text, now_iso, post_id),
             )
             conn.commit()
+            log_automation_event(
+                conn, "threads_en", "success", f"Threads EN #{post_id}",
+                f"已發佈 20:00 英文版主帖（pub_id={pub_id}）",
+                permalink,
+            )
+            if reply_pub_id:
+                log_automation_event(
+                    conn, "threads_reply_en", "success", f"Threads EN #{post_id}",
+                    f"已自動補上英文第 1 樓留言（帶 ?lang=en，reply_id={reply_pub_id}）",
+                    f"parent={pub_id} | reply={reply_pub_id}",
+                )
+            else:
+                log_automation_event(
+                    conn, "threads_reply_en", "failed", f"Threads EN #{post_id}",
+                    "英文主帖已發，但自動第 1 樓留言失敗",
+                    reply_err or "未知錯誤",
+                )
             msg = (
                 "已成功發佈英文版 Threads 主帖＋自動第 1 樓留言（帶 ?lang=en）！"
                 if reply_pub_id
@@ -1777,10 +1842,20 @@ def publish_threads_en_post_via_api(conn, post_id: int) -> dict:
             print(f"[Meta Threads EN API Error] HTTP {exc.code}: {err_body}", flush=True)
             conn.execute("UPDATE threads_posts SET threads_en_status = 'failed' WHERE id = ?", (post_id,))
             conn.commit()
+            log_automation_event(
+                conn, "threads_en", "failed", f"Threads EN #{post_id}",
+                f"20:00 英文版主帖發佈失敗（HTTP {exc.code}）",
+                err_body,
+            )
             return {"ok": False, "error": f"Meta Threads EN API HTTP {exc.code}: {err_body}"}
         except Exception as exc:
             conn.execute("UPDATE threads_posts SET threads_en_status = 'failed' WHERE id = ?", (post_id,))
             conn.commit()
+            log_automation_event(
+                conn, "threads_en", "failed", f"Threads EN #{post_id}",
+                "20:00 英文版主帖發佈失敗（系統例外）",
+                str(exc),
+            )
             return {"ok": False, "error": f"Meta Threads EN API error: {exc}"}
 
     demo_permalink = f"https://www.threads.net/@learnaiasia/post/demo-en-{post_id}"
@@ -1913,6 +1988,11 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
                 (media_id, permalink, now_iso, post_id),
             )
             conn.commit()
+            log_automation_event(
+                conn, "instagram", "success", f"IG #{post_id}",
+                f"已發佈 IG 9:16 Reels 短片（media_id={media_id}）",
+                reel_url,
+            )
             return {
                 "ok": True,
                 "mode": "meta_ig_reel_v27",
@@ -1925,6 +2005,11 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
             print(f"[IG Reel Publish Failed] post_id={post_id} {err_msg}", flush=True)
             conn.execute("UPDATE threads_posts SET ig_status = 'failed' WHERE id = ?", (post_id,))
             conn.commit()
+            log_automation_event(
+                conn, "instagram", "failed", f"IG #{post_id}",
+                "IG 9:16 Reels 發佈失敗",
+                err_msg,
+            )
             return {"ok": False, "error": err_msg}
 
     slides = json.loads(post["ig_slides_json"] or "[]")
@@ -2015,12 +2100,22 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
                 (media_id, permalink, now_iso, post_id),
             )
             conn.commit()
+            log_automation_event(
+                conn, "instagram", "success", f"IG #{post_id}",
+                f"已發佈 IG 4:5 3 頁輪播圖（media_id={media_id}）",
+                permalink,
+            )
             return {"ok": True, "mode": "meta_ig_api_v27", "media_id": media_id, "permalink": permalink}
         except Exception as exc:
             err_msg = f"Meta Instagram API error: {exc}"
             print(f"[IG Publish Failed] post_id={post_id} {err_msg}", flush=True)
             conn.execute("UPDATE threads_posts SET ig_status = 'failed' WHERE id = ?", (post_id,))
             conn.commit()
+            log_automation_event(
+                conn, "instagram", "failed", f"IG #{post_id}",
+                "IG 3 頁輪播發佈失敗",
+                err_msg,
+            )
             return {"ok": False, "error": err_msg}
 
     demo_ig_link = "https://www.instagram.com/learnaiasia/"
@@ -2565,6 +2660,16 @@ def dispatch_daily_reminders(conn, lesson_count: int) -> int:
             (u["id"], today, max(lesson_count, 1), email_status, now_iso),
         )
         queued += 1
+    if queued > 0:
+        log_automation_event(
+            conn, "email", "success", f"08:00 早報 ({today})",
+            f"已派發 {queued} 則 Pro 會員早報提醒（Resend={'已啟用' if resend_key else '站內模式'}）",
+        )
+    else:
+        log_automation_event(
+            conn, "email", "skipped", f"08:00 早報 ({today})",
+            "今日無新增待派發 Pro 會員早報（可能已寄出或未有 Pro 訂閱者）",
+        )
     return queued
 
 
@@ -3091,19 +3196,39 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
                     )
                     # Strict translation purity gate: NEVER accept untranslated English/Japanese into ZH!
                     if not _is_valid_zh_content(draft_item.get("title_zh", ""), draft_item.get("summary_zh", "")):
+                        log_automation_event(
+                            conn, "collector", "rejected", (r.get("raw_title") or "")[:90],
+                            "外語來源翻譯未通過純繁中審查（含未翻譯英文／日文），已自動攔截拒絕",
+                            f"origin={r.get('origin', '')} | raw_title={r.get('raw_title', '')}",
+                        )
                         continue
                     already_handled = conn.execute(
                         "SELECT id FROM draft_lessons WHERE topic_key = ? AND status IN ('pending', 'approved')",
                         (draft_item["topic_key"],),
                     ).fetchone()
                     if already_handled:
+                        log_automation_event(
+                            conn, "collector", "skipped", draft_item.get("title_zh", "")[:90],
+                            "偵測到相同主題已處理過，自動跳過避免重複",
+                            draft_item["topic_key"],
+                        )
                         continue
                     did, st = enqueue_draft_lesson(conn, draft_item)
                     if st == "queued":
                         queued_count += 1
                         queued_draft_ids.append(did)
+                        log_automation_event(
+                            conn, "collector", "success", draft_item.get("title_zh", "")[:90],
+                            f"已從實時來源翻譯改寫並排入草稿 #{did}",
+                            f"tool={draft_item.get('ai_tool')} | topic={draft_item['topic_key']}",
+                        )
         except Exception as live_exc:
             print(f"[daily_updater] live RSS collector warning: {live_exc}", flush=True)
+            log_automation_event(
+                conn, "collector", "warning", "RSS / Gemini 實時抓取",
+                "實時來源抓取過程出現異常，已自動切換精選備貨庫補位",
+                str(live_exc),
+            )
 
     # 2. Fill remaining slots up to top 2-3 hottest picks from curated multi-region pool
     try:
@@ -3144,12 +3269,23 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
             for r in conn.execute("SELECT id FROM draft_lessons WHERE status = 'pending' ORDER BY id ASC").fetchall()
         ]
         for did in pending_ids:
+            d_meta = conn.execute("SELECT title_zh, ai_tool, topic_key FROM draft_lessons WHERE id = ?", (did,)).fetchone()
             res = approve_draft_lesson(conn, did, trigger_side_effects=False)
             if res.get("ok"):
                 if res.get("outcome") == "merged":
                     published_merged += 1
+                    log_automation_event(
+                        conn, "publish", "success", (d_meta["title_zh"] if d_meta else f"Draft #{did}")[:90],
+                        "相似主題已自動合併強化至現有文章（無重複發佈）",
+                        d_meta["topic_key"] if d_meta else "",
+                    )
                 else:
                     published_added += 1
+                    log_automation_event(
+                        conn, "publish", "success", (d_meta["title_zh"] if d_meta else f"Draft #{did}")[:90],
+                        f"已自動發佈全新返工教學上網站（{(d_meta['ai_tool'] if d_meta else '').upper()}）",
+                        d_meta["topic_key"] if d_meta else "",
+                    )
 
     reminders_queued = dispatch_daily_reminders(conn, max(published_added + published_merged + threads_harvest_published, queued_count, 1))
     threads_draft_id = generate_daily_threads_draft(conn)
