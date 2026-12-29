@@ -31,7 +31,8 @@ from db import (
     now_hkt_iso,
     today_hkt_str,
 )
-from generate_social_cards import generate_ig_carousel_for_lesson
+from generate_social_cards import generate_ig_carousel_for_lesson, generate_xhs_carousel_for_lesson
+from zh_convert import to_simplified
 
 DAILY_INCOMING_QUEUE = [
     {
@@ -1170,6 +1171,135 @@ Output a 5-column table:
         "youtube_search_query": "Claude AI academic paper literature review matrix students tutorial",
         "internal_origin": "University Student AI Workflow",
     },
+    {
+        "topic_key": "work-deepseek-excel-formula-debug-rewrite",
+        "ai_tool": "deepseek",
+        "content_track": "work",
+        "professions": ["accounting_fin", "admin_hr", "mgmt_consult"],
+        "difficulty": "beginner",
+        "source_likes": 2080,
+        "source_comments": 360,
+        "source_shares": 710,
+        "read_minutes": 3,
+        "title_zh": "Excel 複雜公式成日出 #N/A 搵唔到 Bug？DeepSeek 深度推理逐層拆解兼重寫最簡公式",
+        "title_en": "Fix Broken Nested Excel Formulas Fast: Step-by-Step Debugging & Simplification with DeepSeek R1",
+        "summary_zh": "接手前同事留低嘅幾行長 IF＋VLOOKUP／XLOOKUP 巢狀公式，一改就全表報錯？交給 DeepSeek 開啟「深度思考（R1）」，逐層推理出出錯原因、修正空格／格式隱藏坑，再重寫成乾淨易維護嘅新公式！",
+        "summary_en": "Inherited a monster nested IF + VLOOKUP spreadsheet that throws #N/A or #VALUE!? Paste the formula and column layout into DeepSeek R1 to trace the exact bug and rewrite a clean modern XLOOKUP/LET formula.",
+        "steps_zh": [
+            "第 1 步：把報錯的完整公式、出錯訊息（如 #N/A、#VALUE!）與欄位名稱貼給 DeepSeek（只貼欄位結構與假數據，切勿貼真實客戶敏感表）。",
+            "第 2 步：點亮「深度思考（R1）」按鈕並貼入下方「公式拆彈指令」，讓它逐步追蹤每一層括號與資料型態。",
+            "第 3 步：直接複製它給出的「防錯升級版公式（自動兼容文字／數字型態與去除前後空格）」。",
+            "第 4 步：如要批量清理幾千行舊表，可再叫 DeepSeek 順便附一段一鍵執行嘅 Power Query 或 VBA 步驟。"
+        ],
+        "steps_en": [
+            "Step 1: Paste the broken formula, error code (#N/A, #VALUE!), and column headers into DeepSeek (use dummy sample rows—never paste private client data).",
+            "Step 2: Toggle Deep Thinking (R1) ON and run the formula-debugging prompt below.",
+            "Step 3: Copy the hardened replacement formula (auto-handling trimmed spaces, text-vs-number types, and IFERROR fallbacks).",
+            "Step 4: Optionally ask for a Power Query step if you clean the same export every month."
+        ],
+        "prompt_zh": "請開啟深度思考，擔任精通 Excel 365 與財務報表的公式除錯專家。\n- 我的 Excel 版本：[Excel 365 / Excel 2019 / Google Sheets]\n- 現有報錯公式：[貼上公式]\n- 出現的錯誤：[例如：#N/A，但肉眼睇兩邊編號一模一樣]\n- 欄位結構（假範例）：[例如：A欄=訂單號(文字)、B欄=金額、Sheet2 A欄=對帳編號]\n\n請逐步推理並輸出：\n1. 導致報錯的最可能 2 個真正原因（例如文字與數字型態不一、隱藏空格）\n2. 一個乾淨、防錯兼易讀的新公式（可直接貼進儲存格使用）\n3. 用 2 句白話解釋新公式點解唔會再錯，方便我日後自己改。",
+        "prompt_en": "Use deep reasoning as an Excel 365 & financial-modeling debugger.\n- Version: [Excel 365 / Excel 2019 / Google Sheets]\n- Broken formula: [Paste formula]\n- Error seen: [e.g. #N/A even though the IDs look identical]\n- Column structure (dummy data): [e.g. Col A = Order ID, Col B = Amount, Sheet2 Col A = Invoice ID]\n\nOutput:\n1. Top 2 root causes (e.g., text vs number mismatch, trailing spaces)\n2. A clean, hardened replacement formula ready to paste\n3. A 2-sentence plain-English explanation so I can maintain it myself.",
+        "tips_zh": [
+            "Excel 編號最常見嘅 #N/A 坑係「一邊係文字型態、一邊係數字型態」或尾部多咗隱藏空格，DeepSeek R1 推理模式幾乎次次秒捉！",
+            "記得用假資料例子測試公式無誤，再套用到正式公司檔案。"
+        ],
+        "tips_en": [
+            "90% of mysterious #N/A errors stem from text-vs-number mismatches or trailing spaces—DeepSeek R1 catches these immediately.",
+            "Always validate the rewritten formula on 5 dummy rows before filling down a production workbook."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 DeepSeek R1 深度推理修復複雜 Excel 公式與自動除錯",
+        "youtube_title_en": "Debug & Simplify Complex Excel Formulas with DeepSeek R1",
+        "youtube_channel": "YouTube Excel AI Picks",
+        "youtube_search_query": "DeepSeek R1 Excel formula debugging XLOOKUP tutorial",
+        "internal_origin": "DeepSeek Workplace Reasoning Workflow",
+    },
+    {
+        "topic_key": "work-deepseek-proposal-red-team-audit",
+        "ai_tool": "deepseek",
+        "content_track": "work",
+        "professions": ["mgmt_consult", "mkt_sales", "admin_hr"],
+        "difficulty": "intermediate",
+        "source_likes": 1910,
+        "source_comments": 315,
+        "source_shares": 650,
+        "read_minutes": 4,
+        "title_zh": "交標書／企劃案前必做！用 DeepSeek 模擬「最挑剔老細與客戶」提前抓出 5 大漏洞",
+        "title_en": "Stress-Test Proposals Before Pitching: Simulate a Tough Executive Review with DeepSeek R1",
+        "summary_zh": "寫完提案自己睇極都覺得無問題，一上會就俾老闆或客戶問到口啞啞？用 DeepSeek R1 做「紅隊壓力測試（Red-Team Audit）」，從預算回報、執行風險與競爭盲點反覆挑骨頭，順便幫你寫埋高分應對答法！",
+        "summary_en": "Stop getting blindsided in client pitches or budget reviews. Run a DeepSeek R1 Red-Team Audit to expose ROI gaps, execution risks, and tough Q&A objections—plus crisp rebuttal scripts.",
+        "steps_zh": [
+            "第 1 步：把脫敏後的企劃案重點（目標、預算、時間表、預期成果）貼給 DeepSeek。",
+            "第 2 步：開啟深度思考，貼入下方「紅隊挑剔審查指令」，指定要模擬的角色（如 CFO 財務總監／挑剔大客戶）。",
+            "第 3 步：仔細睇 DeepSeek 搵出的「5 個最致命漏洞與會被追問的刁鑽問題」。",
+            "第 4 步：把 AI 建議的補強論據直接加入簡報附錄（Appendix），開會時對手一問你就從容拎出數據反擊！"
+        ],
+        "steps_en": [
+            "Step 1: Paste your anonymized proposal outline (goal, budget, timeline, expected ROI) into DeepSeek.",
+            "Step 2: Enable Deep Thinking and run the Red-Team Audit prompt below, choosing a tough persona (CFO or skeptical buyer).",
+            "Step 3: Review the top 5 logic/ROI gaps and hardest questions likely to come up in the room.",
+            "Step 4: Add the suggested evidence slides to your appendix so you answer tough pushback effortlessly."
+        ],
+        "prompt_zh": "請開啟深度思考，擔任極度挑剔但專業的 [財務總監 CFO / 大企業採購決策人]。\n請對我即將提交的提案大綱進行「紅隊壓力測試（Red-Team Audit）」（已移除公司與客戶機密）：\n[貼上提案目標、方案內容、預算與時間表]\n\n請毫不留情指出：\n1. 這份提案最容易被當場否決的 5 個邏輯／ROI／執行風險漏洞\n2. 開會 Q&A 時最有可能被問倒的 3 條刁鑽問題\n3. 針對每條刁鑽問題，給我一段 30 秒內講完、有數據思維的「高情商專業回應話術」\n4. 如果只改 2 個地方就能令通過率大增，應該優先補什麼資料？",
+        "prompt_en": "Use deep reasoning as a sharp, skeptical [CFO / Enterprise Buyer].\nRun a ruthless Red-Team Audit on my anonymized proposal outline:\n[Paste goal, approach, budget & timeline]\n\nPlease deliver:\n1. The 5 biggest ROI, logic, or execution weaknesses that could get this rejected\n2. The 3 toughest Q&A questions I will face in the room\n3. Concise 30-second executive-ready responses for each question\n4. The top 2 additions that would raise approval odds the most.",
+        "tips_zh": [
+            "DeepSeek R1 的長鏈條邏輯推理非常擅長抓出「假設同預算唔吻合」的漏洞，交方案前跑一次至少救你免被問啞 80% 問題。",
+            "切記把公司名、客戶名同真實機密報價替換成代號（如公司 A、預算 X 萬元）。"
+        ],
+        "tips_en": [
+            "DeepSeek R1 excels at spotting hidden mismatches between budget assumptions and projected KPIs.",
+            "Always anonymize client names and exact confidential pricing with placeholders."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 DeepSeek R1 做商業企劃書壓力測試與 Q&A 預演",
+        "youtube_title_en": "Red-Team Business Proposals Using DeepSeek R1 Reasoning",
+        "youtube_channel": "YouTube Strategy AI Picks",
+        "youtube_search_query": "DeepSeek R1 business proposal critique executive review prompt",
+        "internal_origin": "DeepSeek Workplace Reasoning Workflow",
+    },
+    {
+        "topic_key": "work-deepseek-meeting-action-risk-matrix",
+        "ai_tool": "deepseek",
+        "content_track": "work",
+        "professions": ["admin_hr", "mgmt_consult", "it_eng"],
+        "difficulty": "beginner",
+        "source_likes": 1780,
+        "source_comments": 275,
+        "source_shares": 595,
+        "read_minutes": 3,
+        "title_zh": "開完 1 小時會總係無下文？用 DeepSeek 2 分鐘抽出決策清單、負責人同延期風險預警",
+        "title_en": "Turn Messy Meeting Notes into an Action & Risk Matrix in 2 Minutes with DeepSeek",
+        "summary_zh": "開完跨部門會議成堆零散筆記，無人記得邊個負責、幾時交貨？將脫敏會議重點交給 DeepSeek，唔止自動分好「已拍板決策／待辦負責人／截止日」，仲會幫你標出「無人認領的灰色任務」同潛在塞車位！",
+        "summary_en": "Stop letting cross-team meetings end with vague promises. Feed anonymized notes into DeepSeek to extract confirmed decisions, owner/deadline tables, unowned gray tasks, and bottleneck warnings.",
+        "steps_zh": [
+            "第 1 步：把會議期間隨手記下的零散重點或語音轉文字貼入 DeepSeek（人名可用職稱或英文代號，避免機密外洩）。",
+            "第 2 步：貼入下方「決策＋風險預警矩陣」指令，要求 AI 特別揪出「講過要做但冇人認領」嘅任務。",
+            "第 3 步：核對輸出的 3 段式結構（已拍板事項／行動負責人表格／未決議風險點）。",
+            "第 4 步：直接複製文末已寫好的「30 秒可讀完版」Follow-up 電郵或群組訊息，散會後 5 分鐘內發出！"
+        ],
+        "steps_en": [
+            "Step 1: Paste rough meeting jottings or anonymized transcript snippets into DeepSeek (use roles/initials instead of full sensitive details).",
+            "Step 2: Run the Action & Risk Matrix prompt below to flag any task discussed without a clear owner or deadline.",
+            "Step 3: Review the 3-part output: Confirmed Decisions, Owner/Deadline Table, and Unresolved Bottlenecks.",
+            "Step 4: Send the ready-made 30-second recap email or Slack/Teams update right after the meeting."
+        ],
+        "prompt_zh": "請擔任高效率專案經理（PM），把以下零散的脫敏會議紀錄整理成可直接執行的跟進清單：\n[貼上會議重點／雜亂筆記]\n\n請輸出 4 個部分（精簡、無廢話）：\n1. 【已拍板決策】：用項目符號列出今次會議已達成共識的決定\n2. 【行動清單矩陣】：表格（任務項目｜負責人｜截止日期｜交付物標準）\n3. 【隱藏風險與無人認領項】：指出邊啲事傾過但冇定負責人／冇定時間，或者有跨部門依賴塞車風險\n4. 【一鍵發出跟進訊息】：寫一段 150 字內、語氣專業清晰的群組／電郵摘要，方便我散會即發。",
+        "prompt_en": "Act as a sharp project manager. Distill these rough anonymized meeting notes into an execution-ready follow-up:\n[Paste meeting notes]\n\nOutput 4 concise sections:\n1. [Confirmed Decisions]: bullet list of agreements reached\n2. [Action Matrix]: Table (Task | Owner | Due Date | Deliverable)\n3. [Risks & Unowned Tasks]: items mentioned without an owner/date or carrying cross-team dependency risk\n4. [Ready-to-Send Recap]: a crisp under-150-word email/chat summary I can post immediately.",
+        "tips_zh": [
+            "要求 AI 專門抽「冇人認領嘅任務」係最大賣點，可以即刻喺散會後補問返清楚，避免一星期後互相推卸。",
+            "敏感內部項目請用代號（例如 Project X、同事 A），保障公司資訊安全。"
+        ],
+        "tips_en": [
+            "Explicitly hunting for 'unowned tasks' stops items from falling through the cracks before next week's check-in.",
+            "Replace confidential client/project names with neutral code names."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 DeepSeek 快速整理會議紀要、行動清單與專案風險",
+        "youtube_title_en": "Turn Meeting Notes into Action & Risk Matrices with DeepSeek",
+        "youtube_channel": "YouTube Productivity AI Picks",
+        "youtube_search_query": "DeepSeek AI meeting notes action items summary workflow",
+        "internal_origin": "DeepSeek Workplace Reasoning Workflow",
+    },
 ]
 
 
@@ -2283,6 +2413,7 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None, include_
         "claude": "Claude",
         "antigravity": "Antigravity",
         "muse": "Meta Muse",
+        "deepseek": "DeepSeek",
     }.get(tool, tool.upper())
     track = (lesson_row["content_track"] if "content_track" in lesson_row.keys() else "") or "work"
     is_life = track == "life"
@@ -2350,6 +2481,7 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None, include_
             "gemini": "返工成日用 Google Workspace 嘅同事舉手，呢招你試過未？留言傾下👇",
             "antigravity": "如果可以叫 AI 自動幫你跑晒每日重複步驟，你最想交邊項工作俾佢？留言講下👇",
             "muse": "你最想用 Meta Muse 幫你搞掂返工定放工邊件煩事？留言話我知👇",
+            "deepseek": "你有冇試過開住 DeepSeek 深度思考解決生活定返工難題？覺得邊樣最驚喜？留言分享👇",
         }
         engage_q = work_questions.get(tool, "你返工最想用 AI 幫你慳返邊段時間？留言話我知👇")
         ig_opener = f"返工慳時間必學｜{lesson_row['title_zh']}，先 Save 低遲下一定用得著 📌"
@@ -2453,6 +2585,8 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None, include_
         f"Step-by-step AI workflow and copy-paste prompt preview from learnaiasia.com."
     )
 
+    xhs_pkg = _build_xhs_package(lesson_row)
+
     return {
         "threads_main_zh": threads_main_zh,
         "threads_reply_zh": threads_reply_zh,
@@ -2463,7 +2597,115 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None, include_
         "ig_caption_en": ig_caption_en,
         "ig_alt_text_zh": ig_alt_zh,
         "ig_alt_text_en": ig_alt_en,
+        "xhs_title": xhs_pkg["xhs_title"],
+        "xhs_caption": xhs_pkg["xhs_caption"],
+        "xhs_tags": xhs_pkg["xhs_tags"],
     }
+
+
+def _build_xhs_package(lesson_row) -> dict:
+    """
+    Build a 100% Xiaohongshu-compliant Simplified Chinese content pack:
+      - High-CTR title strictly <= 20 Chinese chars (XHS title field limit)
+      - Scannable Simplified Chinese body with ZERO external URLs and ZERO XHS throttled words
+      - Curated high-search #话题标签 for organic XHS discovery
+    """
+    tool = (lesson_row["ai_tool"] or "chatgpt").lower()
+    tool_disp = {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "claude": "Claude",
+        "antigravity": "Antigravity",
+        "muse": "Meta Muse",
+        "deepseek": "DeepSeek",
+    }.get(tool, tool.upper())
+    track = (lesson_row["content_track"] if "content_track" in lesson_row.keys() else "") or "work"
+    is_life = track == "life"
+
+    raw_title_sc = to_simplified((lesson_row["title_zh"] or "").strip())
+    # Clean concise <= 20 char XHS hook title
+    short_core = re.sub(r"[「」『』【】（）()]", "", raw_title_sc)
+    if "！" in short_core:
+        parts = [p.strip() for p in short_core.split("！") if p.strip()]
+        cand = parts[0] if len(parts[0]) >= 8 else short_core
+    elif "？" in short_core:
+        parts = [p.strip() for p in short_core.split("？") if p.strip()]
+        cand = parts[0] + "？" if len(parts[0]) >= 8 else short_core
+    else:
+        cand = short_core
+    if tool_disp.lower() not in cand.lower() and len(cand) + len(tool_disp) + 1 <= 20:
+        cand = f"{tool_disp}｜{cand}"
+    xhs_title = cand[:20].rstrip("，、：；|｜ ")
+
+    summary_sc = to_simplified((lesson_row["summary_zh"] or "").strip())
+    steps_raw = json.loads(lesson_row["steps_zh"] or "[]")
+    steps_sc = [to_simplified(_clean_hk_step(s)) for s in steps_raw if (s or "").strip()][:4]
+    tips_raw = json.loads(lesson_row["tips_zh"] or "[]")
+    tip_sc = to_simplified(tips_raw[0]) if tips_raw else ""
+
+    steps_block = "\n".join([f"{i}️⃣ {s}" for i, s in enumerate(steps_sc, 1)])
+    opener = (
+        f"姐妹们/打工人必存！原来用 {tool_disp} 搞定这件事只要 3 分钟，亲测真的省心又省钱👇"
+        if is_life
+        else f"打工人别再傻傻加班了！用 {tool_disp} 这样做，原本半小时的活 3 分钟搞定👇"
+    )
+    tip_block = f"\n💡 避坑小贴士：\n{tip_sc}\n" if tip_sc else ""
+    safe_cta = (
+        "📌 完整可直接复制的指令模板已经放进图 3 了！\n"
+        "怕划走找不到记得先【点赞＋收藏】，评论区扣「指令」或留言你最想解决的生活/职场问题，下期继续出保姆级拆解！"
+    )
+
+    tool_tag = tool_disp.replace(" ", "")
+    if is_life:
+        xhs_tags = f"#{tool_tag} #AI生活应用 #AI工具推荐 #效率神器 #普通人用AI #实用干货 #省钱攻略"
+    else:
+        xhs_tags = f"#{tool_tag} #打工人效率 #AI办公 #职场干货 #AI指令 #实用技巧 #拒绝加班"
+
+    xhs_caption = (
+        f"{opener}\n\n"
+        f"✨ 核心思路：\n{summary_sc}\n\n"
+        f"🧭 3 分钟保姆级步骤：\n{steps_block}\n"
+        f"{tip_block}\n"
+        f"{safe_cta}\n\n"
+        f"{xhs_tags}"
+    )
+    # Strict safety scrub: strip any accidental URL or domain from XHS copy so account never gets throttled
+    xhs_caption = re.sub(r"https?://\S+|learnaiasia\.com", "", xhs_caption, flags=re.IGNORECASE).strip()
+    return {
+        "xhs_title": xhs_title,
+        "xhs_caption": xhs_caption,
+        "xhs_tags": xhs_tags,
+    }
+
+
+def ensure_xhs_pack_for_threads_post(conn, post_id: int) -> dict:
+    """Generate or refresh the 3:4 Xiaohongshu pack (copy + 3 PNG/SVG slides) for an existing threads_posts row."""
+    tp = conn.execute("SELECT * FROM threads_posts WHERE id = ?", (post_id,)).fetchone()
+    if not tp:
+        return {"ok": False, "error": "Post not found"}
+    lesson_row = conn.execute("SELECT * FROM lessons WHERE id = ?", (tp["lesson_id"],)).fetchone() if tp["lesson_id"] else None
+    if not lesson_row:
+        lesson_row = conn.execute("SELECT * FROM lessons ORDER BY hot_score DESC LIMIT 1").fetchone()
+    if not lesson_row:
+        return {"ok": False, "error": "No lesson found"}
+    xhs_pkg = _build_xhs_package(lesson_row)
+    xhs_slides = generate_xhs_carousel_for_lesson(lesson_row, xhs_title=xhs_pkg["xhs_title"])
+    conn.execute(
+        """
+        UPDATE threads_posts
+        SET xhs_title = ?, xhs_caption = ?, xhs_tags = ?, xhs_slides_json = ?
+        WHERE id = ?
+        """,
+        (
+            xhs_pkg["xhs_title"],
+            xhs_pkg["xhs_caption"],
+            xhs_pkg["xhs_tags"],
+            json.dumps(xhs_slides, ensure_ascii=False),
+            post_id,
+        ),
+    )
+    conn.commit()
+    return {"ok": True, "xhs_title": xhs_pkg["xhs_title"], "xhs_slides": xhs_slides}
 
 
 def generate_daily_threads_draft(conn, lesson_row=None, auto_publish: bool = True) -> int:
@@ -2513,6 +2755,7 @@ def generate_daily_threads_draft(conn, lesson_row=None, auto_publish: bool = Tru
     bonus_lesson = _select_crossover_bonus_lesson(conn, main_track, lesson_row["id"])
     pkg = _build_social_package(lesson_row, site_url, bonus_lesson=bonus_lesson)
     slides = generate_ig_carousel_for_lesson(lesson_row)
+    xhs_slides = generate_xhs_carousel_for_lesson(lesson_row, xhs_title=pkg.get("xhs_title", ""))
 
     cur = conn.execute(
         """
@@ -2520,9 +2763,10 @@ def generate_daily_threads_draft(conn, lesson_row=None, auto_publish: bool = Tru
             lesson_id, scheduled_date_hkt, caption_zh, caption_en,
             threads_reply_zh, threads_reply_en, threads_topic_tag,
             ig_caption_zh, ig_caption_en, ig_alt_text_zh, ig_alt_text_en, ig_slides_json,
+            xhs_title, xhs_caption, xhs_tags, xhs_slides_json,
             ig_status, cover_image, status, created_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, 'draft', ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, 'draft', ?)
         """,
         (
             lesson_row["id"],
@@ -2537,6 +2781,10 @@ def generate_daily_threads_draft(conn, lesson_row=None, auto_publish: bool = Tru
             pkg["ig_alt_text_zh"],
             pkg["ig_alt_text_en"],
             json.dumps(slides, ensure_ascii=False),
+            pkg.get("xhs_title", ""),
+            pkg.get("xhs_caption", ""),
+            pkg.get("xhs_tags", ""),
+            json.dumps(xhs_slides, ensure_ascii=False),
             lesson_row["cover_image"],
             now_iso,
         ),
@@ -2723,7 +2971,7 @@ def _fetch_live_candidates_from_open_feeds(conn) -> list:
     """
     rows = conn.execute("SELECT * FROM content_sources WHERE enabled = 1").fetchall()
     raw_items = []
-    ai_keywords = ("ai", "gpt", "chatgpt", "claude", "gemini", "antigravity", "muse", "prompt", "agent", "llm", "excel", "workflow", "生成ai", "人工智慧", "人工智能")
+    ai_keywords = ("ai", "gpt", "chatgpt", "claude", "gemini", "antigravity", "muse", "deepseek", "深度求索", "prompt", "agent", "llm", "excel", "workflow", "生成ai", "人工智慧", "人工智能")
 
     for src in rows:
         url = (src["feed_url"] or "").strip()
@@ -3188,8 +3436,8 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
                 for r in live_raw:
                     if queued_count >= draft_limit:
                         break
-                    low = r["raw_title"].lower()
-                    ai_guess = "muse" if "muse" in low else "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
+                    low = f"{r['raw_title']} {r.get('origin', '')}".lower()
+                    ai_guess = "deepseek" if "deepseek" in low else "muse" if "muse" in low else "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
                     prof_guess = ["it_eng"] if any(w in low for w in ("code", "sql", "agent", "mcp", "cli", "github", "python")) else ["student", "admin_hr"]
                     draft_item = rewrite_raw_post_to_draft(
                         r.get("raw_text") or r["raw_title"], ai_guess, prof_guess, r["likes"], r["comments"], r["shares"], r["origin"], gemini_key

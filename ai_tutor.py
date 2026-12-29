@@ -28,6 +28,7 @@ TOOL_NAMES = {
     "gemini": "Gemini",
     "antigravity": "Google Antigravity",
     "muse": "Meta Muse",
+    "deepseek": "DeepSeek",
 }
 
 _SOURCE_LEAK_RE = re.compile(
@@ -165,7 +166,7 @@ def _call_gemini_custom_qa(
     tool_hint = (
         f"優先針對 {TOOL_NAMES.get(target_tool, target_tool)} 設計實操步驟與 Prompt。"
         if target_tool != "auto"
-        else "自動判斷 ChatGPT、Claude、Gemini、Google Antigravity 或 Meta Muse 中最適合此問題的工具並在文中點出原因。"
+        else "自動判斷 ChatGPT、Claude、Gemini、Google Antigravity、Meta Muse 或 DeepSeek 中最適合此問題的工具並在文中點出原因。"
     )
 
     rag_block = "\n".join(context_snippets[:5]) if context_snippets else "(None)"
@@ -181,7 +182,7 @@ def _call_gemini_custom_qa(
         f"4. Reply STRICTLY in: {lang_directive}.\n"
         f"5. Tool focus: {tool_hint}\n"
         "6. Return ONLY a valid JSON object (no markdown fences) with exact keys:\n"
-        '   {"recommended_tool": "chatgpt|claude|gemini|antigravity|muse", '
+        '   {"recommended_tool": "chatgpt|claude|gemini|antigravity|muse|deepseek", '
         '"title": "Catchy practical tutorial title (<=38 chars)", '
         '"summary": "2-sentence plain-language bottom line answering the user directly", '
         '"steps": ["Step 1 ...", "Step 2 ...", "Step 3 ...", "Step 4 ..."], '
@@ -332,7 +333,7 @@ def answer_custom_question(
         parsed = _build_local_rag_fallback(question, target_tool, lang, related_display, has_image)
 
     rec_tool = (parsed.get("recommended_tool") or target_tool or "chatgpt").lower()
-    if rec_tool not in ("chatgpt", "claude", "gemini", "antigravity", "muse"):
+    if rec_tool not in ("chatgpt", "claude", "gemini", "antigravity", "muse", "deepseek"):
         rec_tool = "chatgpt"
 
     title = sanitize_no_source_leaks(parsed.get("title") or question[:40])

@@ -720,7 +720,7 @@
     });
   }
 
-  async function downloadSlideAsPng(slideObj, filename) {
+  async function downloadSlideAsPng(slideObj, filename, width = 1080, height = 1350) {
     if (slideObj.png) {
       const a = document.createElement("a");
       a.href = slideObj.png;
@@ -738,10 +738,10 @@
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        canvas.width = 1080;
-        canvas.height = 1350;
+        canvas.width = width;
+        canvas.height = height;
         const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, 1080, 1350);
+        ctx.drawImage(img, 0, 0, width, height);
         URL.revokeObjectURL(url);
         canvas.toBlob((pngBlob) => {
           const dlUrl = URL.createObjectURL(pngBlob);
@@ -769,6 +769,20 @@
       .map((tp) => {
         let slides = [];
         try { slides = JSON.parse(tp.ig_slides_json || "[]"); } catch { slides = []; }
+        let xhsSlides = [];
+        try { xhsSlides = JSON.parse(tp.xhs_slides_json || "[]"); } catch { xhsSlides = []; }
+        const xhsSlidesHtml = xhsSlides.length
+          ? `<div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px;">
+               ${xhsSlides
+                 .map(
+                   (s) =>
+                     `<a href="${escapeHtml(s.png || s.svg)}" target="_blank" rel="noopener" title="點擊放大第 ${s.slide} 頁（3:4 小紅書豎圖）">
+                        <img src="${escapeHtml(s.png || s.svg)}" alt="XHS Slide ${s.slide}" style="width:100%; aspect-ratio:3/4; object-fit:cover; border:1px solid var(--border); display:block;" />
+                      </a>`
+                 )
+                 .join("")}
+             </div>`
+          : "";
         const slidesHtml = slides.length
           ? `<div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
                ${slides
@@ -901,6 +915,39 @@
               </div>
             </div>
           </div>
+
+          <!-- BOTTOM FULL-WIDTH: XIAOHONGSHU (RED) 3:4 SAFE SCHEDULING PACK -->
+          <div style="margin-top:14px; background:var(--bg); border:1px solid rgba(255,79,0,0.45); padding:14px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:14.5px; color:var(--accent);">小紅書專版素材包（3:4 豎圖 1080×1440 · 簡體避限流 0 網址版）</strong>
+                <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">
+                  安全零封號建議：每週花 5 分鐘打開小紅書官方創作者中心「定時發佈」（支援提前 14 日排程），直接貼圖＋複製下方標題正文即可自動 08:00 發佈。
+                </div>
+              </div>
+              <a href="https://creator.xiaohongshu.com/publish/publish" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">打開小紅書創作者中心（定時發佈）↗</a>
+            </div>
+            <div style="display:grid; grid-template-columns:minmax(260px, 1.05fr) minmax(300px, 1.35fr); gap:16px; align-items:start;">
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${xhsSlidesHtml}
+                ${xhsSlides.length ? `<button type="button" class="btn btn-secondary btn-sm dl-xhs-png-btn" data-id="${tp.id}" style="width:100%;">一鍵下載 3 張 3:4 小紅書 PNG（1080×1440）</button>` : ""}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">小紅書爆款標題（限 20 字內 · 目前 ${(tp.xhs_title || "").length} 字）</label>
+                  <input type="text" class="input xhs-title-input" maxlength="20" value="${escapeHtml(tp.xhs_title || "")}" />
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">小紅書避限流簡體正文 ＋ 精選話題標籤（已自動清走外部網址，改為評論區扣「指令」安全引流）</label>
+                  <textarea class="textarea xhs-caption-input" rows="7">${escapeHtml(tp.xhs_caption || "")}</textarea>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm copy-xhs-title-btn" data-id="${tp.id}">複製小紅書標題</button>
+                  <button type="button" class="btn btn-primary btn-sm copy-xhs-caption-btn" data-id="${tp.id}">一鍵複製小紅書正文＋標籤</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>`;
       })
       .join("");
@@ -945,7 +992,36 @@
         try { slides = JSON.parse(tp.ig_slides_json || "[]"); } catch { slides = []; }
         showToast("正在匯出 3 張 1080×1350 PNG 輪播圖...");
         for (const s of slides) {
-          await downloadSlideAsPng(s, `learnaiasia-${tp.scheduled_date_hkt}-slide${s.slide}.png`);
+          await downloadSlideAsPng(s, `learnaiasia-${tp.scheduled_date_hkt}-slide${s.slide}.png`, 1080, 1350);
+        }
+      });
+    });
+
+    document.querySelectorAll(".copy-xhs-title-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const txt = b.closest(".threads-card").querySelector(".xhs-title-input").value;
+        await navigator.clipboard.writeText(txt).catch(() => {});
+        showToast("已複製小紅書 20 字爆款標題 [OK]");
+      });
+    });
+
+    document.querySelectorAll(".copy-xhs-caption-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const txt = b.closest(".threads-card").querySelector(".xhs-caption-input").value;
+        await navigator.clipboard.writeText(txt).catch(() => {});
+        showToast("已複製小紅書避限流正文＋話題標籤 [OK]");
+      });
+    });
+
+    document.querySelectorAll(".dl-xhs-png-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const tp = state.threads.find((x) => x.id === Number(b.dataset.id));
+        if (!tp) return;
+        let xhsSlides = [];
+        try { xhsSlides = JSON.parse(tp.xhs_slides_json || "[]"); } catch { xhsSlides = []; }
+        showToast("正在匯出 3 張 1080×1440 小紅書 3:4 豎圖 PNG...");
+        for (const s of xhsSlides) {
+          await downloadSlideAsPng(s, `learnaiasia-xhs-${tp.scheduled_date_hkt}-slide${s.slide}.png`, 1080, 1440);
         }
       });
     });
@@ -966,10 +1042,13 @@
             ig_caption_en: tp ? tp.ig_caption_en || "" : "",
             ig_alt_text_zh: card.querySelector(".ig-alt-zh").value,
             ig_alt_text_en: tp ? tp.ig_alt_text_en || "" : "",
+            xhs_title: card.querySelector(".xhs-title-input") ? card.querySelector(".xhs-title-input").value : (tp ? tp.xhs_title || "" : ""),
+            xhs_caption: card.querySelector(".xhs-caption-input") ? card.querySelector(".xhs-caption-input").value : (tp ? tp.xhs_caption || "" : ""),
+            xhs_tags: tp ? tp.xhs_tags || "" : "",
             cover_image: tp ? tp.cover_image : "",
           }),
         });
-        if (r.ok) showToast("已儲存 Threads 與 IG 文案修改！");
+        if (r.ok) showToast("已儲存 Threads、IG 與小紅書文案修改！");
       });
     });
 

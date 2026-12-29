@@ -21,6 +21,7 @@
     "openai / chatgpt": { label: "ChatGPT", accent: "#10A37F", defaultCategory: "AGENT & API" },
     antigravity: { label: "Antigravity", accent: "#8B5CF6", defaultCategory: "AI IDE" },
     "google antigravity": { label: "Antigravity", accent: "#8B5CF6", defaultCategory: "AI IDE" },
+    deepseek: { label: "DeepSeek", accent: "#4D6BFE", defaultCategory: "REASONING AI" },
   };
 
   // 10 Reusable Swiss Blueprint UI Micro-Scenes (viewBox="0 0 220 180", sharp engineering vectors)

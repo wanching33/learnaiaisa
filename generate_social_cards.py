@@ -60,6 +60,14 @@ TOOL_THEMES = {
         "accent_soft": "#bae6fd",
         "pill_bg": "#0369a1",
     },
+    "deepseek": {
+        "name": "DeepSeek",
+        "bg1": "#0c1433",
+        "bg2": "#1c2d6e",
+        "accent": "#4d6bfe",
+        "accent_soft": "#c7d2fe",
+        "pill_bg": "#3149c4",
+    },
 }
 
 
@@ -341,22 +349,209 @@ def _png_to_jpg(png_path: str, jpg_path: str) -> bool:
     return False
 
 
-def _svg_to_png(svg_path: str, png_path: str) -> bool:
-    """Convert SVG to crisp 1080x1350 PNG using rsvg-convert (Linux/Docker) or cairosvg if installed."""
+def _svg_to_png(svg_path: str, png_path: str, width: int = 1080, height: int = 1350) -> bool:
+    """Convert SVG to crisp PNG using rsvg-convert (Linux/Docker) or cairosvg if installed."""
     rsvg = shutil.which("rsvg-convert")
     if rsvg:
         try:
-            subprocess.run([rsvg, "-w", "1080", "-h", "1350", svg_path, "-o", png_path], check=True, timeout=20)
+            subprocess.run([rsvg, "-w", str(width), "-h", str(height), svg_path, "-o", png_path], check=True, timeout=20)
             return os.path.isfile(png_path)
         except Exception:
             pass
     try:
         import cairosvg  # type: ignore
 
-        cairosvg.svg2png(url=svg_path, write_to=png_path, output_width=1080, output_height=1350)
+        cairosvg.svg2png(url=svg_path, write_to=png_path, output_width=width, output_height=height)
         return os.path.isfile(png_path)
     except Exception:
         return False
+
+
+def _render_xhs_slide1_svg(lesson: dict, theme: dict, xhs_title: str) -> str:
+    """Xiaohongshu 3:4 Portrait Slide 1 (1080x1440): High-CTR Simplified Chinese Cover (0 external URLs)."""
+    from zh_convert import to_simplified
+
+    title_sc = to_simplified(xhs_title or lesson.get("title_zh") or "AI 实战干货")
+    summary_sc = to_simplified(lesson.get("summary_zh") or "")
+    track_tag = "生活省心攻略" if (lesson.get("content_track") == "life") else "职场效率神器"
+
+    title_lines = _wrap_cjk(title_sc, max_units=12, max_lines=4)
+    sum_lines = _wrap_cjk(summary_sc, max_units=22, max_lines=3)
+
+    title_svg = []
+    y = 470
+    for ln in title_lines:
+        title_svg.append(
+            f'<text x="76" y="{y}" font-family="\'Noto Sans CJK SC\', \'PingFang SC\', \'Noto Sans CJK TC\', sans-serif" '
+            f'font-size="72" font-weight="900" fill="#FFFFFF">{escape(ln)}</text>'
+        )
+        y += 98
+
+    sum_y = y + 36
+    sum_svg = []
+    for ln in sum_lines:
+        sum_svg.append(
+            f'<text x="76" y="{sum_y}" font-family="\'Noto Sans CJK SC\', \'PingFang SC\', sans-serif" '
+            f'font-size="33" font-weight="500" fill="rgba(255,255,255,0.84)">{escape(ln)}</text>'
+        )
+        sum_y += 52
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+  <defs>
+    <pattern id="xhsGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="rgba(255,255,255,0.12)"/>
+    </pattern>
+  </defs>
+  <rect width="1080" height="1440" fill="#0D0D0F"/>
+  <rect width="1080" height="1440" fill="url(#xhsGrid)"/>
+  <rect x="40" y="40" width="1000" height="1360" fill="none" stroke="#27272A" stroke-width="2"/>
+  <rect x="40" y="40" width="1000" height="10" fill="{theme['accent']}"/>
+
+  <!-- Top Badges -->
+  <rect x="76" y="106" width="260" height="60" fill="{theme['accent']}"/>
+  <text x="206" y="146" text-anchor="middle" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="30" font-weight="900" fill="#0D0D0F">{escape(theme['name'])} 实战</text>
+  <rect x="356" y="106" width="250" height="60" fill="#141417" stroke="#FF4F00" stroke-width="2"/>
+  <text x="481" y="146" text-anchor="middle" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="27" font-weight="800" fill="#FF4F00">{escape(track_tag)}</text>
+  <text x="1004" y="146" text-anchor="end" font-family="monospace" font-size="26" font-weight="700" fill="#8E8E93">01 / 03</text>
+
+  <!-- Big Headline -->
+  <rect x="76" y="236" width="928" height="120" fill="#141417" stroke="#27272A" stroke-width="2"/>
+  <text x="108" y="310" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="34" font-weight="800" fill="#FF4F00">3 分钟直接抄作业 · 建议先点赞收藏防走丢</text>
+  {"".join(title_svg)}
+  {"".join(sum_svg)}
+
+  <!-- Bottom Swipe CTA (100% XHS compliant, zero external URLs) -->
+  <rect x="76" y="1140" width="928" height="150" fill="#141417" stroke="{theme['accent']}" stroke-width="2.5"/>
+  <text x="116" y="1204" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="34" font-weight="900" fill="#FFFFFF">右滑看保姆级 3 步实操 ＋ 完整可抄指令 →</text>
+  <text x="116" y="1256" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="26" font-weight="600" fill="{theme['accent_soft']}">Learn AI Asia · 每天 3 分钟用 AI 省下 2 小时</text>
+  <text x="76" y="1356" font-family="monospace" font-size="22" font-weight="700" fill="#71717A">XHS 3:4 EDITION // ZERO-FLUFF AI PLAYBOOK</text>
+</svg>"""
+
+
+def _render_xhs_slide2_svg(lesson: dict, theme: dict) -> str:
+    """Xiaohongshu 3:4 Portrait Slide 2 (1080x1440): Numbered 3-4 Step Action Checklist."""
+    from zh_convert import to_simplified
+
+    steps = lesson.get("steps_zh")
+    if isinstance(steps, str):
+        try:
+            steps = json.loads(steps)
+        except Exception:
+            steps = []
+    steps = [to_simplified(str(s)) for s in (steps or [])[:4]]
+
+    cards = []
+    y = 290
+    card_h = 220 if len(steps) >= 4 else 270
+    gap = 24
+    for idx, step in enumerate(steps, 1):
+        lines = _wrap_cjk(step, max_units=21, max_lines=3)
+        text_svg = []
+        ty = y + 76
+        for ln in lines:
+            text_svg.append(
+                f'<text x="196" y="{ty}" font-family="\'PingFang SC\', \'Noto Sans CJK SC\', sans-serif" '
+                f'font-size="31" font-weight="600" fill="#F5F5F7">{escape(ln)}</text>'
+            )
+            ty += 46
+        cards.append(
+            f'<rect x="76" y="{y}" width="928" height="{card_h}" fill="#141417" stroke="#27272A" stroke-width="2"/>'
+            f'<rect x="76" y="{y}" width="8" height="{card_h}" fill="{theme["accent"]}"/>'
+            f'<rect x="108" y="{y + 38}" width="64" height="64" fill="{theme["accent"]}"/>'
+            f'<text x="140" y="{y + 82}" text-anchor="middle" font-family="monospace" font-size="32" font-weight="900" fill="#0D0D0F">0{idx}</text>'
+            + "".join(text_svg)
+        )
+        y += card_h + gap
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+  <rect width="1080" height="1440" fill="#0D0D0F"/>
+  <rect x="40" y="40" width="1000" height="1360" fill="none" stroke="#27272A" stroke-width="2"/>
+  <rect x="40" y="40" width="1000" height="10" fill="{theme['accent']}"/>
+
+  <text x="76" y="138" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="52" font-weight="900" fill="#FFFFFF">保姆级实操步骤（照做即用）</text>
+  <text x="76" y="196" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="28" font-weight="600" fill="{theme['accent_soft']}">直接打开 {escape(theme['name'])} 按顺序操作，新手 3 分钟上手</text>
+  <text x="1004" y="138" text-anchor="end" font-family="monospace" font-size="26" font-weight="700" fill="#8E8E93">02 / 03</text>
+
+  {"".join(cards)}
+
+  <text x="76" y="1356" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="26" font-weight="700" fill="#FF4F00">最后一页：完整可复制指令模板（建议截图或收藏） →</text>
+</svg>"""
+
+
+def _render_xhs_slide3_svg(lesson: dict, theme: dict) -> str:
+    """Xiaohongshu 3:4 Portrait Slide 3 (1080x1440): Prompt Box + Safe Comment Engagement CTA (Zero External URLs!)."""
+    from zh_convert import to_simplified
+
+    prompt_sc = to_simplified(lesson.get("prompt_zh") or lesson.get("prompt_en") or "")
+    p_lines = _wrap_cjk(prompt_sc, max_units=22, max_lines=9)
+
+    prompt_svg = []
+    py = 334
+    for ln in p_lines:
+        prompt_svg.append(
+            f'<text x="116" y="{py}" font-family="\'PingFang SC\', \'Noto Sans CJK SC\', monospace" '
+            f'font-size="29" font-weight="500" fill="#E4E4E7">{escape(ln)}</text>'
+        )
+        py += 50
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+  <rect width="1080" height="1440" fill="#0D0D0F"/>
+  <rect x="40" y="40" width="1000" height="1360" fill="none" stroke="#27272A" stroke-width="2"/>
+  <rect x="40" y="40" width="1000" height="10" fill="#FF4F00"/>
+
+  <text x="76" y="138" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="50" font-weight="900" fill="#FFFFFF">直接抄！专属 AI 指令模板</text>
+  <text x="76" y="194" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="27" font-weight="600" fill="{theme['accent_soft']}">把方括号 [ ] 替换成你的真实情况就能直接出结果</text>
+  <text x="1004" y="138" text-anchor="end" font-family="monospace" font-size="26" font-weight="700" fill="#8E8E93">03 / 03</text>
+
+  <!-- Swiss Terminal Prompt Card -->
+  <rect x="76" y="236" width="928" height="580" fill="#141417" stroke="{theme['accent']}" stroke-width="2.5"/>
+  <rect x="76" y="236" width="928" height="48" fill="#1C1C21" stroke="#27272A" stroke-width="1.5"/>
+  <text x="116" y="268" font-family="monospace" font-size="22" font-weight="700" fill="#FF4F00">PROMPT TEMPLATE // {escape(theme['name'].upper())}</text>
+  {"".join(prompt_svg)}
+
+  <!-- 100% XHS Safe Engagement CTA (NO URLs / NO banned words!) -->
+  <rect x="76" y="868" width="928" height="390" fill="#141417" stroke="#FF4F00" stroke-width="2.5"/>
+  <text x="118" y="944" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="40" font-weight="900" fill="#FFFFFF">想要文字版一键复制＋更多干货？</text>
+  <text x="118" y="1012" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="30" font-weight="700" fill="#E4E4E7">01  点赞 ＋ 收藏本篇，需要时随时翻出来用</text>
+  <text x="118" y="1074" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="30" font-weight="700" fill="#E4E4E7">02  评论区扣「指令」或看主页置顶合集</text>
+  <rect x="118" y="1126" width="844" height="86" fill="#FF4F00"/>
+  <text x="540" y="1181" text-anchor="middle" font-family="'PingFang SC', 'Noto Sans CJK SC', sans-serif" font-size="33" font-weight="900" fill="#0D0D0F">关注我 · 每天更新 1 个超实用 AI 生活与职场技巧</text>
+
+  <text x="76" y="1356" font-family="monospace" font-size="22" font-weight="700" fill="#71717A">LEARN AI ASIA // 3:4 PORTRAIT CAROUSEL</text>
+</svg>"""
+
+
+def generate_xhs_carousel_for_lesson(lesson_row, xhs_title: str = "") -> list:
+    """
+    Generate 3-slide Xiaohongshu 3:4 Portrait Carousel Cards (1080x1440 SVG + PNG) with ZERO external URLs
+    so creators can safely upload to creator.xiaohongshu.com scheduled publishing with zero throttling risk.
+    """
+    os.makedirs(SOCIAL_DIR, exist_ok=True)
+    lesson = dict(lesson_row)
+    lid = lesson.get("id", 0)
+    theme = TOOL_THEMES.get((lesson.get("ai_tool") or "chatgpt").lower(), TOOL_THEMES["chatgpt"])
+
+    renderers = [
+        (1, _render_xhs_slide1_svg(lesson, theme, xhs_title)),
+        (2, _render_xhs_slide2_svg(lesson, theme)),
+        (3, _render_xhs_slide3_svg(lesson, theme)),
+    ]
+    slides = []
+    for idx, svg_content in renderers:
+        base = f"lesson-{lid}-xhs-slide{idx}"
+        svg_file = os.path.join(SOCIAL_DIR, f"{base}.svg")
+        png_file = os.path.join(SOCIAL_DIR, f"{base}.png")
+        with open(svg_file, "w", encoding="utf-8") as f:
+            f.write(svg_content)
+        has_png = _svg_to_png(svg_file, png_file, width=1080, height=1440)
+        slides.append(
+            {
+                "slide": idx,
+                "svg": f"/static/social/{base}.svg",
+                "png": f"/static/social/{base}.png" if has_png else "",
+            }
+        )
+    return slides
 
 
 def generate_ig_carousel_for_lesson(lesson_row) -> list:

@@ -439,6 +439,10 @@ def init_db():
     _ensure_column(cur, "threads_posts", "threads_en_container_id", "TEXT DEFAULT ''")
     _ensure_column(cur, "threads_posts", "threads_en_permalink", "TEXT DEFAULT ''")
     _ensure_column(cur, "threads_posts", "threads_en_published_at", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "xhs_title", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "xhs_caption", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "xhs_tags", "TEXT DEFAULT ''")
+    _ensure_column(cur, "threads_posts", "xhs_slides_json", "TEXT DEFAULT '[]'")
     _ensure_column(cur, "page_visits", "country_code", "TEXT NOT NULL DEFAULT 'UNKNOWN'")
     _ensure_column(cur, "page_visits", "region_group", "TEXT NOT NULL DEFAULT 'other'")
     _ensure_column(cur, "page_visits", "landing_lang", "TEXT NOT NULL DEFAULT 'zh'")
@@ -536,6 +540,7 @@ def init_db():
         ("blog_simonw", "global", "Simon Willison's Weblog (AI / Claude / Gemini)", "rss", "https://simonwillison.net/atom/everything/", "工程師與 Agentic Workflow 一手實戰筆記"),
         ("substack_bensbites", "global", "Substack: Ben's Bites (AI 每日精選)", "rss", "https://www.bensbites.com/feed", "每日最高信噪比 AI 應用技巧與工具速報"),
         ("rss_openai_news", "global", "OpenAI News & Guides RSS", "rss", "https://openai.com/news/rss.xml", "ChatGPT 官方最新功能與實戰教學"),
+        ("reddit_deepseek", "global", "Reddit (r/DeepSeek 實戰與生活應用)", "json_api", "https://www.reddit.com/r/DeepSeek/top.json?t=day&limit=5", "DeepSeek R1/V3 生活推理、省錢規劃與職場實操技巧"),
     ]
     for code, region, name, ftype, furl, fnote in golden_sources:
         cur.execute(

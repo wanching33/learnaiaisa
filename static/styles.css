@@ -1371,6 +1371,7 @@ code, pre, .mono {
 .tool-antigravity { border-color: #A78BFA; color: #C4B5FD; }
 .tool-claude { border-color: #F59E0B; color: #FCD34D; }
 .tool-muse { border-color: #0EA5E9; color: #38BDF8; }
+.tool-deepseek { border-color: #4D6BFE; color: #8BA4FF; }
 
 .prof-tag {
   font-family: var(--font-mono);
