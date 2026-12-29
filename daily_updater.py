@@ -341,6 +341,315 @@ Please provide:
         "youtube_channel": "",
         "youtube_search_query": "",
     },
+    {
+        "topic_key": "claude-client-objection-proposal-negotiation-playbook",
+        "ai_tool": "claude",
+        "professions": ["mkt_sales", "mgmt_consult", "admin_hr"],
+        "difficulty": "beginner",
+        "source_likes": 1760,
+        "source_comments": 285,
+        "source_shares": 520,
+        "title_zh": "客人壓價、已讀不回點拆局？用 Claude 3 分鐘生成「不失禮又保利潤」談判回覆術",
+        "title_en": "Handle Tough Client Pushback & Price Objections Without Losing Margin Using Claude",
+        "summary_zh": "面對客戶嫌貴、臨時加需求或報價後石沉大海？用「立場堅定＋選項錨定」指令，讓 Claude 一次寫出 3 種語氣（溫和／專業／果斷）嘅 WhatsApp 與電郵回覆範本。",
+        "summary_en": "Client pushing back on price or ghosting after a quote? Use this Claude negotiation prompt to generate 3 tone-calibrated replies that protect your margin without sounding defensive.",
+        "steps_zh": [
+            "第 1 步：把客戶的原話（脫敏公司名與金額）連同你的底線條件貼入 Claude。",
+            "第 2 步：套用下方指令，要求 Claude 先分析客戶背後真正的顧慮（預算不足／未見到 ROI／需要向老闆交代）。",
+            "第 3 步：直接產出「保價不減料＋加贈低成本增值項」的電郵版與簡短 WhatsApp 跟進版，揀最啱語氣一鍵寄出。"
+        ],
+        "steps_en": [
+            "Step 1: Paste the anonymized client message and your real floor price or scope boundary into Claude.",
+            "Step 2: Run the prompt below to diagnose the true objection (budget, ROI proof, or internal approval).",
+            "Step 3: Pick from the Email or concise WhatsApp follow-up versions with structured A/B scope options."
+        ],
+        "prompt_zh": """請擔任資深 B2B 銷售與客戶關係談判顧問（香港商業語境）。
+客戶目前回覆／情況：[貼上客戶壓價、加需求或已讀不回的具體狀況]
+我方底線與籌碼：[例如：不可降價超過 5%，但可分兩期付款或送 1 次培訓]
+
+請提供：
+1. 客戶真實顧慮拆解（2 句點破重點）
+2. 兩個「不降價但給台階」的報價替代方案（方案 A 標準版 vs 方案 B 輕量版）
+3. 兩款即用回覆文案：① 正式商務電郵版 ② 自然親切 WhatsApp 短訊版（絕不卑微、零官腔）。""",
+        "prompt_en": """Act as a senior B2B commercial negotiation coach.
+Client pushback / situation: [Paste anonymized objection or ghosting context]
+My boundaries & levers: [e.g. Max 5% discount, can split payment or trim scope]
+
+Deliver:
+1. Two-sentence diagnosis of the client's real concern
+2. Two margin-protecting option tiers (Option A Full Value vs Option B Lean Scope)
+3. Ready-to-send replies: (1) crisp executive email and (2) natural short WhatsApp follow-up.""",
+        "tips_zh": [
+            "切忌一上來直接劈價，提供「縮減範圍＝減價」的 A/B 選項最能守住專業定價權。",
+            "WhatsApp 跟進控制在 4 句以內，結尾用二選一問句（例如「星期三定星期四下午方便傾 5 分鐘？」）回覆率最高。"
+        ],
+        "tips_en": [
+            "Never discount without trading scope—A/B options protect perceived value.",
+            "Keep WhatsApp follow-ups under 4 lines ending with a simple either/or question."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Claude 處理客戶壓價與商務談判實戰",
+        "youtube_title_en": "Client Negotiation & Objection Handling with Claude AI",
+        "youtube_channel": "YouTube Sales AI Picks",
+        "youtube_search_query": "Claude AI sales negotiation client objection email prompt",
+        "internal_origin": "Substack / HK Sales Community",
+    },
+    {
+        "topic_key": "gemini-google-sheets-kpi-dashboard-formula-builder",
+        "ai_tool": "gemini",
+        "professions": ["accounting_fin", "mkt_sales", "ops_property", "mgmt_consult"],
+        "difficulty": "beginner",
+        "source_likes": 1840,
+        "source_comments": 265,
+        "source_shares": 590,
+        "title_zh": "唔使背公式！用 Gemini 3 分鐘把雜亂 Google Sheets 變成自動更新 KPI 儀表板",
+        "title_en": "Turn Messy Google Sheets into an Auto-Updating KPI Dashboard in 3 Minutes with Gemini",
+        "summary_zh": "每星期一都要手動複製貼上整週報表？教點樣把欄位名稱貼給 Gemini，一次生成 `QUERY`、`SUMIFS` 同異常標紅條件格式，以後填完原始數據即刻自動出圖表。",
+        "summary_en": "Stop rebuilding Monday KPI decks by hand. Feed your Google Sheets column headers to Gemini to generate clean QUERY, SUMIFS, and conditional formatting rules in minutes.",
+        "steps_zh": [
+            "第 1 步：只複製你 Google Sheets 第一行的欄位名稱＋3 行假數據（切勿上傳真實機密數字）。",
+            "第 2 步：貼入下方指令，講明你老闆最想睇的 3 個指標（例如：每月營業額、按地區排行、低於目標自動標紅）。",
+            "第 3 步：直接把 Gemini 給出的 `QUERY` 公式貼入新分頁 A1 格，再一鍵插入折線圖／柱狀圖即完成自動儀表板。"
+        ],
+        "steps_en": [
+            "Step 1: Copy only your Google Sheets header row plus 3 sample dummy rows.",
+            "Step 2: Paste the prompt below specifying your top 3 KPIs (revenue trend, regional ranking, red-flag threshold).",
+            "Step 3: Paste Gemini's QUERY formula into cell A1 of a new Dashboard tab and insert linked charts."
+        ],
+        "prompt_zh": """請擔任 Google Sheets 數據自動化專家。
+我的原始工作表名稱為 `RawData`，欄位如下：
+[貼上 A 欄到 H 欄的標題與 2 行範例數據]
+
+請幫我設計一個全自動更新的 `Dashboard` 分頁：
+1. 給出可直接貼入儲存格的 `QUERY` / `SUMIFS` 公式（涵蓋：月度總和、Top 5 類別、按月增長率 MoM%）
+2. 給出 2 條條件格式（Conditional Formatting）自訂公式，當業績低於目標自動標紅
+3. 說明邊 2 種圖表最適合管理層一眼睇明，並附防 `#DIV/0!` / `#N/A` 的 `IFERROR` 寫法。""",
+        "prompt_en": """Act as a Google Sheets automation architect.
+My source tab is named `RawData` with these columns:
+[Paste column headers A-H and 2 dummy rows]
+
+Design a self-updating `Dashboard` tab:
+1. Copy-paste `QUERY` and `SUMIFS` formulas (monthly totals, Top 5 breakdown, MoM% growth) wrapped in `IFERROR`
+2. Two conditional formatting formulas to highlight underperforming targets in red
+3. Best 2 chart types for a quick executive review.""",
+        "tips_zh": [
+            "用 `QUERY(RawData!A:H, ...)` 寫開放整欄範圍，以後每日新增行數都會自動計入，唔使再改公式範圍！",
+            "如果表格用香港日期格式 `DD/MM/YYYY`，記得先確認「檔案 → 設定 → 地區」設為香港或英國。"
+        ],
+        "tips_en": [
+            "Use open-ended column ranges like `RawData!A:H` so new rows flow into charts automatically.",
+            "Verify File > Settings > Locale matches your date format before writing date filters."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Gemini 與 Google Sheets QUERY 打造自動 KPI 儀表板",
+        "youtube_title_en": "Build Automated KPI Dashboards in Google Sheets with Gemini",
+        "youtube_channel": "YouTube Workspace AI Picks",
+        "youtube_search_query": "Gemini Google Sheets QUERY dashboard KPI formula tutorial",
+        "internal_origin": "Google Workspace Blog / Reddit",
+    },
+    {
+        "topic_key": "chatgpt-interview-cv-star-story-mock-coach",
+        "ai_tool": "chatgpt",
+        "professions": ["student", "admin_hr", "mkt_sales", "it_eng", "accounting_fin"],
+        "difficulty": "beginner",
+        "source_likes": 1920,
+        "source_comments": 310,
+        "source_shares": 640,
+        "title_zh": "轉工／搵 Grad Job 必學！用 ChatGPT 把平淡履歷改寫成高分 STAR 量化戰績＋模擬壓迫面試",
+        "title_en": "Turn Plain CV Bullets into Quantified STAR Wins & Run a Live Mock Interview with ChatGPT",
+        "summary_zh": "寄出幾十份 CV 都無回音？貼上職位招聘要求（JD）同你的舊履歷，讓 ChatGPT 逐句對齊關鍵字、把「負責行政」改寫成有數據嘅 STAR 戰績，仲可以開語音做一對一壓迫面試！",
+        "summary_en": "Sending dozens of applications with no callbacks? Pair the job description with your resume in ChatGPT to rewrite duties into quantified STAR wins and rehearse tough follow-up questions.",
+        "steps_zh": [
+            "第 1 步：把心儀職位的 Job Description（JD）同你的現有 CV（先刪去電話與住址）貼入 ChatGPT。",
+            "第 2 步：用下方指令要求「逐點對比 JD 缺失關鍵字＋用 STAR 法則把流水帳改成量化成果」。",
+            "第 3 步：面試前一日，叫 ChatGPT 扮演嚴格部門主管，一次只問 1 條刁鑽問題並即時幫你評分改善。"
+        ],
+        "steps_en": [
+            "Step 1: Paste the target Job Description and your anonymized resume into ChatGPT.",
+            "Step 2: Run the prompt below to surface missing ATS keywords and rewrite plain duties into STAR metrics.",
+            "Step 3: Switch to mock-interview mode where ChatGPT asks one tough question at a time and scores each answer."
+        ],
+        "prompt_zh": """請擔任熟悉香港及亞洲職場的資深招聘主管（Hiring Manager）。
+目標職位 JD：[貼上招聘要求]
+我的履歷經驗（已脫敏）：[貼上工作／實習／大學專題經歷]
+
+請分 3 部分協助我：
+1. 履歷健檢：列出 JD 最重視但我履歷未突顯的 5 個核心關鍵字
+2. 逐句升級：把我的 4 條舊工作描述，改寫成「動詞開頭＋量化成果（STAR）」的精準英文＋中文亮點句（如缺數字請用 `[填寫數字%]` 提示我補充）
+3. 壓力模擬面試：列出 3 條最容易被問倒的刁鑽問題＋高分回答框架。""",
+        "prompt_en": """Act as a seasoned hiring manager for this role.
+Target JD: [Paste Job Description]
+My anonymized CV experience: [Paste bullets]
+
+Provide 3 outputs:
+1. Gap scan: Top 5 JD keywords missing from my CV
+2. Bullet upgrade: Rewrite 4 plain duties into crisp action-verb + quantified STAR wins (flag missing metrics with `[insert %/HK$]`)
+3. Tough interview drill: 3 hard questions I am likely to get plus winning answer frameworks.""",
+        "tips_zh": [
+            "千萬不要叫 AI 憑空捏造你沒做過的業績，用 `[填寫數字]` 留白再自己填入真實估算值最安全。",
+            "手機版 ChatGPT 開啟語音模式直接練英文自我介紹，15 分鐘就明顯流暢好多！"
+        ],
+        "tips_en": [
+            "Never let AI invent fake numbers—use placeholders and fill in your real estimates.",
+            "Use ChatGPT Voice Mode on mobile to rehearse English self-introductions out loud."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 ChatGPT 優化 CV 履歷與模擬面試高分實戰",
+        "youtube_title_en": "Upgrade Your Resume & Practice Mock Interviews with ChatGPT",
+        "youtube_channel": "YouTube Career AI Picks",
+        "youtube_search_query": "ChatGPT resume STAR method mock interview tips",
+        "internal_origin": "Dcard / LIHKG / Career AI",
+    },
+    {
+        "topic_key": "muse-ui-poster-visual-critique-conversion-audit",
+        "ai_tool": "muse",
+        "professions": ["design_media", "mkt_sales", "mgmt_consult"],
+        "difficulty": "beginner",
+        "source_likes": 1640,
+        "source_comments": 240,
+        "source_shares": 485,
+        "title_zh": "出廣告圖前必做！影低海報／網站截圖用 Meta Muse 30 秒抓出「冇人撳」嘅視覺死穴",
+        "title_en": "Catch Conversion Killers Before Launch: 30-Second Poster & Landing Page Critique with Meta Muse",
+        "summary_zh": "自己整完 IG 貼文圖、商品 Banner 或網站首頁，總覺得唔夠吸睛但講唔出邊度怪？上傳截圖俾 Meta Muse 模擬「3 秒路人視線」，即刻指出主標題太細、CTA 唔明顯定配色撞死！",
+        "summary_en": "Not sure why your ad creative or landing page isn't converting? Upload a screenshot to Meta Muse for a 3-second visual hierarchy audit covering headline contrast, CTA clarity, and mobile readability.",
+        "steps_zh": [
+            "第 1 步：把你的海報草圖、IG 封面或網頁首頁截圖上傳到 Meta Muse。",
+            "第 2 步：貼入下方指令，指定目標受眾（例如「搭緊地鐵滑手機嘅香港 25–40 歲上班族」）。",
+            "第 3 步：按 Meta Muse 給出的「Top 3 最高回報修改項」微調字級與留白，再放上線測試點擊率！"
+        ],
+        "steps_en": [
+            "Step 1: Upload your draft poster, IG cover, or landing page screenshot to Meta Muse.",
+            "Step 2: Run the critique prompt below defining your exact mobile audience.",
+            "Step 3: Apply the top 3 high-impact hierarchy and CTA fixes before spending ad budget."
+        ],
+        "prompt_zh": """請擔任專攻高轉化率（CRO）的資深品牌視覺總監。
+請檢視我上傳的這張設計截圖（用途：[IG 貼文 / 網站首頁 / 推廣海報]，目標對象：[例如：香港上班族手機瀏覽]）。
+
+請模擬用戶「滑手機只停留 2 秒」的第一印象，嚴格給出：
+1. 視覺動線診斷：第一眼會先看到哪裡？核心賣點夠不夠 2 秒看懂？
+2. 抓出 3 個最拖低點擊率的問題（字級對比、資訊過載、CTA 按鈕位置、手機窄屏裁切風險）
+3. 針對上述 3 點，給出「改動最少、效果最大」的具體調整指令（包含建議標題縮短版）。""",
+        "prompt_en": """Act as a senior brand art director specializing in mobile conversion design.
+Audit this uploaded screenshot (use case: [IG post / landing page / promo banner], audience: [busy mobile commuters]).
+
+Simulate a 2-second scroll test and deliver:
+1. Eye-path scan: What grabs attention first, and is the core offer clear in 2 seconds?
+2. Top 3 conversion blockers (contrast, clutter, weak CTA, mobile crop risk)
+3. Concrete minimal-effort fixes plus a tighter headline rewrite.""",
+        "tips_zh": [
+            "同時上傳「手機版」同「電腦版」兩張截圖對比，最易發現手機字太細或按鈕被遮住的問題。",
+            "改完後再傳一次給 Meta Muse 做 A/B 評分，比自己憑感覺改快十倍。"
+        ],
+        "tips_en": [
+            "Upload both desktop and 390px mobile screenshots to catch cramped type early.",
+            "Upload your revised version for a quick A/B comparison score before publishing."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Meta Muse AI 做海報與網站 UI 視覺轉化診斷",
+        "youtube_title_en": "Landing Page & Design Critique Workflow with Multimodal AI",
+        "youtube_channel": "YouTube Design AI Picks",
+        "youtube_search_query": "AI design critique landing page UI conversion audit",
+        "internal_origin": "Design / Marketing AI Community",
+    },
+    {
+        "topic_key": "antigravity-automated-pr-review-bug-triage-checklist",
+        "ai_tool": "antigravity",
+        "professions": ["it_eng", "mgmt_consult"],
+        "difficulty": "intermediate",
+        "source_likes": 1710,
+        "source_comments": 255,
+        "source_shares": 495,
+        "title_zh": "上線前唔再漏低低級 Bug！用 Antigravity 一鍵做全專案風險掃描＋自動補寫回歸測試",
+        "title_en": "Catch Production Bugs Before Deploy: Automated Code Audit & Regression Tests with Antigravity",
+        "summary_zh": "細團隊冇專職 QA，成日 Deploy 完先發現邊界條件爆錯？教你用 Antigravity「三層驗收指令」，每次改完 Code 自動查型別／空值／API 錯誤處理，順手寫埋驗證腳本跑一次！",
+        "summary_en": "Shipping without a dedicated QA team? Use this 3-layer Antigravity pre-flight prompt to audit edge cases, API error handling, and automatically generate & run regression checks before pushing.",
+        "steps_zh": [
+            "第 1 步：完成功能修改後、按 Push 前，打開 Antigravity 並指定剛改動的檔案或 git diff。",
+            "第 2 步：貼入下方「三層上線前掃描指令」，要求重點查空值處理、外部 API 異常、權限漏洞與重跑安全性。",
+            "第 3 步：讓 Antigravity 直接撰寫並執行最小化單元驗證，全部綠燈先至正式 Commit 上線。"
+        ],
+        "steps_en": [
+            "Step 1: Before pushing changes, open Antigravity focused on your modified files or git diff.",
+            "Step 2: Paste the 3-layer pre-flight audit prompt targeting null/type guards, API error paths, and auth checks.",
+            "Step 3: Let Antigravity run a minimal automated regression test and fix any failures before committing."
+        ],
+        "prompt_zh": """請對我剛才修改的程式碼（執行 `git diff` 檢視範圍）做一次嚴格的上線前安全與穩定性審查：
+1. 【致命風險掃描】檢查有沒有未處理的型別錯誤（例如 list/None 當 string 用）、未捕捉的外部 API 4xx/5xx、SQL 注入或權限繞過風險。
+2. 【冪等性檢查】如果排程任務或 Webhook 重複觸發兩次，會不會重複寫入或重複扣款？
+3. 【實測驗證】針對這次改動寫一段快速可重複執行的單元測試並即場跑一次，確認全綠後再列出修改摘要。""",
+        "prompt_en": """Run a strict pre-deploy reliability & security audit on my current `git diff`:
+1. [Crash & Security Scan] Flag type mismatches (e.g. list/None passed where str expected), unhandled 4xx/5xx API errors, injection, or auth bypasses.
+2. [Idempotency Check] Verify whether duplicate cron runs or webhooks could cause double writes or double charges.
+3. [Live Verification] Write and execute a fast regression test covering the happy path and failure path, then report results.""",
+        "tips_zh": [
+            "把這套檢查存成專案的 Antigravity Workflow，每次大改完輸入一個指令就會自動跑完所有安全閘門。",
+            "排程任務（Cron / Scheduler）一定要測「輸入異常＋重跑兩次」，最能避免半夜靜默掛機！"
+        ],
+        "tips_en": [
+            "Save this checklist as a reusable project workflow so every release runs the same safety gates.",
+            "Always test scheduled jobs for malformed inputs and duplicate re-runs."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Google Antigravity 自動化程式碼審查與回歸測試",
+        "youtube_title_en": "Automated Pre-Deploy Audits & Testing with Google Antigravity",
+        "youtube_channel": "YouTube Dev AI Picks",
+        "youtube_search_query": "Google Antigravity agentic code review automated testing",
+        "internal_origin": "Hacker News / Zenn.dev",
+    },
+    {
+        "topic_key": "chatgpt-boss-executive-weekly-report-3min",
+        "ai_tool": "chatgpt",
+        "professions": ["admin_hr", "mgmt_consult", "ops_property", "accounting_fin", "it_eng"],
+        "difficulty": "beginner",
+        "source_likes": 1790,
+        "source_comments": 275,
+        "source_shares": 560,
+        "title_zh": "星期五 5 分鐘收工！用 ChatGPT 把零碎工作紀錄變成老闆最愛睇嘅「結論先行」週報",
+        "title_en": "Leave on Time Friday: Turn Messy Task Notes into a Crisp Executive Weekly Update with ChatGPT",
+        "summary_zh": "週報寫成流水帳，辛苦做咗一星期結果老闆完全睇唔出功勞？把一週零碎 bullet point 丟給 ChatGPT，套用「亮點成果 → 風險阻塞 → 下週焦點」金字塔結構，3 分鐘交出高分匯報！",
+        "summary_en": "Tired of writing Friday status reports nobody reads? Drop your rough task bullets into ChatGPT with this executive pyramid template—Highlights, Blockers + Proposed Fix, Next Week Priorities.",
+        "steps_zh": [
+            "第 1 步：把你這星期在筆記、Slack 或日曆留下的零碎完成事項直接貼出來（不用排順序）。",
+            "第 2 步：貼入下方指令，要求用「管理層 30 秒掃讀版」格式，把每個任務轉成業務價值而非流水帳。",
+            "第 3 步：針對卡住的項目，要求順手附帶「需要老闆拍板的 1 句具體請求」，直接加速審批！"
+        ],
+        "steps_en": [
+            "Step 1: Dump your raw weekly bullets from notes, Slack, or calendar into ChatGPT.",
+            "Step 2: Run the executive pyramid prompt to frame tasks as business impact instead of chores.",
+            "Step 3: Highlight any blocker with a single clear decision request for your manager."
+        ],
+        "prompt_zh": """請擔任擅長向上管理（Managing Up）的企業營運總監。
+以下是我這星期的零碎工作紀錄：
+[貼上本週做過的事情、數據或遇到的阻滯]
+
+請幫我改寫成一份「老闆 30 秒就能看完」的高質感週報（繁體中文＋精準商務語氣）：
+1. 【本週核心成果（Top 3）】每點用「做了什麼 → 帶來什麼具體影響／節省時間」寫法，不超過 2 行
+2. 【目前風險與需要協助】列出卡關點＋我已準備好的 2 個解決建議（等老闆二選一）
+3. 【下週最優先 3 件事】標明預計交付日
+4. 額外附一段 3 句以內的 Slack / Teams 快速貼上摘要版。""",
+        "prompt_en": """Act as an executive operations lead skilled at concise managing-up updates.
+Here are my raw weekly notes: [Paste messy bullets]
+
+Rewrite into a 30-second scannable weekly update:
+1. [Top 3 Wins] Action -> measurable business impact (max 2 lines each)
+2. [Risks & Decisions Needed] Blocker + 2 concrete options so leadership can simply pick A or B
+3. [Next Week Top 3] With target dates
+4. Plus a 3-line Slack/Teams TL;DR version.""",
+        "tips_zh": [
+            "彙報困難時永遠附帶「建議方案 A / B」，老闆會覺得你係解決問題嘅人而唔係推卸問題。",
+            "把每次寫好的週報存進同一份檔案，年底寫年度績效評估（Appraisal）5 分鐘就搞掂！"
+        ],
+        "tips_en": [
+            "Always pair a blocker with Option A / Option B—leaders love decision-ready updates.",
+            "Archive weekly updates in one doc so year-end performance reviews write themselves."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 ChatGPT 寫出高分向上管理週報與彙報技巧",
+        "youtube_title_en": "Write Executive Weekly Status Updates Fast with ChatGPT",
+        "youtube_channel": "YouTube Productivity AI",
+        "youtube_search_query": "ChatGPT executive weekly status report managing up prompt",
+        "internal_origin": "note.com / HK Workplace AI",
+    },
 ]
 
 
@@ -1268,14 +1577,30 @@ def generate_daily_threads_draft(conn, lesson_row=None, auto_publish: bool = Tru
     settings = get_settings(conn)
     site_url = settings.get("site_domain") or "https://learnaiasia.com"
 
-    # Enforce strictly 1 auto-published daily post per HKT date (prevents duplicates on restart/catch-up)
+    # Enforce strictly 1 daily post per HKT date; if today's row already exists as 'draft',
+    # still attempt auto-publish for whichever platform hasn't published yet (never re-publishing 'published' or spamming 'failed').
     if auto_publish and lesson_row is None:
         existing_today = conn.execute(
-            "SELECT id FROM threads_posts WHERE scheduled_date_hkt = ? ORDER BY id DESC LIMIT 1",
+            "SELECT id, status, ig_status FROM threads_posts WHERE scheduled_date_hkt = ? ORDER BY id DESC LIMIT 1",
             (today,),
         ).fetchone()
         if existing_today:
-            return existing_today["id"]
+            pid = existing_today["id"]
+            if (
+                existing_today["status"] == "draft"
+                and settings.get("threads_auto_publish") == "1"
+                and (settings.get("threads_user_id") or "").strip()
+                and (settings.get("threads_access_token") or "").strip()
+            ):
+                publish_threads_post_via_api(conn, pid)
+            if (
+                existing_today["ig_status"] == "draft"
+                and settings.get("ig_auto_publish") == "1"
+                and (settings.get("ig_user_id") or "").strip()
+                and (settings.get("ig_access_token") or "").strip()
+            ):
+                publish_ig_carousel_via_api(conn, pid)
+            return pid
 
     if lesson_row is None:
         lesson_row = _select_next_promo_lesson(conn)
@@ -1743,7 +2068,7 @@ def enqueue_draft_lesson(conn, item: dict) -> tuple[int, str]:
 
     # Always give every draft its OWN unique publish-ready Traditional Chinese cover SVG on disk!
     content_track = item.get("content_track") or classify_content_track(
-        item["topic_key"], item.get("title_zh", ""), item.get("summary_zh", ""), item.get("professions", [])
+        item["topic_key"], item.get("title_zh", ""), item.get("summary_zh", ""), ""
     )
     cover_candidate = _ensure_cover_files(
         {
@@ -1819,7 +2144,7 @@ def approve_draft_lesson(conn, draft_id: int, trigger_side_effects: bool = True)
         "professions": json.loads(d["professions"] or '["admin_hr"]'),
         "difficulty": d["difficulty"],
         "content_track": (d["content_track"] if "content_track" in d.keys() else "") or classify_content_track(
-            d["topic_key"], d["title_zh"], d["summary_zh"], json.loads(d["professions"] or '["admin_hr"]')
+            d["topic_key"], d["title_zh"], d["summary_zh"], ""
         ),
         "title_zh": d["title_zh"],
         "title_en": d["title_en"],
@@ -1944,58 +2269,64 @@ def run_daily_update(triggered_by: str = "scheduler_0800_hkt", max_new_per_run: 
 
     # 1. Fetch live open RSS/Atom & JSON feeds ONLY when Gemini API key can genuinely translate into pure ZH + EN!
     if gemini_key:
-        live_raw = _fetch_live_candidates_from_open_feeds(conn)
-        if live_raw:
-            live_raw.sort(key=lambda x: compute_hot_score(x["likes"], x["comments"], x["shares"]), reverse=True)
-            for r in live_raw:
-                if queued_count >= draft_limit:
-                    break
-                low = r["raw_title"].lower()
-                ai_guess = "muse" if "muse" in low else "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
-                prof_guess = ["it_eng"] if any(w in low for w in ("code", "sql", "agent", "mcp", "cli", "github", "python")) else ["student", "admin_hr"]
-                draft_item = rewrite_raw_post_to_draft(
-                    r.get("raw_text") or r["raw_title"], ai_guess, prof_guess, r["likes"], r["comments"], r["shares"], r["origin"], gemini_key
-                )
-                # Strict translation purity gate: NEVER accept untranslated English/Japanese into ZH!
-                if not _is_valid_zh_content(draft_item.get("title_zh", ""), draft_item.get("summary_zh", "")):
-                    continue
-                already_handled = conn.execute(
-                    "SELECT id FROM draft_lessons WHERE topic_key = ? AND status IN ('pending', 'approved')",
-                    (draft_item["topic_key"],),
-                ).fetchone()
-                if already_handled:
-                    continue
-                did, st = enqueue_draft_lesson(conn, draft_item)
-                if st == "queued":
-                    queued_count += 1
-                    queued_draft_ids.append(did)
+        try:
+            live_raw = _fetch_live_candidates_from_open_feeds(conn)
+            if live_raw:
+                live_raw.sort(key=lambda x: compute_hot_score(x["likes"], x["comments"], x["shares"]), reverse=True)
+                for r in live_raw:
+                    if queued_count >= draft_limit:
+                        break
+                    low = r["raw_title"].lower()
+                    ai_guess = "muse" if "muse" in low else "claude" if "claude" in low else "gemini" if "gemini" in low else "antigravity" if "antigravity" in low else "chatgpt"
+                    prof_guess = ["it_eng"] if any(w in low for w in ("code", "sql", "agent", "mcp", "cli", "github", "python")) else ["student", "admin_hr"]
+                    draft_item = rewrite_raw_post_to_draft(
+                        r.get("raw_text") or r["raw_title"], ai_guess, prof_guess, r["likes"], r["comments"], r["shares"], r["origin"], gemini_key
+                    )
+                    # Strict translation purity gate: NEVER accept untranslated English/Japanese into ZH!
+                    if not _is_valid_zh_content(draft_item.get("title_zh", ""), draft_item.get("summary_zh", "")):
+                        continue
+                    already_handled = conn.execute(
+                        "SELECT id FROM draft_lessons WHERE topic_key = ? AND status IN ('pending', 'approved')",
+                        (draft_item["topic_key"],),
+                    ).fetchone()
+                    if already_handled:
+                        continue
+                    did, st = enqueue_draft_lesson(conn, draft_item)
+                    if st == "queued":
+                        queued_count += 1
+                        queued_draft_ids.append(did)
+        except Exception as live_exc:
+            print(f"[daily_updater] live RSS collector warning: {live_exc}", flush=True)
 
     # 2. Fill remaining slots up to top 2-3 hottest picks from curated multi-region pool
-    ranked_pool = sorted(
-        DAILY_INCOMING_QUEUE,
-        key=lambda x: compute_hot_score(x.get("source_likes", 0), x.get("source_comments", 0), x.get("source_shares", 0)),
-        reverse=True,
-    )
-    for item in ranked_pool:
-        if queued_count >= draft_limit:
-            break
-        already_published = conn.execute(
-            "SELECT id FROM lessons WHERE topic_key = ?", (item["topic_key"],)
-        ).fetchone()
-        already_handled = conn.execute(
-            "SELECT id FROM draft_lessons WHERE topic_key = ? AND status IN ('pending', 'approved')",
-            (item["topic_key"],),
-        ).fetchone()
-        if already_handled:
-            continue
-        if already_published and merge_candidates >= 1:
-            continue
-        did, st = enqueue_draft_lesson(conn, item)
-        if st == "queued":
-            queued_count += 1
-            queued_draft_ids.append(did)
-            if already_published:
-                merge_candidates += 1
+    try:
+        ranked_pool = sorted(
+            DAILY_INCOMING_QUEUE,
+            key=lambda x: compute_hot_score(x.get("source_likes", 0), x.get("source_comments", 0), x.get("source_shares", 0)),
+            reverse=True,
+        )
+        for item in ranked_pool:
+            if queued_count >= draft_limit:
+                break
+            already_published = conn.execute(
+                "SELECT id FROM lessons WHERE topic_key = ?", (item["topic_key"],)
+            ).fetchone()
+            already_handled = conn.execute(
+                "SELECT id FROM draft_lessons WHERE topic_key = ? AND status IN ('pending', 'approved')",
+                (item["topic_key"],),
+            ).fetchone()
+            if already_handled:
+                continue
+            if already_published and merge_candidates >= 1:
+                continue
+            did, st = enqueue_draft_lesson(conn, item)
+            if st == "queued":
+                queued_count += 1
+                queued_draft_ids.append(did)
+                if already_published:
+                    merge_candidates += 1
+    except Exception as pool_exc:
+        print(f"[daily_updater] curated pool warning: {pool_exc}", flush=True)
 
     # 3. Auto-publish directly to the live website (`lessons`) when auto_publish_daily_lessons is ON
     published_added = 0

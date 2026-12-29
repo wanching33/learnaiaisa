@@ -234,6 +234,154 @@ LIFESTYLE_THREADS_RESERVE = [
         "youtube_title_en": "Compare Product Specs & Spot Flaws with AI",
         "youtube_channel": "YouTube Smart Buyer AI",
     },
+    {
+        "topic_key": "life-credit-card-cashback-miles-matrix-ai",
+        "ai_tool": "chatgpt",
+        "professions": ["other", "accounting_fin", "student"],
+        "question_seed": "銀包有 4、5 張信用卡，次次食飯網購出街都唔記得刷邊張最多回贈／里數，點用 AI 整張專屬刷卡速查表？",
+        "title_zh": "唔再刷錯卡蝕回贈！用 ChatGPT 2 分鐘整理「香港信用卡食飯／網購／旅遊」專屬速查表",
+        "title_en": "Never Miss Rewards Again: Build a 1-Page Personal Credit Card Rebate Cheat Sheet with ChatGPT",
+        "summary_zh": "次次埋單先猶豫刷邊張卡？把你手上幾張卡的類別回贈規則貼給 ChatGPT，即時整出一張可以存落手機桌面嘅「消費場景 → 最抵信用卡」對照表！",
+        "summary_en": "Always guessing which credit card to tap at checkout? Feed your cards' reward rules into ChatGPT to build a crisp phone-wallpaper cheat sheet mapped to dining, online shopping, and travel.",
+        "steps_zh": [
+            "第 1 步：列出你銀包現有的 3–5 張信用卡名稱與大概回贈強項（切勿輸入卡號、CVV 或到期日）。",
+            "第 2 步：貼入下方指令，標明你最在乎「現金回贈」定「儲飛行里數」，以及每月常去商戶。",
+            "第 3 步：要求輸出極簡手機版速查清單，直接截圖存進手機相簿「最愛」，每次埋單 1 秒照刷！"
+        ],
+        "steps_en": [
+            "Step 1: List your 3–5 card names and key bonus categories (never enter card numbers or CVV).",
+            "Step 2: Paste the prompt below specifying cashback vs miles preference and top monthly spend categories.",
+            "Step 3: Save the compact mobile cheat sheet as a screenshot in Favorites for instant checkout lookup."
+        ],
+        "prompt_zh": "請幫我把手上幾張香港信用卡整理成一張「埋單 1 秒睇明」的刷卡速查表。\n我現有的卡（只列卡名與主要規則）：[例如：卡 A 網購 4%、卡 B 食飯 3%、卡 C 海外 2.5%]\n我的目標：[儲現金回贈 / 儲里數]\n常消費場景：[超市、外賣 App、餐廳堂食、網購、日本旅行、交水電煤]\n\n請輸出：\n1. 極簡對照表（場景｜首選卡｜備用卡｜簽帳上限提醒）\n2. 提醒我有邊 2 個常見「無回贈伏位」（例如電子錢包增值、保險、交稅）\n3. 幫我檢查有沒有重複定位、可以考慮剪掉的冗餘卡。",
+        "prompt_en": "Build a 1-second checkout cheat sheet for my credit cards.\nMy cards & key bonus rules (names only, no card numbers): [List 3-5 cards]\nGoal: [Cashback / Miles]\nTop categories: [Groceries, dining, online shopping, travel, utilities]\n\nOutput:\n1. Compact table: Category | Best Card | Backup Card | Monthly Cap Watch-out\n2. Two common excluded categories that earn 0% rewards\n3. Whether any card overlaps and isn't worth keeping.",
+        "tips_zh": [
+            "銀行季度推廣條款不時更新，每季初花 1 分鐘貼新條款給 AI 更新速查表最穩陣。",
+            "絕對不要在任何 AI 工具輸入信用卡號碼、安全碼或銀行登入資料。"
+        ],
+        "tips_en": [
+            "Refresh your cheat sheet once a quarter when banks update promo caps.",
+            "Never paste card numbers, expiry dates, or CVV into any AI tool."
+        ],
+        "source_likes": 1730,
+        "source_comments": 295,
+        "source_shares": 570,
+        "youtube_search_query": "ChatGPT personal finance credit card rewards comparison",
+        "youtube_title_zh": "用 ChatGPT 整理信用卡回贈與消費策略",
+        "youtube_title_en": "Optimize Credit Card Rewards with ChatGPT",
+        "youtube_channel": "YouTube Finance AI Picks",
+    },
+    {
+        "topic_key": "life-foreign-menu-medicine-photo-translator-muse",
+        "ai_tool": "muse",
+        "professions": ["other", "student"],
+        "question_seed": "去日本／韓國旅行睇全日文手寫餐牌或者藥妝盒，普通翻譯 App 譯到九唔搭八，點用 AI 影相一次睇懂招牌菜同禁忌成份？",
+        "title_zh": "去旅行唔再盲點中伏！影張全日文／韓文餐牌同藥妝盒，用 Meta Muse 5 秒譯出推薦菜與避坑成份",
+        "title_en": "Decode Handwritten Foreign Menus & Pharmacy Labels in 5 Seconds with Meta Muse",
+        "summary_zh": "手寫居酒屋餐牌、日本藥妝成分表睇到一頭霧水？直接用手機影相傳俾 Meta Muse，唔止幫你精準翻譯成地道香港粵語菜名，仲會自動標出「牛／豬／海鮮過敏原」同食法教學！",
+        "summary_en": "Stuck reading a handwritten izakaya menu or Japanese pharmacy box? Snap a photo in Meta Muse to get natural translations, allergy flags (beef, pork, shellfish), and local ordering tips.",
+        "steps_zh": [
+            "第 1 步：直接用手機拍下餐牌或藥妝背面說明（盡量對焦清晰、避免反光）。",
+            "第 2 步：上傳照片到 Meta Muse，貼入下方旅行影相翻譯指令，註明你的飲食忌口（例如唔食牛／海鮮過敏）。",
+            "第 3 步：即刻睇清每道菜的真實食材、推薦必點 Top 3，仲會附上一句可以直接指給店員睇的日文／韓文落單句！"
+        ],
+        "steps_en": [
+            "Step 1: Snap a clear photo of the menu or product label.",
+            "Step 2: Upload to Meta Muse with the travel prompt below noting any food allergies or restrictions.",
+            "Step 3: Get plain-English explanations, top 3 local picks, and a point-and-order phrase in the local language."
+        ],
+        "prompt_zh": "請擔任熟悉當地飲食文化的香港旅遊翻譯員。這是我剛拍下的外文餐牌／商品說明照片。\n我的飲食限制：[例如：唔食牛肉、唔食太辣、有蝦蟹過敏]\n\n請幫我：\n1. 按分類翻譯所有主要項目（用香港人睇得明嘅地道菜名＋簡短食材解釋，不要生硬機翻）\n2. 用「⚠️」標出可能含有我忌口食材的項目\n3. 推薦 3 款最值得一試的招牌菜／人氣款\n4. 寫一句禮貌的當地語言落單短句（連發音／方便我直接拎手機俾店員睇）。",
+        "prompt_en": "Act as a local culinary translator. I just snapped this foreign menu/product photo.\nMy dietary restrictions: [e.g. No beef, mild spice, shellfish allergy]\n\nPlease:\n1. Translate key items naturally with clear ingredient notes\n2. Flag any item that may contain my restricted ingredients\n3. Recommend the top 3 authentic must-try items\n4. Give me a polite local-language phrase I can show the staff to order.",
+        "tips_zh": [
+            "藥物劑量與過敏禁忌翻譯完後，仍建議向當地藥劑師確認一次最安全。",
+            "喺香港食日本菜或買日本零食都一樣用得著，影相問一句「點煮最好食」超方便！"
+        ],
+        "tips_en": [
+            "For medications, always double-check dosage with the local pharmacist.",
+            "Works great on supermarket sauces and snacks too—ask how locals cook with them!"
+        ],
+        "source_likes": 1860,
+        "source_comments": 315,
+        "source_shares": 630,
+        "youtube_search_query": "AI camera translate Japanese menu travel tips",
+        "youtube_title_zh": "日本旅行用 AI 影相翻譯手寫餐牌實戰",
+        "youtube_title_en": "Translate Foreign Menus & Labels Instantly with Vision AI",
+        "youtube_channel": "YouTube Travel AI Picks",
+    },
+    {
+        "topic_key": "life-flight-hotel-price-check-itinerary-stress-test",
+        "ai_tool": "gemini",
+        "professions": ["other", "student", "admin_hr"],
+        "question_seed": "訂完機票酒店成日驚訂錯時間、轉機唔夠鐘或者酒店位置太隔涉，點用 AI 做一次出發前全行程防中伏壓力測試？",
+        "title_zh": "出發前必跑 3 分鐘防伏檢查！用 Gemini 掃描機票、酒店同行程，抓出「轉機趕唔切／景點撞公休」死穴",
+        "title_en": "Run a 3-Minute Pre-Trip Stress Test with Gemini to Catch Tight Transfers & Closed Sights",
+        "summary_zh": "買好機票訂好酒店，最驚去到當地先發現尾班車過咗、景點星期三公休、或者酒店離地鐵行 20 分鐘！把行程草稿丟給 Gemini 做壓力測試，出發前 3 分鐘救返成個旅行！",
+        "summary_en": "Booked your flights and hotels? Run your itinerary through Gemini before departure to catch impossible transit connections, closed museums, and inconvenient luggage transfer days.",
+        "steps_zh": [
+            "第 1 步：把你的航班抵離時間、酒店區域及每日大綱貼進 Gemini（勿貼護照號碼或訂位代號）。",
+            "第 2 步：貼入下方「出發前防伏壓力測試」指令，要求專搵交通盲點、行李寄放位同排隊黑洞。",
+            "第 3 步：照 Gemini 標紅的 2–3 個風險位微調行程先後，成程旅行即刻舒服一倍！"
+        ],
+        "steps_en": [
+            "Step 1: Paste your flight arrival/departure times, hotel neighborhoods, and rough daily plan (omit booking codes).",
+            "Step 2: Run the stress-test prompt below to hunt for tight connections, closed days, and luggage bottlenecks.",
+            "Step 3: Reorder the flagged days before leaving so your trip stays smooth."
+        ],
+        "prompt_zh": "請擔任極度挑剔的資深旅遊領隊，幫我為以下自由行草稿做一次「出發前防中伏壓力測試」：\n- 航班時間：[去程抵達時間 / 回程起飛時間]\n- 酒店區域：[列出酒店附近地鐵站]\n- 每日暫定行程：[貼上 Day 1 至 Day N 行程]\n\n請不要客套稱讚，直接檢查並列出：\n1. 【紅燈風險】有沒有轉車時間太趕、過境／退房拖行李無位寄放、或景點常見公休日撞期？\n2. 【回頭路修正】邊兩日對調或合併可以慳返最多車程？\n3. 【必備預訂清單】哪幾個景點／餐廳／車票一定要出發前網上預訂，否則現場必排爆或買唔到？",
+        "prompt_en": "Act as a meticulous veteran tour director and stress-test my trip draft:\n- Flights: [Arrival / Departure times]\n- Hotel stations: [List nearest stations]\n- Draft plan: [Paste Day 1 to Day N]\n\nSkip compliments and flag:\n1. [Red Flags] Tight connections, awkward luggage transfer days, or common venue closing days\n2. [Route Fixes] Which days to swap to cut transit time\n3. [Book-Ahead Checklist] Tickets or restaurants that sell out without advance reservation.",
+        "tips_zh": [
+            "去歐洲、日本紅楓季或櫻花季，一定要追問「邊啲車票同景點最少要早 30 日訂」。",
+            "記得刪去姓名、護照號同機票 PNR 編號先貼入 AI。"
+        ],
+        "tips_en": [
+            "For peak cherry blossom or European summer trips, ask which tickets require 30-day advance booking.",
+            "Strip passport numbers and booking PNRs before pasting."
+        ],
+        "source_likes": 1580,
+        "source_comments": 245,
+        "source_shares": 490,
+        "youtube_search_query": "Gemini AI travel itinerary check flight hotel tips",
+        "youtube_title_zh": "用 Gemini 做自由行出發前防中伏檢查",
+        "youtube_title_en": "Stress-Test Your Travel Itinerary Before Takeoff with Gemini",
+        "youtube_channel": "YouTube Travel AI Picks",
+    },
+    {
+        "topic_key": "life-busy-office-worker-30min-workout-diet-plan-claude",
+        "ai_tool": "claude",
+        "professions": ["other", "student", "admin_hr"],
+        "question_seed": "朝九晚八返工做到散，冇時間去 Gym 又成日食外賣肥咗一圈，點用 AI 設計一套香港打工仔真係堅持到嘅 20 分鐘減脂＋外食清單？",
+        "title_zh": "放工做到散都減到！用 Claude 為香港打工仔度身訂造「外食揀餸＋家居 20 分鐘運動」無痛減脂表",
+        "title_en": "Realistic Fat Loss for Busy Workers: 20-Min Home Workouts & Takeout Swaps with Claude",
+        "summary_zh": "網上一味叫人每日食烚雞胸同操 2 小時，打工仔第 3 日就放棄！用 Claude 結合茶餐廳／便利店／兩餸飯真實外食選擇，排出一份唔使捱餓、返工日都跟到嘅 4 週無痛計劃。",
+        "summary_en": "Generic chicken-and-broccoli plans fail by Day 3. Use Claude to design a realistic 4-week fitness & local takeout swap plan built around real workday lunches and 20-minute home sessions.",
+        "steps_zh": [
+            "第 1 步：告訴 Claude 你的日常作息、常食外賣類型（茶餐廳／兩餸飯／便利店）及家居器材（例如只有瑜珈墊）。",
+            "第 2 步：貼入下方指令，要求「絕不開飢餓節食餐單，必須用真實買得到的外食做替換」。",
+            "第 3 步：每星期日把本週體重與執行難度回饋給 Claude，自動微調下一週運動強度！"
+        ],
+        "steps_en": [
+            "Step 1: Share your workday schedule, typical lunch spots, and home gear (e.g. bodyweight only).",
+            "Step 2: Run the prompt below forbidding crash diets and requiring realistic local restaurant swaps.",
+            "Step 3: Check in every Sunday with your progress so Claude adapts next week's intensity."
+        ],
+        "prompt_zh": "請擔任熟悉香港外食文化的註冊體適能與飲食習慣教練。\n我的真實狀況：\n- 身高／體重／目標：[例如：170cm / 72kg，想 3 個月無痛減脂 4kg]\n- 平日作息：[朝 9 晚 7，放工極攰，每週最多抽 3 晚在家運動 20 分鐘]\n- 器材：[只有瑜珈墊／啞鈴]｜膝蓋或腰部狀況：[例如：久坐微腰痠]\n- 平日午餐晚餐：[主要食茶餐廳、兩餸飯、譚仔、7-11／大快活]\n\n請設計：\n1. 香港外食「高蛋白低脂紅綠燈揀餸表」（每種餐廳列 2 個推薦點法＋2 個隱形致肥地雷）\n2. 一週 3 次、每次只需 20 分鐘、唔傷膝蓋兼唔會嘈到樓下嘅家居動作表\n3. 遇上加班食宵夜或聚餐爆卡時，翌日點樣無壓力補救的 3 個規則。",
+        "prompt_en": "Act as a practical fitness and habit coach familiar with busy city takeout options.\nMy real profile:\n- Height/Weight/Goal: [e.g. 170cm / 72kg, lose 4kg sustainably in 3 months]\n- Schedule: [9-to-7 desk job, max 3x 20-min home workouts/week]\n- Equipment & joints: [Yoga mat only / tight lower back]\n- Usual meals: [Local cafes, convenience stores, takeout rice boxes]\n\nDesign:\n1. Realistic takeout red-light / green-light ordering guide (2 smart orders + 2 hidden calorie traps per spot)\n2. A 3x/week, 20-minute quiet, joint-friendly apartment workout routine\n3. Three guilt-free recovery rules after overtime dinners or social feasts.",
+        "tips_zh": [
+            "如有慢性疾病或舊患，開始新運動或飲食調整前應先諮詢醫生或註冊營養師。",
+            "加上「唔會跳躍嘈到樓下鄰居」這個限制，Claude 會自動排靜音核心與肌力動作，超貼心！"
+        ],
+        "tips_en": [
+            "Consult a doctor or dietitian before major diet/workout changes if you have medical conditions.",
+            "Specify 'apartment-friendly, zero jumping' so Claude builds quiet strength routines."
+        ],
+        "source_likes": 1690,
+        "source_comments": 280,
+        "source_shares": 530,
+        "youtube_search_query": "Claude AI workout plan busy office worker meal swaps",
+        "youtube_title_zh": "用 AI 為忙碌上班族規劃 20 分鐘家居減脂與外食指南",
+        "youtube_title_en": "Build a Realistic Busy-Workday Fitness & Meal Plan with AI",
+        "youtube_channel": "YouTube Health AI Picks",
+    },
 ]
 
 

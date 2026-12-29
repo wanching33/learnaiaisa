@@ -144,6 +144,10 @@ def start_daily_hkt_scheduler():
                 "SELECT id FROM sync_logs WHERE run_date_hkt = ? AND triggered_by = 'scheduler_0800_catchup' LIMIT 1",
                 (today,),
             ).fetchone()
+            today_social = conn.execute(
+                "SELECT id, status, ig_status FROM threads_posts WHERE scheduled_date_hkt = ? ORDER BY id DESC LIMIT 1",
+                (today,),
+            ).fetchone()
         finally:
             conn.close()
 
@@ -151,6 +155,25 @@ def start_daily_hkt_scheduler():
             trigger = "scheduler_0800_hkt" if (now.hour == 8 and now.minute < 10 and not already_synced) else "scheduler_0800_catchup"
             res = run_daily_update(triggered_by=trigger)
             print(f"[scheduler] {trigger} complete -> {res.get('notes')}", flush=True)
+        elif now.hour >= 8 and (
+            not today_social
+            or today_social["status"] == "draft"
+            or today_social["ig_status"] == "draft"
+        ):
+            # Ensure today's daily Threads + IG post is generated & auto-published even if sync_log already existed
+            conn2 = get_conn()
+            try:
+                s2 = get_settings(conn2)
+                has_th = s2.get("threads_auto_publish") == "1" and bool((s2.get("threads_user_id") or "").strip() and (s2.get("threads_access_token") or "").strip())
+                has_ig = s2.get("ig_auto_publish") == "1" and bool((s2.get("ig_user_id") or "").strip() and (s2.get("ig_access_token") or "").strip())
+                needs_gen = not today_social
+                needs_th = bool(today_social and today_social["status"] == "draft" and has_th)
+                needs_ig = bool(today_social and today_social["ig_status"] == "draft" and has_ig)
+                if needs_gen or needs_th or needs_ig:
+                    pid = generate_daily_threads_draft(conn2, auto_publish=True)
+                    print(f"[scheduler] Daily Threads/IG catch-up verified post #{pid}", flush=True)
+            finally:
+                conn2.close()
 
     def _loop():
         # Run immediate catch-up 2s after startup so pending drafts & today's posts go live right away
@@ -198,7 +221,9 @@ def start_daily_hkt_scheduler():
                 finally:
                     conn.close()
             except Exception as exc:
+                import traceback
                 print(f"[scheduler] warning: {exc}", flush=True)
+                traceback.print_exc()
             time.sleep(30)
 
     t = threading.Thread(target=_loop, name="hkt-0800-scheduler", daemon=True)

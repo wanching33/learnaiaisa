@@ -545,7 +545,7 @@ ENV_FALLBACK_KEYS = {
 
 def classify_content_track(topic_key: str = "", title_zh: str = "", summary_zh: str = "", explicit_track: str = "") -> str:
     """Auto-classify any post into 'life' (生活：真人日常/旅遊/理財/消費/煮食/租屋) or 'work' (返工：職場/效率/學習)."""
-    exp = (explicit_track or "").strip().lower()
+    exp = explicit_track.strip().lower() if isinstance(explicit_track, str) else ""
     if exp in ("life", "work"):
         return exp
     tk = (topic_key or "").strip().lower()

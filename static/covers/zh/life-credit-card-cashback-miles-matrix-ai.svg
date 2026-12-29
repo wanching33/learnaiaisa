@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <pattern id="dot_life_credit_card_cashback_miles_matrix_ai_zh" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#27272A"/>
+    </pattern>
+  </defs>
+
+  <!-- Matte Charcoal Canvas + Dot Grid + Crisp 1px Frame -->
+  <rect width="640" height="360" fill="#0D0D0F"/>
+  <rect width="640" height="360" fill="url(#dot_life_credit_card_cashback_miles_matrix_ai_zh)"/>
+  <rect x="0.5" y="0.5" width="639" height="359" rx="2" stroke="#27272A" stroke-width="1"/>
+
+  <!-- 4-Corner Calibration Crosshairs (+) -->
+  <text x="8" y="15" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+  <text x="625" y="15" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+  <text x="8" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+  <text x="625" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
+
+  <!-- LEFT 60%: Extreme Subtraction Swiss Editorial Poster (x=28..372) -->
+  <g transform="translate(28, 28)">
+    <rect width="97" height="24" fill="#141417" stroke="#10A37F" stroke-width="1"/>
+    <rect x="9" y="9" width="6" height="6" fill="#10A37F"/>
+    <text x="22" y="16" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#F5F5F7" letter-spacing="0.04em">ChatGPT</text>
+    <text x="107" y="16" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#10A37F" letter-spacing="0.06em">[LIFE AI]</text>
+  </g>
+
+  <!-- Giant Bold Headline + 1-Line High-Contrast Subtitle -->
+  <text x="28" y="168" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="38" font-weight="800" fill="#F5F5F7" letter-spacing="-0.035em">唔再刷錯卡蝕回贈</text>
+  <text x="28" y="210" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="21" font-weight="700" fill="#FF4F00" letter-spacing="-0.015em">用 ChatGPT 2 分鐘整理「香</text>
+
+  <!-- Fixed Brand Identifier & Metadata -->
+  <line x1="28" y1="306" x2="366" y2="306" stroke="#1E1E24" stroke-width="1"/>
+  <text x="28" y="328" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#71717A" letter-spacing="0.04em">Learn AI Asia · learnaiasia.com</text>
+  <text x="366" y="328" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#52525B">2026-12-29 / 3M</text>
+
+  <!-- RIGHT 40%: Pure Swiss Blueprint UI Micro-Scene Window (x=384..612, w=228, y=28..332, h=304) -->
+  <rect x="384" y="28" width="228" height="304" fill="#141417" stroke="#27272A" stroke-width="1"/>
+  <svg x="392" y="42" width="212" height="236" viewBox="0 0 220 180" fill="none" stroke-linecap="square" stroke-linejoin="miter">
+    <rect x="14" y="14" width="192" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/><path d="M54 14v152M110 14v152M166 14v152M14 54h192M14 96h192M14 136h192" stroke="#1E1E24" stroke-width="1"/><path d="M28 134 L74 134 L110 96 L184 96" stroke="#52525B" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/><path d="M40 132 L40 76 L110 76 L110 46 L176 46" stroke="#10A37F" stroke-width="2.2" fill="none"/><rect x="34" y="126" width="12" height="12" fill="#0D0D0F" stroke="#F5F5F7" stroke-width="1.8"/><rect x="35" y="71" width="10" height="10" fill="#0D0D0F" stroke="#10A37F" stroke-width="1.6"/><rect x="104" y="70" width="12" height="12" fill="#10A37F"/><rect x="105" y="41" width="10" height="10" fill="#0D0D0F" stroke="#10A37F" stroke-width="1.6"/><rect x="166" y="36" width="20" height="20" fill="#FF4F00" fill-opacity="0.16" stroke="#FF4F00" stroke-width="1.5"/><rect x="173" y="43" width="6" height="6" fill="#FF4F00"/><rect x="122" y="114" width="74" height="42" fill="#141417" stroke="#27272A" stroke-width="1.2"/><rect x="130" y="123" width="24" height="5" fill="#10A37F"/><rect x="130" y="134" width="54" height="5" fill="#71717A"/><rect x="130" y="144" width="40" height="5" fill="#52525B"/>
+  </svg>
+  <line x1="394" y1="298" x2="602" y2="298" stroke="#27272A" stroke-width="1"/>
+  <text x="396" y="318" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#8E8E93" letter-spacing="0.07em">SCENE // ROUTE MAP</text>
+  <rect x="596" y="311" width="6" height="6" fill="#10A37F"/>
+</svg>
