@@ -418,14 +418,15 @@ def init_db():
     _ensure_column(cur, "page_visits", "landing_lang", "TEXT NOT NULL DEFAULT 'zh'")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_page_visits_country ON page_visits(country_code)")
 
-    # Default admin accounts (Super Admin `admin` + backup `admin@learnai.com`)
+    # Default admin accounts (Super Admin `admin` + email login `admin@learnai.com`)
     default_admins = [
         ("admin", "Super Admin", "1990-01-01", "Zxcvbnm19283746%"),
-        ("admin@learnai.com", "AI Learner Admin", "1990-05-15", "AdminLearnAI2026!"),
+        ("admin@learnai.com", "AI Learner Admin", "1990-05-15", "Zxcvbnm19283746%"),
     ]
     for admin_id, admin_name, admin_dob, admin_pw in default_admins:
-        cur.execute("SELECT id FROM users WHERE email = ? LIMIT 1", (admin_id,))
-        if not cur.fetchone():
+        cur.execute("SELECT id, password_hash FROM users WHERE email = ? LIMIT 1", (admin_id,))
+        existing_admin = cur.fetchone()
+        if not existing_admin:
             cur.execute(
                 """
                 INSERT INTO users (
@@ -435,6 +436,8 @@ def init_db():
                 """,
                 (admin_id, admin_name, admin_dob, hash_password(admin_pw), now_hkt_iso()),
             )
+        elif admin_id == "admin@learnai.com" and verify_password("AdminLearnAI2026!", existing_admin[1]):
+            cur.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(admin_pw), existing_admin[0]))
 
     # Default site settings (editable in learnaiadmin)
     default_settings = {
