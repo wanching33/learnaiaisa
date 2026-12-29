@@ -1393,7 +1393,7 @@ def _default_threads_reply_for_post(post, site_url: str) -> str:
     return (
         f"完整可以直接一鍵複製嘅中英文 Prompt 範本＋實操示範放晒喺呢度👇\n"
         f"{deep_link}\n\n"
-        f"網站免費入去就拎到（免費註冊每日睇 3 條＋免費睇晒 AI 101問，返工工具同生活攻略都有），快啲 Save 低備用！"
+        f"網站免註冊即可免費試睇 1 篇（免費註冊每日睇 2 篇＋送 1 次客製 AI 解答＋全套 AI 101問），快啲 Save 低備用！"
     )
 
 
@@ -2371,42 +2371,42 @@ def _build_social_package(lesson_row, site_url: str, bonus_lesson=None, include_
         threads_reply_zh = (
             f"完整可以直接一鍵複製嘅中英文 Prompt 範本＋實操示範放晒喺呢度👇\n"
             f"{deep_link_threads_zh}\n\n"
-            f"網站免費註冊每日可以睇 3 條＋免費睇晒 AI 101問；想全站任睇＋朝早 8 點提你＋用客製 AI 問答，"
+            f"免註冊可即睇 1 篇，免費註冊每日睇 2 篇＋送 1 次客製 AI 解答＋全套 AI 101問；想全站無限睇、解鎖 7 日前歷史精華庫＋朝早 8 點提你＋每日 10 次客製 AI 問答，"
             f"Pro 首月 US$1（約 HK$8）試晒成個月，啱用先由次月按正價 US$4.99/月（一杯咖啡價錢）續訂，唔啱隨時一鍵取消。"
         )
         threads_reply_en = (
             f"Full copy-paste prompt template + walkthrough right here 👇\n"
             f"{deep_link_threads_en}\n\n"
-            f"Free to browse (3 playbooks/day + all 101 AI guides for work & daily life). "
-            f"Want unlimited access + 8 AM alerts + Custom AI Q&A? Try Pro for US$1 your first month, then US$4.99/mo (cancel anytime)."
+            f"Read 1 free without signup, or register free for 2/day + 1 Custom AI Q&A trial + all 101 AI guides. "
+            f"Want unlimited access, full 7+ day archive, 8 AM alerts & 10/day Custom Q&A? Try Pro for US$1 your first month, then US$4.99/mo (cancel anytime)."
         )
         ig_footer_zh = (
             f"👉 完整一鍵即抄 Prompt 指令＋示範短片，撳主頁 Bio 連結（learnaiasia.com）免費拎！\n"
-            f"免費註冊每日睇 3 條＋免費 AI 101問；想全站任睇＋每日 08:00 提你＋用客製 AI 問答，"
+            f"免註冊可即睇 1 篇，免費註冊每日睇 2 篇＋送 1 次客製 AI 解答＋全套 AI 101問；想全站無限睇＋解鎖 7 日前歷史精華庫＋每日 08:00 提你＋每日 10 次客製 AI 問答，"
             f"Pro 首月 US$1（約 HK$8）試晒成個月，啱用先由次月按正價 US$4.99/月（一杯咖啡價錢）續訂，唔啱隨時一鍵取消。\n\n"
         )
         ig_footer_en = (
             f"👉 Tap the link in bio (learnaiasia.com) for the full copy-paste prompt & walkthrough.\n"
-            f"Updated daily 08:00 HKT · Free 3/day + AI 101 · Pro US$1 first month, then US$4.99/mo (cancel anytime).\n\n"
+            f"Updated daily 08:00 HKT · Free 2/day + 1 Custom AI Q&A trial + AI 101 · Pro US$1 first month, then US$4.99/mo (cancel anytime).\n\n"
         )
     else:
         threads_reply_zh = (
             f"完整可以直接一鍵複製嘅中英文 Prompt 範本＋實操示範放晒喺呢度👇\n"
             f"{deep_link_threads_zh}\n\n"
-            f"網站免費入去就拎到（免費註冊每日睇 3 條＋免費睇晒 AI 101問，返工工具同生活攻略都有），快啲 Save 低備用！"
+            f"網站免註冊即可免費試睇 1 篇（免費註冊每日睇 2 篇＋送 1 次客製 AI 解答＋全套 AI 101問，返工同生活攻略都有），快啲 Save 低備用！"
         )
         threads_reply_en = (
             f"Full copy-paste prompt template + walkthrough right here 👇\n"
             f"{deep_link_threads_en}\n\n"
-            f"Free to grab on our site (free account gets 3 playbooks/day + all 101 AI guides for work & daily life) — bookmark it for later!"
+            f"Read 1 playbook free with no signup (or register free for 2/day + 1 Custom AI Q&A trial + all 101 AI guides) — bookmark it for later!"
         )
         ig_footer_zh = (
             f"👉 完整一鍵即抄 Prompt 指令＋示範短片，撳主頁 Bio 連結（learnaiasia.com）免費拎！\n"
-            f"每日朝早 08:00 自動更新，免費註冊每日睇 3 條＋免費睇晒 AI 101問（返工工具同生活攻略都齊）。\n\n"
+            f"每日朝早 08:00 自動更新，免註冊可免費試睇 1 篇，免費註冊每日睇 2 篇＋送 1 次客製 AI 解答＋免費睇晒 AI 101問。\n\n"
         )
         ig_footer_en = (
             f"👉 Tap the link in bio (learnaiasia.com) for the full copy-paste prompt & walkthrough.\n"
-            f"Updated daily at 08:00 HKT · Free account gets 3 playbooks/day + all 101 AI guides for work & daily life.\n\n"
+            f"Updated daily at 08:00 HKT · Read 1 free without signup, or register free for 2/day + 1 Custom AI Q&A trial + all 101 AI guides.\n\n"
         )
 
     en_hook = (
@@ -2603,7 +2603,7 @@ def build_8am_digest_email(conn, display_name: str = "會員") -> tuple:
         <a href="{html_esc(hot_url)}" style="display:inline-block;background:linear-gradient(135deg,#0f766e,#10b981);color:#ffffff;font-size:15px;font-weight:800;padding:13px 28px;border-radius:999px;text-decoration:none;">立即前往 Learn AI Asia 閱讀今日全部筆記</a>
       </div>
       <div style="text-align:center;font-size:12px;color:#64748b;margin-top:14px;">
-        Learn AI Asia (learnaiasia.com) · 免費會員每日 3 條＋熱門 · Pro 首月 US$1 試用（其後每月 US$4.99，可隨時取消）
+        Learn AI Asia (learnaiasia.com) · 免費會員每日 2 篇＋送 1 次客製 AI 解答 · Pro 首月 US$1 試用（解鎖全歷史庫，其後每月 US$4.99，可隨時取消）
       </div>
     </div>
     """
