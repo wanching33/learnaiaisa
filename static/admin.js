@@ -469,30 +469,68 @@
   }
 
   function renderMembersTable() {
-    $("memberCountLabel").textContent = `共 ${state.members.length} 位註冊會員`;
+    const adminCnt = state.members.filter((x) => x.role === "admin").length;
+    const memberCnt = state.members.length - adminCnt;
+    $("memberCountLabel").textContent = `共 ${memberCnt} 位會員 · ${adminCnt} 位管理員`;
     $("membersTableBody").innerHTML = state.members
       .map((m) => {
         const isPro = m.tier === "subscribed";
+        const isAdmin = m.role === "admin";
+        const isPrimaryAdmin = m.email === "admin";
+        const expText = m.subscription_expires_at === "2099-12-31" ? "永久 (免付費)" : (m.subscription_expires_at || (isAdmin ? "永久 (Admin)" : "—"));
         return `
           <tr>
             <td>#${m.id}</td>
             <td>
-              <strong>${escapeHtml(m.display_name)}</strong>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <strong>${escapeHtml(m.display_name)}</strong>
+                ${isAdmin ? '<span class="hot-float-pill">ADMIN</span>' : ""}
+              </div>
               <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(m.email)}</div>
             </td>
             <td><strong>${escapeHtml(m.date_of_birth)}</strong> <span style="color:var(--text-muted);">(${m.age}歲)</span></td>
             <td>${escapeHtml(PROF_LABELS[state.lang][m.profession] || m.profession)}</td>
-            <td><span class="quota-pill ${isPro ? "subscribed" : "free"}">${isPro ? "Pro 訂閱會員" : "免費會員"}</span></td>
-            <td style="font-size:12px;">${escapeHtml(m.subscription_expires_at || "—")}</td>
+            <td><span class="quota-pill ${isPro ? "subscribed" : "free"}">${isAdmin ? "Admin · Pro 免付費" : isPro ? "Pro 訂閱會員" : "免費會員"}</span></td>
+            <td style="font-size:12px; white-space:nowrap;">${escapeHtml(expText)}</td>
             <td><strong>${m.reads_today}</strong> / ${m.total_reads}</td>
             <td>${m.daily_reminder ? "ON" : "OFF"}</td>
             <td style="white-space:nowrap;">
+              ${
+                !isPrimaryAdmin && !isAdmin
+                  ? `<button type="button" class="btn ${isPro ? "btn-secondary" : "btn-pro"} btn-sm quick-tier-btn" data-id="${m.id}" data-next="${isPro ? "free" : "subscribed"}">${isPro ? "降為免費" : "免費升 Pro"}</button>`
+                  : ""
+              }
               <button type="button" class="btn btn-secondary btn-sm edit-member-btn" data-id="${m.id}">編輯</button>
-              <button type="button" class="btn btn-danger btn-sm del-member-btn" data-id="${m.id}">刪除</button>
+              ${
+                !isPrimaryAdmin
+                  ? `<button type="button" class="btn btn-danger btn-sm del-member-btn" data-id="${m.id}">刪除</button>`
+                  : ""
+              }
             </td>
           </tr>`;
       })
       .join("");
+
+    document.querySelectorAll(".quick-tier-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const nextTier = b.dataset.next;
+        const msg =
+          nextTier === "subscribed"
+            ? "確定免收費將此會員升級為 Pro 訂閱會員（預設永久免付費 2099-12-31，不經 Stripe 扣款）？"
+            : "確定將此會員降級為免費會員（Free）？";
+        if (!confirm(msg)) return;
+        const r = await api(`/api/admin/members/${b.dataset.id}/tier`, {
+          method: "POST",
+          body: JSON.stringify({ tier: nextTier }),
+        });
+        if (r.ok) {
+          showToast(nextTier === "subscribed" ? "已免收費升級為 Pro 訂閱會員！" : "已降級為免費會員！");
+          await refreshAll();
+        } else {
+          showToast(r.data.error || "更新級別失敗");
+        }
+      });
+    });
 
     document.querySelectorAll(".edit-member-btn").forEach((b) => {
       b.addEventListener("click", () => {
@@ -502,6 +540,7 @@
         $("emName").value = m.display_name;
         $("emEmail").value = m.email;
         $("emDob").value = m.date_of_birth;
+        if ($("emRole")) $("emRole").value = m.role || "member";
         $("emTier").value = m.tier;
         $("emProf").value = m.profession;
         $("emExpires").value = m.subscription_expires_at || "";
@@ -513,11 +552,13 @@
 
     document.querySelectorAll(".del-member-btn").forEach((b) => {
       b.addEventListener("click", async () => {
-        if (!confirm("確定刪除此會員？此操作不可復原。")) return;
+        if (!confirm("確定刪除此帳號？此操作不可復原。")) return;
         const r = await api(`/api/admin/members/${b.dataset.id}`, { method: "DELETE" });
         if (r.ok) {
-          showToast("已刪除會員");
+          showToast("已刪除帳號");
           await refreshAll();
+        } else {
+          showToast(r.data.error || "刪除失敗");
         }
       });
     });
@@ -1508,6 +1549,54 @@
       }
     });
 
+    const addDaysStr = (days) => {
+      const dt = new Date(Date.now() + days * 86400000);
+      return dt.toISOString().slice(0, 10);
+    };
+    if ($("emExpForeverBtn")) $("emExpForeverBtn").addEventListener("click", () => { $("emExpires").value = "2099-12-31"; $("emTier").value = "subscribed"; });
+    if ($("emExp1YrBtn")) $("emExp1YrBtn").addEventListener("click", () => { $("emExpires").value = addDaysStr(365); $("emTier").value = "subscribed"; });
+    if ($("emExp30dBtn")) $("emExp30dBtn").addEventListener("click", () => { $("emExpires").value = addDaysStr(30); $("emTier").value = "subscribed"; });
+
+    if ($("openCreateMemberBtn")) {
+      $("openCreateMemberBtn").addEventListener("click", () => {
+        if ($("memberCreateForm")) $("memberCreateForm").reset();
+        $("memberCreateModal").classList.add("open");
+      });
+    }
+    if ($("cmRole")) {
+      $("cmRole").addEventListener("change", () => {
+        if ($("cmRole").value === "admin") {
+          $("cmTier").value = "subscribed";
+          $("cmDuration").value = "2099-12-31";
+        }
+      });
+    }
+    if ($("memberCreateForm")) {
+      $("memberCreateForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const dur = $("cmDuration").value;
+        const expDate = dur === "2099-12-31" ? "2099-12-31" : addDaysStr(Number(dur || 365));
+        const payload = {
+          role: $("cmRole").value,
+          display_name: $("cmName").value.trim(),
+          email: $("cmEmail").value.trim(),
+          password: $("cmPassword").value,
+          tier: $("cmRole").value === "admin" ? "subscribed" : $("cmTier").value,
+          subscription_expires_at: expDate,
+          profession: $("cmProf").value,
+          daily_reminder: $("cmReminder").checked,
+        };
+        const r = await api("/api/admin/members", { method: "POST", body: JSON.stringify(payload) });
+        if (r.ok) {
+          $("memberCreateModal").classList.remove("open");
+          showToast(`已成功免付費建立 ${payload.role === "admin" ? "Admin（永久 Pro）" : "Pro 會員"} 帳號：${payload.email}`);
+          await refreshAll();
+        } else {
+          showToast(r.data.error || "建立帳號失敗");
+        }
+      });
+    }
+
     $("memberEditForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = $("editMemberId").value;
@@ -1515,6 +1604,7 @@
         display_name: $("emName").value.trim(),
         email: $("emEmail").value.trim(),
         date_of_birth: $("emDob").value,
+        role: $("emRole") ? $("emRole").value : "member",
         tier: $("emTier").value,
         profession: $("emProf").value,
         subscription_expires_at: $("emExpires").value,
@@ -1524,8 +1614,10 @@
       const r = await api(`/api/admin/members/${id}`, { method: "PUT", body: JSON.stringify(payload) });
       if (r.ok) {
         $("memberEditModal").classList.remove("open");
-        showToast("會員資料已更新！");
+        showToast("會員資料與級別已更新！");
         await refreshAll();
+      } else {
+        showToast(r.data.error || "更新失敗");
       }
     });
 

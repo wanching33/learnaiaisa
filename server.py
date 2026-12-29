@@ -786,6 +786,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         if path == "/api/admin/drafts":
             self._handle_admin_drafts()
             return
+        if path == "/api/admin/members":
+            self._handle_admin_create_member()
+            return
         if path == "/api/admin/sources":
             self._handle_admin_sources()
             return
@@ -866,6 +869,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/admin/drafts/paste":
             self._handle_admin_paste_draft()
+            return
+        if path == "/api/admin/members":
+            self._handle_admin_create_member()
             return
         if path == "/api/admin/sources":
             self._handle_admin_add_source()
@@ -1151,7 +1157,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         password = body.get("password") or ""
         conn = get_conn()
         try:
-            user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+            user = conn.execute("SELECT * FROM users WHERE lower(email) = ?", (email,)).fetchone()
             if not user or not verify_password(password, user["password_hash"]):
                 self._send_json(401, {"error": "電郵或密碼錯誤 / Invalid email or password."})
                 return
@@ -2031,23 +2037,26 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     (SELECT COUNT(*) FROM daily_reads d WHERE d.actor_key = 'user:' || u.id AND d.read_date_hkt = ?) AS reads_today,
                     (SELECT COUNT(*) FROM daily_reads d WHERE d.actor_key = 'user:' || u.id) AS total_reads
                 FROM users u
-                WHERE u.role = 'member'
-                ORDER BY u.id DESC
+                ORDER BY CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END, u.id DESC
                 """,
                 (today,),
             ).fetchall()
 
             members = []
             for r in rows:
-                if tier_filter and tier_filter != "all" and r["tier"] != tier_filter:
+                if tier_filter == "admin":
+                    if r["role"] != "admin":
+                        continue
+                elif tier_filter and tier_filter != "all" and r["tier"] != tier_filter:
                     continue
-                if q and q not in f"{r['email']} {r['display_name']} {r['profession']}".lower():
+                if q and q not in f"{r['email']} {r['display_name']} {r['profession']} {r['role']}".lower():
                     continue
                 members.append(
                     {
                         "id": r["id"],
                         "email": r["email"],
                         "display_name": r["display_name"],
+                        "role": r["role"],
                         "date_of_birth": r["date_of_birth"],
                         "age": calculate_age(r["date_of_birth"]),
                         "tier": r["tier"],
@@ -2066,55 +2075,212 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
+    def _handle_admin_create_member(self):
+        conn = get_conn()
+        try:
+            admin = self._require_admin(conn)
+            if not admin:
+                return
+            body = self._read_json()
+            email = (body.get("email") or "").strip().lower()
+            display_name = (body.get("display_name") or "").strip()
+            password = body.get("password") or ""
+            role = (body.get("role") or "member").strip().lower()
+            if role not in ("admin", "member"):
+                role = "member"
+            tier = (body.get("tier") or "subscribed").strip().lower()
+            if role == "admin" or tier not in ("free", "subscribed"):
+                tier = "subscribed" if role == "admin" else "free"
+
+            if not email or len(email) < 3:
+                self._send_json(400, {"error": "請輸入登入電郵或帳號（至少 3 個字元）。"})
+                return
+            if not display_name:
+                display_name = email.split("@")[0]
+            if len(password) < 8:
+                self._send_json(400, {"error": "密碼長度必須至少 8 位。"})
+                return
+
+            exists = conn.execute("SELECT id FROM users WHERE lower(email) = ?", (email,)).fetchone()
+            if exists:
+                self._send_json(409, {"error": f"帳號或電郵「{email}」已經存在，請使用其他名稱或直接編輯該帳號。"})
+                return
+
+            dob = (body.get("date_of_birth") or "1990-01-01").strip() or "1990-01-01"
+            profession = (body.get("profession") or "mgmt_consult").strip() or "mgmt_consult"
+            daily_rem = 1 if (tier == "subscribed" and body.get("daily_reminder", True)) else 0
+            now_iso = now_hkt_iso()
+            sub_at = now_iso if tier == "subscribed" else None
+            exp_at = (body.get("subscription_expires_at") or "").strip()
+            if tier == "subscribed" and not exp_at:
+                exp_at = "2099-12-31"
+            elif tier != "subscribed":
+                exp_at = None
+
+            cur = conn.execute(
+                """
+                INSERT INTO users (
+                    email, display_name, date_of_birth, password_hash,
+                    role, tier, profession, preferred_lang, daily_reminder,
+                    created_at, subscribed_at, subscription_expires_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'zh', ?, ?, ?, ?)
+                """,
+                (
+                    email,
+                    display_name,
+                    dob,
+                    hash_password(password),
+                    role,
+                    tier,
+                    profession,
+                    daily_rem,
+                    now_iso,
+                    sub_at,
+                    exp_at,
+                ),
+            )
+            new_uid = cur.lastrowid
+            if tier == "subscribed":
+                conn.execute(
+                    """
+                    INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, reference_code, created_at, next_billing_date)
+                    VALUES (?, ?, 0.0, 0.0, 'active', 'admin_comp', ?, ?, ?)
+                    """,
+                    (
+                        new_uid,
+                        "Admin 免付費 Pro（永久/特權）" if role == "admin" else "Pro 免付費開通 (Admin Comped)",
+                        f"admin_grant_by_{admin['id']}",
+                        now_iso,
+                        exp_at,
+                    ),
+                )
+            conn.commit()
+            log_automation_event(
+                conn,
+                "scheduler",
+                "success",
+                email,
+                f"管理員已免付費建立帳號（身份={role.upper()} · 等級={tier.upper()} · 到期={exp_at or '—'}）",
+            )
+            self._send_json(201, {"ok": True, "id": new_uid, "email": email, "role": role, "tier": tier, "subscription_expires_at": exp_at or ""})
+        finally:
+            conn.close()
+
     def _handle_admin_update_tier(self, user_id: int):
         conn = get_conn()
         try:
-            if not self._require_admin(conn):
+            admin = self._require_admin(conn)
+            if not admin:
+                return
+            row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+            if not row:
+                self._send_json(404, {"error": "Member not found"})
                 return
             body = self._read_json()
-            tier = body.get("tier")
+            tier = (body.get("tier") or "").strip().lower()
             if tier not in ("free", "subscribed"):
                 self._send_json(400, {"error": "Invalid tier"})
                 return
-            sub_at = now_hkt_iso() if tier == "subscribed" else None
-            exp_at = (now_hkt() + timedelta(days=30)).strftime("%Y-%m-%d") if tier == "subscribed" else None
-            conn.execute(
-                "UPDATE users SET tier = ?, subscribed_at = COALESCE(?, subscribed_at), subscription_expires_at = ? WHERE id = ? AND role = 'member'",
-                (tier, sub_at, exp_at, user_id),
-            )
+            if row["email"] == "admin" and tier != "subscribed":
+                self._send_json(400, {"error": "不可降級主 Super Admin 帳號。"})
+                return
+
+            now_iso = now_hkt_iso()
+            if tier == "subscribed":
+                exp_at = (body.get("subscription_expires_at") or "").strip()
+                if not exp_at:
+                    days = int(body.get("duration_days") or 0)
+                    exp_at = (now_hkt() + timedelta(days=days)).strftime("%Y-%m-%d") if days > 0 else "2099-12-31"
+                conn.execute(
+                    "UPDATE users SET tier = 'subscribed', subscribed_at = COALESCE(subscribed_at, ?), subscription_expires_at = ?, daily_reminder = 1 WHERE id = ?",
+                    (now_iso, exp_at, user_id),
+                )
+                conn.execute(
+                    """
+                    INSERT INTO subscriptions (user_id, plan_name, amount_usd, amount_hkd, status, payment_method, reference_code, created_at, next_billing_date)
+                    VALUES (?, 'Pro 免付費開通 (Admin Comped)', 0.0, 0.0, 'active', 'admin_comp', ?, ?, ?)
+                    """,
+                    (user_id, f"admin_grant_by_{admin['id']}", now_iso, exp_at),
+                )
+            else:
+                exp_at = None
+                conn.execute(
+                    "UPDATE users SET tier = 'free', subscription_expires_at = NULL, daily_reminder = 0, web_push_enabled = 0 WHERE id = ?",
+                    (user_id,),
+                )
             conn.commit()
-            self._send_json(200, {"ok": True, "tier": tier})
+            log_automation_event(
+                conn,
+                "scheduler",
+                "success",
+                row["email"],
+                f"管理員已調整會員級別為 {('免付費 Pro（至 ' + exp_at + '）') if tier == 'subscribed' else '免費會員 Free'}",
+            )
+            self._send_json(200, {"ok": True, "tier": tier, "subscription_expires_at": exp_at or ""})
         finally:
             conn.close()
 
     def _handle_admin_edit_member(self, user_id: int):
         conn = get_conn()
         try:
-            if not self._require_admin(conn):
+            admin = self._require_admin(conn)
+            if not admin:
                 return
             body = self._read_json()
-            row = conn.execute("SELECT * FROM users WHERE id = ? AND role = 'member'", (user_id,)).fetchone()
+            row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
             if not row:
                 self._send_json(404, {"error": "Member not found"})
                 return
-            tier = body.get("tier", row["tier"])
+            role = (body.get("role") or row["role"]).strip().lower()
+            if role not in ("admin", "member"):
+                role = row["role"]
+            if row["email"] == "admin" or row["id"] == admin["id"]:
+                role = "admin"  # Protect primary admin & self from accidental lockout
+
+            tier = (body.get("tier") or row["tier"]).strip().lower()
             if tier not in ("free", "subscribed"):
                 tier = row["tier"]
+            if role == "admin":
+                tier = "subscribed"
+
+            new_email = (body.get("email") or row["email"]).strip().lower()
+            if new_email != row["email"].lower():
+                dup = conn.execute("SELECT id FROM users WHERE lower(email) = ? AND id != ?", (new_email, user_id)).fetchone()
+                if dup:
+                    self._send_json(409, {"error": f"電郵／帳號「{new_email}」已被其他帳號使用。"})
+                    return
+
+            now_iso = now_hkt_iso()
+            exp_at = (body.get("subscription_expires_at") or "").strip()
+            if tier == "subscribed":
+                if not exp_at:
+                    exp_at = row["subscription_expires_at"] or "2099-12-31"
+                daily_rem = 1 if body.get("daily_reminder", bool(row["daily_reminder"])) else 0
+                sub_at = row["subscribed_at"] or now_iso
+            else:
+                exp_at = None
+                daily_rem = 0
+                sub_at = row["subscribed_at"]
+
             conn.execute(
                 """
                 UPDATE users
-                SET display_name = ?, email = ?, date_of_birth = ?, tier = ?,
-                    profession = ?, daily_reminder = ?, subscription_expires_at = ?
-                WHERE id = ? AND role = 'member'
+                SET display_name = ?, email = ?, date_of_birth = ?, role = ?, tier = ?,
+                    profession = ?, daily_reminder = ?, web_push_enabled = CASE WHEN ? = 'free' THEN 0 ELSE web_push_enabled END,
+                    subscribed_at = ?, subscription_expires_at = ?
+                WHERE id = ?
                 """,
                 (
                     (body.get("display_name") or row["display_name"]).strip(),
-                    (body.get("email") or row["email"]).strip().lower(),
+                    new_email,
                     (body.get("date_of_birth") or row["date_of_birth"]).strip(),
+                    role,
                     tier,
                     body.get("profession", row["profession"]),
-                    1 if body.get("daily_reminder", bool(row["daily_reminder"])) else 0,
-                    body.get("subscription_expires_at", row["subscription_expires_at"]),
+                    daily_rem,
+                    tier,
+                    sub_at,
+                    exp_at,
                     user_id,
                 ),
             )
@@ -2128,9 +2294,17 @@ class LearnAIHandler(BaseHTTPRequestHandler):
     def _handle_admin_delete_member(self, user_id: int):
         conn = get_conn()
         try:
-            if not self._require_admin(conn):
+            admin = self._require_admin(conn)
+            if not admin:
                 return
-            conn.execute("DELETE FROM users WHERE id = ? AND role = 'member'", (user_id,))
+            row = conn.execute("SELECT id, email, role FROM users WHERE id = ?", (user_id,)).fetchone()
+            if not row:
+                self._send_json(404, {"error": "Member not found"})
+                return
+            if row["email"] == "admin" or row["id"] == admin["id"]:
+                self._send_json(400, {"error": "不可刪除主 Super Admin 或目前正在登入的管理員帳號。"})
+                return
+            conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
             conn.commit()
             self._send_json(200, {"ok": True})
         finally:

@@ -312,15 +312,19 @@
       <section id="tab-members" style="display:none;">
         <div class="panel-card" style="margin-bottom:14px;">
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <input type="search" id="memberSearch" class="input" placeholder="搜尋姓名、電郵或職業..." style="width:240px;" />
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <input type="search" id="memberSearch" class="input" placeholder="搜尋姓名、電郵或職業..." style="width:230px;" />
               <select id="memberTierFilter" class="select" style="width:auto;">
-                <option value="all">全部會員等級</option>
+                <option value="all">全部帳號與會員</option>
+                <option value="admin">管理員 Admin（免付費 Pro）</option>
+                <option value="subscribed">Pro 訂閱會員（含免付費開通）</option>
                 <option value="free">免費會員 (Free)</option>
-                <option value="subscribed">訂閱會員 Pro（首月 US$1 · 次月 US$4.99）</option>
               </select>
             </div>
-            <div id="memberCountLabel" style="font-size:13px; font-weight:700; color:var(--text-muted);"></div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <div id="memberCountLabel" style="font-size:13px; font-weight:700; color:var(--text-muted);"></div>
+              <button type="button" class="btn btn-pro btn-sm" id="openCreateMemberBtn">+ 新增免付費 Pro / Admin 帳號</button>
+            </div>
           </div>
         </div>
 
@@ -735,23 +739,30 @@
             <input type="text" id="emName" class="input" required />
           </div>
           <div class="form-group">
-            <label class="form-label">電郵</label>
-            <input type="email" id="emEmail" class="input" required />
+            <label class="form-label">電郵 / 登入帳號</label>
+            <input type="text" id="emEmail" class="input" required />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">帳號身份 (Role)</label>
+              <select id="emRole" class="select">
+                <option value="member">一般會員 / VIP</option>
+                <option value="admin">管理員 Admin（進後台＋免付費 Pro）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">會員等級（免收費全權控制）</label>
+              <select id="emTier" class="select">
+                <option value="free">免費會員 (Free)</option>
+                <option value="subscribed">Pro 訂閱會員（免收費開通）</option>
+              </select>
+            </div>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
             <div class="form-group">
               <label class="form-label">出生年月日</label>
               <input type="date" id="emDob" class="input" required />
             </div>
-            <div class="form-group">
-              <label class="form-label">會員等級</label>
-              <select id="emTier" class="select">
-                <option value="free">免費會員 (Free)</option>
-                <option value="subscribed">訂閱會員 Pro（首月 US$1 · 次月 US$4.99）</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
             <div class="form-group">
               <label class="form-label">職業</label>
               <select id="emProf" class="select">
@@ -769,9 +780,14 @@
                 <option value="other">其他行業</option>
               </select>
             </div>
-            <div class="form-group">
-              <label class="form-label">訂閱到期日 (YYYY-MM-DD)</label>
-              <input type="date" id="emExpires" class="input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pro 到期日 (YYYY-MM-DD · 留空則預設永久 2099-12-31)</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="date" id="emExpires" class="input" style="flex:1;" />
+              <button type="button" class="btn btn-secondary btn-sm" id="emExpForeverBtn">永久</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="emExp1YrBtn">+1年</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="emExp30dBtn">+30日</button>
             </div>
           </div>
           <div class="form-group">
@@ -788,9 +804,82 @@
     </div>
   </div>
 
+  <!-- Create Comped Pro / Admin Account Modal -->
+  <div id="memberCreateModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong style="font-size:16px;">新增免付費 Pro / Admin 帳號（無需付款）</strong>
+        <button type="button" class="modal-close" data-close="memberCreateModal">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="memberCreateForm">
+          <div class="form-group">
+            <label class="form-label">帳號類型</label>
+            <select id="cmRole" class="select">
+              <option value="admin">管理員 Admin（免付費永久 Pro ＋ 可登入前後台）</option>
+              <option value="member">免付費 Pro 訂閱會員（VIP / 親友 / 合作夥伴 · 僅前台）</option>
+            </select>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">稱呼 / 姓名 *</label>
+              <input type="text" id="cmName" class="input" required placeholder="例如：LearnAI Admin / VIP" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">登入電郵或帳號 *</label>
+              <input type="text" id="cmEmail" class="input" required placeholder="例如：vip@learnaiasia.com" />
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">登入密碼（必須 8 位以上）*</label>
+              <input type="password" id="cmPassword" class="input" required minlength="8" placeholder="至少 8 個字元" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">會員等級（免收費）</label>
+              <select id="cmTier" class="select">
+                <option value="subscribed">Pro 訂閱會員（免付款全解鎖）</option>
+                <option value="free">免費會員 (Free)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label class="form-label">免付費有效期</label>
+              <select id="cmDuration" class="select">
+                <option value="2099-12-31">永久免付費 (2099-12-31)</option>
+                <option value="365">1 年 (365 日)</option>
+                <option value="90">3 個月 (90 日)</option>
+                <option value="30">1 個月 (30 日)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">職業範疇</label>
+              <select id="cmProf" class="select">
+                <option value="mgmt_consult">管理層、顧問及創業</option>
+                <option value="accounting_fin">會計、銀行及金融</option>
+                <option value="admin_hr">行政、人力資源及客服</option>
+                <option value="it_eng">資訊科技、工程及科研</option>
+                <option value="mkt_sales">市場營銷、銷售及零售</option>
+                <option value="design_media">設計、廣告及媒體</option>
+                <option value="student">學生</option>
+                <option value="other">其他行業</option>
+              </select>
+            </div>
+          </div>
+          <label class="checkbox-row" style="margin-bottom:14px;">
+            <input type="checkbox" id="cmReminder" checked style="margin-top:3px;" />
+            <span>開啟每日 08:00 HKT 早報與更新提醒</span>
+          </label>
+          <button type="submit" class="btn btn-pro" style="width:100%;">立即建立免付費帳號（無需 Stripe 付款）</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
   <script src="/static/icons.js?v=20261228i"></script>
   <script src="/static/article-cover.js?v=20261228p"></script>
-  <script src="/static/admin.js?v=20261229b"></script>
+  <script src="/static/admin.js?v=20261229c"></script>
 </body>
 </html>
