@@ -32,20 +32,11 @@ from urllib.parse import parse_qs, urlparse
 from ai101_data import AI101_BY_ID, AI101_ITEMS, get_ai101_payload
 from ai_tutor import answer_custom_question
 from generate_covers import render_dynamic_cover_for_lesson
-from generate_social_cards import (
-    find_existing_reel_path,
-    generate_ig_carousel_for_lesson,
-    generate_reel_mp4_for_lesson,
-    generate_xhs_carousel_for_lesson,
-    get_social_storage_dir,
-)
-from threads_harvester import LIFESTYLE_THREADS_RESERVE, run_threads_question_harvest
+from threads_harvester import run_threads_question_harvest
 from zh_convert import to_simplified
 from daily_updater import (
-    DAILY_INCOMING_QUEUE,
     approve_draft_lesson,
     enqueue_draft_lesson,
-    ensure_xhs_pack_for_threads_post,
     generate_daily_threads_draft,
     publish_ig_carousel_via_api,
     publish_threads_en_post_via_api,
@@ -68,7 +59,6 @@ from db import (
     calculate_age,
     compute_hot_score,
     detect_country_from_headers,
-    enforce_deepseek_hot_cap,
     get_analytics_summary,
     get_conn,
     get_quota_status,
@@ -141,32 +131,6 @@ def start_daily_hkt_scheduler():
             if life_cnt == 0:
                 lres = run_threads_question_harvest(conn, max_items=2, force_publish=True)
                 print(f"[scheduler] Seeded initial 'life' category -> {lres.get('published')} lessons", flush=True)
-            ds_cnt = conn.execute("SELECT COUNT(*) AS c FROM lessons WHERE ai_tool = 'deepseek'").fetchone()["c"]
-            if ds_cnt < 7:
-                # Seed initial 7 DeepSeek playbooks (5 Life + 2 Work = 71%/29%, leaving 2 Life + 1 Work in daily pool for exact 70%/30% total)
-                ds_life = [dict(x, content_track="life") for x in LIFESTYLE_THREADS_RESERVE if x.get("ai_tool") == "deepseek"][:5]
-                ds_work = [dict(x, content_track="work") for x in DAILY_INCOMING_QUEUE if x.get("ai_tool") == "deepseek"][:2]
-                today_dt = now_hkt().date()
-                seeded_ds = 0
-                for idx_ds, ds_item in enumerate(ds_life + ds_work):
-                    pub_d = (today_dt - timedelta(days=idx_ds % 3)).strftime("%Y-%m-%d")
-                    item_copy = dict(ds_item)
-                    item_copy["cover_image"] = f"/static/covers/zh/{item_copy['topic_key']}.svg"
-                    st_ds = upsert_or_merge_lesson(conn, item_copy, pub_d)
-                    if st_ds in ("added", "inserted"):
-                        seeded_ds += 1
-                        try:
-                            row_ds = conn.execute("SELECT * FROM lessons WHERE topic_key = ?", (item_copy["topic_key"],)).fetchone()
-                            if row_ds:
-                                render_dynamic_cover_for_lesson(dict(row_ds))
-                        except Exception:
-                            pass
-                if seeded_ds:
-                    enforce_deepseek_hot_cap(conn, commit=False)
-                    conn.commit()
-                    print(f"[scheduler] Seeded {seeded_ds} initial DeepSeek playbooks (70% Life / 30% Work)", flush=True)
-            else:
-                enforce_deepseek_hot_cap(conn, commit=True)
             settings = get_settings(conn)
             auto_pub = (settings.get("auto_publish_daily_lessons") or "1") == "1"
             if auto_pub:
@@ -667,8 +631,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 self.send_response(403)
                 self.end_headers()
                 return
-            full_path = self._resolve_social_static_path(rel) if rel.startswith("social/") else os.path.join(STATIC_DIR, rel)
-            if not full_path or not os.path.isfile(full_path):
+            full_path = os.path.join(STATIC_DIR, rel)
+            if not os.path.isfile(full_path):
                 self.send_response(404)
                 self.end_headers()
                 return
@@ -686,65 +650,6 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
 
-    def _resolve_social_static_path(self, rel: str) -> str:
-        """
-        Resolve /static/social/... checking persistent /data/social_cache FIRST, then static/social/,
-        and self-healing on-demand if a Render redeploy wiped ephemeral slide/reel files!
-        """
-        sub = rel[len("social/"):] if rel.startswith("social/") else rel
-        cache_dir = get_social_storage_dir()
-        for cand in (os.path.join(cache_dir, sub), os.path.join(STATIC_DIR, rel)):
-            if os.path.isfile(cand) and os.path.getsize(cand) > 0:
-                return cand
-
-        # Self-heal IG 4:5 slides
-        m_ig = re.match(r"^lesson-(\d+)-ig-slide[1-3]\.(svg|png|jpg)$", sub)
-        if m_ig:
-            lid = int(m_ig.group(1))
-            conn = get_conn()
-            try:
-                lrow = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
-            finally:
-                conn.close()
-            if lrow:
-                generate_ig_carousel_for_lesson(lrow)
-                for cand in (os.path.join(cache_dir, sub), os.path.join(STATIC_DIR, rel)):
-                    if os.path.isfile(cand) and os.path.getsize(cand) > 0:
-                        return cand
-
-        # Self-heal Xiaohongshu 3:4 slides
-        m_xhs = re.match(r"^lesson-(\d+)-xhs-slide[1-3]\.(svg|png)$", sub)
-        if m_xhs:
-            lid = int(m_xhs.group(1))
-            conn = get_conn()
-            try:
-                lrow = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
-                tp = conn.execute("SELECT xhs_title FROM threads_posts WHERE lesson_id = ? ORDER BY id DESC LIMIT 1", (lid,)).fetchone()
-            finally:
-                conn.close()
-            if lrow:
-                generate_xhs_carousel_for_lesson(lrow, xhs_title=(tp["xhs_title"] if tp and tp["xhs_title"] else ""))
-                for cand in (os.path.join(cache_dir, sub), os.path.join(STATIC_DIR, rel)):
-                    if os.path.isfile(cand) and os.path.getsize(cand) > 0:
-                        return cand
-
-        # Self-heal 9:16 Reels MP4 (via ffmpeg on Render Linux container)
-        m_reel = re.match(r"^reels/lesson-(\d+)-reel\.mp4$", sub)
-        if m_reel:
-            lid = int(m_reel.group(1))
-            conn = get_conn()
-            try:
-                lrow = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
-            finally:
-                conn.close()
-            if lrow:
-                generate_reel_mp4_for_lesson(lrow)
-                found = find_existing_reel_path(lid)
-                if found:
-                    return found
-
-        return os.path.join(STATIC_DIR, rel)
-
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
@@ -755,7 +660,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             if ".." in rel:
                 self._send_json(403, {"error": "Forbidden"})
                 return
-            full_path = self._resolve_social_static_path(rel) if rel.startswith("social/") else os.path.join(STATIC_DIR, rel)
+            full_path = os.path.join(STATIC_DIR, rel)
             # Dynamically render unique topic-matched cover SVG if a newly auto-published lesson cover isn't pre-baked yet!
             if not os.path.isfile(full_path) and rel.startswith("covers/") and rel.endswith(".svg"):
                 m_cov = re.match(r"^covers/(zh|sc|en)/([A-Za-z0-9_-]+)\.svg$", rel)
@@ -1916,7 +1821,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             )
             draft_item = rewrite_raw_post_to_draft(
                 raw_text=raw_material,
-                ai_tool=row["target_tool"] if row["target_tool"] in ("chatgpt", "gemini", "antigravity", "claude", "muse", "deepseek") else "chatgpt",
+                ai_tool=row["target_tool"] if row["target_tool"] in ("chatgpt", "gemini", "antigravity", "claude", "muse") else "chatgpt",
                 professions=[prof],
                 likes=1250,
                 comments=160,
@@ -1968,7 +1873,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             rows = conn.execute(f"SELECT * FROM lessons {order_sql}").fetchall()
 
             dates = sorted({r["published_date"] for r in rows}, reverse=True)
-            tool_counts = {"all": len(rows), "life": 0, "work": 0, "hot": 0, "chatgpt": 0, "gemini": 0, "antigravity": 0, "claude": 0, "muse": 0, "deepseek": 0}
+            tool_counts = {"all": len(rows), "life": 0, "work": 0, "hot": 0, "chatgpt": 0, "gemini": 0, "antigravity": 0, "claude": 0, "muse": 0}
             prof_counts = {}
             for r in rows:
                 track = (r["content_track"] or "work") if "content_track" in r.keys() else "work"
@@ -2577,7 +2482,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             title_zh = (body.get("title_zh") or "").strip()
             title_en = (body.get("title_en") or "").strip()
             ai_tool = (body.get("ai_tool") or "chatgpt").strip().lower()
-            if ai_tool not in ("chatgpt", "gemini", "antigravity", "claude", "muse", "deepseek"):
+            if ai_tool not in ("chatgpt", "gemini", "antigravity", "claude", "muse"):
                 ai_tool = "chatgpt"
             if not title_zh or not title_en:
                 self._send_json(400, {"error": "中英文標題必填 / Both ZH & EN titles are required."})
@@ -2685,10 +2590,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 ),
             )
             conn.commit()
-            enforce_deepseek_hot_cap(conn, commit=True)
-            row_after = conn.execute("SELECT is_hot FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
-            final_hot = bool(row_after["is_hot"]) if row_after else bool(is_hot)
-            self._send_json(200, {"ok": True, "hot_score": hot_score, "is_hot": final_hot})
+            self._send_json(200, {"ok": True, "hot_score": hot_score, "is_hot": bool(is_hot)})
         finally:
             conn.close()
 
@@ -2912,7 +2814,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             }
         else:
             page_title = "Learn AI Asia — learnaiasia.com | 每日實用 AI 技巧、Prompt 指令與熱門精選"
-            page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity、Claude、Meta Muse 及 DeepSeek 職場與生活 AI 實戰教學與即抄 Prompt。訪客每日免費試睇 1 篇（含熱門），免費註冊每日 2 篇＋送 1 次 AI 客製解答，Pro 首月 US$1 試用解鎖全歷史檔案庫與無限暢讀（其後每月 US$4.99，隨時可取消）。"
+            page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity、Claude 及 Meta Muse 職場與生活 AI 實戰教學與即抄 Prompt。訪客每日免費試睇 1 篇（含熱門），免費註冊每日 2 篇＋送 1 次 AI 客製解答，Pro 首月 US$1 試用解鎖全歷史檔案庫與無限暢讀（其後每月 US$4.99，隨時可取消）。"
             canonical = f"{site_url}/"
             og_image = f"{site_url}/static/learnaiasia-logo.png"
             ld_json = {
@@ -2928,7 +2830,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         seo_block = (
             f'<title>{html_esc(page_title)}</title>\n'
             f'  <meta name="description" content="{html_esc(page_desc)}" />\n'
-            f'  <meta name="keywords" content="Learn AI Asia, ChatGPT教學, Claude教學, Gemini教學, Google Antigravity, Meta Muse AI教學, DeepSeek教學, AI Prompt指令, 香港AI工具, 職場AI效率, 生活AI應用" />\n'
+            f'  <meta name="keywords" content="Learn AI Asia, ChatGPT教學, Claude教學, Gemini教學, Google Antigravity, Meta Muse AI教學, AI Prompt指令, 香港AI工具, 職場AI效率" />\n'
             f'  <link rel="canonical" href="{html_esc(canonical)}" />\n'
             f'  <meta property="og:site_name" content="Learn AI Asia" />\n'
             f'  <meta property="og:type" content="{"article" if lesson_row else "website"}" />\n'
@@ -2971,48 +2873,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 LIMIT 30
                 """
             ).fetchall()
-            refreshed = False
-            for idx_tp, r in enumerate(rows[:10]):
-                lid = r["lesson_id"] or 0
-                if not (r["xhs_title"] or "").strip() or (r["xhs_slides_json"] or "[]").strip() in ("", "[]"):
-                    try:
-                        ensure_xhs_pack_for_threads_post(conn, r["id"])
-                        refreshed = True
-                    except Exception:
-                        pass
-                if lid and (r["ig_slides_json"] or "[]").strip() in ("", "[]"):
-                    try:
-                        lrow_ig = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
-                        if lrow_ig:
-                            sl = generate_ig_carousel_for_lesson(lrow_ig)
-                            conn.execute("UPDATE threads_posts SET ig_slides_json = ? WHERE id = ?", (json.dumps(sl, ensure_ascii=False), r["id"]))
-                            conn.commit()
-                            refreshed = True
-                    except Exception:
-                        pass
-                if idx_tp < 3 and lid and not find_existing_reel_path(lid):
-                    try:
-                        lrow_r = conn.execute("SELECT * FROM lessons WHERE id = ?", (lid,)).fetchone()
-                        if lrow_r:
-                            generate_reel_mp4_for_lesson(lrow_r)
-                    except Exception:
-                        pass
-            if refreshed:
-                rows = conn.execute(
-                    """
-                    SELECT tp.*, l.title_zh AS lesson_title_zh, l.ai_tool, l.hot_score
-                    FROM threads_posts tp
-                    LEFT JOIN lessons l ON l.id = tp.lesson_id
-                    ORDER BY tp.id DESC
-                    LIMIT 30
-                    """
-                ).fetchall()
-            out_posts = []
-            for r in rows:
-                d = dict(r)
-                d["has_reel"] = bool(d.get("lesson_id") and find_existing_reel_path(int(d["lesson_id"])))
-                out_posts.append(d)
-            self._send_json(200, {"posts": out_posts})
+            self._send_json(200, {"posts": [dict(r) for r in rows]})
         finally:
             conn.close()
 
@@ -3044,7 +2905,6 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 SET caption_zh = ?, caption_en = ?,
                     threads_reply_zh = ?, threads_reply_en = ?, threads_topic_tag = ?,
                     ig_caption_zh = ?, ig_caption_en = ?, ig_alt_text_zh = ?, ig_alt_text_en = ?,
-                    xhs_title = ?, xhs_caption = ?, xhs_tags = ?,
                     cover_image = ?
                 WHERE id = ?
                 """,
@@ -3058,9 +2918,6 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     body.get("ig_caption_en", ""),
                     body.get("ig_alt_text_zh", ""),
                     body.get("ig_alt_text_en", ""),
-                    body.get("xhs_title", ""),
-                    body.get("xhs_caption", ""),
-                    body.get("xhs_tags", ""),
                     body.get("cover_image", ""),
                     post_id,
                 ),
@@ -3210,7 +3067,6 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 try:
                     th = int(updates["hot_threshold"])
                     conn.execute("UPDATE lessons SET is_hot = CASE WHEN hot_score >= ? THEN 1 ELSE 0 END", (th,))
-                    enforce_deepseek_hot_cap(conn, commit=False)
                     conn.commit()
                 except Exception:
                     pass
@@ -3262,7 +3118,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             if len(raw_text) < 10:
                 self._send_json(400, {"error": "請貼上至少 10 字的來源貼文或靈感內容"})
                 return
-            ai_tool = body.get("ai_tool") if body.get("ai_tool") in ("chatgpt", "gemini", "antigravity", "claude", "muse", "deepseek") else "chatgpt"
+            ai_tool = body.get("ai_tool") if body.get("ai_tool") in ("chatgpt", "gemini", "antigravity", "claude", "muse") else "chatgpt"
             profs = body.get("professions") or ["admin_hr"]
             likes = int(body.get("source_likes") or 900)
             comments = int(body.get("source_comments") or 150)
@@ -3366,26 +3222,6 @@ class ReusableThreadingHTTPServer(ThreadingHTTPServer):
 def main():
     init_db()
     seed_initial_data()
-    # Synchronously ensure initial 7 DeepSeek playbooks (5 Life + 2 Work) exist before first HTTP request
-    try:
-        conn_boot = get_conn()
-        try:
-            ds_cnt = conn_boot.execute("SELECT COUNT(*) AS c FROM lessons WHERE ai_tool = 'deepseek'").fetchone()["c"]
-            if ds_cnt < 7:
-                ds_life = [dict(x, content_track="life") for x in LIFESTYLE_THREADS_RESERVE if x.get("ai_tool") == "deepseek"][:5]
-                ds_work = [dict(x, content_track="work") for x in DAILY_INCOMING_QUEUE if x.get("ai_tool") == "deepseek"][:2]
-                today_dt = now_hkt().date()
-                for idx_ds, ds_item in enumerate(ds_life + ds_work):
-                    pub_d = (today_dt - timedelta(days=idx_ds % 3)).strftime("%Y-%m-%d")
-                    item_copy = dict(ds_item)
-                    item_copy["cover_image"] = f"/static/covers/zh/{item_copy['topic_key']}.svg"
-                    upsert_or_merge_lesson(conn_boot, item_copy, pub_d)
-                conn_boot.commit()
-            enforce_deepseek_hot_cap(conn_boot, commit=True)
-        finally:
-            conn_boot.close()
-    except Exception as ds_boot_exc:
-        print(f"[boot] DeepSeek seed warning: {ds_boot_exc}", flush=True)
     start_daily_hkt_scheduler()
     server = ReusableThreadingHTTPServer((HOST, PORT), LearnAIHandler)
     conn = get_conn()

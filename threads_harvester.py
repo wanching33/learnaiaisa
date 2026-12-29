@@ -605,279 +605,6 @@ LIFESTYLE_THREADS_RESERVE = [
         "youtube_title_en": "Decode Home Appliance Error Codes Instantly with Vision AI",
         "youtube_channel": "YouTube Smart Home AI",
     },
-    {
-        "topic_key": "life-deepseek-japan-taiwan-itinerary-transit",
-        "ai_tool": "deepseek",
-        "professions": ["other", "student", "admin_hr"],
-        "question_seed": "想去日本／台灣自由行 5 日，但最怕行程行冤枉路、搭錯特急車或者撞正店舖公休，點用 DeepSeek 深度思考排到零失誤行程？",
-        "title_zh": "DeepSeek 深度思考 3 分鐘排日本自由行！零繞路交通表＋防中伏避坑指南",
-        "title_en": "Plan a Zero-Backtracking Japan Trip in 3 Minutes with DeepSeek Deep Thinking",
-        "summary_zh": "普通 AI 排行程成日將距離 1 小時嘅景點塞埋同一日？開著 DeepSeek「深度思考（R1）」模式，輸入出發日子、酒店位置與預算，自動反覆核對鐵路轉乘時間、步行距離同餐廳公休日！",
-        "summary_en": "Turn on DeepSeek Deep Thinking (R1) to verify rail transfers, walking minutes, and opening days before outputting a clean, zero-backtracking 5-day Japan or Taiwan travel schedule.",
-        "steps_zh": [
-            "第 1 步：打開 DeepSeek 並務必點亮下方「深度思考（R1）」開關，讓模型先在腦內推演路線與車程。",
-            "第 2 步：輸入你的航班抵離時間、住宿車站、同行對象（如長輩／情侶／帶行李箱）及每日預算上限。",
-            "第 3 步：貼入下方指令，要求 DeepSeek 自行做一次「魔鬼審查」，把來回車程超過 45 分鐘嘅景點重新分組。",
-            "第 4 步：最後叫佢輸出一張「手機一眼睇晒版」日程表，附每站交通費估算與落雨室內備案。"
-        ],
-        "steps_en": [
-            "Step 1: Open DeepSeek and toggle on Deep Thinking (R1) so it reasons through transit logistics first.",
-            "Step 2: Provide your flight times, hotel station, traveler profile (parents, couple, luggage), and daily budget cap.",
-            "Step 3: Paste the prompt below asking DeepSeek to self-audit and eliminate any trip leg exceeding 45 minutes.",
-            "Step 4: Export a mobile-friendly table with transit costs and rainy-day indoor swaps."
-        ],
-        "prompt_zh": "請開啟深度推理，擔任熟悉日本／台灣交通動線的自由行路線規劃師。\n我的條件：\n- 目的地與天數：[例如：大阪京都 5 日 4 夜]\n- 酒店附近車站：[例如：難波站步行 4 分鐘]\n- 同行人員與體力：[2 位大人，不想行到腳斷，每日 10:00 出門]\n- 必去景點與想食類型：[填入 4 個想去地方＋拉麵／燒肉／甜品]\n- 總預算（不含機酒）：[每人 HK$4,500]\n\n請先在思考過程檢查每個景點之間的鐵路方向與車程，再輸出：\n1. 按同一方向分組的 5 日順路時間表（嚴禁折返跑）\n2. 每程交通工具＋車程分鐘＋大約車費\n3. 每日預估總開支與 1 個落雨替代室內景點\n4. 針對這份行程最容易中伏的 3 個提醒（例如公休日／預約位）。",
-        "prompt_en": "Use deep reasoning as a Japan/Taiwan transit-savvy travel planner.\nTrip constraints:\n- Destination & length: [e.g. Osaka & Kyoto, 5 Days]\n- Hotel station: [e.g. 4 min walk from Namba]\n- Travelers & pace: [2 adults, relaxed 10 AM start]\n- Must-sees & food: [List 4 sights + favorite cuisines]\n- Budget (excl. flights/hotel): [HK$4,500 per person]\n\nVerify rail corridors and transfer times during reasoning, then output:\n1. Zero-backtracking 5-day timetable grouped by corridor\n2. Transit mode, minutes, and fare per leg\n3. Daily cost estimate + 1 indoor rainy-day backup\n4. Top 3 common tourist pitfalls to avoid on this route.",
-        "tips_zh": [
-            "一定要開著 DeepSeek「深度思考」按鈕，推理模式檢查動線邏輯比普通對話精準得多。",
-            "出發前最後記得喺 Google Maps 核對心水餐廳當週有無臨時休業。"
-        ],
-        "tips_en": [
-            "Keep DeepSeek Deep Thinking (R1) toggled ON—its step-by-step route audit dramatically reduces bad transit pairings.",
-            "Always double-check temporary restaurant closures on Google Maps the day before."
-        ],
-        "source_likes": 2120,
-        "source_comments": 385,
-        "source_shares": 740,
-        "youtube_search_query": "DeepSeek R1 travel itinerary planning tutorial",
-        "youtube_title_zh": "用 DeepSeek R1 深度思考規劃超順路自由行行程",
-        "youtube_title_en": "Plan a Smart Travel Itinerary with DeepSeek R1",
-        "youtube_channel": "YouTube Travel AI Picks",
-    },
-    {
-        "topic_key": "life-deepseek-medical-checkup-report-decoder",
-        "ai_tool": "deepseek",
-        "professions": ["other", "healthcare", "admin_hr"],
-        "question_seed": "做完身體檢查收到成疊英文縮寫報告（LDL、ALT、HbA1c）仲有幾項紅字，未見醫生前勁緊張，點用 DeepSeek 白話拆解重點？",
-        "title_zh": "體檢報告紅字唔識睇？DeepSeek 逐項白話解讀＋列好覆診必問醫生清單",
-        "title_en": "Confused by Lab Report Red Flags? Decode Health Checkups & Doctor Questions with DeepSeek",
-        "summary_zh": "每年體檢見到 ALT、LDL、三酸甘油酯偏高就心驚膽跳？將脫敏後的異常指標輸入 DeepSeek，用白話講清各項數字意思、生活飲食調整重點，並整理好 5 條見醫生必問問題，覆診唔再一片空白！",
-        "summary_en": "Staring at flagged LDL, ALT, or HbA1c numbers on your annual checkup? Paste anonymized values into DeepSeek for plain-language explanations, lifestyle tips, and a focused doctor-visit question list.",
-        "steps_zh": [
-            "第 1 步：只抄低或整理有標記偏高／偏低的項目名稱、數值與報告上的參考範圍（切勿貼上姓名、身份證或診所編號）。",
-            "第 2 步：在 DeepSeek 開啟深度思考，貼入下方「體檢白話翻譯＋覆診準備」指令。",
-            "第 3 步：睇清楚各項紅字之間有無關聯（例如血糖、血脂與體重指標常互相影響），同時留意邊啲需要盡快覆診。",
-            "第 4 步：把 AI 生成的「5 條必問醫生問題」記落手機備忘錄，見家庭醫生時 5 分鐘問清晒重點！"
-        ],
-        "steps_en": [
-            "Step 1: Type only the flagged metric names, values, and reference ranges (never include your name, ID, or clinic number).",
-            "Step 2: Enable Deep Thinking in DeepSeek and paste the lab-decoder prompt below.",
-            "Step 3: Review how related markers connect and which items warrant prompt medical follow-up.",
-            "Step 4: Save the 5 doctor-visit questions to your phone before your follow-up appointment."
-        ],
-        "prompt_zh": "請擔任善於用白話解釋健康知識的醫療科普助理（請先聲明以下只作健康科普參考，不可取代註冊醫生診斷）。\n我今年的脫敏體檢異常項目如下：\n- 年齡與性別：[例如：34 歲男／女]\n- 偏高／偏低項目與數值（附報告參考值）：[例如：LDL-C 3.8 mmol/L（參考 <3.4）、ALT 58 U/L（參考 <40）]\n- 日常習慣：[例如：經常熬夜、少運動、多外賣]\n\n請用香港易明繁體中文輸出：\n1. 每項指標係咩意思？（用生活比喻講解，唔好拋專業術語）\n2. 這些異常數字之間有無常見關聯？\n3. 未來 3 個月在飲食、睡眠與運動上最值得優先改善的 3 個具體動作\n4. 下次覆診見醫生時，我最應該問醫生的 5 條精準問題。",
-        "prompt_en": "Act as a clear health-literacy educator (remind me this is educational only and not a medical diagnosis).\nMy anonymized flagged checkup markers:\n- Age/Sex: [e.g. 34yo]\n- Flagged items & reference ranges: [e.g. LDL-C 3.8 mmol/L (ref <3.4), ALT 58 U/L (ref <40)]\n- Lifestyle: [e.g. late nights, desk job, frequent takeout]\n\nPlease output:\n1. Plain-language explanation of each marker using everyday analogies\n2. Common links between these flagged numbers\n3. Top 3 practical diet/sleep/exercise habits to prioritize over the next 3 months\n4. 5 smart questions to ask my doctor at my follow-up visit.",
-        "tips_zh": [
-            "切記遮蔽個人姓名、身份證號碼與聯絡資料；AI 僅作看報告前的預習與科普，任何用藥或診斷必須聽從註冊醫生意見。",
-            "如果報告有出現「極高危／建議即時就醫」字眼，切勿拖延，應立即聯絡診所或醫院。"
-        ],
-        "tips_en": [
-            "Always strip all personal identifiers; AI helps you prepare smarter questions but never replaces a licensed physician.",
-            "Seek prompt clinical care immediately if any lab result is flagged critical."
-        ],
-        "source_likes": 1960,
-        "source_comments": 350,
-        "source_shares": 690,
-        "youtube_search_query": "DeepSeek AI explain blood test health checkup report",
-        "youtube_title_zh": "用 DeepSeek 白話拆解體檢報告與覆診提問技巧",
-        "youtube_title_en": "Understand Health Checkup Reports Clearly with DeepSeek AI",
-        "youtube_channel": "YouTube Lifestyle AI Picks",
-    },
-    {
-        "topic_key": "life-deepseek-renovation-quote-audit",
-        "ai_tool": "deepseek",
-        "professions": ["other", "ops_property", "accounting_fin"],
-        "question_seed": "屋企準備細裝修／換冷氣／整廚櫃，師傅張報價單寫得好籠統，好驚做做下瘋狂加「後加項目」超支，點用 DeepSeek 幫手審價防伏？",
-        "title_zh": "裝修報價單防中伏！用 DeepSeek 深度推理揪出「漏報陷阱」與隱藏加價位",
-        "title_en": "Spot Hidden Renovation Upcharges: Audit Contractor Quotes in 3 Minutes with DeepSeek",
-        "summary_zh": "裝修最怕一開始報低價，開工後逐樣收「清泥頭費、電掣位費、油漆剷底費」？把報價單項目貼給 DeepSeek 深度思考，3 分鐘幫你逐項對照漏寫細節，連點樣禮貌問師傅寫落單都寫埋俾你！",
-        "summary_en": "Avoid surprise contractor add-ons mid-renovation. Paste your itemized quote into DeepSeek Deep Thinking to uncover vague wording, missing disposal/electrical specs, and polite clarification questions.",
-        "steps_zh": [
-            "第 1 步：將報價單入面的工程項目、尺數、單價與備註打字或轉成文字貼入 DeepSeek（刪除地址與電話）。",
-            "第 2 步：開啟 DeepSeek 深度思考，貼入下方「裝修報價單避坑審查」指令，特別標明你的單位類型與預算上限。",
-            "第 3 步：重點檢查 AI 列出嘅「常見容易加錢但報價單冇寫清項目」（如清拆泥頭、保護工程、水電掣位計算方法、收口保養期）。",
-            "第 4 步：發送 AI 寫好的溫和確認清單給承辦商，確認所有價錢與物料品牌寫清楚先落訂！"
-        ],
-        "steps_en": [
-            "Step 1: Paste the itemized quote lines, quantities, and notes into DeepSeek (strip your address and phone).",
-            "Step 2: Toggle Deep Thinking ON and run the renovation quote audit prompt below.",
-            "Step 3: Review missing items commonly billed later as extras (debris haul-away, floor protection, socket counts, warranty).",
-            "Step 4: Send the polite clarification checklist to your contractor before paying a deposit."
-        ],
-        "prompt_zh": "請開啟深度思考，擔任熟悉香港家居裝修流程的獨立審價顧問。\n以下是承辦商給我的報價單內容（已刪除個人私隱）：\n[貼上報價單各項目與金額]\n\n單位類型：[例如：香港 450 呎兩房，局部翻新油漆＋廚房＋浴室]\n\n請幫我逐項審查並輸出：\n1. 【字眼含糊高危位】列出報價單中無寫明品牌、型號、厚度、層數或計算單位的項目\n2. 【最易變後加錢的漏報項】檢查有無漏寫清拆泥頭費、公共走廊保護、電掣位數目、防水測試及執漏保養期\n3. 付款期數比例是否合理（提醒我尾數至少應保留幾多 % 待驗收完成）\n4. 寫一段客氣又專業的 WhatsApp 訊息，向師傅逐一確認以上重點。",
-        "prompt_en": "Use deep reasoning as an independent home-renovation quote auditor.\nHere is my anonymized contractor quote:\n[Paste itemized lines and prices]\n\nProperty scope: [e.g. 450 sq ft 2-bed partial refresh: paint, kitchen, bath]\n\nOutput:\n1. Ambiguous clauses missing exact material brands, specs, coats, or units\n2. Commonly omitted extras (debris disposal, site protection, electrical outlets, waterproofing test, defect warranty)\n3. Payment milestone fairness check (how much % to hold until final handover)\n4. A polite, clear WhatsApp message to clarify these points before signing.",
-        "tips_zh": [
-            "可以同時貼入 2 間裝修公司的報價單，叫 DeepSeek 做「蘋果對蘋果」並列比較表，邊間真抵定假平即刻現形。",
-            "收口驗收前切記唔好一早俾晒 95% 以上款項，預留合理尾數保障雙方。"
-        ],
-        "tips_en": [
-            "Paste 2–3 competing quotes together so DeepSeek builds an apples-to-apples comparison table.",
-            "Always tie payment milestones to verified site progress and keep a final handover retention."
-        ],
-        "source_likes": 1890,
-        "source_comments": 310,
-        "source_shares": 645,
-        "youtube_search_query": "DeepSeek AI review home renovation quote budget tips",
-        "youtube_title_zh": "用 DeepSeek 檢查家居裝修報價單與防超支實戰",
-        "youtube_title_en": "Audit Home Renovation Quotes with DeepSeek AI",
-        "youtube_channel": "YouTube Smart Home AI",
-    },
-    {
-        "topic_key": "life-deepseek-monthly-budget-savings-plan",
-        "ai_tool": "deepseek",
-        "professions": ["other", "accounting_fin", "student"],
-        "question_seed": "每個月都諗住儲錢但次次月尾戶口清零，唔想每日用 App 逐筆入數，點用 DeepSeek 一次搵出隱形漏財位兼整無痛儲錢計劃？",
-        "title_zh": "告別月尾清袋！DeepSeek 深度拆解月度開支＋設計「唔使捱苦」儲錢公式",
-        "title_en": "Stop Running Dry Every Month: Build a Painless Savings Formula with DeepSeek",
-        "summary_zh": "儲唔到錢好多時唔係賺得少，而係被「隱形訂閱＋高頻小額外賣」慢慢吸乾！把脫敏開支分類交給 DeepSeek R1 深度推理，精準算出每項消費佔比，仲幫你計出 12 個月儲夠目標金額嘅無痛執行表。",
-        "summary_en": "Most budgets fail from invisible subscriptions and tiny daily leaks, not big splurges. Feed anonymized monthly spending into DeepSeek R1 to pinpoint leaks and generate a sustainable 12-month savings plan.",
-        "steps_zh": [
-            "第 1 步：花 3 分鐘打開銀行 App 粗略分類上月支出（例如：住屋、食飯外賣、交通、網購、訂閱服務），切勿貼銀行帳號。",
-            "第 2 步：在 DeepSeek 貼入下方指令，輸入你的淨收入與未來 1 年儲蓄目標（如旅遊基金或緊急備用金）。",
-            "第 3 步：讓 DeepSeek 幫你計出「必削 3 大隱形黑洞」與「每月出糧日自動轉帳金額」。",
-            "第 4 步：追問「幫我設計每週零用錢上限，等我平日飲杯咖啡都唔會有罪惡感」。"
-        ],
-        "steps_en": [
-            "Step 1: Spend 3 minutes grouping last month's spending into rough buckets (housing, food, transit, shopping, subscriptions)—no account numbers.",
-            "Step 2: Paste the prompt below into DeepSeek with your net pay and 12-month goal.",
-            "Step 3: Review the top 3 painless leaks and exact payday auto-transfer split.",
-            "Step 4: Ask DeepSeek for a guilt-free weekly pocket-money cap you can actually stick to."
-        ],
-        "prompt_zh": "請用深度推理擔任務實、貼地的個人理財整理師（香港生活消費水平）。\n我的脫敏收支如下：\n- 每月實收薪金：[例如：HK$24,000]\n- 固定支出（家用／租屋／交通／電話費）：[例如：HK$11,000]\n- 變動消費（外賣／聚餐／咖啡手搖／網購／月費訂閱）：[列出大概金額]\n- 1 年儲蓄目標：[例如：儲足 HK$70,000]\n\n請幫我計算與規劃：\n1. 各類開支佔比診斷，揪出 3 個最易無痛縮減的「隱形漏財位」\n2. 設計一套「出糧日先儲後使」的 3 戶口分配比例（必要開支／儲蓄目標／無罪惡感玩樂金）\n3. 精準計算按新方案 12 個月後可儲到幾多錢，距離目標差幾多\n4. 給我 3 個唔使每日辛苦記帳都能堅持的懶人控支習慣。",
-        "prompt_en": "Use deep reasoning as a practical personal budgeting coach.\nMy anonymized numbers:\n- Net monthly income: [e.g. HK$24,000]\n- Fixed bills: [e.g. HK$11,000]\n- Variable spending (takeout, coffee, shopping, subscriptions): [Rough totals]\n- 12-month savings goal: [e.g. HK$70,000]\n\nOutput:\n1. Spending percentage audit highlighting top 3 painless leaks\n2. A 'Pay Yourself First' 3-bucket payday split (Essentials / Savings / Guilt-Free Fun)\n3. Exact 12-month savings projection vs. my goal\n4. Three lazy habits to stay on budget without tracking every coffee.",
-        "tips_zh": [
-            "記住切勿貼出真實銀行戶口、身份證或卡號；只需輸入粗略金額即可做極準確比例推理。",
-            "設定出糧翌日自動轉帳去獨立儲蓄戶口，比靠意志力月尾儲剩錢有效十倍。"
-        ],
-        "tips_en": [
-            "Never paste bank account numbers or card digits—rough category totals work great.",
-            "Automate your savings transfer on payday +1 day rather than saving what's left over."
-        ],
-        "source_likes": 1750,
-        "source_comments": 280,
-        "source_shares": 590,
-        "youtube_search_query": "DeepSeek personal finance monthly budget savings plan",
-        "youtube_title_zh": "用 DeepSeek 做個人開支診斷與無痛儲錢計劃",
-        "youtube_title_en": "Create a Painless Monthly Savings Plan with DeepSeek",
-        "youtube_channel": "YouTube Finance AI Picks",
-    },
-    {
-        "topic_key": "life-deepseek-parent-socratic-homework-tutor",
-        "ai_tool": "deepseek",
-        "professions": ["other", "edu_train", "student"],
-        "question_seed": "放工已經好攰，仲要陪小朋友做中英數功課，講極唔明又唔想直接俾答案佢抄，點用 DeepSeek 變身耐性滿分家庭補習老師？",
-        "title_zh": "陪做功課唔再激爆血管！用 DeepSeek「蘇格拉底引導法」教小朋友自己諗通",
-        "title_en": "Stress-Free Homework Help: Turn DeepSeek into a Patient Socratic Tutor for Kids",
-        "summary_zh": "陪小朋友做功課最怕家長講到忟憎、或者 AI 直接塞答案無學到嘢？用這套「不直接給答案＋分步提示」指令，讓 DeepSeek 用生活化例子一步步引導小朋友自己答出嚟，仲自動出 2 條同類練習鞏固！",
-        "summary_en": "Stop homework battles without handing over answers. Use this Socratic tutor prompt in DeepSeek to guide kids step-by-step with everyday analogies and generate 2 matching practice questions.",
-        "steps_zh": [
-            "第 1 步：把小朋友卡住的數學應用題、英文文法題或中文閱讀題打入 DeepSeek。",
-            "第 2 步：貼入下方「蘇格拉底家庭導師」指令，明確註明小朋友年級（如小四／中一）並嚴禁直接給最終答案。",
-            "第 3 步：讓小朋友看著 DeepSeek 每次只問的「1 個小提示問題」作答，自己一步步推導出正解，建立成功感！",
-            "第 4 步：答啱之後叫 DeepSeek 用小朋友喜歡的卡通或日常主題，出 2 條同類型變式題即場複習。"
-        ],
-        "steps_en": [
-            "Step 1: Type the math word problem, grammar item, or science question your child is stuck on into DeepSeek.",
-            "Step 2: Paste the Socratic tutor prompt below, specifying their grade level and forbidding direct final answers.",
-            "Step 3: Let your child answer one gentle guiding question at a time until they solve it themselves.",
-            "Step 4: Ask DeepSeek to create 2 fun look-alike practice questions themed around their favorite hobby."
-        ],
-        "prompt_zh": "請擔任極具耐性、懂得鼓勵孩子的香港中小學家庭導師。\n- 學生年級：[例如：小學四年級 / 中一]\n- 卡住的題目：[貼上題目內容]\n\n嚴格教學規則：\n1. 【絕對不要】一開始就直接說出最終答案！\n2. 先用一句話稱讚題目有意思，再把這題拆成 3 個超簡單小步驟，每次只問孩子「第 1 個引導小問題」，等我們回覆後才進入下一步\n3. 解釋時請多用貼近日常生活的比喻（如買零食、搭地鐵、分糖果）\n4. 等孩子自己答出正確答案後，再額外出 2 條同類型、不同數字的趣味鞏固題。",
-        "prompt_en": "Act as a warm, patient Socratic tutor for a [Grade 4 / Grade 7] student.\nProblem: [Paste the question]\n\nStrict rules:\n1. NEVER give the final answer upfront.\n2. Break the problem into 3 tiny steps and ask ONLY Step 1's gentle guiding question first, waiting for our reply.\n3. Use relatable everyday analogies (snacks, transit, sports).\n4. Once the student solves it, generate 2 fun look-alike practice questions to lock in the concept.",
-        "tips_zh": [
-            "數學推理題開著 DeepSeek R1 深度思考，可以避免出現低級計錯數的情況。",
-            "中學生亦可以自己用同一個指令做考前錯題溫習，迫自己真係諗通原理。"
-        ],
-        "tips_en": [
-            "Keep DeepSeek R1 Deep Thinking enabled for math problems so intermediate arithmetic stays rock-solid.",
-            "Older students can use this exact prompt solo to drill weak exam topics."
-        ],
-        "source_likes": 1640,
-        "source_comments": 260,
-        "source_shares": 555,
-        "youtube_search_query": "DeepSeek R1 math tutor study helper kids homework",
-        "youtube_title_zh": "用 DeepSeek R1 打造蘇格拉底式互動溫書與功課導師",
-        "youtube_title_en": "Use DeepSeek R1 as a Patient Socratic Homework Tutor",
-        "youtube_channel": "YouTube Education AI Picks",
-    },
-    {
-        "topic_key": "life-deepseek-7day-budget-meal-prep",
-        "ai_tool": "deepseek",
-        "professions": ["other", "healthcare", "student"],
-        "question_seed": "放工想自己煮得健康啲兼慳外賣錢，但成日買完餸用唔晒就變壞，點用 DeepSeek 按預算同現有食材排晒 7 日零浪費餐單？",
-        "title_zh": "放工慳錢又減脂！DeepSeek 按預算排「7 日零浪費買餸＋帶飯餐單」",
-        "title_en": "Save on Takeout & Eat Lean: 7-Day Zero-Waste Meal Prep & Grocery List with DeepSeek",
-        "summary_zh": "自己煮飯最怕「為一道菜買一抽蔥最後擺到爛」？用 DeepSeek 深度思考幫你做食材複用規劃：輸入每週買餸預算、廚具同人數，一鍵產出 7 日餐單＋按超市區域分好類的採購清單，食材 100% 用盡零浪費！",
-        "summary_en": "Stop throwing away half-used groceries. Let DeepSeek cross-plan a 7-day high-protein menu where ingredients overlap smartly, complete with a budget-capped grocery list sorted by supermarket aisle.",
-        "steps_zh": [
-            "第 1 步：定好你一週的買餸預算（如 1–2 人 HK$350）、目標（減脂高蛋白／快手家常）同家中廚具。",
-            "第 2 步：貼入下方「食材複用零浪費餐單」指令到 DeepSeek，註明唔食的食材或過敏原。",
-            "第 3 步：DeepSeek 會自動設計「星期一煮多份變星期二帶飯、同一款配菜配搭 2 種煮法」的聰明循環菜單。",
-            "第 4 步：直接截圖底部按「肉類／蔬菜／乾貨」分類的買餸清單去街市或超市，15 分鐘掃齊成星期食材！"
-        ],
-        "steps_en": [
-            "Step 1: Set your weekly grocery budget (e.g., HK$350), nutrition goal, and available appliances.",
-            "Step 2: Paste the zero-waste meal-prep prompt below into DeepSeek, noting dislikes or allergies.",
-            "Step 3: Review the smart ingredient-overlap schedule where dinner doubles neatly as next-day lunch.",
-            "Step 4: Screenshot the aisle-grouped shopping checklist for a fast 15-minute supermarket run."
-        ],
-        "prompt_zh": "請用深度思考擔任精明慳錢的家常營養師（香港街市／超市物價）。\n我的條件：\n- 用餐人數：[1 人 / 2 人]｜一週買餸總預算：[HK$350]\n- 目標：[高蛋白減脂 / 放工 20 分鐘搞掂少油煙]\n- 現有廚具：[平底鑊 + 氣炸鍋 + 電飯煲]\n- 雪櫃已有的剩餘食材：[例如：蛋、番茄、洋蔥]\n- 唔食／過敏：[例如：唔食牛、唔食太辣]\n\n請幫我設計：\n1. 星期一至日「零浪費食材複用」晚餐＋翌日帶飯餐單（確保每樣買返嚟的蔬菜與肉類 100% 用晒）\n2. 一張按「肉類海鮮／蔬菜／菇菌豆製品／基本調味」分類的採購清單（附預估港幣金額，總和不可超預算）\n3. 週末 45 分鐘提前洗切備料流程，等平日放工 15 分鐘開飯。",
-        "prompt_en": "Use deep reasoning as a budget-savvy home nutritionist.\nConstraints:\n- People: [1 / 2] | Weekly grocery budget: [HK$350]\n- Goal: [High-protein, under 20 min weeknight cooking]\n- Appliances: [Skillet, Air Fryer, Rice Cooker]\n- Already in fridge: [Eggs, tomatoes, onions]\n- Dislikes/Allergies: [No beef, mild spice]\n\nOutput:\n1. Mon–Sun zero-waste dinner + next-day lunchbox menu reusing every purchased ingredient\n2. Consolidated grocery checklist grouped by section with estimated prices staying under budget\n3. A 45-minute Sunday prep workflow so weeknight cooking takes under 15 minutes.",
-        "tips_zh": [
-            "要求 DeepSeek 幫你將「易變壞嘅葉菜排星期一二、耐放嘅西蘭花／蘿蔔／菇類排星期四五」，蔬菜新鮮度即刻倍增！",
-            "記得寫明家中已經有的調味料，避免清單叫你亂買一樽用一次嘅醬汁。"
-        ],
-        "tips_en": [
-            "Ask DeepSeek to schedule delicate leafy greens on Mon–Tue and sturdy veggies (broccoli, carrots, mushrooms) on Thu–Fri.",
-            "List your existing pantry sauces so you don't buy one-off jars."
-        ],
-        "source_likes": 1710,
-        "source_comments": 270,
-        "source_shares": 580,
-        "youtube_search_query": "DeepSeek AI weekly meal prep budget grocery list",
-        "youtube_title_zh": "用 DeepSeek 規劃 7 日零浪費減脂餐單與買餸清單",
-        "youtube_title_en": "Zero-Waste 7-Day Meal Prep & Grocery Planning with DeepSeek",
-        "youtube_channel": "YouTube Lifestyle AI Picks",
-    },
-    {
-        "topic_key": "life-deepseek-insurance-policy-comparison",
-        "ai_tool": "deepseek",
-        "professions": ["other", "accounting_fin", "legal_gov"],
-        "question_seed": "買旅遊保、醫療保或者家居保時，每間公司份條款 PDF 幾十頁密密麻麻，點用 DeepSeek 深度對比 2–3 份計劃搵出不保事項同魔鬼細節？",
-        "title_zh": "買旅遊保／醫療保防中伏！DeepSeek 深度對比 3 份保單條款與不保事項",
-        "title_en": "Compare Travel & Health Insurance Fine Print in 3 Minutes with DeepSeek",
-        "summary_zh": "買保險淨係睇保費平貴最易出事時先知「原來唔包」？把 2 至 3 份保單摘要貼進 DeepSeek 深度思考，自動生成逐項對比矩陣，直接標紅墊底費、等候期、高危運動同索償上限魔鬼細節！",
-        "summary_en": "Don't pick insurance on sticker price alone. Paste 2–3 policy brochures into DeepSeek Deep Thinking for an apples-to-apples matrix exposing deductibles, waiting periods, sub-limits, and hidden exclusions.",
-        "steps_zh": [
-            "第 1 步：從保險公司官網下載公開的產品小冊子或保障表文字（切勿上傳含個人身份證或病歷的保單文件）。",
-            "第 2 步：在 DeepSeek 開啟深度思考，一次貼入計劃 A、B（或 C）的保障內容與保費。",
-            "第 3 步：貼入下方「保單魔鬼細節對比」指令，並註明你最關心的真實情境（例如：去日本滑雪、航班延誤、日間門診手術）。",
-            "第 4 步：看懂對比表後，用 AI 整理的「3 條必問客服確認問題」核實清楚先投保！"
-        ],
-        "steps_en": [
-            "Step 1: Copy text from public policy brochures or benefit tables (never upload personal IDs or medical records).",
-            "Step 2: Enable Deep Thinking in DeepSeek and paste Plan A, B (and C) summaries together.",
-            "Step 3: Run the fine-print comparison prompt below specifying your real scenario (e.g., skiing in Japan, flight delays, outpatient surgery).",
-            "Step 4: Confirm the top 3 gray areas with the insurer's live chat before buying."
-        ],
-        "prompt_zh": "請開啟深度思考，擔任中立客觀的保單條款整理員（只根據我貼上的公開保障表作比較，非持牌保險意見）。\n我正考慮以下 2–3 份 [旅遊保 / 醫療保 / 家居保] 計劃：\n- 計劃 A：[貼上保費與保障表]\n- 計劃 B：[貼上保費與保障表]\n- 我最關注的真實情境：[例如：帶小朋友去日本滑雪＋怕航班延誤及手提電腦被盜]\n\n請用清晰對比表格輸出：\n1. 核心保額、自付額（墊底費）、分項賠償上限對比\n2. 【最易中伏的不保事項與等候期】邊份條款寫得最嚴格？\n3. 針對我上述的真實情境，逐一分析每個計劃賠唔賠、最高賠幾多\n4. 購買前我最應該問保險客服確認的 3 個關鍵問題。",
-        "prompt_en": "Use deep reasoning as a neutral policy-comparison analyst (strictly based on the public benefit tables provided, not licensed financial advice).\nPlans to compare ([Travel / Medical / Home Insurance]):\n- Plan A: [Paste benefits & premium]\n- Plan B: [Paste benefits & premium]\n- My real-life priority scenario: [e.g. family Japan ski trip + flight delay + laptop theft]\n\nOutput a structured table covering:\n1. Core coverage limits, deductibles, and per-item sub-limits\n2. Strictest exclusions and waiting periods flagged in bold\n3. Scenario stress-test: what each plan covers or rejects for my situation\n4. Top 3 questions to verify with customer support before purchasing.",
-        "tips_zh": [
-            "只輸入公開產品小冊子或保障表，切勿把個人病歷、保單號碼或身份證上傳到公開 AI。",
-            "特別留意「每件物件賠償上限（Sub-limit）」同「高危活動定義」，AI 幫你並列出來一眼就睇到差距。"
-        ],
-        "tips_en": [
-            "Use public product brochures only—never upload personal medical disclosures or policy IDs.",
-            "Pay special attention to per-item sub-limits and adventure-sport definitions highlighted in the matrix."
-        ],
-        "source_likes": 1810,
-        "source_comments": 295,
-        "source_shares": 620,
-        "youtube_search_query": "DeepSeek AI compare insurance policy fine print exclusions",
-        "youtube_title_zh": "用 DeepSeek 深度對比保單條款與不保事項防伏教學",
-        "youtube_title_en": "Compare Insurance Policy Fine Print with DeepSeek AI",
-        "youtube_channel": "YouTube Finance AI Picks",
-    },
 ]
 
 
@@ -940,10 +667,10 @@ def harvest_via_gemini_threads_search(gemini_key: str, keywords: list, limit: in
         "Use Google Search to find REAL everyday-life questions that ordinary people in Hong Kong / Taiwan "
         f"have recently asked on Threads (site:threads.com or site:threads.net) around everyday life topics: {kw_str} "
         "(travel planning, personal finance, budgeting, credit cards, renting, cooking, health, shopping comparison, everyday hassles — NOT enterprise coding).\n"
-        f"Return ONLY a valid JSON array of up to {max(2, limit + 1)} distinct everyday-life questions that can be brilliantly solved using AI (ChatGPT, Gemini, Claude, Meta Muse, or DeepSeek).\n"
+        f"Return ONLY a valid JSON array of up to {max(2, limit + 1)} distinct everyday-life questions that can be brilliantly solved using AI (ChatGPT, Gemini, Claude, or Meta Muse).\n"
         "STRICT PRIVACY RULE: COMPLETELY anonymize every question. NEVER include any @username, author name, URL, or personal info.\n"
         "Write every `question` strictly in natural Hong Kong Traditional Chinese.\n"
-        'Exact JSON format: [{"question": "自然香港繁體中文日常真實提問...", "ai_tool": "chatgpt|gemini|claude|muse|deepseek", "category": "travel|finance|home|food|shopping|lifestyle"}]'
+        'Exact JSON format: [{"question": "自然香港繁體中文日常真實提問...", "ai_tool": "chatgpt|gemini|claude|muse", "category": "travel|finance|home|food|shopping|lifestyle"}]'
     )
 
     for model_name in ("gemini-2.5-flash", "gemini-2.0-flash"):
@@ -971,7 +698,7 @@ def harvest_via_gemini_threads_search(gemini_key: str, keywords: list, limit: in
                     q_clean = anonymize_question_text((it or {}).get("question", ""))
                     if len(q_clean) >= 10:
                         tool = ((it or {}).get("ai_tool") or "chatgpt").lower()
-                        if tool not in ("chatgpt", "gemini", "claude", "antigravity", "muse", "deepseek"):
+                        if tool not in ("chatgpt", "gemini", "claude", "antigravity", "muse"):
                             tool = "chatgpt"
                         results.append(
                             {
@@ -1085,7 +812,7 @@ def synthesize_lifestyle_question_to_lesson(question_text: str, ai_tool: str, ge
         "2. All `*_zh` fields MUST be 100% pure, natural Hong Kong Traditional Chinese (ZERO English sentences, ZERO Japanese).\n"
         "3. All `*_en` fields MUST be 100% pure, natural English (ZERO Chinese characters).\n"
         "4. Return ONLY a valid JSON object with exact keys:\n"
-        '   {"topic_slug": "life-short-english-slug", "ai_tool": "chatgpt|gemini|claude|muse|deepseek", '
+        '   {"topic_slug": "life-short-english-slug", "ai_tool": "chatgpt|gemini|claude|muse", '
         '"professions": ["other"], '
         '"title_zh": "吸引點擊的生活痛點繁中標題（24字內）", "title_en": "Catchy English Title", '
         '"summary_zh": "2句白話講清點樣用AI輕鬆解決呢個生活煩惱", "summary_en": "2-sentence English summary", '
@@ -1120,7 +847,7 @@ def synthesize_lifestyle_question_to_lesson(question_text: str, ai_tool: str, ge
                 if not slug.startswith("life-"):
                     slug = f"life-{slug}"
                 rec_tool = (parsed.get("ai_tool") or ai_tool or "chatgpt").lower()
-                if rec_tool not in ("chatgpt", "gemini", "claude", "antigravity", "muse", "deepseek"):
+                if rec_tool not in ("chatgpt", "gemini", "claude", "antigravity", "muse"):
                     rec_tool = "chatgpt"
                 return {
                     "topic_key": slug,

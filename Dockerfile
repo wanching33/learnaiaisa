@@ -2,12 +2,10 @@ FROM python:3.11-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     librsvg2-bin \
-    ffmpeg \
     fonts-noto-cjk \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir Pillow \
-    && python3 -c "from PIL import Image; print('Pillow verified OK')" \
-    && ffmpeg -version | head -n 1
+    && python3 -c "from PIL import Image; print('Pillow verified OK')"
 
 WORKDIR /app
 COPY . /app

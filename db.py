@@ -23,7 +23,6 @@ SUBSCRIPTION_TRIAL_USD = 1.00       # 首月試用價（US$4.99 正價套用 US$
 SUBSCRIPTION_PRICE_USD = 4.99       # 次月起自動續訂正價 US$4.99/月
 SUBSCRIPTION_PRICE_HKD = 39.00      # 參考港幣等值（約 HK$39/月）
 HOT_SCORE_THRESHOLD = 3200  # Weighted: likes*1 + comments*3 + shares*5
-DEEPSEEK_HOT_MAX_RATIO = 0.10  # DeepSeek 最多佔熱門版面 10%
 
 
 def now_hkt() -> datetime:
@@ -49,71 +48,6 @@ def now_hkt_iso() -> str:
 
 def compute_hot_score(likes: int, comments: int, shares: int) -> int:
     return int((likes or 0) * 1 + (comments or 0) * 3 + (shares or 0) * 5)
-
-
-def enforce_deepseek_hot_cap(
-    conn: sqlite3.Connection,
-    max_ratio: float = DEEPSEEK_HOT_MAX_RATIO,
-    commit: bool = True,
-) -> dict:
-    """
-    Guarantee DeepSeek lessons never exceed `max_ratio` (default 10%) of the Hot (`is_hot = 1`) section.
-    Exact integer bound: ds_hot / (other_hot + ds_hot) <= pct / 100  <=>  ds_hot <= (other_hot * pct) // (100 - pct).
-    Excess DeepSeek lessons remain 100% live in All / Life / Work / AI Tools -> DeepSeek, just without `is_hot = 1`.
-    """
-    pct = max(0, min(99, int(round(max_ratio * 100))))
-    other_hot = conn.execute(
-        "SELECT COUNT(*) AS c FROM lessons WHERE is_hot = 1 AND LOWER(ai_tool) != 'deepseek'"
-    ).fetchone()["c"]
-    max_ds = (other_hot * pct) // max(1, 100 - pct) if pct > 0 else 0
-
-    cur_ds = conn.execute(
-        """
-        SELECT id FROM lessons
-        WHERE is_hot = 1 AND LOWER(ai_tool) = 'deepseek'
-        ORDER BY hot_score DESC, published_date DESC, id DESC
-        """
-    ).fetchall()
-    cur_ids = [r["id"] for r in cur_ds]
-    demoted = 0
-    promoted = 0
-
-    if len(cur_ids) > max_ds:
-        drop_ids = cur_ids[max_ds:]
-        placeholders = ",".join("?" for _ in drop_ids)
-        conn.execute(f"UPDATE lessons SET is_hot = 0 WHERE id IN ({placeholders})", drop_ids)
-        demoted = len(drop_ids)
-    elif len(cur_ids) < max_ds:
-        row_th = conn.execute("SELECT value FROM site_settings WHERE key = 'hot_threshold'").fetchone()
-        threshold = int((row_th["value"] if row_th and row_th["value"] else HOT_SCORE_THRESHOLD))
-        need = max_ds - len(cur_ids)
-        elig = conn.execute(
-            """
-            SELECT id FROM lessons
-            WHERE is_hot = 0 AND LOWER(ai_tool) = 'deepseek' AND hot_score >= ?
-            ORDER BY hot_score DESC, published_date DESC, id DESC
-            LIMIT ?
-            """,
-            (threshold, need),
-        ).fetchall()
-        add_ids = [r["id"] for r in elig]
-        if add_ids:
-            placeholders = ",".join("?" for _ in add_ids)
-            conn.execute(f"UPDATE lessons SET is_hot = 1 WHERE id IN ({placeholders})", add_ids)
-            promoted = len(add_ids)
-
-    if commit and (demoted or promoted):
-        conn.commit()
-    final_ds = len(cur_ids) - demoted + promoted
-    final_total = other_hot + final_ds
-    return {
-        "other_hot": other_hot,
-        "deepseek_hot": final_ds,
-        "total_hot": final_total,
-        "max_deepseek_hot": max_ds,
-        "demoted": demoted,
-        "promoted": promoted,
-    }
 
 
 def get_conn() -> sqlite3.Connection:
@@ -505,10 +439,6 @@ def init_db():
     _ensure_column(cur, "threads_posts", "threads_en_container_id", "TEXT DEFAULT ''")
     _ensure_column(cur, "threads_posts", "threads_en_permalink", "TEXT DEFAULT ''")
     _ensure_column(cur, "threads_posts", "threads_en_published_at", "TEXT DEFAULT ''")
-    _ensure_column(cur, "threads_posts", "xhs_title", "TEXT DEFAULT ''")
-    _ensure_column(cur, "threads_posts", "xhs_caption", "TEXT DEFAULT ''")
-    _ensure_column(cur, "threads_posts", "xhs_tags", "TEXT DEFAULT ''")
-    _ensure_column(cur, "threads_posts", "xhs_slides_json", "TEXT DEFAULT '[]'")
     _ensure_column(cur, "page_visits", "country_code", "TEXT NOT NULL DEFAULT 'UNKNOWN'")
     _ensure_column(cur, "page_visits", "region_group", "TEXT NOT NULL DEFAULT 'other'")
     _ensure_column(cur, "page_visits", "landing_lang", "TEXT NOT NULL DEFAULT 'zh'")
@@ -606,7 +536,6 @@ def init_db():
         ("blog_simonw", "global", "Simon Willison's Weblog (AI / Claude / Gemini)", "rss", "https://simonwillison.net/atom/everything/", "工程師與 Agentic Workflow 一手實戰筆記"),
         ("substack_bensbites", "global", "Substack: Ben's Bites (AI 每日精選)", "rss", "https://www.bensbites.com/feed", "每日最高信噪比 AI 應用技巧與工具速報"),
         ("rss_openai_news", "global", "OpenAI News & Guides RSS", "rss", "https://openai.com/news/rss.xml", "ChatGPT 官方最新功能與實戰教學"),
-        ("reddit_deepseek", "global", "Reddit (r/DeepSeek 實戰與生活應用)", "json_api", "https://www.reddit.com/r/DeepSeek/top.json?t=day&limit=5", "DeepSeek R1/V3 生活推理、省錢規劃與職場實操技巧"),
     ]
     for code, region, name, ftype, furl, fnote in golden_sources:
         cur.execute(
@@ -616,6 +545,11 @@ def init_db():
             """,
             (code, region, name, ftype, furl, fnote, now_iso),
         )
+
+    # Clean up rolled-back DeepSeek lessons/sources if previously seeded on persistent Render disk
+    cur.execute("DELETE FROM lessons WHERE LOWER(ai_tool) = 'deepseek'")
+    cur.execute("DELETE FROM draft_lessons WHERE LOWER(ai_tool) = 'deepseek'")
+    cur.execute("DELETE FROM content_sources WHERE code = 'reddit_deepseek'")
 
     # Normalize any legacy profession slugs in lessons & users so filters always match JobsDB categories
     legacy_prof_map = {

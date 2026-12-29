@@ -31,7 +31,6 @@ AI_THEMES = {
     "openai": {"label": "OpenAI", "accent": "#10A37F", "category": "AGENT & API"},
     "antigravity": {"label": "Antigravity", "accent": "#8B5CF6", "category": "AI IDE"},
     "google antigravity": {"label": "Antigravity", "accent": "#8B5CF6", "category": "AI IDE"},
-    "deepseek": {"label": "DeepSeek", "accent": "#4D6BFE", "category": "REASONING AI"},
 }
 
 BLUEPRINT_SCENES = {

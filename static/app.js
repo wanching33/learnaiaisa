@@ -55,7 +55,7 @@
       hero_eyebrow: "每日香港時間 08:00 自動更新 · 亞洲雙語 AI 實戰誌",
       hero_title: "每日 3 分鐘，把最實用的 AI 技巧直接變成職場生產力",
       hero_sub:
-        "精選全球最新 ChatGPT、Gemini、Antigravity、Claude、Meta Muse 與 DeepSeek 高互動實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 職場範疇與日常生活清晰分類，舊文永久保存。",
+        "精選全球最新 ChatGPT、Gemini、Antigravity、Claude 與 Meta Muse 高互動實戰教學、即抄 Prompt 與 YouTube 影片，按 JobsDB 職場範疇清晰分類，舊文永久保存。",
       next_update_label: "下次更新",
       tiers_chip: "訪客 1篇/日(含熱門) · 免費 2篇/日+送1次客製解答 · Pro 首月 US$1 全庫解鎖",
       hero_cta_read: "開始閱讀今日筆記",
@@ -209,7 +209,7 @@
       hero_eyebrow: "Updated Daily 08:00 HKT · Asia's Bilingual AI Playbook",
       hero_title: "3-Minute AI Playbooks That Save Hours Every Workday",
       hero_sub:
-        "Curated ChatGPT, Gemini, Antigravity, Claude, Meta Muse & DeepSeek tips, copy-paste prompts, and YouTube guides organized by JobsDB career sectors & everyday life. Full archive preserved forever.",
+        "Curated ChatGPT, Gemini, Antigravity, Claude & Meta Muse tips, copy-paste prompts, and YouTube guides organized by JobsDB career sectors. Full archive preserved forever.",
       next_update_label: "Next Sync",
       tiers_chip: "Guest 1/day (incl. Hot) · Free 2/day + 1 Q&A Trial · Pro US$1 Full Vault",
       hero_cta_read: "Browse Today's Notes",
@@ -363,7 +363,7 @@
       hero_eyebrow: "每日北京时间 08:00 自动更新 · 亚洲多语 AI 实战志",
       hero_title: "每日 3 分钟，把最实用的 AI 技巧直接变成职场生产力",
       hero_sub:
-        "精选全球最新 ChatGPT、Gemini、Antigravity、Claude、Meta Muse 与 DeepSeek 高互动实战教学、即抄 Prompt 与 YouTube 视频，按职场、生活与学生清晰分类，旧文永久保存。",
+        "精选全球最新 ChatGPT、Gemini、Antigravity、Claude 与 Meta Muse 高互动实战教学、即抄 Prompt 与 YouTube 视频，按职场与学生清晰分类，旧文永久保存。",
       next_update_label: "下次更新",
       tiers_chip: "访客 1篇/日(含热门) · 免费 2篇/日+送1次定制解答 · Pro 首月 US$1 全库解锁",
       hero_cta_read: "开始阅读今日笔记",
@@ -466,7 +466,7 @@
     },
   };
 
-  const TOOL_LABELS = { chatgpt: "ChatGPT", gemini: "Gemini", antigravity: "Antigravity", claude: "Claude", muse: "Meta Muse", deepseek: "DeepSeek" };
+  const TOOL_LABELS = { chatgpt: "ChatGPT", gemini: "Gemini", antigravity: "Antigravity", claude: "Claude", muse: "Meta Muse" };
 
   function resolveInitialLang() {
     // 4-Layer Smart Auto-Language Priority:
@@ -1534,7 +1534,7 @@
       state.dates = res.data.dates || [];
       state.todayHkt = res.data.today_hkt || "";
       const tc = res.data.tool_counts || {};
-      ["all", "life", "work", "hot", "chatgpt", "gemini", "antigravity", "claude", "muse", "deepseek"].forEach((k) => {
+      ["all", "life", "work", "hot", "chatgpt", "gemini", "antigravity", "claude", "muse"].forEach((k) => {
         const el = $("count-" + k);
         if (el) el.textContent = tc[k] ?? 0;
       });
