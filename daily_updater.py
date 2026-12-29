@@ -2069,6 +2069,25 @@ def _wait_ig_container_ready(container_id: str, ig_token: str, max_wait_sec: int
         time.sleep(3)
 
 
+def _fetch_ig_real_permalink(media_id: str, ig_token: str, fallback: str = "https://www.instagram.com/learnaiasia/") -> str:
+    """Query Meta Graph API for the exact published Instagram post/reel permalink."""
+    if not media_id or not ig_token:
+        return fallback
+    try:
+        info = _meta_graph_request(
+            f"{META_GRAPH_API_BASE}/{urllib.parse.quote(str(media_id))}",
+            params={"fields": "permalink,media_type,username", "access_token": ig_token},
+            method="GET",
+            step_label="fetch_ig_permalink",
+        )
+        pl = (info.get("permalink") or "").strip()
+        if pl.startswith("http"):
+            return pl
+    except Exception:
+        pass
+    return fallback
+
+
 def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
     """
     Publish daily Instagram content via Meta Instagram Graph API v27.0
@@ -2126,7 +2145,7 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
                 step_label="publish_ig_reel",
             )
             media_id = dpub.get("id", reel_cid)
-            permalink = "https://www.instagram.com/learnaiasia/"
+            permalink = _fetch_ig_real_permalink(media_id, ig_token)
             conn.execute(
                 "UPDATE threads_posts SET ig_status = 'published', ig_media_id = ?, ig_permalink = ?, ig_published_at = ? WHERE id = ?",
                 (media_id, permalink, now_iso, post_id),
@@ -2135,26 +2154,23 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
             log_automation_event(
                 conn, "instagram", "success", f"IG #{post_id}",
                 f"已發佈 IG 9:16 Reels 短片（media_id={media_id}）",
-                reel_url,
+                permalink,
             )
             return {
                 "ok": True,
                 "mode": "meta_ig_reel_v27",
                 "media_id": media_id,
                 "permalink": permalink,
-                "message": "🎬 已透過 Instagram Graph API v27.0 成功發佈 9:16 豎屏 Reels 短片＋SEO 文案！",
+                "message": f"已透過 Instagram Graph API v27.0 成功發佈 9:16 豎屏 Reels 短片！連結：{permalink}",
             }
         except Exception as exc:
             err_msg = f"Meta Instagram Reel API error: {exc}"
-            print(f"[IG Reel Publish Failed] post_id={post_id} {err_msg}", flush=True)
-            conn.execute("UPDATE threads_posts SET ig_status = 'failed' WHERE id = ?", (post_id,))
-            conn.commit()
+            print(f"[IG Reel Publish Failed -> auto-fallback to 3-slide carousel] post_id={post_id} {err_msg}", flush=True)
             log_automation_event(
-                conn, "instagram", "failed", f"IG #{post_id}",
-                "IG 9:16 Reels 發佈失敗",
+                conn, "instagram", "warning", f"IG #{post_id}",
+                "IG 9:16 Reels 發佈異常，已自動降級改發 3 頁 4:5 輪播圖以確保當日不漏發",
                 err_msg,
             )
-            return {"ok": False, "error": err_msg}
 
     slides = json.loads(post["ig_slides_json"] or "[]")
 
@@ -2244,7 +2260,7 @@ def publish_ig_carousel_via_api(conn, post_id: int) -> dict:
                 step_label="media_publish",
             )
             media_id = dpub.get("id", parent_id)
-            permalink = "https://www.instagram.com/learnaiasia/"
+            permalink = _fetch_ig_real_permalink(media_id, ig_token)
             conn.execute(
                 "UPDATE threads_posts SET ig_status = 'published', ig_media_id = ?, ig_permalink = ?, ig_published_at = ? WHERE id = ?",
                 (media_id, permalink, now_iso, post_id),

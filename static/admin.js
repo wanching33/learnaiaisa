@@ -918,6 +918,13 @@
                 ${slides.length ? `<button type="button" class="btn btn-secondary btn-sm dl-ig-png-btn" data-id="${tp.id}">下載 3 張 PNG</button>` : ""}
                 <button type="button" class="btn btn-primary btn-sm pub-ig-btn" data-id="${tp.id}">經 IG API 發佈 9:16 Reels</button>
               </div>
+              ${
+                tp.ig_status === "published"
+                  ? `<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                       IG 已發佈${tp.ig_published_at ? `（${escapeHtml(tp.ig_published_at.slice(0, 16))}）` : ""}${tp.ig_media_id ? ` · Media ID: <span class="mono">${escapeHtml(tp.ig_media_id)}</span>` : ""}${tp.ig_permalink ? ` · <a href="${escapeHtml(tp.ig_permalink)}" target="_blank" rel="noopener">查看 IG 貼文 ↗</a>` : ""}
+                     </div>`
+                  : ""
+              }
             </div>
           </div>
 
