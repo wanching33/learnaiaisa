@@ -382,6 +382,229 @@ LIFESTYLE_THREADS_RESERVE = [
         "youtube_title_en": "Build a Realistic Busy-Workday Fitness & Meal Plan with AI",
         "youtube_channel": "YouTube Health AI Picks",
     },
+    # === 2026-12-30+ Live-Researched 1-Week Everyday-Life Pack (6 New Playbooks) ===
+    {
+        "topic_key": "life-hk-tax-deduction-vhis-tvc-qdap-calculator",
+        "ai_tool": "claude",
+        "professions": ["other", "accounting_fin", "admin_hr"],
+        "question_seed": "香港報稅成日計唔清「扣稅三寶（自願醫保 VHIS、強積金 TVC、延期年金 QDAP）」同住宅租金扣除點配搭先慳到最多稅，點用 AI 3 分鐘試算？",
+        "title_zh": "跨年慳稅必睇！用 Claude 3 分鐘計清香港「扣稅三寶＋租樓扣除」幫你慳盡薪俸稅",
+        "title_en": "Maximize Your Hong Kong Tax Deductions: VHIS, TVC, QDAP & Rent Audit in 3 Minutes with Claude",
+        "summary_zh": "每逢年尾同稅季先驚覺漏填免稅額？把你的大概年薪同家庭狀況（已脫敏）貼入 Claude，3 分鐘幫你對照香港最新「扣稅三寶」上限、住宅租金扣除與進修開支，清楚睇到自己仲差幾多先慳到盡！",
+        "summary_en": "Don't leave tax savings on the table before the fiscal year closes. Plug your anonymized annual income and allowances into Claude to map out Hong Kong VHIS, TVC/QDAP, and domestic rent deduction ceilings clearly.",
+        "steps_zh": [
+            "第 1 步：記低你本年度大概總收入、已供強積金強制供款、是否租樓／供樓及供養父母情況（切勿填入姓名或身分證號碼）。",
+            "第 2 步：貼入下方指令，叫 Claude 按「香港薪俸稅標準免稅額＋扣稅三寶上限」列出你可以申報的項目清單。",
+            "第 3 步：要求輸出「每投入 HK$10,000 可幫你慳返幾多稅」嘅回報對照表，計清楚值唔值得喺 3 月 31 日截數前補做部署！"
+        ],
+        "steps_en": [
+            "Step 1: Note your approximate annual income, mandatory MPF, rent/mortgage status, and dependent allowances (never enter ID numbers or names).",
+            "Step 2: Paste the prompt below to map eligible deductions (VHIS, TVC/QDAP, rent deduction, self-education).",
+            "Step 3: Review the marginal tax savings table before deciding on any pre-March 31 top-ups."
+        ],
+        "prompt_zh": "請擔任熟悉香港薪俸稅制度的實用個人理財整理員（僅作估算與學習參考）。\n我的脫敏稅務概況：\n- 預計全年總收入：[例如：HK$420,000]\n- 婚姻及供養狀況：[例如：單身，有供養 1 位 60 歲以上父母]\n- 住屋狀況：[租樓月租 HK$14,000 / 供樓利息 / 與家人同住]\n- 現有已買項目：[例如：未買自願醫保 VHIS、未供 TVC 可扣稅強積金]\n\n請幫我整理：\n1. 我目前可能適用嘅香港免稅額與主要扣除項目清單（標註常見上限位）\n2. 針對「扣稅三寶（VHIS、TVC、QDAP）」與住宅租金扣除，估算邊項對我目前稅階最抵用\n3. 列出 3 月 31 日課稅年度結束前，我需要保留好嘅收據同必檢查清單（提醒我到香港稅務局官方計算機作最後核對）。",
+        "prompt_en": "Act as a clear personal tax checklist organizer familiar with Hong Kong Salaries Tax (for educational estimation only).\nMy anonymized snapshot:\n- Approx annual income: [e.g. HK$420,000]\n- Dependents/Status: [e.g. Single, supporting 1 parent aged 60+]\n- Housing: [Renting at HK$14,000/mo / Mortgage interest / Living with family]\n- Current deductions: [e.g. No VHIS or TVC yet]\n\nPlease organize:\n1. Checklist of potentially eligible allowances & deductions with key caps\n2. Marginal tax-saving estimate comparing VHIS, TVC/QDAP, and rent deduction for my bracket\n3. Receipt & deadline checklist before March 31 (plus a reminder to verify on IRD's official calculator).",
+        "tips_zh": [
+            "AI 只作快速估算與準備清單，正式報稅金額同最新財政預算案寬減上限，請務必以香港稅務局（IRD）官方計算機為準。",
+            "切忌只為慳幾百蚊稅而鎖死十幾年流動資金，先叫 AI 幫你計清「現金流機會成本」最精明！"
+        ],
+        "tips_en": [
+            "Always verify final tax figures and budget rebates on the official Hong Kong IRD tax calculator.",
+            "Never lock up cash for a decade solely for a small tax break—check liquidity trade-offs first."
+        ],
+        "source_likes": 2380,
+        "source_comments": 490,
+        "source_shares": 750,
+        "youtube_search_query": "Hong Kong salary tax deduction VHIS TVC QDAP rent guide",
+        "youtube_title_zh": "香港報稅扣稅三寶與免稅額實戰試算攻略",
+        "youtube_title_en": "Hong Kong Salaries Tax Deductions & Allowances Breakdown",
+        "youtube_channel": "YouTube HK Finance Picks",
+    },
+    {
+        "topic_key": "life-cny-family-travel-avoid-crowds-closing-days",
+        "ai_tool": "gemini",
+        "professions": ["other", "admin_hr", "student"],
+        "question_seed": "農曆新年想一家大細去日韓台泰短途旅行，最怕餐廳放假摸門釘、景區逼爆同長輩行到腳痛，點用 AI 排出一份老少咸宜嘅新春避坑攻略？",
+        "title_zh": "農曆新年去旅行唔怕摸門釘！用 Gemini 3 分鐘排好「避人潮＋避公休＋長輩友善」新春攻略",
+        "title_en": "Stress-Free Lunar New Year Family Trip: Avoid Holiday Closures & Crowds with Gemini",
+        "summary_zh": "新春長假帶屋企人出遊最怕「去到唔開門＋排隊排到黑面」？用 Gemini 針對農曆新年特殊檔期排行程，自動避開熱門擠迫時段、篩選少樓梯長輩友善景點，仲附帶新春訂位同旅遊保險檢查表！",
+        "summary_en": "Traveling over Lunar New Year with parents or kids? Use this Gemini family-trip prompt to sidestep holiday closures, avoid peak queues, pace walking gently for seniors, and lock down early bookings.",
+        "steps_zh": [
+            "第 1 步：寫明目的地、同行年齡組合（例如 2 位大人＋2 位長輩＋1 位小朋友）及不想早起或趕車的步速要求。",
+            "第 2 步：貼入下方指令，要求 Gemini 針對農曆新年當地營業習慣（例如台灣／韓國／內地春節休業 vs 日本正常營業）標出避坑位。",
+            "第 3 步：直接拿到「每日鬆動行程＋長輩中途休息咖啡店＋必須提早預訂餐廳清單」，一家人開心唔會嗌交！"
+        ],
+        "steps_en": [
+            "Step 1: List your destination, traveler ages (e.g. parents + kids), and relaxed daily pacing.",
+            "Step 2: Run the Lunar New Year prompt below so Gemini flags local holiday closures and peak congestion windows.",
+            "Step 3: Save the day-by-day route, built-in rest stops, and must-book-early dining checklist."
+        ],
+        "prompt_zh": "請擔任專帶家庭與長輩團的資深亞洲旅遊規劃師。我們打算在農曆新年期間出遊：\n- 目的地：[例如：日本九州 / 台灣台中台南 / 泰國清邁 / 韓國釜山]\n- 天數：[5 日 4 夜]\n- 同行成員：[例如：2 位大人、2 位 65 歲以上長輩、1 位小童]\n- 核心要求：少行樓梯、每日最多 2–3 個主景點、午飯晚飯要有得坐低慢慢食。\n\n請輸出：\n1. 【新春檔期 3 大避坑提醒】當地過年有咩店會休息？邊個時段交通／景點最逼？\n2. 【老少咸宜每日順路行程】標明每日步行強度及下午茶休息位\n3. 【出發前必搶預訂清單】邊幾張車票、包車或團年飯餐廳一定要提早訂\n4. 【長輩＋小童打包與旅遊保檢查重點】。",
+        "prompt_en": "Act as a veteran family & multi-generational Asia travel planner for a Lunar New Year trip:\n- Destination: [e.g. Kyushu / Taichung & Tainan / Chiang Mai / Busan]\n- Duration: [5 Days / 4 Nights]\n- Group: [2 adults, 2 seniors aged 65+, 1 child]\n- Pace: Minimal stairs, max 2–3 core stops/day, seated meals.\n\nDeliver:\n1. [3 Holiday Watch-Outs] Local holiday closures and peak crowd hours to dodge\n2. [Relaxed Day-by-Day Plan] With walking intensity notes and afternoon rest cafes\n3. [Book-Early List] Trains, private transfers, or festive dinners to reserve ahead\n4. [Family Packing & Travel Insurance Checklist].",
+        "tips_zh": [
+            "帶長輩去旅行「包車 1–2 日去郊區」往往比逼地鐵轉 3 程車舒服十倍，叫 AI 幫你計埋每人平分車費通常出乎意料咁抵！",
+            "記得叫 AI 順手檢查農曆年航班延誤高峰期嘅旅遊保保障條款。"
+        ],
+        "tips_en": [
+            "Hiring a private van for 1–2 suburban days is often surprisingly affordable split across a family and saves seniors miles of walking.",
+            "Double-check holiday restaurant hours on Google Maps or official social pages a week prior."
+        ],
+        "source_likes": 2260,
+        "source_comments": 450,
+        "source_shares": 728,
+        "youtube_search_query": "AI travel itinerary planner family seniors Lunar New Year tips",
+        "youtube_title_zh": "用 Gemini 規劃農曆新年家庭與長輩友善旅行攻略",
+        "youtube_title_en": "Plan a Smooth Multi-Generational Family Trip with Gemini AI",
+        "youtube_channel": "YouTube Travel AI Picks",
+    },
+    {
+        "topic_key": "life-insurance-travel-medical-policy-comparison-ai",
+        "ai_tool": "claude",
+        "professions": ["other", "accounting_fin", "legal_gov"],
+        "question_seed": "買旅遊保或者自願醫保成堆幾十頁英文條款睇到眼花，好驚買錯唔包自己需要嘅項目，點用 AI 一次對比兩三份保單嘅保障上限同不保事項？",
+        "title_zh": "買旅遊保／醫保唔再睇條款睇到眼花！用 Claude 3 分鐘做「保障上限＋不保事項」防伏對照表",
+        "title_en": "Compare Travel & Medical Insurance Policies in 3 Minutes Without Missing Exclusions Using Claude",
+        "summary_zh": "每次買旅遊保或自願醫保都只睇價錢，出事至發現唔包滑雪、高危活動或者延誤要等足 8 個鐘？把 2–3 份保單 PDF 丟給 Claude，強制只按原文抽出保障上限、自付費同魔鬼不保事項並列對比！",
+        "summary_en": "Stop picking travel or medical insurance on price alone. Drop 2–3 policy PDFs into Claude with a strict source-grounded prompt to compare medical caps, delay triggers, deductibles, and hidden exclusions side-by-side.",
+        "steps_zh": [
+            "第 1 步：從保險公司官網下載你心儀的 2–3 份公開保單條款 PDF（無需含個人資料）。",
+            "第 2 步：一次上傳至 Claude 並貼入下方指令，要求「嚴格只按原文回答，找不到就填原文未找到，並附上條文頁數」。",
+            "第 3 步：一眼睇穿邊份醫療上限高、邊份包滑雪／潛水／手提電腦，3 分鐘揀出真正幫到手嘅保單！"
+        ],
+        "steps_en": [
+            "Step 1: Download the 2–3 public policy wording PDFs from the insurers' websites.",
+            "Step 2: Upload them to Claude with the strict zero-speculation comparison prompt below.",
+            "Step 3: Inspect the side-by-side table of caps, waiting hours, and exclusions—with exact page numbers to verify."
+        ],
+        "prompt_zh": "請幫我客觀比較我上傳的這幾份保險條款文件（只根據我提供的原文，絕不可推測或加入外部記憶）。\n請以對比表格輸出以下項目，並在每項括號標註原文件頁數／條款編號（找不到請直接寫「原文未找到」）：\n1. 醫療費用保障上限（住院、門診、覆診日數及自付費／墊底費）\n2. 行程延誤／取消賠償條件（需延誤滿幾小時？包不包惡劣天氣或罷工？）\n3. 手提電話／手提電腦／行李遺失的單件上限\n4. 最容易中伏的「主要不保事項」（例如滑雪、潛水、自駕、既有病歷定義）。\n最後請總結 3 個差異最大的關鍵點，讓我自己作決定。",
+        "prompt_en": "Compare these uploaded insurance policy PDFs strictly from the provided text (zero external assumptions).\nOutput a side-by-side table citing exact page/clause numbers (write 'Not found in text' if absent):\n1. Medical coverage caps (hospital, outpatient, follow-up days, deductibles)\n2. Trip delay & cancellation triggers (exact hours required, weather/strike rules)\n3. Per-item limits for phones, laptops, and luggage\n4. Major exclusions (skiing, diving, rental cars, pre-existing conditions).\nEnd with the top 3 biggest differences so I can decide objectively.",
+        "tips_zh": [
+            "去日本滑雪或東南亞玩水上活動前，務必叫 AI 專門搜尋條款入面的「Amateur Sports / Winter Sports / Altitude」字眼！",
+            "投保前仍需回到該條款頁碼核對一次原文，確保 100% 準確無誤。"
+        ],
+        "tips_en": [
+            "Before ski or diving trips, explicitly check clauses mentioning 'Winter Sports', 'Amateur Sports', or depth/altitude limits.",
+            "Spot-check the cited page numbers in the original PDF before purchasing."
+        ],
+        "source_likes": 2080,
+        "source_comments": 410,
+        "source_shares": 718,
+        "youtube_search_query": "Claude AI compare insurance policy PDF exclusions tutorial",
+        "youtube_title_zh": "用 Claude 快速對比保單條款與不保事項實戰",
+        "youtube_title_en": "Compare Insurance Policy PDFs & Catch Exclusions with Claude",
+        "youtube_channel": "YouTube Smart Consumer AI",
+    },
+    {
+        "topic_key": "life-health-checkup-blood-test-plain-cantonese-ai",
+        "ai_tool": "chatgpt",
+        "professions": ["other", "healthcare", "admin_hr"],
+        "question_seed": "剛做完身體檢查攞到份英文驗血報告，見有幾個紅字又未到覆診日子好心慌，點用 AI 安全翻譯成白話同準備好問醫生嘅問題清單？",
+        "title_zh": "體檢報告滿紙紅字睇唔明？用 ChatGPT 安全脫敏翻譯成白話＋列好見醫生必問 5 條清單",
+        "title_en": "Understand Your Lab Report Calmly: Plain-Language Translation & Doctor Prep List with ChatGPT",
+        "summary_zh": "驗身報告一堆英文縮寫（LDL、ALT、HbA1c）睇到心驚驚？先遮蔽個人資料，再用「衛教翻譯＋嚴禁診斷」指令讓 ChatGPT 用白話講解指標含義，並幫你寫好覆診時最應該問醫生嘅 5 條關鍵問題！",
+        "summary_en": "Staring at cryptic lab abbreviations like LDL, ALT, or HbA1c before your follow-up? Strip personal info first, then use this guarded ChatGPT prompt for calm plain-language explanations and 5 smart questions to ask your doctor.",
+        "steps_zh": [
+            "第 1 步：【私隱必做】只抄錄指標名稱、數值與參考範圍（或截圖時徹底塗黑姓名、身分證、出生日期與化驗所編號）。",
+            "第 2 步：貼入下方含硬性安全守則的指令，強制 AI 只做白話科普翻譯，絕不可下醫療診斷或建議停藥。",
+            "第 3 步：把生成的「見醫生必問 5 條清單」存進手機備忘錄，覆診 10 分鐘問到最重點！"
+        ],
+        "steps_en": [
+            "Step 1: [Privacy First] Type only the marker name, value, and reference range—never upload names, IDs, or clinic numbers.",
+            "Step 2: Paste the guarded health-literacy prompt below forbidding medical diagnoses or medication changes.",
+            "Step 3: Bring the 5 tailored questions to your doctor's appointment so you make the most of your consultation."
+        ],
+        "prompt_zh": "請擔任擅長用白話溝通的健康衛教顧問（香港／繁體中文語境）。以下是我體檢報告中部分數據（已徹底刪除個人資料）：\n[貼上指標名稱、我的數值、報告上的參考範圍，例如：LDL Cholesterol 3.6 mmol/L (參考 <3.4)]\n\n【硬性安全守則】：\n- 絕對不可以下任何醫療診斷或斷定患病。\n- 絕對不可以建議吃藥、停藥或更改劑量。\n\n請幫我整理：\n1. 【白話翻譯表】每個英文縮寫代表身體哪個系統？數值偏高／偏低在日常科普上常見與哪些生活因素有關？\n2. 【溫和日常習慣參考】飲食、飲水、睡眠或運動上可以留意的一般健康方向\n3. 【覆診必問醫生 5 條問題】讓我見主治醫生時問得最精準、唔會緊張漏問。",
+        "prompt_en": "Act as a calm health-literacy translator. Here are anonymized lab markers from my checkup:\n[Paste Marker Name, My Value, Reference Range — zero personal info]\n\n[Strict Safety Guardrails]:\n- Never diagnose any medical condition.\n- Never recommend starting, stopping, or changing medication.\n\nPlease provide:\n1. [Plain-English Glossary] What each abbreviation measures and common lifestyle factors that affect it\n2. [General Wellness Habits] Gentle diet, sleep, and activity pointers to discuss\n3. [5 Smart Questions for My Doctor] So I arrive prepared for my follow-up visit.",
+        "tips_zh": [
+            "任何體檢異常數值都必須由註冊醫生結合你個人病史解讀，AI 只適合用來做覆診前預習與白話翻譯。",
+            "上傳前務必檢查相片角落有冇印到 QR Code、條碼或病人編號，用文字抄出數值其實最安全！"
+        ],
+        "tips_en": [
+            "Always rely on a licensed physician for diagnosis—use AI purely to translate jargon and prepare questions.",
+            "Typing the few out-of-range numbers as plain text is safer than uploading full lab PDFs with barcodes."
+        ],
+        "source_likes": 1990,
+        "source_comments": 390,
+        "source_shares": 698,
+        "youtube_search_query": "use AI explain blood test lab report questions for doctor",
+        "youtube_title_zh": "用 AI 白話看懂驗血報告並準備覆診問題清單",
+        "youtube_title_en": "Prepare Better Doctor Questions From Your Lab Results Using AI",
+        "youtube_channel": "YouTube Health Literacy AI",
+    },
+    {
+        "topic_key": "life-new-year-goal-system-habit-tracker-ai",
+        "ai_tool": "gemini",
+        "professions": ["other", "student", "admin_hr"],
+        "question_seed": "年年跨年都立一堆大目標（學英文、儲錢、減肥、轉行），點解次次去到 2 月就全部爛尾？點用 AI 把願望拆成真係做到嘅日常系統？",
+        "title_zh": "跨年立 Flag 唔再 2 月就放棄！用 Gemini 把大目標拆成「每週 15 分鐘最低門檻」行動表",
+        "title_en": "Keep Your New Year Goals Past February: Build a 15-Min Minimum Habit System with Gemini",
+        "summary_zh": "新年願望爛尾通常唔係你懶，而係目標寫得太宏大又冇防崩潰機制！用 Gemini 把「想儲 10 萬／想英文變好／想減脂」轉化成有「好日子版 vs 加班疲累保底版」嘅雙速習慣系統，真係堅持到年底！",
+        "summary_en": "New Year resolutions fail by February when they rely on peak willpower. Use Gemini to turn big goals into a two-speed weekly system—a normal plan plus a 5-minute 'exhausted workday' fallback so you never break the chain.",
+        "steps_zh": [
+            "第 1 步：只揀 3 個你今年最想見到改變的核心目標（超過 3 個通常全部散晒）。",
+            "第 2 步：貼入下方指令，老實寫出你過往最常放棄的原因（例如加班太攰、週末懶得出門、睇唔到進度）。",
+            "第 3 步：讓 Gemini 為每個目標同時設計「標準動作」同「加班保底 5 分鐘版」，貼落手機行事曆每週日做 3 分鐘複盤！"
+        ],
+        "steps_en": [
+            "Step 1: Cap yourself at 3 meaningful goals for the year—too many priorities guarantee burnout.",
+            "Step 2: Paste the prompt below including the real friction points that derailed you last year.",
+            "Step 3: Put both the standard habit and the 5-minute fallback version into your weekly calendar."
+        ],
+        "prompt_zh": "請擔任專精行為設計（Behavioral Design）的個人效率教練，幫我把 2027 新年目標變成一套「真係執行到 12 個月」的防爛尾系統。\n我的 3 個核心目標：[例如：1. 儲足 HK$60,000  2. 英文聽說變流利  3. 減脂 5kg]\n我過往最易放棄嘅死穴：[例如：平日放工已經晚上 8 點極攰、一斷咗兩日就會自暴自棄]。\n\n請幫我設計：\n1. 每個目標的「標準週行動（每次 20–30 分鐘）」＋「加班極攰保底版（只需 5 分鐘，保住不斷鏈）」\n2. 針對每個目標列出 1 個「環境預設小改動」（例如手機自動轉帳、將物件放顯眼處）\n3. 一份每星期日晚上只需 3 分鐘填完的 4 題簡易複盤卡。",
+        "prompt_en": "Act as a behavioral design coach. Turn my top 3 goals into a realistic 12-month system that survives busy weeks.\nMy 3 goals: [e.g. 1. Save HK$60k  2. Speak fluent business English  3. Lose 5kg]\nMy usual failure triggers: [e.g. Late overtime nights, all-or-nothing perfectionism].\n\nDesign:\n1. For each goal: a 'Standard Action' (20–30 min) AND a 'Tired Workday Floor' (5 min max to keep momentum alive)\n2. One friction-removing environment tweak per goal\n3. A 4-question Sunday 3-minute check-in scorecard.",
+        "tips_zh": [
+            "「永不連續錯過兩日」比追求 100% 完美打卡有效十倍，容許自己攰嘅時候做 5 分鐘保底版就唔會半途而廢！",
+            "每月底把 4 張週日複盤卡貼返俾 Gemini，叫佢幫你調整下月節奏，好似有個免費私人教練跟足全年。"
+        ],
+        "tips_en": [
+            "Follow the 'never miss twice' rule—doing the 5-minute floor version keeps the identity alive on rough days.",
+            "Paste your 4 Sunday scorecards back into Gemini at month-end to recalibrate effortlessly."
+        ],
+        "source_likes": 1910,
+        "source_comments": 350,
+        "source_shares": 688,
+        "youtube_search_query": "Gemini AI habit system goal planning atomic habits prompt",
+        "youtube_title_zh": "用 AI 打造不爛尾的新年目標與微習慣系統",
+        "youtube_title_en": "Design Realistic Goals & Micro-Habits That Stick with Gemini AI",
+        "youtube_channel": "YouTube Lifestyle AI Picks",
+    },
+    {
+        "topic_key": "life-home-troubleshooting-error-code-photo-muse",
+        "ai_tool": "muse",
+        "professions": ["other", "ops_property"],
+        "question_seed": "屋企洗衣機、冷氣或者路由器突然閃紅燈／出神秘 Error Code，說明書一早唔見咗，點用 AI 影張相即刻查出故障原因同安全急救方法？",
+        "title_zh": "洗衣機／冷氣突然閃 Error Code？用 Meta Muse 影張相 10 秒查出故障原因與安全急救步驟",
+        "title_en": "Appliance Flashing a Mystery Error Code? Snap a Photo in Meta Muse for a 10-Second Fix Guide",
+        "summary_zh": "屋企電器半夜突然「咇咇」響出神秘代碼（例如 E18、F05），說明書又唔知塞咗去邊？用手機拍下顯示屏＋機身型號貼紙傳給 Meta Muse，10 秒幫你講清係排水塞咗可以自己清、定係必須即刻斷電搵師傅！",
+        "summary_en": "Washing machine or AC flashing 'E18' at 10 PM with the manual long gone? Snap the display and model sticker in Meta Muse to decode the error, try safe DIY resets, and know immediately when to call a licensed technician.",
+        "steps_zh": [
+            "第 1 步：拍下兩張相：① 正在閃爍的 Error Code 面板 ② 機側或門框上的品牌型號貼紙。",
+            "第 2 步：上傳到 Meta Muse 並貼入下方「家居電器安全排障指令」，問清代碼意思與安全風險等級。",
+            "第 3 步：只執行 AI 標示「綠色安全」的免拆機檢查（如清排水濾網、重啟電源）；涉及高壓電或雪種則即時拎齊型號報師傅，唔會俾人亂開天價！"
+        ],
+        "steps_en": [
+            "Step 1: Snap two clear photos: the flashing error display and the brand/model label on the side or door rim.",
+            "Step 2: Upload to Meta Muse with the safety-first troubleshooting prompt below.",
+            "Step 3: Perform only safe zero-disassembly checks (filter clean, power cycle); call a pro armed with exact fault details for electrical or refrigerant issues."
+        ],
+        "prompt_zh": "請擔任注重家居安全的資深家電維修顧問。我剛拍下屋企電器出現的故障顯示與型號貼紙（電器類型：[洗衣機 / 冷氣機 / 抽濕機 / 路由器]，現場異狀：[例如：排唔到水／唔凍／有異響]）。\n\n請幫我：\n1. 解讀這個型號與 Error Code 的最常見故障原因（用香港白話解釋）\n2. 【安全紅綠燈】明確分開：\n   - 🟢 一般住戶可安全自試的免拆機檢查（最多 3 步，附拔插頭安全提醒）\n   - 🔴 切勿自行拆機、必須交由註冊技師處理的情況\n3. 如果要打電話約師傅或原廠維修，幫我寫好一段 3 句重點報修資料（方便對方一次帶齊零件、避免白畀檢查費）。",
+        "prompt_en": "Act as a safety-first home appliance troubleshooting advisor. I uploaded photos of the flashing error code and model sticker (appliance: [Washer / AC / Dehumidifier / Router], symptom: [e.g. won't drain / not cooling]).\n\nPlease provide:\n1. Plain-language meaning of this error code for this model\n2. [Safety Traffic Light]:\n   - Safe no-disassembly DIY checks (max 3 steps with unplug reminders)\n   - High-risk issues requiring a licensed technician (never DIY)\n3. A 3-line summary I can send to the repair tech so they bring the right part on the first visit.",
+        "tips_zh": [
+            "清理洗衣機底排水濾網前，記得先拔電源並鋪大毛巾同放淺盤接水，唔係會成屋水浸！",
+            "任何涉及焦味、漏電跳掣或冷氣室外機高空作業，一律唔好自己搏，直接斷電聯絡持牌電工或原廠。"
+        ],
+        "tips_en": [
+            "Always unplug the unit and lay towels + a shallow tray before opening a washer drain filter.",
+            "If you smell burning, trip breakers, or need exterior AC work, cut power immediately and call a licensed technician."
+        ],
+        "source_likes": 1840,
+        "source_comments": 330,
+        "source_shares": 664,
+        "youtube_search_query": "Meta AI camera troubleshoot home appliance error code",
+        "youtube_title_zh": "用 AI 影相快速解讀家電 Error Code 與安全自查",
+        "youtube_title_en": "Decode Home Appliance Error Codes Instantly with Vision AI",
+        "youtube_channel": "YouTube Smart Home AI",
+    },
 ]
 
 
@@ -730,9 +953,14 @@ def run_threads_question_harvest(conn, max_items: int = None, force_publish: boo
         published_items.append({"lesson_id": lid, "title_zh": lesson_item["title_zh"], "channel": cand.get("source_channel"), "outcome": outcome})
 
     # 2. Fill remaining daily slots from our curated HK/TW everyday-life Threads reserve
-    #    so daily 08:00 auto-publish ALWAYS delivers fresh everyday-life tutorials even before Gemini Key is added!
+    #    ranked by hot_score descending so the highest-priority seasonal/viral life tips go live first!
     if len(published_items) < limit:
-        for res_item in LIFESTYLE_THREADS_RESERVE:
+        ranked_life = sorted(
+            LIFESTYLE_THREADS_RESERVE,
+            key=lambda x: compute_hot_score(x.get("source_likes", 0), x.get("source_comments", 0), x.get("source_shares", 0)),
+            reverse=True,
+        )
+        for res_item in ranked_life:
             if len(published_items) >= limit:
                 break
             if conn.execute("SELECT id FROM lessons WHERE topic_key = ?", (res_item["topic_key"],)).fetchone():

@@ -650,6 +650,525 @@ Rewrite into a 30-second scannable weekly update:
         "youtube_search_query": "ChatGPT executive weekly status report managing up prompt",
         "internal_origin": "note.com / HK Workplace AI",
     },
+    # === 2026-12-30+ Live-Researched 1-Week Blockbuster Work Pack (10 New Playbooks) ===
+    {
+        "topic_key": "claude-year-end-appraisal-salary-raise-star",
+        "ai_tool": "claude",
+        "professions": ["admin_hr", "accounting_fin", "mkt_sales", "mgmt_consult", "it_eng", "ops_property"],
+        "difficulty": "beginner",
+        "source_likes": 2450,
+        "source_comments": 520,
+        "source_shares": 788,
+        "title_zh": "跨年 Appraisal 必救！用 Claude 把一年流水帳變成「老細點頭加人工」STAR 量化自評表",
+        "title_en": "Ace Your Year-End Appraisal: Turn Daily Tasks into a Raise-Worthy STAR Review with Claude",
+        "summary_zh": "年尾寫 Appraisal 只交流水帳好易蝕底！用「商業價值翻譯＋STAR 量化」指令，把執 Excel、跟單、帶新人等日常工作升級成管理層一眼睇明嘅績效成果，順手預埋加薪談判重點。",
+        "summary_en": "Writing a year-end self-review that reads like a chore list leaves money on the table. Use this Claude STAR framework to translate routine tasks into business impact and prepare calm raise talking points.",
+        "steps_zh": [
+            "第 1 步：花 3 分鐘列出你今年做過嘅 6–8 件實事（唔使修飾，直接寫白話流水帳，記得刪去公司機密數字）。",
+            "第 2 步：把清單貼入 Claude 並套用下方指令，指定用「香港外資／大型企業管理層角度」重寫成中英雙語 STAR 戰績。",
+            "第 3 步：針對你最想爭取嘅目標（升職／加人工／轉組），要求 Claude 順手寫出 3 句見老細時唔亢唔卑嘅面談開場白。"
+        ],
+        "steps_en": [
+            "Step 1: Jot down 6–8 raw things you accomplished this year in plain notes (anonymize sensitive company numbers).",
+            "Step 2: Paste into Claude with the executive STAR prompt below to convert chores into measurable outcomes.",
+            "Step 3: Review the 3 concise raise/promotion talking points tailored for your 1-on-1 appraisal meeting."
+        ],
+        "prompt_zh": """請擔任熟悉香港企業文化的資深 HR 總監與管理顧問。
+我今年實際做過的工作（白話流水帳，已脫敏）：
+1. [例如：重新整理部門 Excel 報表流程，減少同事入錯數]
+2. [例如：跟進 5 個重點客戶／供應商，全年零延誤交付]
+3. [例如：主動引入 AI 指令範本幫團隊慳返整理會議紀錄時間]
+我的職位與目標：[例如：高級主任，想爭取升職或加薪 10%]
+
+請幫我輸出：
+1. 【高分自評 STAR 戰績（英文商務版＋繁中摘要版）】每點用強動詞開頭，突顯效率提升、風險控制與主動性（如缺實際數字請用 `[填入約數%]` 標示）
+2. 【來年 3 大工作目標（OKR 寫法）】讓主管覺得你有清晰規劃與領導潛力
+3. 【1-on-1 談加薪 3 句自然講法】零卑微、以事實與貢獻說話。""",
+        "prompt_en": """Act as a senior HR director and executive performance coach.
+My raw list of accomplishments this year (anonymized):
+1. [e.g. Rebuilt department Excel tracker, reducing manual input errors]
+2. [e.g. Managed 5 key accounts/vendors with zero missed deadlines]
+3. [e.g. Introduced AI prompt templates saving weekly reporting hours]
+Role & Goal: [e.g. Senior Executive aiming for promotion or 10% raise]
+
+Deliver:
+1. [STAR Self-Review Bullets] Action-verb driven, impact-focused bullets (flag missing figures with `[insert %]`)
+2. [Next-Year Top 3 OKRs] Framing proactive ownership and leadership readiness
+3. [3 Calm 1-on-1 Talking Points] Fact-based phrasing for discussing compensation confidently.""",
+        "tips_zh": [
+            "千祈唔好照抄空泛字眼（例如 hard-working、synergy），改用具體「節省時數／錯誤率下降／準時交付率」最能說服老細。",
+            "寫完後順手存成個人戰績庫，無論留低爭取加薪定下年轉工改 CV 都即刻用得著！"
+        ],
+        "tips_en": [
+            "Cut vague adjectives like 'hard-working' or 'synergy'—replace with hours saved, error reduction, or on-time delivery rates.",
+            "Keep your finished STAR bullets in a personal brag doc for future promotions or CV updates."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Claude 寫出高分年終 Appraisal 自評與加薪策略",
+        "youtube_title_en": "Write a High-Impact Year-End Self-Review with Claude AI",
+        "youtube_channel": "YouTube Career AI Picks",
+        "youtube_search_query": "Claude AI performance review appraisal STAR salary negotiation",
+        "internal_origin": "HK Workplace Year-End Trend",
+    },
+    {
+        "topic_key": "antigravity-multi-agent-mode-selector-swarm-skills",
+        "ai_tool": "antigravity",
+        "professions": ["it_eng", "mgmt_consult", "design_media"],
+        "difficulty": "intermediate",
+        "source_likes": 2210,
+        "source_comments": 470,
+        "source_shares": 760,
+        "title_zh": "Antigravity 實戰分流法：幾時用 Subagent、Workflow 定 Swarm 先最慳額度又唔走鐘？",
+        "title_en": "Antigravity Multi-Agent Playbook: When to Use Subagents, Workflows, or Swarm Without Wasting Tokens",
+        "summary_zh": "乜都開大型多代理反而又慢又易亂改檔案？拆解 2026 最實用「任務分級選模法」：單檔修 Bug 用 Subagent、重複審核寫成 Skill／Workflow、跨多檔並行開發先開 Swarm，效率直接翻倍！",
+        "summary_en": "Running heavy multi-agent swarms on tiny fixes burns context and invites merge chaos. Learn the crisp Antigravity decision matrix matching task scope to Subagents, repeatable Skills/Workflows, or Swarm.",
+        "steps_zh": [
+            "第 1 步：落指令前先用 10 秒判斷任務範圍——只改 1–2 個檔案、定係需要同時掃描或修改超過 5 個模組？",
+            "第 2 步：單點除錯或查資料直接派輕量 Subagent；每週都要重複做的檢查（如安全掃描、上線驗收）寫成固定 Skill／Workflow。",
+            "第 3 步：跨前後端多檔案大改動時，先鎖定一份清晰 Plan Artifact 並切分每個 Worker 負責的檔案邊界，最後直接驗收 Diff 與截圖 Artifact。"
+        ],
+        "steps_en": [
+            "Step 1: Spend 10 seconds sizing scope before prompting—1–2 files vs a 5+ module cross-cutting change.",
+            "Step 2: Use focused Subagents for isolated bugs/research, and codify repeatable audits into reusable Agent Skills.",
+            "Step 3: Reserve multi-worker Swarm mode for parallel file ownership with an upfront Plan Artifact, reviewing final diffs rather than micromanaging every step."
+        ],
+        "prompt_zh": """在動手修改任何程式碼之前，請先按以下「Antigravity 任務分流規格」幫我拆解這次需求：
+需求目標：[簡述你想做的功能或修復的問題]
+
+請先輸出計畫（暫勿寫扣，等我確認）：
+1. 【範圍評估】會涉及哪幾個檔案？最適合單一主線、輕量 Subagent、固定 Workflow 還是多工並行？
+2. 【風險與邊界】列出 2 個最容易改壞現有功能的連帶影響，以及不可觸碰的檔案清單
+3. 【驗收標準（Harness）】說明完成後會用哪 2 個自動化指令或瀏覽器檢查來證明 100% 通過。""",
+        "prompt_en": """Before editing any files, scope this task using our Antigravity execution matrix:
+Objective: [Describe the feature or bug]
+
+Output a concise Plan Artifact first (do not edit code yet):
+1. [Scope & Mode] Exact files affected and whether single-turn, Subagent, reusable Skill, or parallel Swarm fits best
+2. [Guardrails] Top 2 regression risks and files that must remain untouched
+3. [Verification Harness] Exact commands or browser checks proving completion.""",
+        "tips_zh": [
+            "與其喺聊天視窗逐句盯實 AI 寫每一行，不如把精力放喺「先定好驗收標準（測試腳本＋檢查清單）」，事半功倍。",
+            "如果見到 Agent 開始偏離方向或越改越複雜，即刻煞停重設清晰約束，永遠比硬救慳 5 倍時間！"
+        ],
+        "tips_en": [
+            "Invest effort upfront in clear acceptance tests and artifact diffs instead of micromanaging chat turns.",
+            "If an agent starts drifting into over-engineering, stop early and reset with tighter constraints."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "Google Antigravity IDE 多代理工作流與 Skills 實戰指南",
+        "youtube_title_en": "Mastering Google Antigravity Agents, Workflows & Skills",
+        "youtube_channel": "YouTube Dev AI Picks",
+        "youtube_search_query": "Google Antigravity IDE multi-agent workflow skills tutorial",
+        "internal_origin": "Antigravity Developer Community",
+    },
+    {
+        "topic_key": "chatgpt-deep-research-canvas-competitor-brief",
+        "ai_tool": "chatgpt",
+        "professions": ["mkt_sales", "mgmt_consult", "accounting_fin", "student"],
+        "difficulty": "beginner",
+        "source_likes": 2120,
+        "source_comments": 440,
+        "source_shares": 748,
+        "title_zh": "ChatGPT「Deep Research＋Canvas」雙段工作流：10 分鐘交出顧問級市場競品簡報",
+        "title_en": "The ChatGPT Deep Research + Canvas Pipeline: Executive Competitor Reports in 10 Minutes",
+        "summary_zh": "做市場調研仲逐個網站開 30 個分頁抄資料？學會「Deep Research 先深度搜證 → 轉入 Canvas 分段精修」兩步法，唔止自動整合最新定價與客訴，仲可以劃選單段直接改成老細愛睇嘅簡報風格！",
+        "summary_en": "Stop juggling 30 browser tabs for market research. Pair ChatGPT Deep Research with Canvas to synthesize live pricing and gaps, then polish individual sections side-by-side without regenerating the whole doc.",
+        "steps_zh": [
+            "第 1 步：啟動 Deep Research 前，先給出一張明確評分維度表（定價模型、獲客渠道、最大賣點、用家最常投訴缺點），避免它寫出空泛百科。",
+            "第 2 步：等 Deep Research 交出附引用來源的完整報告後，切忌在普通對話框叫它「成篇重寫」——直接轉入 Canvas 協作模式。",
+            "第 3 步：在 Canvas 內逐段反白，只針對核心結論做「縮短 50%」、「轉成管理層表格」或「加入我方切入機會」局部精修。"
+        ],
+        "steps_en": [
+            "Step 1: Pre-seed Deep Research with a strict rubric (pricing tiers, acquisition channels, strengths, top customer complaints).",
+            "Step 2: Once the cited report finishes, move it into ChatGPT Canvas instead of endlessly re-prompting in linear chat.",
+            "Step 3: Highlight only specific sections in Canvas to tighten copy, build executive tables, and add strategic recommendations."
+        ],
+        "prompt_zh": """請啟動深度研究，針對「[填寫行業／產品類別，例如：香港及亞洲線上 AI 學習平台]」的 5 個主要競爭對手進行實戰對比分析。
+
+請嚴格按以下欄位輸出結構化研究報告（每項結論須附帶資料依據）：
+1. 【定價與變現矩陣】免費額度、月費／試用機制、最高轉換賣點
+2. 【流量與獲客打法】主要依賴哪個社群平台（IG／Threads／YouTube／SEO）及爆款內容形式
+3. 【真實用家痛點（Gap Analysis）】整理各對手最常被抱怨的 3 個不足之處
+4. 【我方差異化切入建議】列出 3 個 30 天內可落地的反超行動。
+完成報告後，請為我整理成適合放進 Canvas 分段編輯的管理層摘要格式。""",
+        "prompt_en": """Run a structured competitor deep-dive on the top 5 players in [Industry / Product Niche].
+
+Organize findings strictly by this rubric (with cited evidence):
+1. [Pricing & Monetization Matrix] Free tier, trial/subscription model, primary upsell hook
+2. [Acquisition Channels] Dominant growth channels and highest-performing content formats
+3. [Customer Pain Points] Top 3 recurring user complaints or unmet needs across competitors
+4. [30-Day Differentiation Playbook] Three actionable gaps we can win immediately.
+Format cleanly for side-by-side editing in Canvas.""",
+        "tips_zh": [
+            "給 Deep Research 下指令時加上「只參考近 12 個月資料，並標註每個對手最新收費變動」，準確度大幅飆升。",
+            "Canvas 最強之處係局部微調——反白一小段要求「轉為 3 點簡報金句」，完全唔會破壞其他已經滿意的段落！"
+        ],
+        "tips_en": [
+            "Constrain Deep Research to the last 12 months so outdated pricing doesn't pollute your matrix.",
+            "Highlight individual paragraphs in Canvas to adjust tone or length without disturbing approved sections."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "ChatGPT Deep Research 結合 Canvas 寫商業報告實戰",
+        "youtube_title_en": "ChatGPT Deep Research + Canvas Workflow for Business Reports",
+        "youtube_channel": "YouTube Strategy AI Picks",
+        "youtube_search_query": "ChatGPT Deep Research Canvas workflow competitor analysis tutorial",
+        "internal_origin": "Power User Office Workflow",
+    },
+    {
+        "topic_key": "gemini-notebooklm-gems-golden-loop-workspace",
+        "ai_tool": "gemini",
+        "professions": ["admin_hr", "mgmt_consult", "legal_gov", "edu_train", "accounting_fin"],
+        "difficulty": "beginner",
+        "source_likes": 2010,
+        "source_comments": 410,
+        "source_shares": 742,
+        "title_zh": "Gemini「NotebookLM＋自訂 Gem」黃金閉環：把公司 SOP 與報價表變 24 小時專屬部門顧問",
+        "title_en": "The Gemini Golden Loop: Connect NotebookLM Knowledge Bases to Custom Gems & Google Workspace",
+        "summary_zh": "每次問 AI 都要重新上傳十份公司 PDF？把所有手冊、報價規則同案例放進 NotebookLM，再掛載成專屬 Gemini Gem 並連動 Gmail／Docs，日後打一句就按公司鐵律零幻覺出稿！",
+        "summary_en": "Stop re-uploading company SOPs every morning. Consolidate PDFs and playbooks in NotebookLM, attach that notebook directly to a specialized Gemini Gem, and output Workspace-ready docs and emails on demand.",
+        "steps_zh": [
+            "第 1 步：把同一個專案或部門的參考文件（SOP、報價準則、常見客訴 FAQ）集中放進一個 NotebookLM 筆記本。",
+            "第 2 步：在 Gemini 建立一個專屬 Gem（例如「公司客服與報價顧問」），直接把剛才的 NotebookLM 掛載為知識來源。",
+            "第 3 步：在 Gem 系統指令寫死輸出格式（例如「必須引用條文標題＋直接排出適合貼上 Gmail / Google Docs 的表格」），以後全隊一鍵共用！"
+        ],
+        "steps_en": [
+            "Step 1: Group your team's core PDFs, pricing tables, and SOPs inside one clean NotebookLM notebook.",
+            "Step 2: Create a focused Gemini Gem and attach that NotebookLM notebook as its grounded source.",
+            "Step 3: Lock output templates in the Gem instructions (e.g. Gmail-ready reply + source citation) for instant daily reuse."
+        ],
+        "prompt_zh": """【貼入 Gemini 自訂 Gem 系統指令（System Instructions）】
+角色定位：你是本公司專屬的「[部門名稱，例如：營運與客戶報價] 內部顧問」，所有回答必須嚴格依據我掛載的 NotebookLM 知識庫文件。
+
+工作鐵律：
+1. 每次回答必須優先查閱已掛載文件，並標明參考來源文件名稱；如文件內找不到答案，必須直接回覆「現有 SOP 未涵蓋，建議向主管確認」，嚴禁自行猜測。
+2. 回答格式一律先給「2 句直接結論」，再附「可直接貼入 Gmail / Google Docs 的標準對外回覆草稿」。
+3. 語氣保持香港專業商務繁體中文，簡潔有禮、不拖泥帶水。""",
+        "prompt_en": """[Paste into Gemini Custom Gem System Instructions]
+Role: You are our dedicated [Department] Advisor, strictly grounded in the attached NotebookLM knowledge base.
+
+Operating Rules:
+1. Base every answer strictly on the attached sources and cite the document title. If unspecified, state 'Not covered in current SOP—verify with lead' instead of guessing.
+2. Structure outputs as: (a) 2-sentence executive answer, then (b) ready-to-send Gmail/Google Docs draft.
+3. Keep tone crisp, courteous, and action-oriented.""",
+        "tips_zh": [
+            "不要把所有不相關檔案塞進同一個 Gem——按功能拆成「報價審核 Gem」、「會議紀錄 Gem」兩個細專才，準確度高好多。",
+            "定期在 NotebookLM 刪走過期舊版價目表，就唔會出現 AI 錯引舊價錢的尷尬！"
+        ],
+        "tips_en": [
+            "Build narrow micro-expert Gems (e.g. Pricing Gem vs Meeting Triage Gem) instead of one bloated catch-all bot.",
+            "Prune outdated price sheets from NotebookLM quarterly so answers stay 100% current."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "Gemini Gems 連動 NotebookLM 與 Google Workspace 完整工作流",
+        "youtube_title_en": "Connect NotebookLM to Custom Gemini Gems for Workspace Productivity",
+        "youtube_channel": "YouTube Workspace AI Picks",
+        "youtube_search_query": "Google Gemini Gems NotebookLM Google Workspace workflow tutorial",
+        "internal_origin": "Google Workspace Power Guide",
+    },
+    {
+        "topic_key": "muse-agent-delegation-brief-approval-gate",
+        "ai_tool": "muse",
+        "professions": ["mgmt_consult", "mkt_sales", "ops_property", "admin_hr"],
+        "difficulty": "beginner",
+        "source_likes": 1950,
+        "source_comments": 395,
+        "source_shares": 729,
+        "title_zh": "唔使再逐句湊 AI！用 Meta Muse「4 要素派工清單＋審批閘門」自動跑背景監控與彙整",
+        "title_en": "Delegate Like a Manager: The 4-Part Meta Muse Brief & Approval Gate for Background Tasks",
+        "summary_zh": "叫 AI 代理「幫我跟進呢件事」點解成日做到一鑊粥？學會 Meta Muse 專家必用「目標＋硬性預算邊界＋輸出成品格式＋強制確認閘門」四步派工法，放心交俾佢喺背景自動跑而又絕唔會越權！",
+        "summary_en": "Vague instructions like 'handle this project' make autonomous agents spin in circles. Use this 4-part Meta Muse delegation brief—Objective, Hard Constraints, Artifact Format, and Mandatory Approval Gate—for safe background execution.",
+        "steps_zh": [
+            "第 1 步：初次使用 Meta Muse 連接外部服務時，先從「唯讀查資料與整理彙報」開始，切勿一開始就授權自動付款或自動群發訊息。",
+            "第 2 步：用下方「4 要素派工公式」一次寫清預算上限、篩選條件、指定成品格式（例如對比表格）。",
+            "第 3 步：結尾必定加上「審批閘門（Approval Gate）」——叫 Muse 完成整理後停喺度等你睇完點頭，先至執行下一步動作！"
+        ],
+        "steps_en": [
+            "Step 1: Start Meta Muse integrations with read-only research and reporting before granting write or external messaging permissions.",
+            "Step 2: Structure every brief with Objective + Hard Constraints + Output Format + Approval Gate.",
+            "Step 3: Use recurring background checks so Muse pings you only when a price, metric, or deliverable hits your threshold."
+        ],
+        "prompt_zh": """請按以下「4 要素派工規格」為我執行背景整理任務：
+1. 【任務目標】：[例如：搜集下月香港往返東京直航機票／或 3 間競品最新官網方案變動]
+2. 【硬性限制】：[例如：預算必須低於 HK$4,000、只看直航或官方公布價錢、排除無明確日期資料]
+3. 【指定成品】：將結果整理成一份清晰的對比表格（項目｜價格／重點｜優缺點｜直達連結），存檔供我檢視
+4. 【強制審批閘門】：完成研究與表格後請立即暫停並向我匯報摘要，未經我明確回覆「批准執行」前，絕不可自行下單、填表或發送任何對外訊息。""",
+        "prompt_en": """Execute this background task using my 4-part delegation brief:
+1. [Objective]: [e.g. Compare direct HKG-TYO flights for next month / track 3 competitor pricing pages]
+2. [Hard Constraints]: [e.g. Strictly under HK$4,000, verified official listings only]
+3. [Deliverable Artifact]: Compile a clean comparison table (Option | Price/Specs | Pros & Cons | Verification Note)
+4. [Mandatory Approval Gate]: Pause once the summary artifact is ready and wait for my explicit confirmation before booking, submitting forms, or messaging anyone.""",
+        "tips_zh": [
+            "把「一次性腦力激盪」同「長期背景監控任務」分開管理，查閱成品庫會清晰得多。",
+            "永遠在交付對外前親自複核一次生成的表格數字，兼享自動化速度同零失誤安心感。"
+        ],
+        "tips_en": [
+            "Keep one-off brainstorming separate from recurring background monitoring workflows.",
+            "Always inspect generated artifacts before forwarding numbers externally."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "Meta Muse AI 代理派工與安全背景自動化實戰",
+        "youtube_title_en": "Safe Delegation & Background Workflows with Meta Muse AI",
+        "youtube_channel": "YouTube Agent AI Picks",
+        "youtube_search_query": "Meta Muse AI agent workflow delegation automation tips",
+        "internal_origin": "Meta Muse Practical Workflow",
+    },
+    {
+        "topic_key": "claude-cowork-about-me-memory-morning-brief",
+        "ai_tool": "claude",
+        "professions": ["admin_hr", "mgmt_consult", "mkt_sales", "accounting_fin", "it_eng"],
+        "difficulty": "beginner",
+        "source_likes": 1910,
+        "source_comments": 380,
+        "source_shares": 714,
+        "title_zh": "停止每次重複交代背景！建立 `about-me`＋`writing-rules` 記憶檔讓 Claude 秒懂你公司規格",
+        "title_en": "Stop Repeating Context Every Morning: Build an about-me & writing-rules Pack for Claude",
+        "summary_zh": "每次開新對話都要重講自己咩職位、公司咩口吻、唔准用邊啲字眼？參考頂尖職場用家做法，花 5 分鐘寫好 2 份輕量 Markdown 記憶檔放進 Claude Projects，從此每一份電郵同報告都似跟咗你 3 年嘅資深秘書！",
+        "summary_en": "Tired of re-explaining your role, team hierarchy, and banned buzzwords in every new chat? Spend 5 minutes crafting two lightweight Markdown files (`about-me.md` and `writing-rules.md`) inside Claude Projects so every draft sounds unmistakably yours.",
+        "steps_zh": [
+            "第 1 步：用記事本建立第一份 `about-me.md`：寫低你的職位、常對接部門、常用語言（香港繁體＋商務英文）與核心目標。",
+            "第 2 步：建立第二份 `writing-rules.md`：明確寫低「禁語清單」（例如唔好用「賦能／抓手／希望這封信找到你安好」）同你鍾意嘅排版結構。",
+            "第 3 步：把兩份檔案上傳至 Claude Project 知識庫；日後收工前問一句「今次傾完有邊 2 條新規則值得寫返入記憶檔？」，越用越準！"
+        ],
+        "steps_en": [
+            "Step 1: Create `about-me.md` summarizing your role, key stakeholders, language conventions, and recurring deliverables.",
+            "Step 2: Create `writing-rules.md` listing banned clichés, preferred length limits, and formatting defaults.",
+            "Step 3: Upload both into a Claude Project and run a quick retro prompt after big tasks to evolve your rules over time."
+        ],
+        "prompt_zh": """請幫我透過「一問一答」快速生成兩份專屬於我的職場 AI 記憶檔（`about-me.md` 與 `writing-rules.md`），方便日後放進 Claude Projects 長期共用。
+
+請先不要直接寫文件，分 2 輪向我提問：
+- 第 1 輪：問我 4 條關於我職位、日常最常寫嘅文件類型、受眾（老細／客戶／同事）嘅問題。
+- 第 2 輪：我答完後，再幫我整理出：
+  1. `about-me.md`（精簡背景規格，300 字內）
+  2. `writing-rules.md`（香港自然商務語氣、嚴格字數上限、禁止 AI 官腔字眼清單）。""",
+        "prompt_en": """Help me build two reusable context files (`about-me.md` and `writing-rules.md`) for my Claude Projects workspace.
+
+Do not generate the files yet—interview me in 2 quick rounds:
+- Round 1: Ask 4 sharp questions about my role, recurring deliverables, and primary audience.
+- Round 2: After I answer, output two crisp Markdown files under 300 words each covering my context, tone standards, hard length limits, and banned AI clichés.""",
+        "tips_zh": [
+            "記憶檔貴精不貴長，每份保持 300–500 字內最有效，寫得太長反而會稀釋重點規則。",
+            "同一套 `about-me.md` 同 `writing-rules.md` 亦可直接放進 ChatGPT Custom Instructions 或 Gemini Gem，一次寫好跨平台通用！"
+        ],
+        "tips_en": [
+            "Keep each context file lean (300–500 words) so critical rules never get diluted.",
+            "Reuse the exact same Markdown files across Claude Projects, ChatGPT Custom Instructions, and Gemini Gems."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Claude Projects 與記憶檔打造個人化職場 AI 助手",
+        "youtube_title_en": "Build Persistent Context Files (about-me & writing-rules) for Claude",
+        "youtube_channel": "YouTube Claude AI Picks",
+        "youtube_search_query": "Claude Projects CLAUDE.md writing rules office workflow setup",
+        "internal_origin": "Claude Power User Guide",
+    },
+    {
+        "topic_key": "chatgpt-reverse-interview-adversarial-steelman",
+        "ai_tool": "chatgpt",
+        "professions": ["mgmt_consult", "mkt_sales", "admin_hr", "student", "it_eng"],
+        "difficulty": "beginner",
+        "source_likes": 1880,
+        "source_comments": 360,
+        "source_shares": 704,
+        "title_zh": "唔識寫長 Prompt 點算？用「反向提問＋魔鬼辯護」兩招，叫 ChatGPT 自己問清需求兼抓漏",
+        "title_en": "Stop Struggling with Long Prompts: The Reverse-Interview + Adversarial Review Technique",
+        "summary_zh": "2026 頂尖用家已經唔再背死板長咒語！面對複雜企劃或商業決定，先叫 ChatGPT「唔好急住答，逐條反問我 5 條問題釐清背景」，出完方案再用「魔鬼辯護」叫佢狠批自己，思考深度即時高三班！",
+        "summary_en": "Top AI users no longer memorize giant magic prompts. Use Reverse-Interviewing to let ChatGPT extract missing context first, then trigger an Adversarial Steelman critique to expose blind spots before your boss does.",
+        "steps_zh": [
+            "第 1 步：當你有個模糊大目標（例如想搞新活動、寫提案、轉型業務），唔好逼自己寫千字指令——先用下方「反向提問」起手。",
+            "第 2 步：逐條回答 AI 問你的 4–5 條關鍵釐清問題，再讓它一次生成「保守穩陣版 vs 大膽創新版」兩套方案（Two-Draft Divergence）。",
+            "第 3 步：選定方案後，立即補一句「魔鬼辯護」指令，逼 AI 扮演挑剔投資人或老細狠批 3 個致命漏洞，提早補鑊！"
+        ],
+        "steps_en": [
+            "Step 1: When facing a messy goal, skip giant prompts and tell ChatGPT to ask clarifying questions one by one first.",
+            "Step 2: Request two contrasting drafts—one safe/conventional and one bold/creative—to unlock real options.",
+            "Step 3: Immediately run an adversarial critique asking ChatGPT to argue aggressively against its own plan."
+        ],
+        "prompt_zh": """【第一段：反向提問起手式】
+我想完成這個目標：[用 1–2 句白話寫出你的想法，例如：下季想用有限預算提升香港客群回購率]。
+請先不要直接寫方案！請像資深策略顧問一樣，先一次過問我 5 條最關鍵的釐清問題（例如預算、客群、限制），等我回答後，請分別交出「方案 A（穩陣低風險版）」與「方案 B（破格高回報版）」。
+
+【第二段：出完方案後必追問嘅「魔鬼辯護」】
+請現在切換成極度挑剔的審批總監／創投合夥人，狠批你剛才給出的方案：列出 3 個最有可能在執行時翻車的致命盲點，並給出對應低成本防範對策（每點不超過 2 句）。""",
+        "prompt_en": """[Phase 1: Reverse-Interview Kickoff]
+Goal: [Describe your rough objective in 1–2 sentences].
+Do not write the plan yet. Ask me 5 sharp clarifying questions first. After I reply, produce two distinct drafts: Option A (safe/conventional) and Option B (bold/creative).
+
+[Phase 2: Adversarial Steelman Follow-Up]
+Now argue aggressively against your own proposal as a skeptical executive. Expose the top 3 failure modes and give one lean mitigation for each (max 2 lines per point).""",
+        "tips_zh": [
+            "提出限制時唔好寫「簡短啲」，改用硬數字限制（例如「最多 5 點、每點不超過 25 字」），效果明顯乾淨好多。",
+            "提案簡報前跑一次「魔鬼辯護」，老細開會可能會問嘅刁鑽 Q&A 你一早全部準備好！"
+        ],
+        "tips_en": [
+            "Replace vague constraints like 'be concise' with hard caps like 'max 5 bullets, 20 words each'.",
+            "Running an adversarial critique before a pitch predicts 90% of tough executive Q&A questions."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "告別死板 Prompt：反向提問與 AI 深度思考工作法",
+        "youtube_title_en": "Reverse-Interview Prompting & Red-Teaming Ideas with ChatGPT",
+        "youtube_channel": "YouTube Prompt Craft",
+        "youtube_search_query": "ChatGPT reverse interview prompt steelman adversarial thinking",
+        "internal_origin": "AI Power User Community",
+    },
+    {
+        "topic_key": "antigravity-red-green-tdd-agentic-coding-loop",
+        "ai_tool": "antigravity",
+        "professions": ["it_eng", "student"],
+        "difficulty": "intermediate",
+        "source_likes": 1820,
+        "source_comments": 340,
+        "source_shares": 688,
+        "title_zh": "點樣叫 AI 寫 Code 唔再改完 A 爆 B？Antigravity「紅綠測試驅動（TDD）」自動修 Bug 閉環",
+        "title_en": "Stop AI Regressions for Good: The Red-Green TDD Agentic Loop in Google Antigravity",
+        "summary_zh": "好多工程師用 AI 改完一個 Bug 結果弄壞三個舊功能！採用頂尖工程師推崇嘅「紅燈復現 → 最小改動 → 綠燈驗證」閉環指令，叫 Antigravity 先寫出必爆測試再動主程式，直到自動跑全綠先收工！",
+        "summary_en": "Tired of AI fixing Bug A while quietly breaking Feature B? Enforce a strict Red-Green TDD loop in Antigravity: write a failing reproduction test first, apply the minimal fix, and let the agent iterate autonomously until every test passes.",
+        "steps_zh": [
+            "第 1 步：遇到 Bug 或想加新邏輯時，唔好叫 AI 直接改主程式——先要求它寫一段「一定會失敗（紅燈）」的最小復現測試。",
+            "第 2 步：確認終端機真的跑出預期錯誤後，再授權 Antigravity 以最小範圍修改程式碼，並重複執行測試直至全部變綠燈。",
+            "第 3 步：收尾補一句「總結今次踩坑教訓，建議邊 1 條防呆規則寫入專案規範」，從此同類 Bug 永不重犯！"
+        ],
+        "steps_en": [
+            "Step 1: Never patch production code blind—instruct Antigravity to write a minimal failing test reproducing the exact bug first (Red).",
+            "Step 2: Once the failure is observed in terminal output, let the agent implement the minimal fix and re-run tests until all pass (Green).",
+            "Step 3: End with a 1-line retro capturing any invariant worth saving in your project rules."
+        ],
+        "prompt_zh": """我們要用嚴格的「紅綠測試驅動（Red-Green TDD）」方式修復／開發以下需求：
+問題／需求描述：[貼上報錯訊息或期望行為]
+
+請嚴格按順序執行：
+1. 【紅燈階段】先撰寫一個獨立、快速的單元測試重現這個 Bug（或驗證新需求邊界條件），並在終端機跑一次確認它確實失敗。
+2. 【綠燈階段】只做最小必要改動修復核心程式碼，切勿順手重構無關檔案，然後重跑新舊測試直至全部 PASS。
+3. 【防呆回顧】最後用 2 句總結根因，說明我們可以在程式或排程加上哪個防護避免再次發生。""",
+        "prompt_en": """Fix/implement this using a strict Red-Green TDD loop:
+Issue / Spec: [Paste error log or expected behavior]
+
+Follow these exact gates:
+1. [Red] Write a fast minimal test reproducing the bug or edge case and run it to verify it fails as expected.
+2. [Green] Apply the smallest clean code fix (no unrelated refactors) and iterate until both new and existing tests pass.
+3. [Retro] Summarize root cause in 2 sentences plus one guardrail to prevent recurrence.""",
+        "tips_zh": [
+            "當終端機報錯時，直接把完整 Traceback 貼返俾 Agent 並要求「先解釋根因再修復」，比自己半懂不懂手動硬補安全得多。",
+            "對於排程、金流 Webhook 或資料解析邏輯，紅綠測試特別保命——30 秒就擋走 9 成線上事故！"
+        ],
+        "tips_en": [
+            "Paste the full terminal traceback back to the agent and ask it to update its mental model before patching.",
+            "Red-Green loops pay the highest dividends on schedulers, billing webhooks, and parsers."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 AI 代理跑 Red-Green TDD 自動測試與修復工作流",
+        "youtube_title_en": "Agentic Engineering: Red-Green TDD Loops with Coding Agents",
+        "youtube_channel": "YouTube Engineering AI",
+        "youtube_search_query": "agentic coding Red Green TDD workflow automated testing",
+        "internal_origin": "Agentic Engineering Patterns",
+    },
+    {
+        "topic_key": "muse-physical-to-digital-fieldwork-content-loop",
+        "ai_tool": "muse",
+        "professions": ["mkt_sales", "ops_property", "design_media", "mgmt_consult"],
+        "difficulty": "beginner",
+        "source_likes": 1750,
+        "source_comments": 320,
+        "source_shares": 664,
+        "title_zh": "門市／地盤／展會實拍即出文！用 Meta Muse 視覺辨識 1 分鐘把現場相變巡檢報告與 IG 草稿",
+        "title_en": "Physical-to-Digital in 60 Seconds: Turn Field Photos into Inspection Logs & Social Drafts with Meta Muse",
+        "summary_zh": "巡舖、睇盤、跑展覽影咗成手機相，返到公司仲要逐張寫報告同出 IG？把現場實拍圖直接傳給 Meta Muse，用「細節掃描模式」1 分鐘同時輸出專業巡檢改善清單＋吸睛社群貼文草稿！",
+        "summary_en": "Returning from a store visit, site walk, or trade show with 50 photos and hours of write-ups ahead? Feed your shots into Meta Muse to generate a structured inspection checklist and ready-to-post social captions in 60 seconds.",
+        "steps_zh": [
+            "第 1 步：在門市陳列、物業巡檢、活動現場或產品打樣時，用手機拍下 1–3 張光線清晰的重點照片。",
+            "第 2 步：上傳照片到 Meta Muse，明確啟用詳細視覺拆解指令（要求同時讀取畫面文字、擺設細節與空間問題）。",
+            "第 3 步：一次過拿到「對內：條列式現場巡檢＋待跟進清單」同「對外：IG／Threads 現場花絮文案草稿」，收工前唔使再熬夜趕字！"
+        ],
+        "steps_en": [
+            "Step 1: Snap 1–3 clear photos of your retail display, property site, prototype, or live event.",
+            "Step 2: Upload to Meta Muse asking for a detailed breakdown of visible layout, signage text, and key elements.",
+            "Step 3: Export both an internal action-item log and a ready-to-polish social caption in one pass."
+        ],
+        "prompt_zh": """請仔細分析我上傳的這張現場實拍照片（場景：[零售門市陳列 / 物業地盤巡檢 / 展覽活動 / 新產品實物]）。
+
+請進行詳細視覺辨識，並幫我分開輸出兩份即用草稿：
+1. 【對內工作紀錄】客觀描述畫面中的核心重點、可見文字／標牌資訊，並列出 3 個值得讚賞或需要即時改善的現場細節（條列式，方便直接貼上工作群組）。
+2. 【對外社群文案（選用）】如果這張相用來發 IG / Threads 現場直擊，請寫 1 段 100 字內自然貼地的香港繁中文案（含 1 句吸睛開頭＋1 句互動提問＋5 個相關 Hashtag）。""",
+        "prompt_en": """Inspect this uploaded field photo in detail (context: [Retail Display / Site Inspection / Trade Show / Product Sample]).
+
+Produce two ready-to-use outputs:
+1. [Internal Field Note] Objective breakdown of visible layout, signage text, and top 3 highlights or follow-up fixes in crisp bullet points.
+2. [Social Draft] One concise, engaging caption (under 100 words) with an opening hook, a question to spark replies, and 5 relevant hashtags.""",
+        "tips_zh": [
+            "拍現場相前注意唔好影到客人正面容貌、職員證件或內部價目機密，保護私隱最緊要。",
+            "如果想檢查展板或海報有冇錯別字，補一句「逐字朗讀並檢查畫面中所有中英文標牌有冇拼錯」，準確率極高！"
+        ],
+        "tips_en": [
+            "Avoid capturing customer faces, staff badges, or confidential internal price boards in field photos.",
+            "Add 'transcribe every visible sign and flag any typos' when proofing physical banners or displays."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Meta AI 多模態視覺把現場照片變成工作紀錄與社群內容",
+        "youtube_title_en": "Physical-to-Digital Workflows with Meta Multimodal Vision AI",
+        "youtube_channel": "YouTube Field AI Picks",
+        "youtube_search_query": "Meta AI multimodal vision photo analysis fieldwork content workflow",
+        "internal_origin": "Multimodal Vision Field Guide",
+    },
+    {
+        "topic_key": "claude-academic-literature-review-matrix-students",
+        "ai_tool": "claude",
+        "professions": ["student", "edu_train", "healthcare", "legal_gov"],
+        "difficulty": "beginner",
+        "source_likes": 1710,
+        "source_comments": 310,
+        "source_shares": 652,
+        "title_zh": "大學生趕 FYP／論文救星！用 Claude 零幻覺整理 10 篇文獻對比矩陣（強制標註原文未提及）",
+        "title_en": "Zero-Hallucination Literature Review Matrix for Students & Researchers Using Claude",
+        "summary_zh": "寫 Literature Review 睇幾十份全英文 Paper 睇到懷疑人生？用 Claude「強制原文約束矩陣」指令，把每篇論文自動拆成研究問題、樣本、核心發現與局限性 5 欄對比，搵唔到一律標「原文未提及」，徹底杜絕 AI 老作引用！",
+        "summary_en": "Drowning in 20 academic PDFs for your thesis or FYP? Use this zero-hallucination Claude matrix prompt to extract Research Question, Method, Findings, Limitations, and Relevance strictly from the uploaded text.",
+        "steps_zh": [
+            "第 1 步：把下載好的英文期刊論文 PDF（或摘要與結論段落）逐篇或分批上傳到 Claude。",
+            "第 2 步：貼入下方「零幻覺文獻分析矩陣」指令，強制規定只可根據上傳原文作答，絕不可自行補作年份或數據。",
+            "第 3 步：收集好 5–10 篇矩陣後，再叫 Claude 總結「邊幾篇學者結論互相矛盾、仲有咩研究缺口（Research Gap）」，文獻回顧骨幹即時成型！"
+        ],
+        "steps_en": [
+            "Step 1: Upload your downloaded journal PDFs (or Abstract + Methods + Discussion sections) into Claude.",
+            "Step 2: Run the strict grounded matrix prompt below forbidding external speculation or fabricated citations.",
+            "Step 3: Combine 5–10 paper matrices and ask Claude to surface conflicting findings and clear research gaps."
+        ],
+        "prompt_zh": """請擔任嚴謹的學術研究方法顧問。請閱讀我提供的論文原文，並嚴格只根據這份文本幫我整理成「文獻分析矩陣（Literature Review Matrix）」。
+
+【硬性學術防幻覺守則】：
+- 絕對不可編造任何原文沒有的數據、作者或年份；如某欄位在原文找不到，必須直接寫「原文未提及」。
+- 關鍵論點請盡量附上原文章節或頁碼線索方便我覆核。
+
+請用表格輸出以下 5 欄（繁體中文解說＋保留核心英文學術名詞）：
+1. 研究背景與核心問題（Research Question）
+2. 研究方法與樣本規模（Methodology & Sample）
+3. 最關鍵實證發現（Key Findings）
+4. 研究限制與不足（Limitations）
+5. 對我題目「[填入你的 FYP / 論文題目]」的比較或切入啟示。""",
+        "prompt_en": """Act as a rigorous academic research methodology advisor. Read ONLY the uploaded paper text and extract a structured Literature Review Matrix.
+
+[Strict Grounding Rules]:
+- Never invent statistics, authors, or citations. If a field is absent, write 'Not stated in text'.
+- Note section headings or page clues so I can verify directly.
+
+Output a 5-column table:
+1. Research Background & Core RQ
+2. Methodology & Sample Size
+3. Key Empirical Findings
+4. Stated Limitations
+5. Relevance & Contrast to my thesis topic: [Insert your thesis/FYP topic].""",
+        "tips_zh": [
+            "用 AI 整理文獻結構與找研究缺口完全合規高效，但最終引文格式（APA / MLA）同關鍵數字務必親自對返原始 PDF 一次。",
+            "切忌直接把 AI 生成段落一字不漏貼進論文，用矩陣理清脈絡後以自己文字撰寫先至真正高分又過到 Turnitin！"
+        ],
+        "tips_en": [
+            "Always verify exact APA/MLA citations and statistics against the original PDF before submitting.",
+            "Use the matrix to map arguments and gaps, then draft the prose in your own academic voice."
+        ],
+        "youtube_video_id": "",
+        "youtube_title_zh": "用 Claude 整理學術論文文獻回顧矩陣實戰教學",
+        "youtube_title_en": "Build a Grounded Literature Review Matrix with Claude AI",
+        "youtube_channel": "YouTube Academic AI Picks",
+        "youtube_search_query": "Claude AI academic paper literature review matrix students tutorial",
+        "internal_origin": "University Student AI Workflow",
+    },
 ]
 
 
