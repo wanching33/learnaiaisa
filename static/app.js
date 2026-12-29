@@ -146,6 +146,7 @@
       yt_title: "相關 YouTube 教學影片",
       yt_watch_btn: "在 YouTube 觀看完整教學 ↗",
       empty_msg: "沒有符合目前篩選條件的教學，請嘗試切換分類或清空搜尋字詞。",
+      pwa_header_btn: "裝 App",
       pwa_title: "安裝主畫面捷徑",
       pwa_install_btn: "安裝",
       pwa_android_desc: "一鍵加到主畫面 · 全螢幕即時同步每日 08:00 更新",
@@ -297,6 +298,7 @@
       yt_title: "Matching YouTube Tutorial",
       yt_watch_btn: "Watch on YouTube ↗",
       empty_msg: "No tutorials match your current filter. Try clearing search or switching tabs.",
+      pwa_header_btn: "App",
       pwa_title: "INSTALL APP",
       pwa_install_btn: "INSTALL",
       pwa_android_desc: "Full-screen mode · Instant daily 08:00 HKT sync",
@@ -448,6 +450,7 @@
       yt_title: "相关 YouTube 教学视频",
       yt_watch_btn: "在 YouTube 观看完整教学 ↗",
       empty_msg: "没有符合当前筛选条件的教学，请尝试切换分类或清空搜索词。",
+      pwa_header_btn: "装 App",
       pwa_title: "安装主屏幕快捷方式",
       pwa_install_btn: "安装",
       pwa_android_desc: "一键添加到主屏幕 · 全屏即时同步每日 08:00 更新",
@@ -2327,11 +2330,12 @@
   }
 
   // ==========================================================================
-  // PWA: Service Worker Registration + Minimalist Swiss Install App Prompt
+  // ==========================================================================
+  // PWA: Service Worker Registration + Non-Intrusive Top-Header Install Button
+  // (0px post obstruction · Auto-hides once installed · Handles Android / iOS / IG & Threads WebView)
   // ==========================================================================
   const pwaState = {
     deferredPrompt: null,
-    mode: "none", // "android" | "ios" | "none"
   };
 
   function isStandalonePwa() {
@@ -2341,42 +2345,141 @@
     );
   }
 
+  function isMobileViewportOrUa() {
+    const ua = window.navigator.userAgent || "";
+    const mobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const narrow = window.matchMedia && window.matchMedia("(max-width: 960px)").matches;
+    return mobileUa || narrow;
+  }
+
+  function isInAppBrowser() {
+    const ua = window.navigator.userAgent || "";
+    return /Instagram|Barcelona|Threads|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|WeChat/i.test(ua);
+  }
+
+  function isIosDevice() {
+    const ua = window.navigator.userAgent || "";
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
   function isIosSafari() {
     const ua = window.navigator.userAgent || "";
-    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const isWebkit = /WebKit/i.test(ua);
     const isOtherIosBrowser = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
-    return isIos && isWebkit && !isOtherIosBrowser;
+    return isIosDevice() && isWebkit && !isOtherIosBrowser && !isInAppBrowser();
   }
 
   function renderPwaInstallBar() {
-    const bar = $("pwaInstallBar");
-    if (!bar) return;
-    if (isStandalonePwa() || localStorage.getItem("learnai_pwa_dismissed") === "1" || pwaState.mode === "none") {
-      bar.style.display = "none";
+    const btn = $("headerPwaBtn");
+    if (!btn) return;
+    if (isStandalonePwa()) {
+      btn.style.display = "none";
       return;
     }
-    const titleEl = $("pwaBarTitle");
-    const descEl = $("pwaBarDesc");
-    const actionBtn = $("pwaInstallActionBtn");
-    if (titleEl) titleEl.textContent = t("pwa_title");
+    // Always visible on mobile/tablet (zero post obstruction) and on desktop whenever native install prompt is available
+    const shouldShow = isMobileViewportOrUa() || Boolean(pwaState.deferredPrompt);
+    btn.style.display = shouldShow ? "inline-flex" : "none";
+  }
 
-    if (pwaState.mode === "android" && pwaState.deferredPrompt) {
-      if (descEl) descEl.textContent = t("pwa_android_desc");
-      if (actionBtn) {
-        actionBtn.textContent = t("pwa_install_btn");
-        actionBtn.style.display = "inline-flex";
-      }
-      bar.style.display = "flex";
-    } else if (pwaState.mode === "ios") {
-      if (descEl) {
-        descEl.innerHTML = `<span>${escapeHtml(t("pwa_ios_prefix"))}</span>${icon("iosShare", 13)}<span>${escapeHtml(t("pwa_ios_suffix"))}</span>`;
-      }
-      if (actionBtn) actionBtn.style.display = "none";
-      bar.style.display = "flex";
-    } else {
-      bar.style.display = "none";
+  function openPwaGuideModal() {
+    const body = $("pwaGuideBody");
+    const titleEl = $("pwaGuideTitle");
+    if (!body) return;
+
+    if (titleEl) {
+      titleEl.innerHTML = `${icon("device", 14)}<span>${escapeHtml(L("安裝 LearnAI 至手機主畫面", "安装 LearnAI 至手机主屏幕", "INSTALL LEARNAI APP"))}</span>`;
     }
+
+    let html = "";
+    if (isInAppBrowser()) {
+      html = `
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-secondary); line-height:1.55;">
+          ${escapeHtml(L(
+            "偵測到你正使用 Threads／IG 內置瀏覽器，只需先用系統瀏覽器開啟即可一鍵安裝成全螢幕 App：",
+            "检测到你正使用 Threads／IG 内置浏览器，只需先用系统浏览器打开即可一键安装成全屏 App：",
+            "You're viewing inside an in-app browser (Threads / IG). Open in Safari or Chrome first to install:"
+          ))}
+        </p>
+        <div class="pwa-guide-steps">
+          <div class="pwa-guide-step">
+            <span class="pwa-guide-num">01</span>
+            <div>${L("點右上角（或右下角）<strong>「⋯」選單</strong>，選擇 <strong>「在瀏覽器／Safari／Chrome 中開啟」</strong>。", "点右上角（或右下角）<strong>「⋯」菜单</strong>，选择 <strong>「在浏览器／Safari／Chrome 中打开」</strong>。", "Tap the <strong>⋯ menu</strong> and choose <strong>Open in Safari / Chrome</strong>.")}</div>
+          </div>
+          <div class="pwa-guide-step">
+            <span class="pwa-guide-num">02</span>
+            <div>${L("打開後再點頂部 <strong>「裝 App」</strong>，即可全螢幕免網址列開啟並即時同步每日 08:00 更新！", "打开后再点顶部 <strong>「装 App」</strong>，即可全屏无地址栏打开并实时同步每日 08:00 更新！", "Then tap <strong>App</strong> in the header for full-screen mode & instant daily 08:00 HKT updates.")}</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="pwaCopyUrlBtn" style="width:100%;">
+          ${escapeHtml(L("一鍵複製網址（貼入 Safari / Chrome）", "一键复制网址（贴入 Safari / Chrome）", "Copy URL for Safari / Chrome"))}
+        </button>
+      `;
+    } else if (isIosSafari()) {
+      html = `
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-secondary); line-height:1.55;">
+          ${escapeHtml(L(
+            "3 秒裝上 iPhone 主畫面，全螢幕睇 Post 無網址列，每日 08:00 新教學自動同步：",
+            "3 秒装上 iPhone 主屏幕，全屏看帖无地址栏，每日 08:00 新教学自动同步：",
+            "Add LearnAI to your iPhone Home Screen in 3 taps for full-screen reading & daily 08:00 HKT sync:"
+          ))}
+        </p>
+        <div class="pwa-guide-steps">
+          <div class="pwa-guide-step">
+            <span class="pwa-guide-num">01</span>
+            <div>${L("點 Safari 底部中央嘅", "点 Safari 底部中央的", "Tap Safari's bottom")}${icon("iosShare", 15)}<strong>${escapeHtml(L("「分享」按鈕", "「分享」按钮", "Share button"))}</strong></div>
+          </div>
+          <div class="pwa-guide-step">
+            <span class="pwa-guide-num">02</span>
+            <div>${L("向下輕掃，點選 <strong>「加入主畫面」</strong>（Add to Home Screen）", "向下轻扫，点选 <strong>「添加到主屏幕」</strong>（Add to Home Screen）", "Scroll down and tap <strong>Add to Home Screen</strong>")}</div>
+          </div>
+          <div class="pwa-guide-step">
+            <span class="pwa-guide-num">03</span>
+            <div>${L("按右上角 <strong>「新增」</strong>，桌面就會出現 LearnAI 圖示！", "按右上角 <strong>「添加」</strong>，桌面就会出现 LearnAI 图标！", "Tap <strong>Add</strong> in the top-right corner — done!")}</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary" data-close="pwaGuideModal" style="width:100%;">
+          ${escapeHtml(L("知道了，立即去操作", "知道了，立即去操作", "Got it"))}
+        </button>
+      `;
+    } else {
+      html = `
+        <p style="margin:0 0 8px; font-size:13px; color:var(--text-secondary); line-height:1.55;">
+          ${escapeHtml(L(
+            "將 Learn AI Asia 加入主畫面，全螢幕開啟並自動同步每日 08:00 更新：",
+            "将 Learn AI Asia 添加到主屏幕，全屏打开并自动同步每日 08:00 更新：",
+            "Add Learn AI Asia to your home screen for full-screen access and instant daily 08:00 HKT updates:"
+          ))}
+        </p>
+        <div class="pwa-guide-steps">
+          <div class="pwa-guide-step">
+            <span class="pwa-guide-num">01</span>
+            <div>${L("點瀏覽器右上角（或右下角）<strong>「⋮ / 分享」選單</strong>。", "点浏览器右上角（或右下角）<strong>「⋮ / 分享」菜单</strong>。", "Open your browser's <strong>⋮ or Share menu</strong>.")}</div>
+          </div>
+          <div class="pwa-guide-step">
+            <span class="pwa-guide-num">02</span>
+            <div>${L("選擇 <strong>「安裝應用程式」</strong> 或 <strong>「加入主畫面」</strong> 即可完成！", "选择 <strong>「安装应用」</strong> 或 <strong>「添加到主屏幕」</strong> 即可完成！", "Select <strong>Install App</strong> or <strong>Add to Home Screen</strong>.")}</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary" data-close="pwaGuideModal" style="width:100%;">
+          ${escapeHtml(L("知道了", "知道了", "Got it"))}
+        </button>
+      `;
+    }
+
+    body.innerHTML = html;
+    const copyBtn = $("pwaCopyUrlBtn");
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+        } catch (_) {}
+        showToast(L("已複製網址，貼入 Safari / Chrome 即可裝 App [OK]", "已复制网址，贴入 Safari / Chrome 即可装 App [OK]", "URL COPIED [OK]"));
+      };
+    }
+    body.querySelectorAll("[data-close]").forEach((el) => {
+      el.onclick = () => closeModal(el.dataset.close);
+    });
+    openModal("pwaGuideModal");
   }
 
   function initPwa() {
@@ -2399,33 +2502,27 @@
       else window.addEventListener("load", registerSw);
     }
 
-    // 2. Wire minimalist Swiss Tech Install App prompt bar
-    const dismissBtn = $("pwaDismissBtn");
-    if (dismissBtn) {
-      dismissBtn.addEventListener("click", () => {
-        localStorage.setItem("learnai_pwa_dismissed", "1");
-        pwaState.mode = "none";
-        renderPwaInstallBar();
-      });
-    }
-
-    const actionBtn = $("pwaInstallActionBtn");
-    if (actionBtn) {
-      actionBtn.addEventListener("click", async () => {
-        if (!pwaState.deferredPrompt) return;
-        const promptEvt = pwaState.deferredPrompt;
-        pwaState.deferredPrompt = null;
-        try {
-          await promptEvt.prompt();
-          const choice = await promptEvt.userChoice;
-          if (choice && choice.outcome === "accepted") {
-            pwaState.mode = "none";
-            renderPwaInstallBar();
+    // 2. Wire sleek non-intrusive Top-Header "裝 App" button
+    const headerPwaBtn = $("headerPwaBtn");
+    if (headerPwaBtn) {
+      headerPwaBtn.addEventListener("click", async () => {
+        // Android / Desktop Chrome native one-tap install
+        if (pwaState.deferredPrompt) {
+          const promptEvt = pwaState.deferredPrompt;
+          pwaState.deferredPrompt = null;
+          try {
+            await promptEvt.prompt();
+            const choice = await promptEvt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              renderPwaInstallBar();
+            }
+          } catch (_err) {
+            openPwaGuideModal();
           }
-        } catch (_err) {
-          pwaState.mode = "none";
-          renderPwaInstallBar();
+          return;
         }
+        // iOS Safari / Threads·IG In-App Browser / Fallback -> open sleek on-demand guide modal
+        openPwaGuideModal();
       });
     }
 
@@ -2433,22 +2530,18 @@
       e.preventDefault();
       if (isStandalonePwa()) return;
       pwaState.deferredPrompt = e;
-      pwaState.mode = "android";
       renderPwaInstallBar();
     });
 
     window.addEventListener("appinstalled", () => {
       pwaState.deferredPrompt = null;
-      pwaState.mode = "none";
       renderPwaInstallBar();
+      closeModal("pwaGuideModal");
       showToast(t("pwa_installed_toast"));
     });
 
-    // iOS Safari detection (no beforeinstallprompt on Safari)
-    if (!isStandalonePwa() && isIosSafari() && localStorage.getItem("learnai_pwa_dismissed") !== "1") {
-      pwaState.mode = "ios";
-      renderPwaInstallBar();
-    }
+    window.addEventListener("resize", renderPwaInstallBar);
+    renderPwaInstallBar();
   }
 
   async function init() {

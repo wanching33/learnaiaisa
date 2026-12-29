@@ -16,7 +16,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261228" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261228q" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261229b" />
 </head>
 <body>
   <!-- Swiss Technical Header -->
@@ -38,6 +38,11 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" class="header-pwa-btn" id="headerPwaBtn" style="display:none;" aria-label="Install App">
+          <span class="icon-slot" data-icon="device" data-size="13"></span>
+          <span data-i18n="pwa_header_btn">裝 App</span>
+        </button>
+
         <button type="button" class="mobile-search-toggle" id="mobileSearchBtn" aria-label="Search">
           <span class="icon-slot" data-icon="search" data-size="15"></span>
         </button>
@@ -480,24 +485,6 @@
     </div>
   </footer>
 
-  <!-- Minimalist Swiss Tech PWA Install Prompt Bar -->
-  <aside id="pwaInstallBar" class="pwa-install-bar" role="region" aria-label="Install App" style="display:none;">
-    <div class="pwa-bar-left">
-      <span class="status-square"></span>
-      <span class="pwa-bar-icon icon-slot" data-icon="device" data-size="16"></span>
-      <div class="pwa-bar-copy">
-        <div class="pwa-bar-title mono" id="pwaBarTitle" data-i18n="pwa_title">安裝至主畫面</div>
-        <div class="pwa-bar-desc mono" id="pwaBarDesc"></div>
-      </div>
-    </div>
-    <div class="pwa-bar-actions">
-      <button type="button" class="btn btn-primary btn-sm pwa-install-btn" id="pwaInstallActionBtn" style="display:none;" data-i18n="pwa_install_btn">安裝</button>
-      <button type="button" class="pwa-close-btn" id="pwaDismissBtn" aria-label="Dismiss install prompt">
-        <span class="icon-slot" data-icon="close" data-size="13"></span>
-      </button>
-    </div>
-  </aside>
-
   <!-- Technical Mobile Bottom Navigation Bar -->
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <button type="button" class="mob-nav-item active" id="mobHomeBtn">
@@ -636,9 +623,25 @@
     </div>
   </div>
 
+  <!-- PWA One-Tap Install Guide Modal (On-Demand · Zero Post Obstruction) -->
+  <div id="pwaGuideModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong id="pwaGuideTitle" class="mono" style="font-size:13.5px; display:inline-flex; align-items:center; gap:7px;">
+          <span class="icon-slot" data-icon="device" data-size="14" style="color:var(--accent);"></span>
+          <span>INSTALL APP // 主畫面捷徑</span>
+        </strong>
+        <button type="button" class="modal-close" data-close="pwaGuideModal" aria-label="Close">
+          <span class="icon-slot" data-icon="close" data-size="15"></span>
+        </button>
+      </div>
+      <div class="modal-body" id="pwaGuideBody"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
   <script src="/static/icons.js?v=20261228i"></script>
   <script src="/static/article-cover.js?v=20261228p"></script>
-  <script src="/static/app.js?v=20261229a"></script>
+  <script src="/static/app.js?v=20261229b"></script>
 </body>
 </html>
