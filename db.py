@@ -418,25 +418,37 @@ def init_db():
     _ensure_column(cur, "page_visits", "landing_lang", "TEXT NOT NULL DEFAULT 'zh'")
     cur.execute("CREATE INDEX IF NOT EXISTS idx_page_visits_country ON page_visits(country_code)")
 
-    # Default admin accounts (Super Admin `admin` + email login `admin@learnai.com`)
+    # Migrate legacy default admin email `admin@learnai.com` -> `admin@learnaiasia.com`
+    cur.execute("SELECT id FROM users WHERE lower(email) = 'admin@learnaiasia.com' LIMIT 1")
+    has_new_admin_email = cur.fetchone()
+    if not has_new_admin_email:
+        cur.execute("SELECT id FROM users WHERE lower(email) = 'admin@learnai.com' LIMIT 1")
+        legacy_admin_row = cur.fetchone()
+        if legacy_admin_row:
+            cur.execute(
+                "UPDATE users SET email = 'admin@learnaiasia.com', password_hash = ?, role = 'admin', tier = 'subscribed', subscription_expires_at = COALESCE(subscription_expires_at, '2099-12-31') WHERE id = ?",
+                (hash_password("Zxcvbnm19283746%"), legacy_admin_row[0]),
+            )
+
+    # Default admin accounts (Super Admin `admin` + email login `admin@learnaiasia.com`)
     default_admins = [
         ("admin", "Super Admin", "1990-01-01", "Zxcvbnm19283746%"),
-        ("admin@learnai.com", "AI Learner Admin", "1990-05-15", "Zxcvbnm19283746%"),
+        ("admin@learnaiasia.com", "Learn AI Asia Admin", "1990-05-15", "Zxcvbnm19283746%"),
     ]
     for admin_id, admin_name, admin_dob, admin_pw in default_admins:
-        cur.execute("SELECT id, password_hash FROM users WHERE email = ? LIMIT 1", (admin_id,))
+        cur.execute("SELECT id, password_hash FROM users WHERE lower(email) = lower(?) LIMIT 1", (admin_id,))
         existing_admin = cur.fetchone()
         if not existing_admin:
             cur.execute(
                 """
                 INSERT INTO users (
                     email, display_name, date_of_birth, password_hash,
-                    role, tier, profession, preferred_lang, daily_reminder, created_at
-                ) VALUES (?, ?, ?, ?, 'admin', 'subscribed', 'it_eng', 'zh', 1, ?)
+                    role, tier, profession, preferred_lang, daily_reminder, created_at, subscription_expires_at
+                ) VALUES (?, ?, ?, ?, 'admin', 'subscribed', 'it_eng', 'zh', 1, ?, '2099-12-31')
                 """,
                 (admin_id, admin_name, admin_dob, hash_password(admin_pw), now_hkt_iso()),
             )
-        elif admin_id == "admin@learnai.com" and verify_password("AdminLearnAI2026!", existing_admin[1]):
+        elif admin_id == "admin@learnaiasia.com" and verify_password("AdminLearnAI2026!", existing_admin[1]):
             cur.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(admin_pw), existing_admin[0]))
 
     # Default site settings (editable in learnaiadmin)
