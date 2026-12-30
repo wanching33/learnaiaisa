@@ -259,6 +259,37 @@ def pick_scene_type_for_lesson(topic_key: str, title_zh: str = "", title_en: str
 pick_icon_type_for_lesson = pick_scene_type_for_lesson
 
 
+def _visual_units(text: str) -> float:
+    return sum(1.0 if ord(c) > 127 else 0.56 for c in (text or ""))
+
+
+def _wrap_cover_svg_lines(text: str, max_units: float, max_lines: int = 4) -> list:
+    """Wrap CJK + English cleanly without breaking ASCII words or pushing closing punctuation to line start."""
+    s = " ".join((text or "").split()).strip()
+    if not s:
+        return []
+    tokens = re.findall(r"[A-Za-z0-9_./+-]+|\s+|.", s)
+    no_start = set("，。！？、：；）】」』,.!?;:)]")
+    lines, cur, units = [], "", 0.0
+    for tok in tokens:
+        w = _visual_units(tok)
+        if not cur and tok.isspace():
+            continue
+        if cur and units + w > max_units and tok not in no_start:
+            lines.append(cur.strip())
+            if len(lines) >= max_lines:
+                cur = ""
+                break
+            cur = "" if tok.isspace() else tok
+            units = 0.0 if tok.isspace() else w
+        else:
+            cur += tok
+            units += w
+    if cur and len(lines) < max_lines:
+        lines.append(cur.strip())
+    return lines
+
+
 def build_cover_svg(
     topic_key: str,
     ai_tool: str,
@@ -282,8 +313,51 @@ def build_cover_svg(
     scene_tag, scene_inner = BLUEPRINT_SCENES.get(scene_key, BLUEPRINT_SCENES["agent"])
     scene_svg = scene_inner.format(accent=accent)
 
-    h1_size = "38" if lang != "en" else "30"
-    h2_size = "21" if lang != "en" else "17.5"
+    hl_u = _visual_units(headline_top)
+    sub_u = _visual_units(headline_sub)
+    total_u = hl_u + sub_u * 0.72
+    if total_u > 40 or hl_u > 24:
+        h1_px, h1_max_u = (20, 17.5)
+    elif total_u > 28 or hl_u > 15:
+        h1_px, h1_max_u = (24, 14.5)
+    elif hl_u > 9:
+        h1_px, h1_max_u = (28, 12.2)
+    else:
+        h1_px, h1_max_u = (34, 10.2)
+
+    if total_u > 40 or sub_u > 30:
+        h2_px, h2_max_u = (13.5, 26.0)
+    elif total_u > 26 or sub_u > 18:
+        h2_px, h2_max_u = (15.5, 22.5)
+    else:
+        h2_px, h2_max_u = (18.0, 19.5)
+
+    h1_lines = _wrap_cover_svg_lines(headline_top, h1_max_u, max_lines=3)
+    h2_lines = _wrap_cover_svg_lines(headline_sub, h2_max_u, max_lines=3) if headline_sub else []
+
+    h1_lh = int(h1_px * 1.24)
+    h2_lh = int(h2_px * 1.32)
+    block_h = len(h1_lines) * h1_lh + (10 + len(h2_lines) * h2_lh if h2_lines else 0)
+    # Vertically center text block cleanly between top badge (y=60) and bottom divider (y=300)
+    start_y = max(88, int(68 + (232 - block_h) / 2 + h1_px * 0.85))
+
+    text_nodes = []
+    cy = start_y
+    for ln in h1_lines:
+        text_nodes.append(
+            f'  <text x="24" y="{cy}" font-family="\'Space Grotesk\', \'Noto Sans TC\', \'PingFang HK\', -apple-system, sans-serif" '
+            f'font-size="{h1_px}" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">{html.escape(ln)}</text>'
+        )
+        cy += h1_lh
+    if h2_lines:
+        cy += 6
+        for ln in h2_lines:
+            text_nodes.append(
+                f'  <text x="24" y="{cy}" font-family="\'Space Grotesk\', \'Noto Sans TC\', \'PingFang HK\', -apple-system, sans-serif" '
+                f'font-size="{h2_px}" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">{html.escape(ln)}</text>'
+            )
+            cy += h2_lh
+
     meta_right = f"{issue_date} / {read_time}" if issue_date else read_time
     badge_w = max(92, min(148, len(tool_label) * 9 + 34))
 
@@ -305,31 +379,30 @@ def build_cover_svg(
   <text x="8" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
   <text x="625" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
 
-  <!-- LEFT 60%: Extreme Subtraction Swiss Editorial Poster (x=28..372) -->
-  <g transform="translate(28, 28)">
+  <!-- LEFT 65%: Extreme Subtraction Swiss Editorial Poster (x=24..402) -->
+  <g transform="translate(24, 24)">
     <rect width="{badge_w}" height="24" fill="#141417" stroke="{accent}" stroke-width="1"/>
     <rect x="9" y="9" width="6" height="6" fill="{accent}"/>
     <text x="22" y="16" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#F5F5F7" letter-spacing="0.04em">{html.escape(tool_label)}</text>
     <text x="{badge_w + 10}" y="16" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="{accent}" letter-spacing="0.06em">[{html.escape(cat_label)}]</text>
   </g>
 
-  <!-- Giant Bold Headline + 1-Line High-Contrast Subtitle -->
-  <text x="28" y="168" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="{h1_size}" font-weight="800" fill="#F5F5F7" letter-spacing="-0.035em">{html.escape(headline_top)}</text>
-  <text x="28" y="210" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="{h2_size}" font-weight="700" fill="#FF4F00" letter-spacing="-0.015em">{html.escape(headline_sub)}</text>
+  <!-- Full Wrapped Headline + Subtitle (Zero Mid-Word Truncation) -->
+{chr(10).join(text_nodes)}
 
   <!-- Fixed Brand Identifier & Metadata -->
-  <line x1="28" y1="306" x2="366" y2="306" stroke="#1E1E24" stroke-width="1"/>
-  <text x="28" y="328" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#71717A" letter-spacing="0.04em">Learn AI Asia · learnaiasia.com</text>
-  <text x="366" y="328" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#52525B">{html.escape(meta_right)}</text>
+  <line x1="24" y1="310" x2="398" y2="310" stroke="#1E1E24" stroke-width="1"/>
+  <text x="24" y="330" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#71717A" letter-spacing="0.04em">Learn AI Asia · learnaiasia.com</text>
+  <text x="398" y="330" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="600" fill="#52525B">{html.escape(meta_right)}</text>
 
-  <!-- RIGHT 40%: Pure Swiss Blueprint UI Micro-Scene Window (x=384..612, w=228, y=28..332, h=304) -->
-  <rect x="384" y="28" width="228" height="304" fill="#141417" stroke="#27272A" stroke-width="1"/>
-  <svg x="392" y="42" width="212" height="236" viewBox="0 0 220 180" fill="none" stroke-linecap="square" stroke-linejoin="miter">
+  <!-- RIGHT 35%: Pure Swiss Blueprint UI Micro-Scene Window (x=414..616, w=202, y=24..336) -->
+  <rect x="414" y="24" width="202" height="312" fill="#141417" stroke="#27272A" stroke-width="1"/>
+  <svg x="422" y="40" width="186" height="242" viewBox="0 0 220 180" fill="none" stroke-linecap="square" stroke-linejoin="miter">
     {scene_svg}
   </svg>
-  <line x1="394" y1="298" x2="602" y2="298" stroke="#27272A" stroke-width="1"/>
-  <text x="396" y="318" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#8E8E93" letter-spacing="0.07em">SCENE // {html.escape(scene_tag)}</text>
-  <rect x="596" y="311" width="6" height="6" fill="{accent}"/>
+  <line x1="424" y1="300" x2="606" y2="300" stroke="#27272A" stroke-width="1"/>
+  <text x="426" y="320" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#8E8E93" letter-spacing="0.06em">SCENE // {html.escape(scene_tag)}</text>
+  <rect x="600" y="313" width="6" height="6" fill="{accent}"/>
 </svg>
 """
 
@@ -417,24 +490,17 @@ COVER_SPECS = [
 
 
 def _split_cover_lines(text: str, lang: str) -> tuple[str, str]:
-    s = " ".join((text or "").replace("！", "｜").replace("!", "｜").split()).strip()
-    if lang == "en":
-        if len(s) <= 22:
-            return s, "Step-by-Step Practical Playbook"
-        words = s.split(" ")
-        line1, line2 = [], []
-        for w in words:
-            if len(" ".join(line1 + [w])) <= 22 and not line2:
-                line1.append(w)
-            elif len(" ".join(line2 + [w])) <= 30:
-                line2.append(w)
-        return (" ".join(line1) or s[:22]), (" ".join(line2) or "Practical AI Workflow")
-    parts = [p.strip("｜：: ") for p in s.split("｜") if p.strip("｜：: ")]
-    if len(parts) >= 2:
-        return parts[0][:11], parts[1][:18]
-    if len(s) <= 11:
-        return s, "實戰步驟與即抄指令"
-    return s[:10], s[10:26]
+    s = " ".join((text or "").split()).strip()
+    if not s:
+        return ("Practical AI Workflow", "") if lang == "en" else ("AI 實戰工作流", "")
+    m = re.match(r"^(.+?)([！!？?：:｜|]|—{1,2}|\s+-\s+)(.+)$", s)
+    if m:
+        keep_mark = m.group(2) if m.group(2) in ("？", "?") else ""
+        head = (m.group(1).strip() + keep_mark).strip()
+        sub = m.group(3).strip()
+        if head and sub:
+            return head, sub
+    return s, ""
 
 
 def render_dynamic_cover_for_lesson(lesson_row, lang: str = "zh") -> str:

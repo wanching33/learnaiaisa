@@ -1028,11 +1028,11 @@ code, pre, .mono {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: minmax(0, 60%) minmax(0, 40%);
+  grid-template-columns: minmax(0, 65%) minmax(0, 35%);
   width: 100%;
   height: 100%;
-  padding: clamp(12px, 3.8cqi, 24px);
-  gap: clamp(10px, 2.8cqi, 18px);
+  padding: clamp(10px, 3cqi, 20px);
+  gap: clamp(8px, 2.2cqi, 16px);
   box-sizing: border-box;
 }
 
@@ -1063,7 +1063,7 @@ code, pre, .mono {
   justify-content: space-between;
   min-width: 0;
   min-height: 0;
-  gap: clamp(6px, 2cqi, 12px);
+  gap: clamp(4px, 1.4cqi, 9px);
 }
 
 .ac-top-meta {
@@ -1111,37 +1111,42 @@ code, pre, .mono {
 .ac-typo-block {
   display: flex;
   flex-direction: column;
-  gap: clamp(5px, 1.6cqi, 10px);
+  gap: clamp(3px, 1.1cqi, 8px);
   min-width: 0;
+  min-height: 0;
   margin: auto 0;
 }
 
 .ac-headline {
   font-family: var(--font-display);
-  font-size: clamp(18px, 6.4cqi, 38px);
+  font-size: clamp(14px, 4.9cqi, 31px);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
   color: #F5F5F7;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   word-break: break-word;
 }
 
+.ac-hl-lg .ac-headline { font-size: clamp(16px, 5.5cqi, 34px); line-height: 1.14; }
+.ac-hl-md .ac-headline { font-size: clamp(14px, 4.5cqi, 28px); line-height: 1.16; }
+.ac-hl-sm .ac-headline { font-size: clamp(12px, 3.7cqi, 22px); line-height: 1.18; }
+.ac-hl-xs .ac-headline { font-size: clamp(11px, 3.1cqi, 18.5px); line-height: 1.2; }
+
 .ac-subtitle {
   font-family: var(--font-display);
-  font-size: clamp(10.5px, 3.3cqi, 18.5px);
+  font-size: clamp(10px, 2.85cqi, 16px);
   font-weight: 700;
-  line-height: 1.28;
-  letter-spacing: -0.015em;
+  line-height: 1.26;
+  letter-spacing: -0.01em;
   color: var(--ac-sub, #FF4F00);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
+
+.ac-sub-md .ac-subtitle { font-size: clamp(10.5px, 3.0cqi, 17px); line-height: 1.25; }
+.ac-sub-sm .ac-subtitle { font-size: clamp(9.5px, 2.55cqi, 14.5px); line-height: 1.26; }
+.ac-sub-xs .ac-subtitle { font-size: clamp(8.8px, 2.2cqi, 12.8px); line-height: 1.24; }
 
 .ac-bottom-bar {
   display: flex;

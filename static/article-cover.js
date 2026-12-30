@@ -324,23 +324,27 @@
     return s.slice(0, idx).replace(/[\s／/，,：:；;、]+$/, "");
   }
 
-  function cleanCompleteClause(text, maxLen, isEn) {
+  function visualLen(text) {
+    const s = String(text || "");
+    let w = 0;
+    for (let i = 0; i < s.length; i++) {
+      w += s.charCodeAt(i) > 127 ? 1.0 : 0.56;
+    }
+    return w;
+  }
+
+  function cleanCompleteClause(text, maxUnits, isEn) {
     const s = String(text || "").replace(/\s+/g, " ").trim();
     if (!s) return "";
-    if (s.length <= maxLen) return s;
+    if (visualLen(s) <= maxUnits) return s;
     const clauses = isEn
-      ? s.split(/(?:[.;!?]|\s+[—–-]\s+|\s*\|\s*|,\s+)/)
-      : s.split(/[。！？!?；;，,｜|]/);
-    let acc = "";
+      ? s.split(/(?:[.;!?]|\s+[—–-]\s+|\s*\|\s*)/)
+      : s.split(/[。！？!?；;｜|]/);
     for (let i = 0; i < clauses.length; i++) {
       const part = clauses[i].trim();
-      if (!part) continue;
-      const joined = acc ? (isEn ? acc + ", " + part : acc + "，" + part) : part;
-      if (joined.length <= maxLen) acc = joined;
-      else if (!acc) return smartTrim(part, maxLen, isEn);
-      else break;
+      if (part && visualLen(part) <= maxUnits) return part;
     }
-    return acc || smartTrim(s, maxLen, isEn);
+    return s;
   }
 
   function splitHeadlineAndSubtitle(rawTitle, rawSummary, lang) {
@@ -350,50 +354,26 @@
     if (!title) {
       return {
         headline: isEn ? "AI Practical Playbook" : lang === "sc" ? "AI 实战工作流" : "AI 實戰工作流",
-        subtitle: cleanCompleteClause(summary, isEn ? 38 : 18, isEn),
+        subtitle: cleanCompleteClause(summary, 28, isEn),
       };
     }
 
-    const parts = title
-      .split(/[！!：:｜|—]+/)
-      .map((p) => p.trim())
-      .filter(Boolean);
-
-    if (parts.length >= 2) {
-      if (isEn) {
-        return {
-          headline: smartTrim(parts[0], 26, true),
-          subtitle: cleanCompleteClause(parts[1], 38, true),
-        };
+    // Split ONLY on clear headline/subtitle dividers — NEVER slice words or quotes in half!
+    const match = title.match(/^(.+?)([！!？?：:｜|]|—{1,2}|\s+-\s+)(.+)$/);
+    if (match) {
+      const keepMark = match[2] === "？" || match[2] === "?" ? match[2] : "";
+      const head = (match[1].trim() + keepMark).trim();
+      const sub = match[3].trim();
+      if (head && sub) {
+        return { headline: head, subtitle: sub };
       }
-      return {
-        headline: smartTrim(parts[0], 12, false),
-        subtitle: cleanCompleteClause(parts[1], 19, false),
-      };
     }
 
-    if (isEn) {
-      const words = title.split(/\s+/);
-      if (words.length <= 4) {
-        return { headline: title, subtitle: cleanCompleteClause(summary, 38, true) };
-      }
-      return {
-        headline: words.slice(0, 4).join(" "),
-        subtitle: cleanCompleteClause(words.slice(4).join(" "), 38, true),
-      };
-    }
-
-    if (title.length <= 12) {
-      return {
-        headline: title,
-        subtitle: cleanCompleteClause(summary, 19, false) || "實戰步驟與即抄指令",
-      };
-    }
-    const h = smartTrim(title, 11, false);
-    const rest = title.slice(h.length).replace(/^[\s，,：:！!｜|]+/, "");
+    // Single continuous title with no divider: display the ENTIRE title intact without chopping!
+    const showShortSub = visualLen(title) <= 13 ? cleanCompleteClause(summary, 24, isEn) : "";
     return {
-      headline: h,
-      subtitle: cleanCompleteClause(rest || summary, 19, false),
+      headline: title,
+      subtitle: showShortSub,
     };
   }
 
@@ -434,8 +414,26 @@
     if (issueDate) metaBits.push('<span class="ac-meta-item">' + esc(issueDate) + "</span>");
     if (readTime) metaBits.push('<span class="ac-meta-item">' + esc(readTime) + "</span>");
 
+    const hlUnits = visualLen(headline);
+    const subUnits = visualLen(subtitle);
+    const totalUnits = hlUnits + subUnits * 0.72;
+    const hlCls =
+      totalUnits > 40 || hlUnits > 24
+        ? " ac-hl-xs"
+        : totalUnits > 28 || hlUnits > 15
+          ? " ac-hl-sm"
+          : hlUnits > 9
+            ? " ac-hl-md"
+            : " ac-hl-lg";
+    const subCls =
+      totalUnits > 40 || subUnits > 30
+        ? " ac-sub-xs"
+        : totalUnits > 26 || subUnits > 18
+          ? " ac-sub-sm"
+          : " ac-sub-md";
+
     return (
-      '<div class="article-cover' + sizeCls + extraCls + '" style="--ac-accent:' + esc(accent) + '; --ac-sub:' + esc(subtitleColor) + ';" role="img" aria-label="' + esc(headline) + '">' +
+      '<div class="article-cover' + sizeCls + hlCls + subCls + extraCls + '" style="--ac-accent:' + esc(accent) + '; --ac-sub:' + esc(subtitleColor) + ';" role="img" aria-label="' + esc(headline) + '">' +
         // 4-Corner Calibration Crosshair Marks (+)
         '<span class="ac-crosshair ac-ch-tl" aria-hidden="true">+</span>' +
         '<span class="ac-crosshair ac-ch-tr" aria-hidden="true">+</span>' +

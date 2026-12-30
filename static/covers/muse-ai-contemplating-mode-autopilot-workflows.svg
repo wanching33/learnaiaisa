@@ -16,29 +16,29 @@
   <text x="8" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
   <text x="625" y="354" font-family="'JetBrains Mono', monospace" font-size="11" fill="#52525B">+</text>
 
-  <!-- LEFT 60%: Extreme Subtraction Swiss Editorial Poster (x=28..372) -->
-  <g transform="translate(28, 28)">
+  <!-- LEFT 65%: Extreme Subtraction Swiss Editorial Poster (x=24..402) -->
+  <g transform="translate(24, 24)">
     <rect width="115" height="24" fill="#141417" stroke="#00D2FF" stroke-width="1"/>
     <rect x="9" y="9" width="6" height="6" fill="#00D2FF"/>
     <text x="22" y="16" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#F5F5F7" letter-spacing="0.04em">Meta Muse</text>
     <text x="125" y="16" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#00D2FF" letter-spacing="0.06em">[VISION AI]</text>
   </g>
 
-  <!-- Giant Bold Headline + 1-Line High-Contrast Subtitle -->
-  <text x="28" y="168" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="38" font-weight="800" fill="#F5F5F7" letter-spacing="-0.035em">深度思考自動排程</text>
-  <text x="28" y="210" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="21" font-weight="700" fill="#FF4F00" letter-spacing="-0.015em">Meta Muse 跨 App 一條龍</text>
+  <!-- Full Wrapped Headline + Subtitle (Zero Mid-Word Truncation) -->
+  <text x="24" y="175" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="34" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">深度思考自動排程</text>
+  <text x="24" y="223" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="18.0" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">Meta Muse 跨 App 一條龍</text>
 
   <!-- Fixed Brand Identifier & Metadata -->
-  <line x1="28" y1="306" x2="366" y2="306" stroke="#1E1E24" stroke-width="1"/>
-  <text x="28" y="328" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="600" fill="#71717A" letter-spacing="0.04em">Learn AI Asia · learnaiasia.com</text>
-  <text x="366" y="328" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#52525B">3M</text>
+  <line x1="24" y1="310" x2="398" y2="310" stroke="#1E1E24" stroke-width="1"/>
+  <text x="24" y="330" font-family="'JetBrains Mono', monospace" font-size="10.5" font-weight="600" fill="#71717A" letter-spacing="0.04em">Learn AI Asia · learnaiasia.com</text>
+  <text x="398" y="330" text-anchor="end" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="600" fill="#52525B">3M</text>
 
-  <!-- RIGHT 40%: Pure Swiss Blueprint UI Micro-Scene Window (x=384..612, w=228, y=28..332, h=304) -->
-  <rect x="384" y="28" width="228" height="304" fill="#141417" stroke="#27272A" stroke-width="1"/>
-  <svg x="392" y="42" width="212" height="236" viewBox="0 0 220 180" fill="none" stroke-linecap="square" stroke-linejoin="miter">
+  <!-- RIGHT 35%: Pure Swiss Blueprint UI Micro-Scene Window (x=414..616, w=202, y=24..336) -->
+  <rect x="414" y="24" width="202" height="312" fill="#141417" stroke="#27272A" stroke-width="1"/>
+  <svg x="422" y="40" width="186" height="242" viewBox="0 0 220 180" fill="none" stroke-linecap="square" stroke-linejoin="miter">
     <rect x="14" y="14" width="192" height="152" fill="#0D0D0F" stroke="#27272A" stroke-width="1.2"/><path d="M110 66 V36 M110 114 V144 M82 90 H38 M138 90 H182" stroke="#3F3F46" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M56 54 H86 V74 M164 54 H134 V74 M56 126 H86 V106 M164 126 H134 V106" stroke="#00D2FF" stroke-width="1.3" fill="none"/><rect x="82" y="66" width="56" height="48" fill="#141417" stroke="#00D2FF" stroke-width="1.8"/><rect x="96" y="78" width="28" height="24" fill="#00D2FF" fill-opacity="0.18" stroke="#00D2FF" stroke-width="1.2"/><rect x="106" y="86" width="8" height="8" fill="#FF4F00"/><rect x="26" y="38" width="32" height="32" fill="#141417" stroke="#52525B" stroke-width="1.3"/><rect x="36" y="48" width="12" height="12" fill="#00D2FF"/><rect x="162" y="38" width="32" height="32" fill="#141417" stroke="#52525B" stroke-width="1.3"/><rect x="172" y="48" width="12" height="12" fill="#F5F5F7"/><rect x="26" y="110" width="32" height="32" fill="#141417" stroke="#52525B" stroke-width="1.3"/><rect x="36" y="120" width="12" height="12" fill="#71717A"/><rect x="162" y="110" width="32" height="32" fill="#141417" stroke="#FF4F00" stroke-width="1.4"/><rect x="172" y="120" width="12" height="12" fill="#FF4F00"/>
   </svg>
-  <line x1="394" y1="298" x2="602" y2="298" stroke="#27272A" stroke-width="1"/>
-  <text x="396" y="318" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#8E8E93" letter-spacing="0.07em">SCENE // AGENT FLOW</text>
-  <rect x="596" y="311" width="6" height="6" fill="#00D2FF"/>
+  <line x1="424" y1="300" x2="606" y2="300" stroke="#27272A" stroke-width="1"/>
+  <text x="426" y="320" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#8E8E93" letter-spacing="0.06em">SCENE // AGENT FLOW</text>
+  <rect x="600" y="313" width="6" height="6" fill="#00D2FF"/>
 </svg>
