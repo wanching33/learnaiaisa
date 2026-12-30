@@ -25,10 +25,10 @@
   </g>
 
   <!-- Full Wrapped Headline + Subtitle (Zero Mid-Word Truncation) -->
-  <text x="24" y="155" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="20" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Antigravity Multi-Agent</text>
-  <text x="24" y="179" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="20" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Playbook</text>
-  <text x="24" y="209" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">When to Use Subagents, Workflows, or Swarm</text>
-  <text x="24" y="226" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">Without Wasting Tokens</text>
+  <text x="24" y="149" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="28" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Antigravity</text>
+  <text x="24" y="183" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="28" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Multi-Agent Playbook</text>
+  <text x="24" y="223" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="15.0" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">When to Use Subagents, Workflows, or</text>
+  <text x="24" y="242" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="15.0" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">Swarm Without Wasting Tokens</text>
 
   <!-- Fixed Brand Identifier & Metadata -->
   <line x1="24" y1="310" x2="398" y2="310" stroke="#1E1E24" stroke-width="1"/>

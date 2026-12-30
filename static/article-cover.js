@@ -416,19 +416,20 @@
 
     const hlUnits = visualLen(headline);
     const subUnits = visualLen(subtitle);
-    const totalUnits = hlUnits + subUnits * 0.72;
+    const totalUnits = hlUnits + subUnits * 0.65;
+    // Preserve full bold Swiss poster headline size for normal titles; only step down for extra-long headlines
     const hlCls =
-      totalUnits > 40 || hlUnits > 24
+      hlUnits > 26 || totalUnits > 48
         ? " ac-hl-xs"
-        : totalUnits > 28 || hlUnits > 15
+        : hlUnits > 17 || totalUnits > 38
           ? " ac-hl-sm"
-          : hlUnits > 9
+          : hlUnits > 12
             ? " ac-hl-md"
             : " ac-hl-lg";
     const subCls =
-      totalUnits > 40 || subUnits > 30
+      totalUnits > 46 || subUnits > 34
         ? " ac-sub-xs"
-        : totalUnits > 26 || subUnits > 18
+        : totalUnits > 34 || subUnits > 24
           ? " ac-sub-sm"
           : " ac-sub-md";
 

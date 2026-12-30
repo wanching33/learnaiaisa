@@ -25,8 +25,10 @@
   </g>
 
   <!-- Full Wrapped Headline + Subtitle (Zero Mid-Word Truncation) -->
-  <text x="24" y="175" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="28" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">寫大專案不再風格漂移</text>
-  <text x="24" y="215" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">CLAUDE.md 記憶檔＋計劃→實作→審查閉環指南</text>
+  <text x="24" y="140" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="37" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">寫大專案不再風格漂</text>
+  <text x="24" y="185" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="37" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">移</text>
+  <text x="24" y="236" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="19.5" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">CLAUDE.md 記憶檔＋計劃→實作→審查</text>
+  <text x="24" y="261" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="19.5" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">閉環指南</text>
 
   <!-- Fixed Brand Identifier & Metadata -->
   <line x1="24" y1="310" x2="398" y2="310" stroke="#1E1E24" stroke-width="1"/>

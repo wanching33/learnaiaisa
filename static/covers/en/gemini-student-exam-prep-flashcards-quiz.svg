@@ -25,9 +25,10 @@
   </g>
 
   <!-- Full Wrapped Headline + Subtitle (Zero Mid-Word Truncation) -->
-  <text x="24" y="167" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="24" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">3x Faster Exam Prep</text>
-  <text x="24" y="202" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">Turn Lecture Slides into Quizzes &amp; Flashcards</text>
-  <text x="24" y="219" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">with Gemini</text>
+  <text x="24" y="143" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="37" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">3x Faster Exam</text>
+  <text x="24" y="188" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="37" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Prep</text>
+  <text x="24" y="239" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="17.0" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">Turn Lecture Slides into Quizzes &amp;</text>
+  <text x="24" y="261" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="17.0" font-weight="700" fill="#FF4F00" letter-spacing="-0.01em">Flashcards with Gemini</text>
 
   <!-- Fixed Brand Identifier & Metadata -->
   <line x1="24" y1="310" x2="398" y2="310" stroke="#1E1E24" stroke-width="1"/>

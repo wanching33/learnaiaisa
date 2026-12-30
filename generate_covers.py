@@ -315,22 +315,22 @@ def build_cover_svg(
 
     hl_u = _visual_units(headline_top)
     sub_u = _visual_units(headline_sub)
-    total_u = hl_u + sub_u * 0.72
-    if total_u > 40 or hl_u > 24:
-        h1_px, h1_max_u = (20, 17.5)
-    elif total_u > 28 or hl_u > 15:
-        h1_px, h1_max_u = (24, 14.5)
-    elif hl_u > 9:
-        h1_px, h1_max_u = (28, 12.2)
+    total_u = hl_u + sub_u * 0.65
+    if hl_u > 26 or total_u > 48:
+        h1_px, h1_max_u = (23, 15.5)
+    elif hl_u > 17 or total_u > 38:
+        h1_px, h1_max_u = (28, 12.8)
+    elif hl_u > 12:
+        h1_px, h1_max_u = (33, 10.8)
     else:
-        h1_px, h1_max_u = (34, 10.2)
+        h1_px, h1_max_u = (37, 9.6)
 
-    if total_u > 40 or sub_u > 30:
-        h2_px, h2_max_u = (13.5, 26.0)
-    elif total_u > 26 or sub_u > 18:
-        h2_px, h2_max_u = (15.5, 22.5)
+    if total_u > 46 or sub_u > 34:
+        h2_px, h2_max_u = (15.0, 23.5)
+    elif total_u > 34 or sub_u > 24:
+        h2_px, h2_max_u = (17.0, 20.5)
     else:
-        h2_px, h2_max_u = (18.0, 19.5)
+        h2_px, h2_max_u = (19.5, 18.0)
 
     h1_lines = _wrap_cover_svg_lines(headline_top, h1_max_u, max_lines=3)
     h2_lines = _wrap_cover_svg_lines(headline_sub, h2_max_u, max_lines=3) if headline_sub else []

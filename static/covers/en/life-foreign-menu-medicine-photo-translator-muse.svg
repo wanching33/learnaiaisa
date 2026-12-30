@@ -25,9 +25,9 @@
   </g>
 
   <!-- Full Wrapped Headline + Subtitle (Zero Mid-Word Truncation) -->
-  <text x="24" y="165" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="20" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Decode Handwritten Foreign</text>
-  <text x="24" y="189" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="20" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Menus &amp; Pharmacy Labels in 5</text>
-  <text x="24" y="213" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="20" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Seconds with Meta Muse</text>
+  <text x="24" y="161" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="23" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Decode Handwritten Foreign</text>
+  <text x="24" y="189" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="23" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">Menus &amp; Pharmacy Labels in</text>
+  <text x="24" y="217" font-family="'Space Grotesk', 'Noto Sans TC', 'PingFang HK', -apple-system, sans-serif" font-size="23" font-weight="800" fill="#F5F5F7" letter-spacing="-0.025em">5 Seconds with Meta Muse</text>
 
   <!-- Fixed Brand Identifier & Metadata -->
   <line x1="24" y1="310" x2="398" y2="310" stroke="#1E1E24" stroke-width="1"/>
