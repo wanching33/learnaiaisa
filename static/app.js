@@ -59,7 +59,13 @@
       next_update_label: "下次更新",
       tiers_chip: "訪客 1篇/日(含熱門) · 免費 2篇/日+送1次客製解答 · Pro 首月 US$1 全庫解鎖",
       hero_cta_read: "開始閱讀今日筆記",
+      hero_cta_qa: "免費貼截圖問 AI（送 1 次）",
       hero_cta_pro: "以 US$1 開始首月試用",
+      packs_eyebrow: "CURATED SKILL PACKS // 即抄即用專題武器庫",
+      packs_title: "3 大高回報實戰專題包（按場景打包 · 第 1 篇免費試讀）",
+      mob_qa: "問 AI",
+      label_name_opt: "稱呼（選填，留空將自動設定）",
+      reg_fast_trust: "免填出生日期 · 絕無垃圾電郵 · 註冊即送 1 次免費貼截圖問 AI",
       spotlight_label: "今日編輯首選",
       spotlight_go: "立即睇",
       prof_all: "全部職業",
@@ -133,7 +139,7 @@
       hint_pw: "密碼長度需達 8 位或以上",
       label_profession: "職業範疇（參考 JobsDB 分類）",
       label_daily_reminder: "開啟每日香港時間 08:00 網站更新提醒（Email + 瀏覽器通知 + 站內）",
-      btn_register_submit: "免費註冊（每日 2 篇＋收藏＋送 1 次客製解答）",
+      btn_register_submit: "10 秒免費註冊（每日 2 篇＋送 1 次客製 AI 解答）",
       profile_title: "會員資料與每日 08:00 提醒設定",
       unlocked_read: "已解鎖",
       click_unlock: "點擊閱讀",
@@ -213,7 +219,13 @@
       next_update_label: "Next Sync",
       tiers_chip: "Guest 1/day (incl. Hot) · Free 2/day + 1 Q&A Trial · Pro US$1 Full Vault",
       hero_cta_read: "Browse Today's Notes",
+      hero_cta_qa: "Free Screenshot AI Q&A (1 Trial)",
       hero_cta_pro: "Start US$1 First Month",
+      packs_eyebrow: "CURATED SKILL PACKS // OUTCOME-FIRST PLAYBOOKS",
+      packs_title: "3 High-ROI Skill Packs (Bundled by Goal · #1 Free to Try)",
+      mob_qa: "Ask AI",
+      label_name_opt: "Display Name (Optional)",
+      reg_fast_trust: "10-sec signup · No DOB needed · 1 Free Screenshot AI Q&A included",
       spotlight_label: "EDITOR'S TOP PICK",
       spotlight_go: "Read Now",
       prof_all: "All Professions",
@@ -287,7 +299,7 @@
       hint_pw: "Must be at least 8 characters long",
       label_profession: "Career Sector (JobsDB Categories)",
       label_daily_reminder: "Enable daily 08:00 HKT reminders (Email + Browser Push + In-App)",
-      btn_register_submit: "Register Free (2/day + Bookmarks + 1 AI Q&A Trial)",
+      btn_register_submit: "10-Sec Free Signup (2/day + 1 AI Q&A Trial)",
       profile_title: "Profile & Daily 08:00 HKT Reminder",
       unlocked_read: "Unlocked",
       click_unlock: "Read Note",
@@ -367,7 +379,13 @@
       next_update_label: "下次更新",
       tiers_chip: "访客 1篇/日(含热门) · 免费 2篇/日+送1次定制解答 · Pro 首月 US$1 全库解锁",
       hero_cta_read: "开始阅读今日笔记",
+      hero_cta_qa: "免费贴截图问 AI（送 1 次）",
       hero_cta_pro: "以 US$1 开始首月试用",
+      packs_eyebrow: "CURATED SKILL PACKS // 即抄即用专题武器库",
+      packs_title: "3 大高回报实战专题包（按场景打包 · 第 1 篇免费试读）",
+      mob_qa: "问 AI",
+      label_name_opt: "称呼（选填，留空将自动设置）",
+      reg_fast_trust: "免填出生日期 · 绝无垃圾邮件 · 注册即送 1 次免费贴截图问 AI",
       spotlight_label: "今日编辑首选",
       spotlight_go: "立即看",
       prof_all: "全部职业",
@@ -441,7 +459,7 @@
       hint_pw: "密码长度需达 8 位或以上",
       label_profession: "职业范畴（参考行业分类）",
       label_daily_reminder: "开启每日 08:00 网站更新提醒（邮件 + 浏览器通知 + 站内）",
-      btn_register_submit: "免费注册（每日 2 篇＋收藏＋送 1 次定制解答）",
+      btn_register_submit: "10 秒免费注册（每日 2 篇＋送 1 次定制 AI 解答）",
       profile_title: "会员资料与每日 08:00 提醒设置",
       unlocked_read: "已解锁",
       click_unlock: "点击阅读",
@@ -496,6 +514,7 @@
     pendingPayment: null,
     paymentConfig: null,
     schedule: null,
+    publicStats: null,
     lessons: [],
     ai101: { total: 101, chapters: [], items: [], loaded: false, chapter: "all", q: "" },
     activeAi101: null,
@@ -573,7 +592,7 @@
     return map[chapId] || "book";
   }
 
-  function bindCopyButton(btnEl, promptText) {
+  function bindCopyButton(btnEl, promptText, onCopied = null) {
     if (!btnEl) return;
     btnEl.addEventListener("click", async () => {
       try {
@@ -584,6 +603,7 @@
       btnEl.classList.add("btn-copied");
       btnEl.textContent = okTxt;
       showToast(okTxt);
+      if (typeof onCopied === "function") onCopied();
       setTimeout(() => {
         btnEl.classList.remove("btn-copied");
         btnEl.innerHTML = origHtml;
@@ -656,9 +676,10 @@
   }
 
   function updateMobileBottomNav() {
-    $("mobHomeBtn").classList.toggle("active", !state.filters.bookmarked && state.filters.tab !== "hot");
+    $("mobHomeBtn").classList.toggle("active", !state.filters.bookmarked && state.filters.tab !== "hot" && state.filters.tab !== "custom_qa");
     $("mobHotBtn").classList.toggle("active", !state.filters.bookmarked && state.filters.tab === "hot");
-    $("mobSavedBtn").classList.toggle("active", state.filters.bookmarked);
+    const qaBtn = $("mobQaBtn");
+    if (qaBtn) qaBtn.classList.toggle("active", !state.filters.bookmarked && state.filters.tab === "custom_qa");
     $("mobAccountLabel").textContent = state.user ? L("我的", "我的", "Me") : t("mob_account");
   }
 
@@ -678,6 +699,8 @@
     renderProfFilterState();
     renderAiTabState();
     renderPwaInstallBar();
+    renderPricingTrustBar();
+    renderSkillPacks();
     renderDateOptions();
     renderHeaderAuth();
     renderReminderBanner();
@@ -785,6 +808,197 @@
     sel.value = cur;
   }
 
+  const SKILL_PACKS = [
+    {
+      id: "work_promo",
+      code: "PACK 01 // WORKPLACE",
+      icon: "automation",
+      title_zh: "香港打工仔升職慳時間包",
+      title_sc: "上班族升职省时武器包",
+      title_en: "Workplace Productivity & Raise Pack",
+      desc_zh: "涵蓋跨年 Appraisal 自評、Excel 自動對帳、高情商催款電郵、10 分鐘簡報大綱與會議紀錄自動化。",
+      desc_sc: "涵盖年终自评、Excel 自动对账、高情商催款邮件、10 分钟简报大纲与会议纪要自动化。",
+      desc_en: "Year-end STAR appraisals, Excel formulas, polite AR follow-ups, 10-min slide decks & meeting notes.",
+      keywords: ["appraisal", "excel", "polite-ar", "powerpoint", "meeting", "boss-executive", "kpi"],
+    },
+    {
+      id: "career_study",
+      code: "PACK 02 // CAREER & STUDY",
+      icon: "book",
+      title_zh: "轉工面試＋英文寫作必贏包",
+      title_sc: "跳槽面试＋英文写作必赢包",
+      title_en: "Job Hunt, Interview & English Writing Pack",
+      desc_zh: "把平淡履歷改寫成高分 STAR 量化戰績、AI 壓迫模擬面試、Native 英文批改與論文研究加速。",
+      desc_sc: "把平淡简历改写成高分 STAR 量化战绩、AI 模拟面试、地道英文批改与论文研究加速。",
+      desc_en: "STAR CV rewrites, tough mock interviews, native English red-pen coaching & faster research notes.",
+      keywords: ["interview", "english-ielts", "student-paper", "exam-active", "literature-review", "deep-research"],
+    },
+    {
+      id: "smart_life",
+      code: "PACK 03 // SMART LIFE",
+      icon: "spark",
+      title_zh: "精明生活慳錢旅遊包",
+      title_sc: "精明生活省钱旅游包",
+      title_en: "Smart Tax, Travel & Everyday Savings Pack",
+      desc_zh: "香港扣稅三寶試算、新春／日本零繞路行程、租約魔鬼條款掃描、信用卡回贈與外語餐牌翻譯。",
+      desc_sc: "扣税试算、日本/假期零绕路行程、租约魔鬼条款扫描、信用卡回赠与外语菜单翻译。",
+      desc_en: "HK tax deduction planning, zero-backtracking trips, lease red-flag checks, cashback & menu translation.",
+      keywords: ["hk-tax", "cny-family", "japan-trip", "rent-tenancy", "credit-card", "foreign-menu", "fridge", "personal-finance"],
+    },
+  ];
+
+  function resolvePackLessons(pack) {
+    const all = state.lessons || [];
+    const matched = [];
+    const seen = new Set();
+    for (const kw of pack.keywords) {
+      const hit = all.find((l) => !seen.has(l.id) && String(l.topic_key || "").toLowerCase().includes(kw));
+      if (hit) {
+        matched.push(hit);
+        seen.add(hit.id);
+      }
+      if (matched.length >= 5) break;
+    }
+    if (matched.length < 4) {
+      for (const l of all) {
+        if (seen.has(l.id)) continue;
+        const okTrack = pack.id === "smart_life" ? l.content_track === "life" : l.content_track !== "life";
+        if (okTrack) {
+          matched.push(l);
+          seen.add(l.id);
+        }
+        if (matched.length >= 4) break;
+      }
+    }
+    return matched;
+  }
+
+  function renderSkillPacks() {
+    const sec = $("skillPacksSection");
+    const grid = $("skillPacksGrid");
+    if (!sec || !grid) return;
+    const showPacks =
+      !state.filters.bookmarked &&
+      state.filters.tab === "all" &&
+      state.filters.profession === "all" &&
+      state.filters.date === "all" &&
+      !state.filters.q &&
+      state.lessons.length >= 6;
+    sec.style.display = showPacks ? "block" : "none";
+    if (!showPacks) return;
+
+    grid.innerHTML = SKILL_PACKS.map((pk) => {
+      const items = resolvePackLessons(pk);
+      return `
+        <article class="skill-pack-card" data-pack-id="${pk.id}">
+          <div class="skill-pack-head">
+            <span class="skill-pack-code">${icon(pk.icon, 13)} ${escapeHtml(pk.code)}</span>
+            <span class="skill-pack-count">${items.length} ${L("篇實戰", "篇实战", "PLAYBOOKS")}</span>
+          </div>
+          <h3 class="skill-pack-title">${escapeHtml(pickLang(pk, "title"))}</h3>
+          <p class="skill-pack-desc">${escapeHtml(pickLang(pk, "desc"))}</p>
+          <div class="skill-pack-foot">
+            <span>${L("第 1 篇免費試讀 · Pro 全解鎖", "第 1 篇免费试读 · Pro 全解锁", "#1 Free · Unlock All w/ Pro")}</span>
+            <span>${L("打開專題包", "打开专题包", "OPEN PACK")} ${icon("arrowRight", 12)}</span>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".skill-pack-card").forEach((card) => {
+      card.addEventListener("click", () => openSkillPackModal(card.dataset.packId));
+    });
+  }
+
+  function openSkillPackModal(packId) {
+    const pk = SKILL_PACKS.find((x) => x.id === packId);
+    if (!pk) return;
+    const items = resolvePackLessons(pk);
+    const isPro = state.user && state.user.tier === "subscribed";
+
+    $("skillPackModalTitle").textContent = `${pk.code} — ${pickLang(pk, "title")}`;
+    $("skillPackModalBody").innerHTML = `
+      <p style="margin:0 0 12px; font-size:13.5px; color:var(--text-secondary); line-height:1.6;">
+        ${escapeHtml(pickLang(pk, "desc"))}
+      </p>
+      <div class="skill-pack-list">
+        ${items
+          .map((l, idx) => {
+            const badge =
+              idx === 0
+                ? `<span class="today-float-pill">${L("免費試讀", "免费试读", "FREE SAMPLE")}</span>`
+                : l.archive_locked && !isPro
+                  ? `<span class="lock-status archive-lock">${icon("lock", 11)} ${L("PRO 解鎖", "PRO 解锁", "PRO")}</span>`
+                  : `<span class="lock-status unlocked">${L("點擊閱讀", "点击阅读", "READ")} ${icon("arrowRight", 11)}</span>`;
+            return `
+              <div class="skill-pack-row" data-pack-lesson="${l.id}">
+                <div style="min-width:0;">
+                  <div class="mono" style="font-size:10.5px; color:var(--accent); font-weight:700; margin-bottom:3px;">
+                    STEP 0${idx + 1} // ${escapeHtml(TOOL_LABELS[l.ai_tool] || l.ai_tool || "AI")} · ${l.read_minutes || 3} ${L("分鐘", "分钟", "MIN")}
+                  </div>
+                  <div style="font-weight:800; font-size:14px; line-height:1.4; color:var(--text);">${escapeHtml(pickLang(l, "title"))}</div>
+                </div>
+                <div style="flex-shrink:0;">${badge}</div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+      ${
+        !isPro
+          ? `<div class="reader-conversion-bar" style="margin-top:6px;">
+               <div class="reader-conversion-copy">
+                 <div class="reader-conversion-kicker"><span class="status-square"></span><span>${L("首月約 HK$7.8（US$1）解鎖全套專題武器庫", "首月约 HK$7.8（US$1）解锁全套专题武器库", "UNLOCK FULL PACKS · US$1 FIRST MONTH")}</span></div>
+                 <div class="reader-conversion-text">${L("即時無限閱讀所有專題包、全部 7 日前歷史檔案庫 ＋ 每日 10 次貼截圖客製 AI 解答，個人頁面 1 鍵隨時取消。", "即时无限阅读所有专题包、全部 7 日前历史档案库 ＋ 每日 10 次贴截图定制 AI 解答，个人页面 1 键随时取消。", "Unlock all packs, the full 7+ day archive & 10/day Custom AI Q&A. Cancel anytime in 1 click.")}</div>
+               </div>
+               <button type="button" class="btn btn-pro btn-sm" id="packUnlockProBtn" style="flex-shrink:0;">${L("以 US$1 試用 Pro", "以 US$1 试用 Pro", "Start US$1 Trial")}</button>
+             </div>`
+          : ""
+      }
+    `;
+
+    $("skillPackModalBody").querySelectorAll(".skill-pack-row").forEach((row) => {
+      row.addEventListener("click", async () => {
+        const lid = Number(row.dataset.packLesson);
+        closeModal("skillPackModal");
+        if (lid) await handleOpenLesson(lid);
+      });
+    });
+    const upBtn = $("packUnlockProBtn");
+    if (upBtn) {
+      upBtn.onclick = () => {
+        closeModal("skillPackModal");
+        showUpgradeModal();
+      };
+    }
+    openModal("skillPackModal");
+  }
+
+  function renderPricingTrustBar() {
+    const bar = $("pricingTrustBar");
+    if (!bar) return;
+    const ps = state.publicStats || { total_lessons: Math.max(46, state.lessons.length || 46), total_ai101: 101, total_engagements: 0 };
+    const totalPlays = ps.total_lessons + ps.total_ai101;
+    bar.innerHTML = `
+      <div class="trust-stat-item">
+        <span class="trust-stat-val accent">${totalPlays}+ ${L("篇實戰與百科", "篇实战与百科", "PLAYBOOKS & GUIDES")}</span>
+        <span class="trust-stat-lbl">${L(`${ps.total_lessons} 篇實操指令庫 ＋ ${ps.total_ai101} 篇 AI 101 問，每日 08:00 自動擴充`, `${ps.total_lessons} 篇实操指令库 ＋ ${ps.total_ai101} 篇 AI 101 问，每日 08:00 自动扩充`, `${ps.total_lessons} workflows + ${ps.total_ai101} AI 101 guides, updated 08:00 HKT daily`)}</span>
+      </div>
+      <div class="trust-stat-item">
+        <span class="trust-stat-val">${L("首月約 HK$7.8", "首月约 HK$7.8", "US$1 FIRST MONTH")}</span>
+        <span class="trust-stat-lbl">${L("平過一罐汽水試晒成個月；次月約 HK$39/月（一杯咖啡換每月慳 20+ 小時）", "低于一罐汽水试用整月；次月约 HK$39/月（一杯咖啡换每月省 20+ 小时）", "Try everything for US$1, then US$4.99/mo (1 coffee to save 20+ hrs/mo)")}</span>
+      </div>
+      <div class="trust-stat-item">
+        <span class="trust-stat-val">${L("內置讀圖 AI 教練", "内置读图 AI 教练", "BUILT-IN VISION AI")}</span>
+        <span class="trust-stat-lbl">${L("免費會員即送 1 次免費貼截圖問難題，Pro 升級每日 10 次專屬解答", "免费会员即送 1 次免费贴截图问难题，Pro 升级每日 10 次专属解答", "Free members get 1 screenshot Q&A trial; Pro unlocks 10 custom answers/day")}</span>
+      </div>
+      <div class="trust-stat-item">
+        <span class="trust-stat-val">${L("1 鍵隨時取消", "1 键随时取消", "1-CLICK CANCEL")}</span>
+        <span class="trust-stat-lbl">${L("Stripe 官方安全加密收款，個人頁面隨時自助取消，絕無隱藏合約", "Stripe 官方安全加密收款，个人页面随时自助取消，绝无隐藏合约", "Secured by Stripe. Self-serve 1-click cancel in Profile, zero lock-in")}</span>
+      </div>
+    `;
+  }
+
   function renderLessons() {
     const grid = $("lessonGrid");
     const empty = $("emptyState");
@@ -818,6 +1032,7 @@
     if (isBmMode || isLifeTab) closeProfDropdown();
     $("dateFilter").style.display = isBmMode || isLifeTab ? "none" : "inline-block";
     renderSpotlight();
+    renderSkillPacks();
 
     $("hotGateBanner").style.display = "none";
     $("lessonsHeading").textContent = isBmMode
@@ -1044,6 +1259,19 @@
                  <button type="button" class="btn btn-secondary btn-sm" id="copyPromptBtn">${escapeHtml(t("copy_btn"))}</button>
                </div>
                <pre class="prompt-pre" id="promptPre"></pre>
+               ${
+                 !state.user
+                   ? `<div id="promptCopyNudge" class="prompt-copy-nudge">
+                        <div style="font-size:12.5px; color:var(--text); line-height:1.45;">
+                          <strong style="color:var(--accent);">${escapeHtml(L("已複製指令 [OK]！", "已复制指令 [OK]！", "PROMPT COPIED [OK]!"))}</strong>
+                          ${escapeHtml(L("想永久收藏呢條範本，再免費領取 1 次「貼截圖問 AI 教練」？10 秒免費註冊，唔使填生日！", "想永久收藏这条模板，再免费领取 1 次「贴截图问 AI 教练」？10 秒免费注册，免填生日！", "Want to bookmark this template & claim 1 free Screenshot AI Q&A trial? 10-sec free signup!"))}
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="promptNudgeRegBtn" style="flex-shrink:0;">
+                          ${escapeHtml(L("10 秒免費註冊 →", "10 秒免费注册 →", "10s Free Signup →"))}
+                        </button>
+                      </div>`
+                   : ""
+               }
              </div>`
           : ""
       }
@@ -1154,7 +1382,17 @@
 
     if (prompt) {
       $("promptPre").textContent = prompt;
-      bindCopyButton($("copyPromptBtn"), prompt);
+      bindCopyButton($("copyPromptBtn"), prompt, () => {
+        const nudge = $("promptCopyNudge");
+        if (nudge) nudge.classList.add("show");
+      });
+      const nudgeRegBtn = $("promptNudgeRegBtn");
+      if (nudgeRegBtn) {
+        nudgeRegBtn.onclick = () => {
+          closeModal("lessonModal");
+          openAuthModal("register");
+        };
+      }
     }
   }
 
@@ -1402,7 +1640,7 @@
     $("profileModalBody").innerHTML = `
       <div class="status-row"><span class="status-label">${isZh ? "稱呼" : "Name"}</span><span class="status-val">${escapeHtml(u.display_name)}</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "電郵" : "Email"}</span><span class="status-val">${escapeHtml(u.email)}</span></div>
-      <div class="status-row"><span class="status-label">${isZh ? "出生年月日" : "DOB"}</span><span class="status-val">${escapeHtml(u.date_of_birth)} (${u.age}${isZh ? "歲" : "y"})</span></div>
+      ${u.date_of_birth ? `<div class="status-row"><span class="status-label">${isZh ? "出生年月日" : "DOB"}</span><span class="status-val">${escapeHtml(u.date_of_birth)}${u.age ? ` (${u.age}${isZh ? "歲" : "y"})` : ""}</span></div>` : ""}
       <div class="status-row"><span class="status-label">${isZh ? "職業範疇" : "Sector"}</span><span class="status-val">${escapeHtml(profLabel(u.profession))}</span></div>
       <div class="status-row"><span class="status-label">${isZh ? "會員等級" : "Membership"}</span><span class="status-val">${isProUser ? L("Pro 訂閱會員（首月 US$1 · 正價 US$4.99/月）", "Pro 订阅会员（首月 US$1 · 正价 US$4.99/月）", "Pro (US$1 1st mo · then US$4.99/mo)") : L("免費會員 (每日 2 篇近 7 日＋1 次客製解答)", "免费会员 (每日 2 篇近 7 日＋1 次定制解答)", "Free (2/day Recent + 1 Q&A Trial)")}</span></div>
       ${u.subscription_expires_at ? `<div class="status-row"><span class="status-label">${isZh ? "訂閱有效至" : "Valid Until"}</span><span class="status-val">${escapeHtml(u.subscription_expires_at)}</span></div>` : ""}
@@ -1494,9 +1732,11 @@
       state.unreadReminders = res.data.unread_reminders || [];
       state.pendingPayment = res.data.pending_payment || null;
       state.schedule = res.data.schedule;
+      state.publicStats = res.data.public_stats || null;
       if (state.schedule) $("nextSyncVal").textContent = state.schedule.next_update_hkt;
       renderHeaderAuth();
       renderReminderBanner();
+      renderPricingTrustBar();
     }
   }
 
@@ -2000,8 +2240,23 @@
                </div>`
             : ""
         }
+
+        ${
+          state.customQa.isFreeTrial
+            ? `<div class="qa-post-trial-cta">
+                 <div style="flex:1; min-width:210px;">
+                   <div class="mono" style="font-size:11px; color:var(--accent); font-weight:700; margin-bottom:4px;">${escapeHtml(L("剛剛呢份專屬解答幫你慳咗至少 30 分鐘！", "刚刚这份专属解答帮你省下至少 30 分钟！", "JUST SAVED YOU 30+ MINUTES!"))}</div>
+                   <div style="font-size:13px; color:var(--text-secondary); line-height:1.5;">${escapeHtml(L("用首月 US$1（約 HK$7.8）開通 Pro，即時升級每日 10 次貼截圖問 AI ＋ 解鎖全部 7 日前歷史檔案庫（1 鍵隨時取消）。", "用首月 US$1（约 HK$7.8）开通 Pro，即时升级每日 10 次贴截图问 AI ＋ 解锁全部 7 日前历史档案库（1 键随时取消）。", "Upgrade to Pro for US$1 your first month: 10 screenshot Q&As/day + full 7+ day archive (cancel in 1 click)."))}</div>
+                 </div>
+                 <button type="button" class="btn btn-pro btn-sm" id="qaResultUpgradeBtn" style="flex-shrink:0;">${escapeHtml(L("以 US$1 試用 Pro", "以 US$1 试用 Pro", "Try Pro US$1"))}</button>
+               </div>`
+            : ""
+        }
       </article>
     `;
+
+    const qaResUpBtn = $("qaResultUpgradeBtn");
+    if (qaResUpBtn) qaResUpBtn.onclick = () => showUpgradeModal();
 
     if (ans.prompt) {
       $("qaPromptPre").textContent = ans.prompt;
@@ -2175,6 +2430,15 @@
     $("headerUpgradeBtn").addEventListener("click", () => showUpgradeModal());
     $("logoutBtn").addEventListener("click", performLogout);
 
+    const heroQaBtn = $("heroCustomQaBtn");
+    if (heroQaBtn) {
+      heroQaBtn.addEventListener("click", () => {
+        switchMainTab("custom_qa");
+        const qaSec = $("customQaSection");
+        if (qaSec) qaSec.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+
     // Mobile Bottom App Navigation
     $("mobHomeBtn").addEventListener("click", () => {
       switchMainTab("all");
@@ -2184,13 +2448,14 @@
       switchMainTab("hot");
       $("lessons").scrollIntoView({ behavior: "smooth" });
     });
-    $("mobSavedBtn").addEventListener("click", () => {
-      if (!state.user) { openAuthModal("login"); return; }
-      state.filters.bookmarked = true;
-      $("bookmarkFilterBtn").classList.add("active");
-      loadLessons();
-      $("lessons").scrollIntoView({ behavior: "smooth" });
-    });
+    const mobQaBtn = $("mobQaBtn");
+    if (mobQaBtn) {
+      mobQaBtn.addEventListener("click", () => {
+        switchMainTab("custom_qa");
+        const qaSec = $("customQaSection");
+        if (qaSec) qaSec.scrollIntoView({ behavior: "smooth" });
+      });
+    }
     $("mobProBtn").addEventListener("click", () => {
       if (state.user && state.user.tier === "subscribed") showProfileModal();
       else showUpgradeModal();
@@ -2234,9 +2499,9 @@
       const res = await api("/api/auth/register", {
         method: "POST",
         body: JSON.stringify({
-          display_name: $("regName").value.trim(),
+          display_name: $("regName") ? $("regName").value.trim() : "",
           email: $("regEmail").value.trim(),
-          date_of_birth: $("regDob").value,
+          date_of_birth: $("regDob") ? $("regDob").value : "",
           password: pw,
           profession: $("regProfession").value,
           preferred_lang: state.lang,
@@ -2746,6 +3011,11 @@
     } else if (urlParams.get("stripe") === "cancel") {
       showToast(state.lang === "zh" ? "已取消 Stripe 結帳，隨時可再次升級。" : "Stripe checkout cancelled.");
       window.history.replaceState({}, "", "/");
+    } else if (urlParams.get("tab") === "custom_qa") {
+      switchMainTab("custom_qa");
+      await loadCustomQa();
+      const qaSec = $("customQaSection");
+      if (qaSec) qaSec.scrollIntoView({ behavior: "smooth" });
     } else if (urlParams.get("ai101")) {
       const qid = Number(urlParams.get("ai101"));
       switchMainTab("ai101");

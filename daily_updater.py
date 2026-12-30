@@ -2610,6 +2610,78 @@ def build_8am_digest_email(conn, display_name: str = "會員") -> tuple:
     return subject, html_body, "\n".join(plain_lines)
 
 
+def send_welcome_member_email(to_email: str, display_name: str = "會員") -> str:
+    """Send a high-value onboarding welcome pack email (top 3 playbooks + 1 free Custom AI Q&A link) via Resend."""
+    from html import escape as html_esc
+
+    if not to_email or "@" not in to_email:
+        return "skipped_invalid_email"
+    conn = get_conn()
+    try:
+        settings = get_settings(conn)
+        resend_key = (settings.get("resend_api_key") or "").strip()
+        if not resend_key:
+            return "skipped_no_api_key"
+        email_from = (settings.get("email_from") or "Learn AI Asia <daily@learnaiasia.com>").strip()
+        site_url = (settings.get("site_domain") or "https://learnaiasia.com").rstrip("/")
+        top_rows = conn.execute(
+            "SELECT id, ai_tool, title_zh, summary_zh FROM lessons ORDER BY COALESCE(click_count, 0) DESC, hot_score DESC LIMIT 3"
+        ).fetchall()
+
+        cards = []
+        for idx, r in enumerate(top_rows, 1):
+            lurl = f"{site_url}/?lesson={r['id']}&utm_source=welcome_email"
+            cards.append(
+                f"""
+                <div style="background:#141417;border:1px solid #27272A;padding:14px 16px;margin-bottom:10px;">
+                  <div style="font-size:11px;font-weight:700;color:#FF4F00;letter-spacing:0.06em;margin-bottom:4px;">0{idx} // {html_esc((r['ai_tool'] or 'AI').upper())}</div>
+                  <div style="font-size:15px;font-weight:800;color:#F5F5F7;margin-bottom:5px;">
+                    <a href="{html_esc(lurl)}" style="color:#F5F5F7;text-decoration:none;">{html_esc(r['title_zh'])}</a>
+                  </div>
+                  <div style="font-size:13px;color:#A1A1AA;line-height:1.55;">{html_esc((r['summary_zh'] or '')[:110])}</div>
+                </div>
+                """
+            )
+        qa_url = f"{site_url}/?tab=custom_qa&utm_source=welcome_email"
+        subject = "歡迎加入 Learn AI Asia！送你 3 篇最熱門 AI 攻略 ＋ 1 次免費貼截圖問 AI 體驗"
+        html_body = f"""
+        <div style="max-width:620px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif;background:#0D0D0F;padding:24px;color:#F5F5F7;border:1px solid #27272A;">
+          <div style="border-bottom:1px solid #27272A;padding-bottom:16px;margin-bottom:18px;">
+            <div style="font-size:11px;color:#FF4F00;font-weight:700;letter-spacing:0.08em;">LEARN AI ASIA // WELCOME PACK</div>
+            <h1 style="margin:6px 0 6px;font-size:21px;color:#F5F5F7;">歡迎加入，{html_esc(display_name)}！</h1>
+            <p style="margin:0;font-size:13.5px;color:#A1A1AA;line-height:1.6;">
+              你的免費會員權益已即時開通：每日可睇 2 篇近 7 日完整實戰（含熱門）、個人收藏書籤、101 問白話百科，再加送 <strong>終身 1 次「客製化 AI 解答」免費體驗</strong>。
+            </p>
+          </div>
+          <div style="background:#141417;border:1px solid #FF4F00;padding:16px;margin-bottom:18px;">
+            <div style="font-size:11px;color:#FF4F00;font-weight:700;letter-spacing:0.06em;">FREE TRIAL READY // 1 / 1</div>
+            <div style="font-size:16px;font-weight:800;margin:6px 0 6px;color:#F5F5F7;">返工有 Excel 報錯、難搞電郵或合約截圖？</div>
+            <div style="font-size:13px;color:#D4D4D8;line-height:1.55;margin-bottom:12px;">
+              直接貼上問題或截圖，系統 10 秒為你度身寫出一份專屬步驟＋即抄 Prompt！
+            </div>
+            <a href="{html_esc(qa_url)}" style="display:inline-block;background:#FF4F00;color:#0D0D0F;font-size:13.5px;font-weight:800;padding:10px 20px;text-decoration:none;">立即使用我的 1 次免費 AI 解答 →</a>
+          </div>
+          <div style="font-size:12px;color:#A1A1AA;font-weight:700;margin-bottom:10px;letter-spacing:0.04em;">最多會員收藏 Top 3 實戰攻略：</div>
+          {"".join(cards)}
+          <div style="font-size:12px;color:#71717A;margin-top:16px;padding-top:12px;border-top:1px solid #27272A;text-align:center;line-height:1.6;">
+            想無限暢讀＋解鎖 7 日前全歷史檔案庫＋每日 10 次客製 AI 解答＋08:00 早報？<br/>
+            Pro 首月僅需 US$1（約 HK$7.8），次月 US$4.99/月，個人頁面 1 鍵隨時取消。
+          </div>
+        </div>
+        """
+        status = _send_resend_email(resend_key, email_from, to_email, subject, html_body)
+        log_automation_event(
+            conn, "email", "success" if status == "sent" else "warning", f"歡迎信 ({to_email})",
+            f"新免費會員註冊歡迎禮包信發送狀態：{status}",
+            subject,
+        )
+        return status
+    except Exception as exc:
+        return f"error:{exc}"
+    finally:
+        conn.close()
+
+
 def send_test_8am_email(conn, to_email: str, display_name: str = "Admin") -> dict:
     """Immediately send a simulated 08:00 HKT briefing email to `to_email` using Resend API."""
     settings = get_settings(conn)

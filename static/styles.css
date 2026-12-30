@@ -2834,6 +2834,179 @@ code, pre, .mono {
 }
 
 /* ============================================================================
+   Growth Engine: Skill Packs Bento, Copy Micro-Nudge & Pricing Trust Stack
+   ============================================================================ */
+.skill-packs-section {
+  padding: 20px 0 4px;
+}
+
+.skill-packs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.skill-pack-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.skill-pack-card:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+
+.skill-pack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.skill-pack-code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skill-pack-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+}
+
+.skill-pack-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.skill-pack-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.skill-pack-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.skill-pack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.skill-pack-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.skill-pack-row:hover {
+  border-color: var(--accent);
+}
+
+.prompt-copy-nudge {
+  display: none;
+  margin-top: 10px;
+  padding: 11px 14px;
+  background: rgba(255, 79, 0, 0.08);
+  border: 1px solid var(--accent);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.prompt-copy-nudge.show {
+  display: flex;
+}
+
+.pricing-trust-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.trust-stat-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.trust-stat-val {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.trust-stat-val.accent {
+  color: var(--accent);
+}
+
+.trust-stat-lbl {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.qa-post-trial-cta {
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: rgba(255, 79, 0, 0.08);
+  border: 1px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .skill-packs-grid { grid-template-columns: 1fr; }
+  .pricing-trust-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ============================================================================
    Responsive Breakpoints
    ============================================================================ */
 @media (max-width: 1120px) {

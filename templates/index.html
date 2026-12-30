@@ -16,7 +16,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20261228" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-  <link rel="stylesheet" href="/static/styles.css?v=20261230b" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261230c" />
 </head>
 <body>
   <!-- Swiss Technical Header -->
@@ -187,6 +187,10 @@
             </div>
             <div class="hero-actions-row">
               <a href="#lessons" class="btn btn-primary" data-i18n="hero_cta_read">開始閱讀今日筆記</a>
+              <button type="button" class="btn btn-secondary" id="heroCustomQaBtn" style="border-color:var(--accent); color:var(--accent);">
+                <span class="icon-slot" data-icon="spark" data-size="14"></span>
+                <span data-i18n="hero_cta_qa">免費貼截圖問 AI（送 1 次）</span>
+              </button>
               <a href="#pricing" class="btn btn-secondary" data-i18n="hero_cta_pro">以 US$1 開始首月試用</a>
             </div>
           </div>
@@ -251,6 +255,19 @@
           <span data-i18n="filter_bookmarks">我的收藏</span>
         </button>
       </div>
+    </div>
+  </section>
+
+  <!-- Curated Outcome Skill Packs (Swiss Bento Strip — Transforms Feed into Structured Skill Arsenal) -->
+  <section class="skill-packs-section" id="skillPacksSection" style="display:none;">
+    <div class="container">
+      <div class="section-header" style="margin-bottom:12px;">
+        <div>
+          <div class="mono" style="font-size:11px; color:var(--accent); font-weight:700; letter-spacing:0.06em; margin-bottom:2px;" data-i18n="packs_eyebrow">CURATED SKILL PACKS // 即抄即用專題武器庫</div>
+          <h2 class="section-title" style="font-size:18.5px;" data-i18n="packs_title">3 大高回報實戰專題包（按場景打包 · 第 1 篇免費試讀）</h2>
+        </div>
+      </div>
+      <div id="skillPacksGrid" class="skill-packs-grid"></div>
     </div>
   </section>
 
@@ -433,8 +450,11 @@
           <div class="mono" style="font-size:11px; color:var(--accent); font-weight:700; letter-spacing:0.06em; margin-bottom:4px;" data-i18n="pricing_eyebrow">會員權限分級</div>
           <h2 class="section-title" style="font-size:24px;" data-i18n="pricing_title">簡單親民的 3 級會員方案</h2>
         </div>
-        <p style="margin:0; font-size:13.5px; color:var(--text-secondary);" data-i18n="pricing_sub">Pro 方案首月 US$1 試用，次月起自動按正價 US$4.99/月續訂；由 Stripe 安全加密收款，隨時可自助取消。</p>
+        <p style="margin:0; font-size:13.5px; color:var(--text-secondary);" data-i18n="pricing_sub">Pro 方案首月 US$1（約 HK$7.8）試用，次月起按正價 US$4.99/月（約 HK$39，一杯咖啡價錢）；Stripe 官方加密，個人頁面 1 鍵隨時取消。</p>
       </div>
+
+      <!-- Live Social Proof & Zero-Risk Trust Stack -->
+      <div id="pricingTrustBar" class="pricing-trust-bar"></div>
 
       <div class="pricing-grid">
         <div class="tier-card">
@@ -498,9 +518,9 @@
       <span class="icon-slot" data-icon="fast" data-size="16"></span>
       <span data-i18n="mob_hot">熱門</span>
     </button>
-    <button type="button" class="mob-nav-item" id="mobSavedBtn">
-      <span class="icon-slot" data-icon="bookmark" data-size="16"></span>
-      <span data-i18n="mob_saved">收藏</span>
+    <button type="button" class="mob-nav-item" id="mobQaBtn">
+      <span class="icon-slot" data-icon="spark" data-size="16"></span>
+      <span data-i18n="mob_qa">問 AI</span>
     </button>
     <button type="button" class="mob-nav-item" id="mobProBtn">
       <span class="icon-slot" data-icon="pro" data-size="16"></span>
@@ -560,17 +580,8 @@
 
         <form id="registerForm" style="display:none;">
           <div class="form-group">
-            <label class="form-label" data-i18n="label_name">稱呼 / 姓名 *</label>
-            <input type="text" id="regName" class="input" required minlength="2" placeholder="陳小明 / Alex Chan" />
-          </div>
-          <div class="form-group">
             <label class="form-label" data-i18n="label_email_req">電郵地址 *</label>
             <input type="email" id="regEmail" class="input" required placeholder="you@example.com" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" data-i18n="label_dob">出生年月日 (Date of Birth) *</label>
-            <input type="date" id="regDob" class="input" required max="2018-12-31" min="1920-01-01" />
-            <span class="form-hint" data-i18n="hint_dob">用於會員統計分析與個人化學習體驗</span>
           </div>
           <div class="form-group">
             <label class="form-label" data-i18n="label_password_8">密碼（必須 8 位以上）*</label>
@@ -578,10 +589,10 @@
             <span id="pwMeter" class="pw-meter" data-i18n="hint_pw">密碼長度需達 8 位或以上</span>
           </div>
           <div class="form-group">
-            <label class="form-label" data-i18n="label_profession">職業範疇（參考 JobsDB 分類）</label>
+            <label class="form-label" data-i18n="label_profession">職業範疇（為你優先篩選實戰攻略）</label>
             <select id="regProfession" class="select">
+              <option value="admin_hr">打工仔 · 行政、人力資源及客服 (Admin, HR & Support)</option>
               <option value="accounting_fin">會計、銀行及金融 (Accounting, Banking & Finance)</option>
-              <option value="admin_hr">行政、人力資源及客服 (Admin, HR & Customer Service)</option>
               <option value="mgmt_consult">管理層、顧問及創業 (Management, Consulting & Self-Employed)</option>
               <option value="it_eng">資訊科技、工程及科研 (IT, Engineering & Science)</option>
               <option value="mkt_sales">市場營銷、銷售及零售 (Marketing, Sales & Retail)</option>
@@ -594,7 +605,12 @@
               <option value="other">其他行業 (Other Industries)</option>
             </select>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;" data-i18n="btn_register_submit">免費註冊（每日 2 篇＋收藏＋送 1 次客製解答）</button>
+          <div class="form-group">
+            <label class="form-label" data-i18n="label_name_opt">稱呼（選填，留空將自動設定）</label>
+            <input type="text" id="regName" class="input" placeholder="例如：Alex / 陳小明（選填）" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;" data-i18n="btn_register_submit">10 秒免費註冊（每日 2 篇＋送 1 次客製 AI 解答）</button>
+          <div class="mono" style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:8px;" data-i18n="reg_fast_trust">免填出生日期 · 絕無垃圾電郵 · 註冊即送 1 次免費貼截圖問 AI</div>
         </form>
       </div>
     </div>
@@ -626,6 +642,19 @@
     </div>
   </div>
 
+  <!-- Skill Pack Roadmap Modal -->
+  <div id="skillPackModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="skillPackModalTitle" class="mono" style="font-size:13.5px;">SKILL PACK</strong>
+        <button type="button" class="modal-close" data-close="skillPackModal" aria-label="Close">
+          <span class="icon-slot" data-icon="close" data-size="15"></span>
+        </button>
+      </div>
+      <div class="modal-body" id="skillPackModalBody"></div>
+    </div>
+  </div>
+
   <!-- PWA One-Tap Install Guide Modal (On-Demand · Zero Post Obstruction) -->
   <div id="pwaGuideModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal modal-sm">
@@ -642,9 +671,10 @@
     </div>
   </div>
 
+  <!-- SEO_SSR_CONTENT_SLOT -->
   <div id="toast" class="toast"></div>
   <script src="/static/icons.js?v=20261228i"></script>
   <script src="/static/article-cover.js?v=20261230b"></script>
-  <script src="/static/app.js?v=20261229r"></script>
+  <script src="/static/app.js?v=20261230c"></script>
 </body>
 </html>

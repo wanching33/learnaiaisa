@@ -47,6 +47,7 @@ from daily_updater import (
     rewrite_raw_post_to_draft,
     run_daily_update,
     send_test_8am_email,
+    send_welcome_member_email,
     upsert_or_merge_lesson,
 )
 from db import (
@@ -1053,6 +1054,14 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             top_hot = conn.execute(
                 "SELECT id, title_zh, title_en, hot_score FROM lessons WHERE is_hot = 1 ORDER BY hot_score DESC LIMIT 1"
             ).fetchone()
+            stats_row = conn.execute(
+                "SELECT COUNT(*) AS total_lessons, COALESCE(SUM(click_count), 0) AS total_clicks, COALESCE(SUM(view_count), 0) AS total_views FROM lessons"
+            ).fetchone()
+            public_stats = {
+                "total_lessons": int(stats_row["total_lessons"] or 0),
+                "total_ai101": len(AI101_ITEMS),
+                "total_engagements": max(int(stats_row["total_clicks"] or 0), int(stats_row["total_views"] or 0)),
+            }
 
             self._send_json(
                 200,
@@ -1065,6 +1074,7 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                     "schedule": next_8am_hkt_info(),
                     "last_sync": dict(last_sync) if last_sync else None,
                     "top_hot_headline": dict(top_hot) if top_hot else None,
+                    "public_stats": public_stats,
                     "subscription_price_hkd": SUBSCRIPTION_PRICE_HKD,
                     "subscription_price_usd": SUBSCRIPTION_PRICE_USD,
                 },
@@ -1080,29 +1090,30 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         dob = (body.get("date_of_birth") or "").strip()
         password = body.get("password") or ""
         profession = (body.get("profession") or "admin_hr").strip()
-        preferred_lang = body.get("preferred_lang") if body.get("preferred_lang") in ("zh", "en") else "zh"
-        daily_reminder = 1 if body.get("daily_reminder", True) else 0
+        preferred_lang = body.get("preferred_lang") if body.get("preferred_lang") in ("zh", "sc", "en") else "zh"
 
-        if not display_name or len(display_name) < 2:
-            self._send_json(400, {"error": "請輸入姓名或稱呼 / Please enter your name.", "field": "display_name"})
-            return
         if not EMAIL_RE.match(email):
             self._send_json(400, {"error": "請輸入有效的電郵地址 / Please enter a valid email address.", "field": "email"})
             return
+        if not display_name or len(display_name) < 2:
+            # Zero-friction signup: auto-derive clean display name from email handle if omitted
+            display_name = re.sub(r"[^A-Za-z0-9_\u4e00-\u9fff .-]+", "", email.split("@")[0])[:24].strip() or "Member"
         if len(password) < 8:
             self._send_json(400, {"error": "密碼必須為 8 位或以上 / Password must be at least 8 characters.", "field": "password"})
             return
-        try:
-            dob_date = datetime.strptime(dob, "%Y-%m-%d").date()
-            age = calculate_age(dob)
-            if dob_date >= now_hkt().date() or age < 10 or age > 115:
-                raise ValueError("invalid dob range")
-        except Exception:
-            self._send_json(
-                400,
-                {"error": "請選擇有效的出生年月日 / Please provide a valid Date of Birth.", "field": "date_of_birth"},
-            )
-            return
+        # Date of birth is now OPTIONAL to eliminate 40-60% mobile signup drop-off
+        if dob:
+            try:
+                dob_date = datetime.strptime(dob, "%Y-%m-%d").date()
+                age = calculate_age(dob)
+                if dob_date >= now_hkt().date() or age < 10 or age > 115:
+                    raise ValueError("invalid dob range")
+            except Exception:
+                self._send_json(
+                    400,
+                    {"error": "請選擇有效的出生年月日 / Please provide a valid Date of Birth.", "field": "date_of_birth"},
+                )
+                return
 
         allowed_profs = {
             "accounting_fin",
@@ -1147,6 +1158,8 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             _, cookie_header = self._create_session(conn, uid, is_admin=False)
             user = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
             quota = get_quota_status(conn, f"user:{uid}", user["tier"])
+            # Fire non-blocking welcome pack email (Resend) so new members immediately try Custom AI Q&A
+            threading.Thread(target=send_welcome_member_email, args=(email, display_name), daemon=True).start()
             self._send_json(
                 201,
                 {"user": self._public_user_dict(user), "quota": quota},
@@ -2781,6 +2794,9 @@ class LearnAIHandler(BaseHTTPRequestHandler):
         if raw_qid.isdigit():
             ai101_item = AI101_BY_ID.get(int(raw_qid))
 
+        faq_ld = None
+        ssr_parts = []
+
         if ai101_item:
             page_title = f"{ai101_item['code']} {ai101_item['title_zh']} | AI 101問 · Learn AI Asia"
             page_desc = ai101_item["tldr_zh"]
@@ -2796,11 +2812,31 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "mainEntityOfPage": canonical,
                 "inLanguage": ["zh-Hant", "en"],
             }
+            faq_ld = {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": ai101_item["title_zh"],
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": f"{ai101_item['tldr_zh']} {ai101_item.get('body_zh', '')}".strip(),
+                        },
+                    }
+                ],
+            }
+            ssr_parts.append(
+                f"<article><h1>{html_esc(ai101_item['code'])} {html_esc(ai101_item['title_zh'])}</h1>"
+                f"<p>{html_esc(ai101_item['tldr_zh'])}</p>"
+                f"<p>{html_esc(ai101_item.get('body_zh', ''))}</p>"
+                f"<p>{html_esc(ai101_item.get('example_zh', ''))}</p></article>"
+            )
         elif lesson_row:
             page_title = f"{lesson_row['title_zh']} | Learn AI Asia"
             page_desc = lesson_row["summary_zh"] or "每日 08:00 HKT 更新 ChatGPT、Gemini、Antigravity 與 Claude 實戰教學與 Prompt 指令。"
             canonical = f"{site_url}/?lesson={lesson_row['id']}"
-            og_image = f"{site_url}/static/learnaiasia-logo.png"
+            og_image = f"{site_url}{lesson_row['cover_image']}" if lesson_row["cover_image"] else f"{site_url}/static/learnaiasia-logo.png"
             ld_json = {
                 "@context": "https://schema.org",
                 "@type": "Article",
@@ -2812,6 +2848,17 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "mainEntityOfPage": canonical,
                 "inLanguage": ["zh-Hant", "en"],
             }
+            try:
+                steps_preview = json.loads(lesson_row["steps_zh"] or "[]")[:2]
+            except Exception:
+                steps_preview = []
+            steps_li = "".join(f"<li>{html_esc(str(st))}</li>" for st in steps_preview)
+            ssr_parts.append(
+                f"<article><h1>{html_esc(lesson_row['title_zh'])}</h1>"
+                f"<h2>{html_esc(lesson_row['title_en'])}</h2>"
+                f"<p>{html_esc(page_desc)}</p>"
+                f"<ol>{steps_li}</ol></article>"
+            )
         else:
             page_title = "Learn AI Asia — learnaiasia.com | 每日實用 AI 技巧、Prompt 指令與熱門精選"
             page_desc = "每日香港時間 08:00 自動更新！精選 ChatGPT、Gemini、Google Antigravity、Claude 及 Meta Muse 職場與生活 AI 實戰教學與即抄 Prompt。訪客每日免費試睇 1 篇（含熱門），免費註冊每日 2 篇＋送 1 次 AI 客製解答，Pro 首月 US$1 試用解鎖全歷史檔案庫與無限暢讀（其後每月 US$4.99，隨時可取消）。"
@@ -2825,15 +2872,54 @@ class LearnAIHandler(BaseHTTPRequestHandler):
                 "description": page_desc,
                 "inLanguage": ["zh-Hant", "en"],
             }
+            faq_ld = {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": it["title_zh"],
+                        "acceptedAnswer": {"@type": "Answer", "text": it["tldr_zh"]},
+                    }
+                    for it in AI101_ITEMS[:8]
+                ],
+            }
+            try:
+                conn_seo = get_conn()
+                try:
+                    top_links = conn_seo.execute(
+                        "SELECT id, title_zh, summary_zh FROM lessons ORDER BY published_date DESC, hot_score DESC LIMIT 12"
+                    ).fetchall()
+                finally:
+                    conn_seo.close()
+                li_lessons = "".join(
+                    f'<li><a href="{html_esc(site_url)}/?lesson={r["id"]}">{html_esc(r["title_zh"])}</a> — {html_esc((r["summary_zh"] or "")[:90])}</li>'
+                    for r in top_links
+                )
+                li_101 = "".join(
+                    f'<li><a href="{html_esc(site_url)}/?ai101={it["id"]}">{html_esc(it["code"])} {html_esc(it["title_zh"])}</a> — {html_esc(it["tldr_zh"])}</li>'
+                    for it in AI101_ITEMS[:10]
+                )
+                ssr_parts.append(
+                    f"<section><h2>Learn AI Asia 最新實戰 AI 教學</h2><ul>{li_lessons}</ul>"
+                    f"<h2>AI 101 問免費白話百科</h2><ul>{li_101}</ul></section>"
+                )
+            except Exception:
+                pass
 
         geo_bootstrap = json.dumps({"country": country_code, "autoLang": auto_lang}, ensure_ascii=False)
+        faq_script = (
+            f'\n  <script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>'
+            if faq_ld
+            else ""
+        )
         seo_block = (
             f'<title>{html_esc(page_title)}</title>\n'
             f'  <meta name="description" content="{html_esc(page_desc)}" />\n'
             f'  <meta name="keywords" content="Learn AI Asia, ChatGPT教學, Claude教學, Gemini教學, Google Antigravity, Meta Muse AI教學, AI Prompt指令, 香港AI工具, 職場AI效率" />\n'
             f'  <link rel="canonical" href="{html_esc(canonical)}" />\n'
             f'  <meta property="og:site_name" content="Learn AI Asia" />\n'
-            f'  <meta property="og:type" content="{"article" if lesson_row else "website"}" />\n'
+            f'  <meta property="og:type" content="{"article" if (lesson_row or ai101_item) else "website"}" />\n'
             f'  <meta property="og:title" content="{html_esc(page_title)}" />\n'
             f'  <meta property="og:description" content="{html_esc(page_desc)}" />\n'
             f'  <meta property="og:url" content="{html_esc(canonical)}" />\n'
@@ -2843,11 +2929,14 @@ class LearnAIHandler(BaseHTTPRequestHandler):
             f'  <meta name="twitter:description" content="{html_esc(page_desc)}" />\n'
             f'  <meta name="twitter:image" content="{html_esc(og_image)}" />\n'
             f'  <script>window.__LEARNAI_GEO__={geo_bootstrap};</script>\n'
-            f'  <script type="application/ld+json">{json.dumps(ld_json, ensure_ascii=False)}</script>'
+            f'  <script type="application/ld+json">{json.dumps(ld_json, ensure_ascii=False)}</script>{faq_script}'
         )
 
         if "<!-- SEO_META_SLOT -->" in html:
             html = html.replace("<!-- SEO_META_SLOT -->", seo_block, 1)
+        if "<!-- SEO_SSR_CONTENT_SLOT -->" in html and ssr_parts:
+            ssr_html = f'<noscript class="seo-ssr-fallback">{"".join(ssr_parts)}</noscript>'
+            html = html.replace("<!-- SEO_SSR_CONTENT_SLOT -->", ssr_html, 1)
 
         data = html.encode("utf-8")
         self.send_response(200)
